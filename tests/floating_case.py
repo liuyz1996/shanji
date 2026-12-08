@@ -1,7 +1,7 @@
 """Exercise the real Qt surface with an isolated database, without a global hook."""
 import logging
 import tempfile
-from PySide6.QtCore import QPoint, QSize, QTimer, Qt
+from PySide6.QtCore import QEvent, QObject, QPoint, QSize
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from shanji.desktop.window import Desktop
@@ -26,10 +26,25 @@ def exercise(folder):
     def js(code):
         window.js(code)
         QTest.qWait(240)
-    js("go(1)")
-    assert window.actual_pos == home, (home, window.actual_pos)
-    js("go(0)")
-    assert window.actual_pos == home
+    changes = []
+    class Watch(QObject):
+        def eventFilter(self, obj, event):
+            if event.type() in (QEvent.Move, QEvent.Resize):
+                changes.append(obj.geometry().getRect())
+            return False
+
+    watch = Watch()
+    window.installEventFilter(watch)
+    window.view.installEventFilter(watch)
+    for tab in [1, 2, 3, 0] * 2:
+        js(f"document.querySelectorAll('nav button')[{tab}].click()")
+    js("document.querySelector('#pickP').click()")
+    js("document.querySelector('#dismiss').click()")
+    js("document.querySelector('#find').click()")
+    js("document.querySelector('#find').click()")
+    assert window.actual_pos == home and not changes, changes
+    window.removeEventFilter(watch)
+    window.view.removeEventFilter(watch)
     window.import_text("test", QPoint(30,60))
     QTest.qWait(300)
     assert window.importing

@@ -3,8 +3,14 @@ window.mountFloating = function(host, panel) {
   const css = document.createElement('style');
   css.textContent = `
     #shelf {left:240px!important;top:26px!important;transform:none!important}
-    body:not(.importing) #shelf.sized {width:var(--panel-w)!important;height:var(--panel-h)!important}
-    #shelf button:active,#popup button:active,#toast button:active {transform:none}
+    body:not(.importing) #shelf {width:var(--panel-w,356px)!important;height:var(--panel-h,572px)!important}
+    body.importing #shelf {width:372px!important;height:436px!important}
+    #popup {box-sizing:border-box;overflow:auto;scrollbar-width:thin}
+    #popup .finder .ffoot {flex-wrap:wrap}
+    #shelf button:active,#popup button:active,#toast button:active,#drop button:hover,#drop button.over {transform:none!important}
+    #shelf nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+    #shelf nav button {min-width:0;white-space:nowrap}
+    #shelf #list {overscroll-behavior:contain;overflow-anchor:none}
     #shelf header .ic {flex:none}
     #shelf #bar {flex:0 1 auto;min-width:0}
     #shelf header .sp {min-width:12px}
@@ -27,9 +33,13 @@ window.mountFloating = function(host, panel) {
     pin.setAttribute('aria-label',pin.title);
   }
   function size(w,h) {
-    panel.classList.toggle('sized', w>0 && h>0);
-    panel.style.setProperty('--panel-w',w+'px');
-    panel.style.setProperty('--panel-h',h+'px');
+    if (w > 0 && h > 0) {
+      panel.style.setProperty('--panel-w',w+'px');
+      panel.style.setProperty('--panel-h',h+'px');
+    } else {
+      panel.style.removeProperty('--panel-w');
+      panel.style.removeProperty('--panel-h');
+    }
   }
   const config = window.sjWindowConfig;
   size(config.width,config.height); paint(config.pinned);
@@ -93,8 +103,10 @@ window.mountFloating = function(host, panel) {
     toast.style.left=rect.x+rect.width/2+'px';
     toast.style.top=rect.bottom-66+'px';
     if (!popup.hidden) {
+      popup.style.width=Math.min(408,rect.width-12)+'px';
+      popup.style.maxHeight=(rect.height-12)+'px';
       popup.style.left=rect.x+rect.width/2+'px';
-      popup.style.top=Math.max(16+popup.offsetHeight/2,rect.y+rect.height/2)+'px';
+      popup.style.top=rect.y+rect.height/2+'px';
     }
     return !popup.hidden || !drop.hidden || !menu.hidden || !toast.hidden ||
       Boolean(panel.querySelector('input:focus,textarea:focus,select:focus'));

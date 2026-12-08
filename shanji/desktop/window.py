@@ -77,6 +77,10 @@ class Desktop(QWidget):
             QMessageBox.critical(None, "闪记", "无法读取本地数据，已停止启动。请查看日志。")
         QApplication.exit(6)
 
+    def request_restart(self):
+        self.restart_requested = True
+        self.request_exit()
+
     def request_exit(self):
         log.info("app.quit_requested 退出前保存")
         self.js("sjDesktop.exitAfterSave()")
@@ -85,6 +89,7 @@ class Desktop(QWidget):
         if success:
             QApplication.quit()
         else:
+            self.restart_requested = False
             log.warning("workspace.exit_cancelled")
             self.reopen()
             QMessageBox.warning(self, "闪记", "有内容尚未保存，已取消退出。请检查磁盘空间后重试。")

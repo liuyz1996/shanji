@@ -4,6 +4,7 @@ import logging
 import os
 from pathlib import Path
 import sys
+import subprocess
 
 from PySide6.QtCore import QObject, QTimer, Slot, Qt, QLockFile
 from PySide6.QtGui import QCursor
@@ -66,12 +67,17 @@ def run(mode, log_dir):
         lock = QLockFile(str(folder / "desktop.lock"))
         lock.setStaleLockTime(0)
         server_name = "Shanji-" + hashlib.sha256(str(folder).encode()).hexdigest()[:20]
+        command = b"quit" if "--quit" in sys.argv else b"restart" if "--restart" in sys.argv else b"show"
         if not lock.tryLock(0):
             if lock.error() == QLockFile.LockFailedError:
                 client = QLocalSocket()
                 client.connectToServer(server_name)
                 if client.waitForConnected(700):
-                    log.info("app.activated 已唤回正在运行的闪记")
+                    client.write(command + b"\n")
+                    if not client.waitForBytesWritten(1000):
+                        log.error("app.command_failed")
+                        return 1
+                    log.info("app.command_sent command=%s", command.decode())
                     client.disconnectFromServer()
                     return 0
             log.warning("app.lock_failed reason=%s", lock.error().name)
@@ -79,6 +85,8 @@ def run(mode, log_dir):
                        if lock.error() == QLockFile.LockFailedError else "无法创建运行锁，请检查日志目录权限。")
             QMessageBox.information(None, "闪记", message)
             return 1
+        if command == b"quit":
+            return 0
         try:
             store = Workspace(folder)
         except Exception:
@@ -108,14 +116,39 @@ def run(mode, log_dir):
             server = QLocalServer(app)
             server.setSocketOptions(QLocalServer.UserAccessOption)
 
+            def receive(client):
+                if not client.canReadLine():
+                    return
+                action = bytes(client.readLine(32)).strip()
+                client.close()
+                if not window.controller.started:
+                    return
+                if action == b"restart":
+                    window.request_restart()
+                elif action == b"quit":
+                    window.request_exit()
+                elif action == b"show":
+                    window.reopen()
+
             def reactivate():
                 while server.hasPendingConnections():
-                    server.nextPendingConnection().deleteLater()
-                if window.controller.started:
-                    window.reopen()
+                    client = server.nextPendingConnection()
+                    client.setReadBufferSize(32)
+                    client.disconnected.connect(client.deleteLater)
+                    client.readyRead.connect(lambda c=client: receive(c))
+                    receive(client)
 
             server.newConnection.connect(reactivate)
             if not server.listen(server_name):
                 log.warning("app.reactivation_unavailable")
             app.aboutToQuit.connect(server.close)
-    return app.exec()
+    code = app.exec()
+    if mode == "desktop":
+        lock.unlock()
+        if code == 0 and getattr(window, "restart_requested", False):
+            log.info("app.restart 保存成功，正在重启")
+            args = [sys.executable]
+            if not getattr(sys, "frozen", False):
+                args.append(str(Path(sys.argv[0]).resolve()))
+            subprocess.Popen(args, close_fds=True)
+    return code

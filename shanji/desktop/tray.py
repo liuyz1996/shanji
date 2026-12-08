@@ -22,9 +22,11 @@ class Tray(QSystemTrayIcon):
         self.menu.addSeparator()
         self.menu.addAction("查看本次日志", self.open_current)
         self.menu.addAction("打开日志目录", lambda: self.open_logs(log_dir))
+        self.menu.addAction("保存并重启", window.request_restart)
         self.menu.addAction("退出", window.request_exit)
         self.setContextMenu(self.menu)
-        self.activated.connect(lambda why: window.reopen() if why == self.Trigger else None)
+        self.activated.connect(lambda why: window.reopen()
+                               if why == QSystemTrayIcon.ActivationReason.Trigger else None)
 
     def open_current(self):
         for handler in logging.getLogger("shanji").handlers:

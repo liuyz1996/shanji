@@ -33,7 +33,8 @@
       const popup = document.querySelector('#popup'), toast = document.querySelector('#toast');
       const box = document.body.classList.contains('open') ? panel : null;
       const busy = measure();
-      const active = [box, popup.hidden ? null : popup, box || toast.hidden ? null : toast].filter(Boolean);
+      // Dialogs are now clipped to the panel. Only a real size change should resize Qt.
+      const active = box ? [box] : [popup.hidden ? null : popup, toast.hidden ? null : toast].filter(Boolean);
       const bounds = active.map(el => {
         const r = el.getBoundingClientRect();
         return [Math.floor(r.left), Math.floor(r.top), Math.ceil(r.right), Math.ceil(r.bottom)];
