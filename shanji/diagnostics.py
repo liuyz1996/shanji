@@ -1,4 +1,5 @@
 """Only log developer-defined events. Never serialize imported text or exceptions."""
+from datetime import datetime
 import logging
 import os
 import sys
@@ -32,7 +33,13 @@ def handler_for(path, limit=2 * 1024 * 1024):
 
 
 def configure(mode, debug=False):
-    filename = "shanji.log" if mode == "desktop" else f"{mode}.log"
+    stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
+    prefix = "shanji" if mode == "desktop" else mode
+    filename = f"{prefix}_{stamp}_{os.getpid()}.log"
+    for existing in list(LOG.handlers):
+        if isinstance(existing, RotatingFileHandler):
+            LOG.removeHandler(existing)
+            existing.close()
     primary = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "Shanji" / "logs"
     try:
         handler = handler_for(primary / filename)

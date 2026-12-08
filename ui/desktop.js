@@ -13,26 +13,37 @@
       catch (error) { console.error(error.name); host.loadFailed(); return; }
     }
     const panel = document.querySelector('#shelf');
-    const header = panel.querySelector('header');
-    header.onpointerdown = e => {
-      if (e.button || e.target.closest('button,input,select')) return;
-      e.preventDefault();
-      host.moveWindow();
-    };
+    const measure = window.mountFloating(host, panel);
+    document.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) { if(e.target.closest('article')) host.activity('detail'); return; }
+      const d = b.dataset;
+      const event = d.tab != null ? 'tab'+d.tab : d.pin != null || d.swap != null ? 'projectPin' :
+        b.matches('.cancel') ? 'cancel' : d.to != null || d.cmd === 'none' ?
+          (quickActive || !drop.hidden ? 'import'+(d.mode || '0') : 'select') :
+        b.closest('#toast') ? (b.classList.contains('doit') ? 'purpose' : 'undo') :
+        d.act || d.option || d.cmd || b.id;
+      if (event) host.activity(event);
+    },true);
+    document.addEventListener('submit', e => host.activity(e.target.id || 'save'),true);
+    for (const name of ['paste','drop','copy']) document.addEventListener(name,()=>host.activity(name),true);
     // The system owns desktop coordinates. Send only visible bounds, in CSS pixels.
     let previous = '';
     function sync(force = false) {
       const popup = document.querySelector('#popup'), toast = document.querySelector('#toast');
       const box = document.body.classList.contains('open') ? panel : null;
-      const active = [box, popup.hidden ? null : popup, toast.hidden ? null : toast].filter(Boolean);
+      const busy = measure();
+      const active = [box, popup.hidden ? null : popup, box || toast.hidden ? null : toast].filter(Boolean);
       const bounds = active.map(el => {
         const r = el.getBoundingClientRect();
         return [Math.floor(r.left), Math.floor(r.top), Math.ceil(r.right), Math.ceil(r.bottom)];
       });
-      const key = JSON.stringify(bounds);
-      if (force === true || previous !== key) host.setBounds(key);
+      const key = JSON.stringify([bounds,quickActive,busy]);
+      if (force === true || previous !== key) host.setBounds(JSON.stringify(bounds),quickActive,busy);
       previous = key;
     }
+    document.addEventListener('focusin', () => queueMicrotask(sync));
+    document.addEventListener('focusout', () => queueMicrotask(sync));
     const size = new ResizeObserver(sync);
     [panel,document.querySelector('#popup'),document.querySelector('#toast')].forEach(el => size.observe(el));
     new MutationObserver(sync).observe(document.body, {subtree:true,attributes:true,attributeFilter:['hidden','class']});
@@ -40,7 +51,7 @@
       async exitAfterSave() {
         host.flushed(!workspace || await window.flushWorkspace());
       },
-      showPanel() { if(quickActive) close(); open(); sync(); },
+      showPanel() { if(quickActive) close(); open(); sync(true); },
       importText(text) {
         popup.hidden = true;
         document.querySelector('#toast').hidden = true;

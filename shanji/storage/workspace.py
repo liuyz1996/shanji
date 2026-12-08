@@ -65,7 +65,7 @@ class Workspace:
         with self.db:
             self.db.execute("INSERT OR REPLACE INTO workspace VALUES (1, ?)", (body,))
         self.data = data
-        log.debug("workspace.commit")
+        log.info("workspace.commit 本地保存成功 项目=%d 卡片=%d", len(data["projects"]), len(data["items"]))
 
     def start_file(self, name):
         safe = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip(" .")[:150].rstrip(" .")
@@ -87,6 +87,7 @@ class Workspace:
         if final:
             tmp.replace(dest)
             del self.pending[token]
+            log.info("attachment.commit 附件副本保存成功")
 
     def resolve(self, token):
         if not re.fullmatch("[a-f0-9]{32}", token) or token in self.pending:

@@ -1,4 +1,5 @@
 """Wire concrete dependencies at startup, on the GUI thread."""
+import hashlib
 import logging
 import os
 from pathlib import Path
@@ -6,6 +7,7 @@ import sys
 
 from PySide6.QtCore import QObject, QTimer, Slot, Qt, QLockFile
 from PySide6.QtGui import QCursor
+from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMessageBox
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
@@ -63,7 +65,15 @@ def run(mode, log_dir):
         folder.mkdir(parents=True, exist_ok=True)
         lock = QLockFile(str(folder / "desktop.lock"))
         lock.setStaleLockTime(0)
+        server_name = "Shanji-" + hashlib.sha256(str(folder).encode()).hexdigest()[:20]
         if not lock.tryLock(0):
+            if lock.error() == QLockFile.LockFailedError:
+                client = QLocalSocket()
+                client.connectToServer(server_name)
+                if client.waitForConnected(700):
+                    log.info("app.activated 已唤回正在运行的闪记")
+                    client.disconnectFromServer()
+                    return 0
             log.warning("app.lock_failed reason=%s", lock.error().name)
             message = ("闪记正在运行，请从系统托盘打开。为避免快捷键冲突，本次不再启动。"
                        if lock.error() == QLockFile.LockFailedError else "无法创建运行锁，请检查日志目录权限。")
@@ -95,4 +105,17 @@ def run(mode, log_dir):
             if store.data:
                 hook.modifier = store.data["mod"]
             window.controller = Controller(window, hook, CaptureService(read_point), log_dir)
+            server = QLocalServer(app)
+            server.setSocketOptions(QLocalServer.UserAccessOption)
+
+            def reactivate():
+                while server.hasPendingConnections():
+                    server.nextPendingConnection().deleteLater()
+                if window.controller.started:
+                    window.reopen()
+
+            server.newConnection.connect(reactivate)
+            if not server.listen(server_name):
+                log.warning("app.reactivation_unavailable")
+            app.aboutToQuit.connect(server.close)
     return app.exec()

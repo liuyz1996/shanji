@@ -1,4 +1,5 @@
 import logging
+from pathlib import Path
 
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
@@ -19,10 +20,18 @@ class Tray(QSystemTrayIcon):
         self.switch.setChecked(True)
         self.switch.toggled.connect(toggle)
         self.menu.addSeparator()
+        self.menu.addAction("查看本次日志", self.open_current)
         self.menu.addAction("打开日志目录", lambda: self.open_logs(log_dir))
         self.menu.addAction("退出", window.request_exit)
         self.setContextMenu(self.menu)
         self.activated.connect(lambda why: window.reopen() if why == self.Trigger else None)
+
+    def open_current(self):
+        for handler in logging.getLogger("shanji").handlers:
+            if isinstance(handler, logging.FileHandler):
+                log.info("log.open 查看本次日志")
+                self.open_logs(Path(handler.baseFilename))
+                break
 
     def open_logs(self, directory):
         if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(directory))):
