@@ -1,0 +1,873 @@
+{
+  "engine": "158.0.4370.61",
+  "viewport": [
+    1320,
+    820
+  ],
+  "scale": 1,
+  "states": {
+    "01-rest": {
+      "#hint": {
+        "rect": [
+          493.46875,
+          760.5,
+          333.0625,
+          45.5
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "18px",
+        "color": "rgb(255, 255, 255)",
+        "backgroundColor": "rgba(17, 37, 55, 0.65)",
+        "backgroundImage": "none",
+        "borderRadius": "24px",
+        "border": "1px solid rgba(255, 255, 255, 0.208)",
+        "padding": "6px 10px 6px 8px",
+        "gap": "12px",
+        "boxShadow": "none",
+        "backdropFilter": "blur(18px)",
+        "transition": "all"
+      }
+    },
+    "02-import": {
+      "#shelf": {
+        "rect": [
+          780,
+          193.875,
+          372,
+          436
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(145deg, rgba(255, 254, 253, 0.97), rgba(247, 248, 252, 0.95))",
+        "borderRadius": "20px",
+        "border": "1px solid rgba(255, 255, 255, 0.69)",
+        "padding": "0px 10px",
+        "gap": "normal",
+        "boxShadow": "rgba(23, 43, 67, 0.16) 0px 18px 62px 0px, rgba(16, 40, 55, 0.07) 0px 3px 12px 0px, rgba(255, 255, 255, 0.52) 0px 0px 0px 1px inset",
+        "backdropFilter": "blur(34px) saturate(1.45)",
+        "transition": "none"
+      },
+      "#drop": {
+        "rect": [
+          790,
+          203.875,
+          352,
+          417
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgb(249, 250, 252)",
+        "backgroundImage": "none",
+        "borderRadius": "14px",
+        "border": "0px none rgb(30, 32, 37)",
+        "padding": "0px 4px",
+        "gap": "4px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      "#drop .lead": {
+        "rect": [
+          794,
+          203.875,
+          344,
+          34
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "18px",
+        "color": "rgb(96, 101, 113)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "0px",
+        "border": "0px none rgb(96, 101, 113)",
+        "padding": "0px 7px",
+        "gap": "7px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      ".fsearch": {
+        "rect": [
+          794,
+          241.875,
+          344,
+          35
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "19.5px",
+        "color": "rgb(113, 128, 148)",
+        "backgroundColor": "rgb(234, 238, 243)",
+        "backgroundImage": "none",
+        "borderRadius": "10px",
+        "border": "0px none rgb(113, 128, 148)",
+        "padding": "0px 10px",
+        "gap": "7px",
+        "boxShadow": "rgb(170, 201, 250) 0px 0px 0px 1px inset",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      ".fsearch input": {
+        "rect": [
+          827,
+          249.625,
+          301,
+          19.5
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "19.5px",
+        "color": "rgb(30, 47, 66)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "0px",
+        "border": "0px none rgb(30, 47, 66)",
+        "padding": "0px",
+        "gap": "normal",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      ".fgtitle": {
+        "rect": [
+          794,
+          282.875,
+          343,
+          27
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "500",
+        "lineHeight": "18px",
+        "color": "rgb(119, 127, 139)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "0px",
+        "border": "0px none rgb(119, 127, 139)",
+        "padding": "0px 6px",
+        "gap": "6px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      ".frow": {
+        "rect": [
+          794,
+          309.875,
+          343,
+          38
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "19.5px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "10px",
+        "border": "0px none rgb(30, 32, 37)",
+        "padding": "2px 0px",
+        "gap": "2px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      ".frow [data-mode=\"0\"]": {
+        "rect": [
+          818,
+          311.875,
+          199,
+          34
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "19.5px",
+        "color": "rgb(34, 43, 56)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "8px",
+        "border": "0px none rgb(34, 43, 56)",
+        "padding": "0px 4px",
+        "gap": "7px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      ".frow [data-mode=\"1\"]": {
+        "rect": [
+          1019,
+          311.875,
+          58,
+          34
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "18px",
+        "color": "rgb(84, 101, 120)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "8px",
+        "border": "0px none rgb(84, 101, 120)",
+        "padding": "0px 4px",
+        "gap": "5px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      ".ffoot": {
+        "rect": [
+          794,
+          585.875,
+          344,
+          35
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "19.5px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "0px",
+        "border": "",
+        "padding": "4px 0px 0px",
+        "gap": "2px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      }
+    },
+    "03-context": {},
+    "04-search": {
+      ".frow.focus": {
+        "rect": [
+          794,
+          309.875,
+          343,
+          38
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "19.5px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgb(229, 239, 255)",
+        "backgroundImage": "none",
+        "borderRadius": "10px",
+        "border": "0px none rgb(30, 32, 37)",
+        "padding": "2px 0px",
+        "gap": "2px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      }
+    },
+    "05-swap": {
+      ".swap": {
+        "rect": [
+          794,
+          363.0625,
+          343,
+          34
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "18px",
+        "color": "rgb(25, 101, 197)",
+        "backgroundColor": "rgb(233, 241, 255)",
+        "backgroundImage": "none",
+        "borderRadius": "8px",
+        "border": "0px none rgb(25, 101, 197)",
+        "padding": "6px 10px",
+        "gap": "4px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      }
+    },
+    "06-shelf": {
+      "#shelf": {
+        "rect": [
+          85.796875,
+          124,
+          356,
+          572
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(145deg, rgba(255, 254, 253, 0.97), rgba(247, 248, 252, 0.95))",
+        "borderRadius": "24px",
+        "border": "1px solid rgba(255, 255, 255, 0.69)",
+        "padding": "0px 16px 14px",
+        "gap": "normal",
+        "boxShadow": "rgba(23, 43, 67, 0.16) 0px 18px 62px 0px, rgba(16, 40, 55, 0.07) 0px 3px 12px 0px, rgba(255, 255, 255, 0.52) 0px 0px 0px 1px inset",
+        "backdropFilter": "blur(34px) saturate(1.45)",
+        "transition": "opacity 0.13s, visibility 0.13s"
+      },
+      "header": {
+        "rect": [
+          102.796875,
+          125,
+          322,
+          68
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "0px",
+        "border": "0px none rgb(30, 32, 37)",
+        "padding": "11px 0px 0px",
+        "gap": "4px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      "#logo": {
+        "rect": [
+          102.796875,
+          150.5,
+          28,
+          28
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(255, 255, 255)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(145deg, rgb(108, 177, 255), rgb(33, 104, 239))",
+        "borderRadius": "9px",
+        "border": "0px none rgb(255, 255, 255)",
+        "padding": "0px",
+        "gap": "normal",
+        "boxShadow": "rgba(23, 100, 206, 0.133) 0px 2px 5px 0px",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      "#pickP": {
+        "rect": [
+          134.796875,
+          146.75,
+          99.40625,
+          35.5
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "17px",
+        "fontWeight": "600",
+        "lineHeight": "25.5px",
+        "color": "rgb(28, 29, 33)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "10px",
+        "border": "0px none rgb(28, 29, 33)",
+        "padding": "5px",
+        "gap": "6px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      "nav": {
+        "rect": [
+          102.796875,
+          193,
+          322,
+          35
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgba(30, 36, 48, 0.06)",
+        "backgroundImage": "none",
+        "borderRadius": "11px",
+        "border": "0px none rgb(30, 32, 37)",
+        "padding": "3px",
+        "gap": "1px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      "nav .sel": {
+        "rect": [
+          105.796875,
+          196,
+          78.25,
+          29
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "600",
+        "lineHeight": "19.5px",
+        "color": "rgb(21, 24, 30)",
+        "backgroundColor": "rgb(255, 255, 255)",
+        "backgroundImage": "none",
+        "borderRadius": "8px",
+        "border": "0px none rgb(21, 24, 30)",
+        "padding": "0px",
+        "gap": "3px",
+        "boxShadow": "rgba(17, 24, 39, 0.098) 0px 1px 4px 0px, rgba(0, 0, 0, 0.067) 0px 0px 0px 0.5px",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      ".head": {
+        "rect": [
+          106.796875,
+          245,
+          314,
+          18
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "500",
+        "lineHeight": "18px",
+        "color": "rgb(128, 132, 139)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "0px",
+        "border": "0px none rgb(128, 132, 139)",
+        "padding": "0px",
+        "gap": "8px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      ".item": {
+        "rect": [
+          103.796875,
+          266,
+          320,
+          93.375
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "0px",
+        "border": "",
+        "padding": "10px 3px 13px",
+        "gap": "normal",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "box-shadow 0.15s, border-color 0.15s"
+      },
+      ".meta": {
+        "rect": [
+          106.796875,
+          276,
+          314,
+          21
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "18px",
+        "color": "rgb(133, 137, 145)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "0px",
+        "border": "0px none rgb(133, 137, 145)",
+        "padding": "0px",
+        "gap": "6px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      ".item p": {
+        "rect": [
+          106.796875,
+          302,
+          314,
+          43.375
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21.7px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "0px",
+        "border": "0px none rgb(30, 32, 37)",
+        "padding": "0px",
+        "gap": "normal",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      ".photo": {
+        "rect": [
+          106.796875,
+          519.375,
+          314,
+          119
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "12px",
+        "border": "0px none rgb(30, 32, 37)",
+        "padding": "0px",
+        "gap": "normal",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      "#quick": {
+        "rect": [
+          102.796875,
+          640,
+          322,
+          41
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgba(18, 23, 41, 0.03)",
+        "backgroundImage": "none",
+        "borderRadius": "15px",
+        "border": "1px solid rgba(21, 27, 36, 0.063)",
+        "padding": "6px 7px 6px 12px",
+        "gap": "8px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      "#quick input": {
+        "rect": [
+          115.796875,
+          649.75,
+          266,
+          21.5
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "19.5px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "0px",
+        "border": "0px none rgb(30, 32, 37)",
+        "padding": "1px 2px",
+        "gap": "normal",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      }
+    },
+    "07-project": {
+      "#popup": {
+        "rect": [
+          456,
+          187,
+          408,
+          446
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(32, 43, 59)",
+        "backgroundColor": "rgb(246, 249, 255)",
+        "backgroundImage": "none",
+        "borderRadius": "21px",
+        "border": "1px solid rgb(255, 255, 255)",
+        "padding": "20px",
+        "gap": "normal",
+        "boxShadow": "rgba(21, 41, 65, 0.27) 0px 12px 50px 0px",
+        "backdropFilter": "none",
+        "transition": "all"
+      }
+    },
+    "08-empty": {
+      "#shelf": {
+        "rect": [
+          85.796875,
+          124,
+          356,
+          338
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "linear-gradient(145deg, rgba(255, 254, 253, 0.97), rgba(247, 248, 252, 0.95))",
+        "borderRadius": "24px",
+        "border": "1px solid rgba(255, 255, 255, 0.69)",
+        "padding": "0px 16px 14px",
+        "gap": "normal",
+        "boxShadow": "rgba(23, 43, 67, 0.16) 0px 18px 62px 0px, rgba(16, 40, 55, 0.07) 0px 3px 12px 0px, rgba(255, 255, 255, 0.52) 0px 0px 0px 1px inset",
+        "backdropFilter": "blur(34px) saturate(1.45)",
+        "transition": "opacity 0.13s, visibility 0.13s"
+      },
+      "#blank": {
+        "rect": [
+          103.796875,
+          234,
+          320,
+          158
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "lineHeight": "19.5px",
+        "color": "rgb(137, 142, 151)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "0px",
+        "border": "0px none rgb(137, 142, 151)",
+        "padding": "6px",
+        "gap": "6px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      }
+    },
+    "09-tasks": {
+      ".check": {
+        "rect": [
+          106.796875,
+          384.5,
+          20,
+          20
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "50%",
+        "border": "1px solid rgb(163, 175, 193)",
+        "padding": "0px",
+        "gap": "6px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      ".group": {
+        "rect": [
+          103.796875,
+          234,
+          320,
+          75
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "12px",
+        "border": "0px none rgb(30, 32, 37)",
+        "padding": "1px 0px 3px",
+        "gap": "normal",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      ".tag": {
+        "rect": [
+          135.796875,
+          411,
+          285,
+          18
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "12px",
+        "fontWeight": "400",
+        "lineHeight": "18px",
+        "color": "rgb(81, 101, 128)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "0px",
+        "border": "0px none rgb(81, 101, 128)",
+        "padding": "0px",
+        "gap": "8px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      }
+    },
+    "10-task": {
+      "#popup": {
+        "rect": [
+          456,
+          204,
+          408,
+          412
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(32, 43, 59)",
+        "backgroundColor": "rgb(246, 249, 255)",
+        "backgroundImage": "none",
+        "borderRadius": "21px",
+        "border": "1px solid rgb(255, 255, 255)",
+        "padding": "20px",
+        "gap": "normal",
+        "boxShadow": "rgba(21, 41, 65, 0.27) 0px 12px 50px 0px",
+        "backdropFilter": "none",
+        "transition": "all"
+      },
+      "#titleTask": {
+        "rect": [
+          477,
+          267,
+          366,
+          78
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(32, 43, 59)",
+        "backgroundColor": "rgb(255, 255, 255)",
+        "backgroundImage": "none",
+        "borderRadius": "12px",
+        "border": "1px solid rgb(221, 228, 239)",
+        "padding": "11px",
+        "gap": "normal",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      }
+    },
+    "11-menu": {
+      "#panelMenu": {
+        "rect": [
+          229.796875,
+          182,
+          198,
+          251
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgb(255, 254, 255)",
+        "backgroundImage": "none",
+        "borderRadius": "16px",
+        "border": "0px none rgb(30, 32, 37)",
+        "padding": "6px",
+        "gap": "normal",
+        "boxShadow": "rgba(18, 29, 53, 0.14) 0px 10px 32px 0px, rgba(0, 0, 0, 0.067) 0px 0px 0px 1px",
+        "backdropFilter": "none",
+        "transition": "all"
+      }
+    },
+    "12-feedback": {
+      "#toast": {
+        "rect": [
+          528.4375,
+          702,
+          263.125,
+          53
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(255, 255, 255)",
+        "backgroundColor": "rgba(22, 43, 66, 0.93)",
+        "backgroundImage": "none",
+        "borderRadius": "13px",
+        "border": "0px none rgb(255, 255, 255)",
+        "padding": "11px 14px",
+        "gap": "6px",
+        "boxShadow": "rgba(21, 40, 60, 0.2) 0px 6px 24px 0px",
+        "backdropFilter": "none",
+        "transition": "all"
+      }
+    },
+    "13-file": {
+      ".fileact": {
+        "rect": [
+          106.796875,
+          470,
+          314,
+          36
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(30, 32, 37)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "0px",
+        "border": "0px none rgb(30, 32, 37)",
+        "padding": "9px 0px 1px 27px",
+        "gap": "5px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      }
+    },
+    "14-new": {
+      "#projectForm": {
+        "rect": [
+          477,
+          399,
+          366,
+          115.5
+        ],
+        "fontFamily": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei\", sans-serif",
+        "fontSize": "14px",
+        "fontWeight": "400",
+        "lineHeight": "21px",
+        "color": "rgb(32, 43, 59)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "backgroundImage": "none",
+        "borderRadius": "13px",
+        "border": "0px none rgb(32, 43, 59)",
+        "padding": "0px",
+        "gap": "10px",
+        "boxShadow": "none",
+        "backdropFilter": "none",
+        "transition": "all"
+      }
+    }
+  }
+}
