@@ -2,11 +2,13 @@
 import json
 import logging
 from PySide6.QtCore import QFile, QIODevice, QPoint, QRect, Qt, QTimer, Signal
-from PySide6.QtGui import QCursor
+from PySide6.QtGui import QCursor, QDesktopServices
+from PySide6.QtCore import QUrl
 from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineCore import QWebEngineProfile
 from PySide6.QtWebEngineWidgets import QWebEngineView
-from PySide6.QtWidgets import QApplication, QWidget
+from PySide6.QtWidgets import QApplication, QWidget, QMessageBox
+from .storage_bridge import StorageBridge
 from .web import Bridge, LocalPage, UI, URL
 
 log = logging.getLogger(__name__)
@@ -16,11 +18,11 @@ class Desktop(QWidget):
     loaded = Signal()
     test_requested = Signal(str)
 
-    def __init__(self, smoke=False):
+    def __init__(self, smoke=False, store=None):
         self.smoke = smoke
         super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
-        self.setWindowTitle("闪记 · 开发预览")
+        self.setWindowTitle("闪记")
         self.anchor = QApplication.primaryScreen().availableGeometry().center()
         self.panel_anchor = self.anchor
         self.importing = False
@@ -34,6 +36,9 @@ class Desktop(QWidget):
         self.channel = QWebChannel(self.page)
         self.bridge = Bridge(self)
         self.channel.registerObject("host", self.bridge)
+        if store is not None:
+            self.storage = StorageBridge(store, self.channel)
+            self.channel.registerObject("workspace", self.storage)
         self.page.setWebChannel(self.channel)
         self.page.loadFinished.connect(self.inject)
         self.page.renderProcessTerminated.connect(
@@ -56,7 +61,30 @@ class Desktop(QWidget):
             log.error("bridge.library_missing")
             QApplication.exit(3)
             return
-        self.js(bytes(lib.readAll()).decode() + "\n;" + (UI / "desktop.js").read_text("utf-8"))
+        scripts = [bytes(lib.readAll()).decode(), (UI / "workspace.js").read_text("utf-8"),
+                   (UI / "desktop.js").read_text("utf-8")]
+        self.js("\n;".join(scripts))
+
+    def load_failed(self):
+        log.error("workspace.load_failed")
+        if not self.smoke:
+            QMessageBox.critical(None, "闪记", "无法读取本地数据，已停止启动。请查看日志。")
+        QApplication.exit(6)
+
+    def request_exit(self):
+        self.js("sjDesktop.exitAfterSave()")
+
+    def finish_exit(self, success):
+        if success:
+            QApplication.quit()
+        else:
+            log.warning("workspace.exit_cancelled")
+            self.reopen()
+            QMessageBox.warning(self, "闪记", "有内容尚未保存，已取消退出。请检查磁盘空间后重试。")
+
+    def closeEvent(self, event):
+        event.ignore()
+        self.hide()
 
     def js(self, script):
         self.page.runJavaScript(script)
@@ -74,8 +102,9 @@ class Desktop(QWidget):
         self.raise_()
         self.activateWindow()
 
-    def demo(self):
-        self.import_text("再把舞台背景图发到会务群吧。")
+    def open_data(self):
+        if hasattr(self, "storage"):
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.storage.store.folder)))
 
     def import_text(self, text, pt=None):
         log.info("picker.open mode=%s", "preview" if text else "manual")

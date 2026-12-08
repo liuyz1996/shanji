@@ -6,3 +6,5 @@ build/
 dist/
 *.spec
 .ruff_cache/
+*.sqlite3*
+attachments/

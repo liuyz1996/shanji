@@ -7,7 +7,11 @@
     #shelf {left:50% !important;top:50% !important;transform:translate(-50%,-50%) !important}
   `;
   document.head.append(style);
-  new QWebChannel(qt.webChannelTransport, ({objects: {host}}) => {
+  new QWebChannel(qt.webChannelTransport, async ({objects: {host, workspace}}) => {
+    if (workspace) {
+      try { await window.connectWorkspace(workspace); }
+      catch (error) { console.error(error.name); host.loadFailed(); return; }
+    }
     const panel = document.querySelector('#shelf');
     const header = panel.querySelector('header');
     header.onpointerdown = e => {
@@ -33,6 +37,9 @@
     [panel,document.querySelector('#popup'),document.querySelector('#toast')].forEach(el => size.observe(el));
     new MutationObserver(sync).observe(document.body, {subtree:true,attributes:true,attributeFilter:['hidden','class']});
     window.sjDesktop = {
+      async exitAfterSave() {
+        host.flushed(!workspace || await window.flushWorkspace());
+      },
       showPanel() { if(quickActive) close(); open(); sync(); },
       importText(text) {
         popup.hidden = true;
@@ -98,6 +105,7 @@
       if (state === 'passed') {
         choice.value = name;
         choice.onchange({target: choice});
+        window.flushWorkspace?.();
         status('已收到组合键，当前生效。' + warnings[name]);
       } else {
         choice.value = mod;

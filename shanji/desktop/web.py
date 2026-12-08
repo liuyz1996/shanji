@@ -31,6 +31,14 @@ class Bridge(QObject):
     def ready(self):
         self.parent().on_ready()
 
+    @Slot()
+    def loadFailed(self):
+        self.parent().load_failed()
+
+    @Slot(bool)
+    def flushed(self, success):
+        self.parent().finish_exit(success)
+
     @Slot(str)
     def testShortcut(self, name):
         if name in ("Alt", "Control", "Shift", ""):

@@ -1,5 +1,7 @@
 """Wire concrete dependencies at startup, on the GUI thread."""
 import logging
+import os
+from pathlib import Path
 import sys
 
 from PySide6.QtCore import QObject, QTimer, Slot, Qt, QLockFile
@@ -12,6 +14,7 @@ from .desktop.web import URL
 from .desktop.window import Desktop
 from .services.capture import CaptureService
 from .services.shortcuts import ShortcutCheck
+from .storage.workspace import Workspace
 
 log = logging.getLogger(__name__)
 
@@ -56,7 +59,9 @@ class Controller(QObject):
 def run(mode, log_dir):
     app = QApplication(sys.argv[:1])
     if mode == "desktop":
-        lock = QLockFile(str(log_dir.parent / "desktop.lock"))
+        folder = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "Shanji"
+        folder.mkdir(parents=True, exist_ok=True)
+        lock = QLockFile(str(folder / "desktop.lock"))
         lock.setStaleLockTime(0)
         if not lock.tryLock(0):
             log.warning("app.lock_failed reason=%s", lock.error().name)
@@ -64,7 +69,13 @@ def run(mode, log_dir):
                        if lock.error() == QLockFile.LockFailedError else "无法创建运行锁，请检查日志目录权限。")
             QMessageBox.information(None, "闪记", message)
             return 1
-        app.aboutToQuit.connect(lock.unlock)
+        try:
+            store = Workspace(folder)
+        except Exception:
+            log.exception("workspace.open_failed")
+            QMessageBox.critical(None, "闪记", "本地数据无法读取。已保留原文件，请查看日志。")
+            return 6
+        app.aboutToQuit.connect(store.close)
     if mode == "reference":
         window = QWebEngineView()
         window.resize(1320, 820)
@@ -72,7 +83,7 @@ def run(mode, log_dir):
         window.show()
     else:
         app.setQuitOnLastWindowClosed(False)
-        window = Desktop(smoke=mode == "smoke")
+        window = Desktop(smoke=mode == "smoke", store=store if mode == "desktop" else None)
         if mode == "smoke":
             from .smoke import check
             window.loaded.connect(lambda: check(window))
@@ -80,5 +91,8 @@ def run(mode, log_dir):
         else:
             from .windows.hook import HotClick
             from .windows.selection import read_point
-            window.controller = Controller(window, HotClick(), CaptureService(read_point), log_dir)
+            hook = HotClick()
+            if store.data:
+                hook.modifier = store.data["mod"]
+            window.controller = Controller(window, hook, CaptureService(read_point), log_dir)
     return app.exec()
