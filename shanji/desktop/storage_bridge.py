@@ -45,6 +45,10 @@ class StorageBridge(QObject):
             log.exception("attachment.write_failed")
             return False
 
+    @Slot(str)
+    def abort(self, token):
+        self.store.abort(token)
+
     @Slot(str, result=bool)
     def locate(self, token):
         file = self.store.resolve(token)

@@ -10,6 +10,7 @@ log = logging.getLogger(__name__)
 
 class CaptureService(QObject):
     ready = Signal(str, QPoint)
+    skipped = Signal()
     completed = Signal(int, str, str)
 
     def __init__(self, reader, timeout_ms=500):
@@ -19,9 +20,16 @@ class CaptureService(QObject):
         self.lock = threading.Lock()
         self.sequence = 0
         self.active = None
+        self.overlap = False
         self.completed.connect(self.finish, Qt.QueuedConnection)
 
     def request(self, x, y, point):
+        if self.active is not None:
+            # Do not replace an in-flight selection with an empty "busy" reply,
+            # or read from these coordinates later when another app may be there.
+            self.overlap = True
+            log.warning("capture.skipped active=%d status=busy", self.active[0])
+            return
         self.sequence += 1
         ticket = self.sequence
         self.active = (ticket, point, monotonic())
@@ -32,6 +40,16 @@ class CaptureService(QObject):
         QTimer.singleShot(self.timeout_ms, lambda: self.finish(ticket, "", "timeout"))
         threading.Thread(target=self._read, args=(ticket, x, y),
                          name="UIAutomation", daemon=True).start()
+
+    def cancel(self):
+        # The worker may already be reading. Discard its reply and timeout so
+        # neither can reopen a picker the user has just dismissed.
+        self.overlap = False
+        if self.active:
+            ticket, _, start = self.active
+            self.active = None
+            log.info("capture.end id=%d status=cancelled elapsed_ms=%d",
+                     ticket, (monotonic() - start) * 1000)
 
     def _read(self, ticket, x, y):
         try:
@@ -53,4 +71,7 @@ class CaptureService(QObject):
         level = logging.INFO if status in ("ok", "empty") else logging.WARNING
         log.log(level, "capture.end id=%d status=%s elapsed_ms=%d",
                 ticket, status, (monotonic() - start) * 1000)
+        skipped, self.overlap = self.overlap, False
         self.ready.emit(text, point)
+        if skipped:
+            self.skipped.emit()

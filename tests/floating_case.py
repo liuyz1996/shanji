@@ -59,7 +59,15 @@ def exercise(folder):
     assert window.isVisible() and window.actual_pos == home
     js("document.querySelector('#windowPin').click()")
     assert window.dock.pinned
-    js("const resizeHandle = document.querySelector('[data-edge=se]'); resizeHandle.setPointerCapture=()=>{}; resizeHandle.onpointerdown({button:0,pointerId:1,target:resizeHandle,screenX:0,screenY:0,preventDefault(){}}); resizeHandle.onpointermove({screenX:64,screenY:-100}); resizeHandle.onlostpointercapture()")
+    js("""(() => { const resizeHandle = document.querySelector('[data-edge=se]');
+       resizeHandle.setPointerCapture = () => {};
+       const grip = resizeHandle.getBoundingClientRect();
+       function resizeEvent(type, dx, dy) {
+         resizeHandle.dispatchEvent(new PointerEvent(type, {pointerId:1, button:0,
+           clientX:grip.x+dx, clientY:grip.y+dy, screenX:600+dx, screenY:600+dy}));
+       }
+       resizeEvent('pointerdown',0,0); resizeEvent('pointermove',64,-100);
+       resizeEvent('pointerup',64,-100); })();""")
     assert window.dock.size == QSize(420,472), window.dock.size
     assert window.panel_size == window.dock.size, window.panel_size
     window.begin_drag('')

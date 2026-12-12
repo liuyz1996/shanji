@@ -1,0 +1,332 @@
+// Desktop import extends the reference project's picker and its normal save path.
+window.mountImporting = function () {
+  const css = document.createElement('style');
+  css.textContent = `
+    .import-preview {font-size:12px;color:#435369}
+    .import-preview summary {cursor:pointer;padding:4px 6px;overflow-wrap:anywhere}
+    .import-preview ul {margin:0;padding:0 6px 0 24px;overflow:auto;max-height:82px}
+    .import-preview li,.capture-note {white-space:pre-wrap;overflow-wrap:anywhere}
+    .capture-note {margin:6px 0;background:#eef2f8;border-radius:9px;padding:7px 9px;
+      font-size:12px;max-height:84px;overflow:auto}
+    #projectForm label {display:grid;gap:4px}
+    #projectForm select {padding:7px;border:1px solid #dce3ee;border-radius:8px;background:white}
+    #drop .lead .incoming-count {flex:none;color:#315e9a;font-size:12px}
+    #folderWarning {position:absolute;top:12px;left:50%;transform:translateX(-50%);
+      padding:7px 12px;border-radius:12px;background:#263344;color:white;font-size:12px;
+      white-space:nowrap;pointer-events:none;z-index:20}
+  `;
+  document.head.append(css);
+
+  function fileList(values) {
+    const list = document.createElement('details');
+    list.className = 'import-preview';
+    const summary = document.createElement('summary');
+    summary.textContent = values.length + ' 项 · 查看清单';
+    const names = document.createElement('ul');
+    for (const value of values) {
+      const name = document.createElement('li');
+      name.textContent = value.t;
+      names.append(name);
+    }
+    list.append(summary, names);
+    return list;
+  }
+
+  function notePreview(text) {
+    const note = document.createElement('p');
+    note.className = 'capture-note';
+    note.textContent = '导入备注 · ' + text;
+    return note;
+  }
+
+  const isFile = value => value.k === 'file' || value.k === 'img';
+  const explicitText = new WeakSet();
+  const noteOf = values => values.find(value => value.captureNote)?.captureNote;
+
+  function stage(values) {
+    const query = !drop.hidden && drop.querySelector('.fsearch input')?.value;
+    zones(values[0]);
+    if (values.length > 1 || isFile(values[0]) || explicitText.has(values[0])) queued = values;
+    const lead = drop.querySelector('.lead');
+    if (values.length > 1) {
+      lead.querySelector('b').textContent = '选择项目和用途';
+      lead.after(fileList(values));
+    }
+    const caption = noteOf(values);
+    if (caption) lead.after(notePreview(caption));
+    if (query) {
+      const input = drop.querySelector('.fsearch input');
+      input.value = query;
+      input.dispatchEvent(new Event('input'));
+    }
+  }
+
+  // Both Enter and the confirmation button submit the explicitly named project.
+  function projectForm(root, initialName, initialMode, back, submit) {
+    const form = document.createElement('form');
+    form.id = 'projectForm';
+    form.innerHTML = '<label>项目名称<input id="projectName" placeholder="输入新项目名称" ' +
+      'maxlength="32" autocomplete="off" required></label>' +
+      (initialMode == null ? '' : '<label>收为<select id="projectPurpose">' +
+        purposes.map((name, i) => '<option value="' + i + '">' + name + '</option>').join('') +
+        '</select></label>') +
+      '<div class="row"><button type="button" id="backPick">返回选项目</button>' +
+      '<button type="submit" id="okProject"></button></div>';
+    root.append(form);
+    const name = form.querySelector('#projectName');
+    const mode = form.querySelector('select');
+    const ok = form.querySelector('#okProject');
+    const existing = () => projects.findIndex(p => norm(p) === norm(name.value.trim()));
+    name.value = initialName.slice(0, name.maxLength);
+    if (mode) mode.value = String(initialMode);
+    function update() {
+      const found = existing() >= 0;
+      ok.textContent = mode ? (found ? '加入已有项目' : '创建并' + ['收下资料','加入待办','加入收藏'][mode.value]) :
+        (found ? '选择已有项目' : '创建项目');
+    }
+    form.oninput = update;
+    form.onchange = update;
+    form.querySelector('#backPick').onclick = back;
+    form.onsubmit = event => {
+      event.preventDefault();
+      const title = name.value.trim();
+      if (!title) { name.focus(); return; }
+      let p = existing();
+      if (p < 0) { p = projects.length; projects.push(title); }
+      submit(p, mode ? Number(mode.value) : 0);
+    };
+    name.onkeydown = event => {
+      if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+      event.preventDefault();
+      form.requestSubmit();
+    };
+    update();
+    name.focus();
+    return form;
+  }
+
+  const projectDrafts = new WeakMap();
+  newWithFiles = (values, mode, initialName = '') => {
+    if (!values.length) return;
+    open();
+    dialog('新建项目', '');
+    const preview = document.createElement('div');
+    popup.append(preview);
+    function showDraft() {
+      preview.replaceChildren();
+      if (values.length > 1) preview.append(fileList(values));
+      else {
+        const title = document.createElement('div');
+        title.className = 'srcbox';
+        title.textContent = values[0].t;
+        preview.append(title);
+      }
+      const caption = noteOf(values);
+      if (caption) preview.append(notePreview(caption));
+    }
+    showDraft();
+    const form = projectForm(popup, initialName, mode, () => {
+      popup.hidden = true;
+      stage(values);
+    }, (p, m) => {
+      popup.hidden = true;
+      putMany(values, m, p);
+    });
+    projectDrafts.set(form, rows => {
+      values = mergeDraft(rows, values);
+      showDraft();
+    });
+  };
+
+  const originalChooser = renderChooser;
+  renderChooser = (root, importing, choose, allowAll = true, current = project) => {
+    originalChooser(root, importing, choose, allowAll, current);
+    const finder = root.querySelector('.finder');
+    const input = finder.querySelector('.fsearch input');
+    function create(mode) {
+      const title = input.value.trim();
+      if (importing) {
+        const values = queued || (selected ? [selected] : []);
+        if (!values.length) return;
+        stop();
+        newWithFiles(values, mode, title);
+      } else {
+        finder.hidden = true;
+        projectForm(root, title, null, () => {
+          root.querySelector('#projectForm').remove();
+          finder.hidden = false;
+          input.focus();
+        }, choose);
+      }
+    }
+    finder.addEventListener('click', event => {
+      const command = event.target.closest('[data-cmd]')?.dataset.cmd;
+      if (command !== 'new' && !(importing && command === 'create')) return;
+      if (!importing && input.value.trim()) return;
+      event.stopImmediatePropagation();
+      create(0);
+    }, true);
+    input.addEventListener('keydown', event => {
+      if (!importing || event.key !== 'Enter' || event.isComposing || event.keyCode === 229 ||
+          !finder.querySelector('[data-cmd="create"]') || finder.querySelector('.frow')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      create(event.ctrlKey ? 1 : 0);
+    }, true);
+  };
+
+  // Dragging over a modal must not open another picker behind it.
+  for (const type of ['dragenter', 'dragover']) {
+    document.addEventListener(type, event => {
+      if (popup.hidden || drag) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+  }
+  // The prototype ends a card drag on every dragend, including native text edits.
+  document.addEventListener('dragend', event => {
+    if (!drag && event.target.closest('textarea,input')) event.stopImmediatePropagation();
+  }, true);
+  // Browsers may expose only the number of dragged files before the drop.
+  document.addEventListener('dragover', event => {
+    if (drop.hidden || !drop.contains(event.target) || !popup.hidden) return;
+    const count = Array.from(event.dataTransfer.items).filter(item => item.kind === 'file').length;
+    if (!count) return;
+    const lead = drop.querySelector('.lead');
+    let badge = lead.querySelector('.incoming-count');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'incoming-count';
+      lead.querySelector('.sp').before(badge);
+    }
+    const title = (count + (queued?.filter(isFile).length || 0)) + ' 个文件';
+    if (badge.textContent !== title) badge.textContent = title;
+  });
+  drop.addEventListener('dragleave', event => {
+    if (!drop.contains(event.relatedTarget)) drop.querySelector('.incoming-count')?.remove();
+  });
+
+  function dismissEmptyPicker() {
+    if (!quickActive && !selected && !drag && !drop.hidden) stop();
+  }
+  document.addEventListener('dragleave', event => {
+    // Qt reports the last in-window coordinates when dragging leaves its clipped view.
+    if (event.relatedTarget || drag || drop.hidden) return;
+    event.stopImmediatePropagation();
+    drop.querySelector('.incoming-count')?.remove();
+    drop.querySelectorAll('.over').forEach(node => node.classList.remove('over'));
+    dismissEmptyPicker();
+  }, true);
+
+  let warningTimer;
+  function warnFolders(count) {
+    const notice = document.querySelector('#folderWarning') || document.createElement('div');
+    notice.id = 'folderWarning';
+    notice.setAttribute('role', 'status');
+    notice.textContent = '已跳过 ' + count + ' 个文件夹，请拖入其中的文件';
+    (popup.hidden ? shelf : popup).append(notice);
+    clearTimeout(warningTimer);
+    warningTimer = setTimeout(() => notice.remove(), 3200);
+  }
+
+  function incoming(transfer) {
+    if (!transfer) return [];
+    if (transfer.files.length) {
+      // Chromium presents directories as zero-byte files. Actual empty files are valid.
+      const entries = Array.from(transfer.items).filter(item => item.kind === 'file');
+      const files = Array.from(transfer.files).filter((file, i) =>
+        !entries[i]?.webkitGetAsEntry?.()?.isDirectory);
+      const skipped = transfer.files.length - files.length;
+      if (skipped) warnFolders(skipped);
+      return files.length ? readDrop({files}) : [];
+    }
+    const rows = readDrop(transfer).filter(value => value.t.trim());
+    for (const row of rows) explicitText.add(row);
+    return rows;
+  }
+
+  function mergeDraft(rows, draft = queued || (selected ? [selected] : [])) {
+    if (!isFile(rows[0])) return [...draft, ...rows];
+    const first = draft[0];
+    // Only the original shortcut selection or manual caption can become a note.
+    const caption = quickActive && first && !isFile(first) && !explicitText.has(first);
+    const capture = caption ? first.t : noteOf(draft);
+    if (capture) for (const file of rows) file.captureNote = capture;
+    return [...(caption ? draft.slice(1) : draft), ...rows];
+  }
+
+  const activeDraft = () => !popup.hidden && projectDrafts.get(popup.querySelector('#projectForm'));
+  const originalPaste = document.onpaste;
+  document.onpaste = event => {
+    const append = activeDraft();
+    if (!append && (!popup.hidden || drop.hidden)) return originalPaste(event);
+    if (!event.clipboardData?.files.length && event.target.closest('textarea,input')) return;
+    event.preventDefault();
+    const rows = incoming(event.clipboardData);
+    if (!rows.length) return;
+    if (append) append(rows);
+    else stage(mergeDraft(rows));
+  };
+
+  const originalDrop = document.ondrop;
+  document.ondrop = event => {
+    if (drag) return originalDrop(event);
+    if (!event.dataTransfer?.files.length && event.target.closest('textarea,input')) return;
+    if (!popup.hidden) {
+      event.preventDefault();
+      const append = projectDrafts.get(popup.querySelector('#projectForm'));
+      if (append && popup.contains(event.target)) {
+        const rows = incoming(event.dataTransfer);
+        if (rows.length) append(rows);
+      }
+      return;
+    }
+    if (drop.hidden) return originalDrop(event);
+    event.preventDefault();
+    drop.querySelector('.incoming-count')?.remove();
+    if (!(atShelf(event) || shelf.contains(event.target)) || event.target.closest('.cancel')) {
+      dismissEmptyPicker();
+      return;
+    }
+    const rows = incoming(event.dataTransfer);
+    if (!rows.length) { dismissEmptyPicker(); return; }
+    const batch = mergeDraft(rows);
+    const target = event.target.closest('button') ||
+      document.elementFromPoint(event.clientX, event.clientY)?.closest('button');
+    if (target && drop.contains(target)) {
+      const {to, cmd, mode} = target.dataset;
+      if (to != null || cmd === 'none') {
+        stop();
+        putMany(batch, Number(mode || 0), to == null ? -2 : Number(to));
+        return;
+      }
+      if (cmd === 'new' || cmd === 'create') {
+        const title = drop.querySelector('.fsearch input').value.trim();
+        stop();
+        newWithFiles(batch, 0, title);
+        return;
+      }
+    }
+    stage(batch);
+  };
+
+  const originalDetail = detail;
+  detail = value => {
+    originalDetail(value);
+    if (value.captureNote) popup.append(notePreview(value.captureNote));
+  };
+
+  // A second shortcut belongs to the open draft. Recreating the picker here
+  // would discard staged files, their captions and the project form.
+  return function appendSelection(text) {
+    const append = activeDraft();
+    if (!append && (drop.hidden || drag || (!selected && !quickActive))) return false;
+    if (text.trim()) {
+      const value = asText(text);
+      if (append || selected) explicitText.add(value);
+      if (append) append([value]);
+      else stage(mergeDraft([value]));
+    }
+    return true;
+  };
+};

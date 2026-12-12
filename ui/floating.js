@@ -1,8 +1,14 @@
-// A stable origin keeps the title bar stationary when lists and dialogs change height.
+// Qt crops a stable WebEngine viewport to the panel's current bounds.
 window.mountFloating = function(host, panel) {
+  const config = window.sjWindowConfig;
   const css = document.createElement('style');
   css.textContent = `
-    #shelf {left:240px!important;top:26px!important;transform:none!important}
+    #shelf {left:var(--panel-x,${config.x}px)!important;top:var(--panel-y,${config.y}px)!important;transform:none!important}
+    body.importing #shelf {left:${config.x}px!important;top:${config.y}px!important}
+    /* The simulated desktop behind the panel is hidden in the native host. */
+    #shelf {backdrop-filter:none;
+      box-shadow:0 5px 12px -3px #172b4329,0 1px 4px #10283712,inset 0 0 0 1px #ffffff85;
+      clip-path:inset(-${config.top}px -${config.right}px -${config.bottom}px -${config.left}px)}
     body:not(.importing) #shelf {width:var(--panel-w,356px)!important;height:var(--panel-h,572px)!important}
     body.importing #shelf {width:372px!important;height:436px!important}
     #popup {box-sizing:border-box;overflow:auto;scrollbar-width:thin}
@@ -37,11 +43,12 @@ window.mountFloating = function(host, panel) {
       panel.style.setProperty('--panel-w',w+'px');
       panel.style.setProperty('--panel-h',h+'px');
     } else {
+      panel.style.removeProperty('--panel-x');
+      panel.style.removeProperty('--panel-y');
       panel.style.removeProperty('--panel-w');
       panel.style.removeProperty('--panel-h');
     }
   }
-  const config = window.sjWindowConfig;
   size(config.width,config.height); paint(config.pinned);
   pin.onclick = () => {
     const value = pin.getAttribute('aria-pressed') !== 'true';
@@ -53,29 +60,104 @@ window.mountFloating = function(host, panel) {
   document.querySelector('#autohide').hidden = true;
   reset.hidden = false; reset.textContent = '恢复默认大小与位置';
   reset.onclick = () => { menu.hidden = true; size(0,0); host.resetPanel(); };
-  let dragging = false;
+  let activeGesture = null;
+  const finishGesture = () => activeGesture?.();
+  window.addEventListener('blur', finishGesture);
+  window.addEventListener('keydown', event => {
+    if (activeGesture && event.key === 'Escape' && !event.isComposing) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      activeGesture(event);
+    }
+  }, true);
+  function reserveDragSpace(width, height) {
+    // Alternating opposite edges can walk the panel across its backing view.
+    // Only shift the crop between gestures, and only when the next gesture
+    // would otherwise be able to run out of space.
+    const x = panel.offsetLeft, y = panel.offsetTop;
+    const resetX = x + width - config.maxWidth < config.left || x + config.maxWidth > innerWidth - config.right;
+    const resetY = y + height - config.maxHeight < config.top || y + config.maxHeight > innerHeight - config.bottom;
+    if (!resetX && !resetY) return;
+    host.holdFrame(true, () => {
+      if (activeGesture) { host.holdFrame(false); return; }
+      // A shortcut can arrive between releasing the grip and this callback.
+      // The picker overrides left/top, so update the main panel's CSS variables
+      // even while it is hidden. Otherwise its next drag can run out of room.
+      if (resetX) panel.style.setProperty('--panel-x', (config.x - Math.floor((width-config.minWidth)/2))+'px');
+      if (resetY) panel.style.setProperty('--panel-y', (config.y - Math.floor((height-config.minHeight)/2))+'px');
+      if (quickActive || !isOpen()) { host.holdFrame(false); return; }
+      // The first callback precedes painting and the second may still precede
+      // the compositor swap in WebEngine. Keep Qt's last frame through both.
+      requestAnimationFrame(() => requestAnimationFrame(() =>
+        requestAnimationFrame(() => host.holdFrame(false))));
+    });
+  }
   function gesture(el, edge) {
     el.onpointerdown = e => {
-      if (e.button || quickActive || e.target.closest('button,input,select')) return;
+      if (activeGesture || e.button || quickActive || e.target.closest('button,input,select')) return;
       const x=e.screenX, y=e.screenY, w=panel.offsetWidth, h=panel.offsetHeight;
-      const minW=336, minH=320, maxW=Math.max(minW,Math.min(860,screen.availWidth-28));
-      const maxH=Math.max(minH,Math.min(764,screen.availHeight-32));
+      const rect = panel.getBoundingClientRect();
+      const left = x - e.clientX + rect.left, top = y - e.clientY + rect.top;
+      const west = edge.includes('w'), north = edge.includes('n');
+      const horizontalRoom = west ? left + w - screen.availLeft : screen.availLeft + screen.availWidth - left;
+      const verticalRoom = north ? top + h - screen.availTop : screen.availTop + screen.availHeight - top;
+      // An existing panel may be larger than the work area after a monitor change.
+      const maxW = Math.max(w, Math.min(config.maxWidth, Math.round(horizontalRoom)));
+      const maxH = Math.max(h, Math.min(config.maxHeight, Math.round(verticalRoom)));
+      let dx = 0, dy = 0, width = w, height = h, frame = 0, dragging = false;
+      function paintFrame() {
+        frame = 0;
+        if (!edge) { host.movePanel(dx,dy); return; }
+        const nextW = Math.round(Math.max(config.minWidth, Math.min(maxW, w + (west ? -dx : edge.includes('e') ? dx : 0))));
+        const nextH = Math.round(Math.max(config.minHeight, Math.min(maxH, h + (north ? -dy : edge.includes('s') ? dy : 0))));
+        if (nextW === width && nextH === height) return;
+        width = nextW; height = nextH;
+        // Qt has reserved the full sweep of this gesture. The panel, rounded
+        // corners and controls all move together in one web frame.
+        const anchorX = west ? rect.right - width : rect.left;
+        const anchorY = north ? rect.bottom - height : rect.top;
+        const px = Math.max(config.left, Math.min(innerWidth - width - config.right, Math.round(anchorX)));
+        const py = Math.max(config.top, Math.min(innerHeight - height - config.bottom, Math.round(anchorY)));
+        panel.style.setProperty('--panel-x',px+'px');
+        panel.style.setProperty('--panel-y',py+'px');
+        size(width, height);
+      }
+      function sample(event) {
+        dx = event.screenX - x; dy = event.screenY - y;
+        if (!dragging && Math.hypot(dx,dy) >= 4) {
+          dragging = true;
+          menu.hidden = true;
+          if (edge) panel.classList.add('resizing');
+          host.beginDrag(edge);
+          return true;
+        }
+        return false;
+      }
       el.setPointerCapture(e.pointerId);
       e.preventDefault();
       el.onpointermove = f => {
-        const dx=f.screenX-x, dy=f.screenY-y;
-        if (!dragging && Math.hypot(dx,dy)<4) return;
-        if (!dragging) { dragging=true; menu.hidden=true; host.beginDrag(edge); }
-        if (!edge) { host.movePanel(dx,dy); return; }
-        const width=Math.min(maxW,Math.max(minW,w+(edge.includes('w')?-dx:edge.includes('e')?dx:0)));
-        const height=Math.min(maxH,Math.max(minH,h+(edge.includes('n')?-dy:edge.includes('s')?dy:0)));
-        size(width,height);
+        if (f.pointerId !== e.pointerId) return;
+        // Show the first movement immediately, then coalesce high-rate moves.
+        if (sample(f)) paintFrame();
+        else if (dragging && !frame) frame = requestAnimationFrame(paintFrame);
       };
-      el.onlostpointercapture = () => {
-        el.onpointermove = null;
-        if (dragging) host.endDrag(panel.offsetWidth,panel.offsetHeight);
-        dragging=false;
-      };
+      function finish(event) {
+        if (event?.pointerId != null && event.pointerId !== e.pointerId) return;
+        if (event?.type === 'pointerup') sample(event);
+        activeGesture = null;
+        el.onpointermove = el.onpointerup = el.onpointercancel = el.onlostpointercapture = null;
+        if (frame) cancelAnimationFrame(frame);
+        if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+        if (!dragging) return;
+        const cancelled = event?.key === 'Escape';
+        if (cancelled) dx = dy = 0;
+        paintFrame();
+        host.endDrag(width,height,cancelled);
+        if (edge && !cancelled) reserveDragSpace(width, height);
+        panel.classList.remove('resizing');
+      }
+      activeGesture = finish;
+      el.onpointerup = el.onpointercancel = el.onlostpointercapture = finish;
     };
   }
   gesture(panel.querySelector('header'),'');
@@ -90,14 +172,33 @@ window.mountFloating = function(host, panel) {
       [edge.includes('s')?'bottom':'top']:/[ns]/.test(edge)?'0':'23px'});
     panel.append(grip); gesture(grip,edge);
   }
+  // The picker and editor share #popup. Move the existing form out of the way
+  // so a new-project dialog cannot overwrite its controls and save handlers.
+  let resumeEditor = null;
+  function pauseEditor() {
+    if (quickActive || popup.hidden || !popup.querySelector('#titleTask,#edit,#projectForm,#localNote')) return;
+    const controls = [...popup.childNodes], focused = document.activeElement, scroll = popup.scrollTop;
+    popup.hidden = true;
+    popup.replaceChildren();
+    resumeEditor = () => {
+      popup.replaceChildren(...controls);
+      popup.hidden = false;
+      popup.scrollTop = scroll;
+      if (popup.contains(focused)) focused.focus({preventScroll:true});
+    };
+  }
   // A shortcut ends the temporary picker only. Keep the same main panel alive.
   const hidePanel = close;
   close = () => {
+    finishGesture();
     if (!quickActive) return hidePanel();
     endQuick(); stop(); menu.hidden=true; popup.hidden=true;
     document.activeElement.blur(); open();
+    resumeEditor?.();
+    resumeEditor = null;
   };
-  return function measure() {
+  document.querySelector('#hide').onclick = close;
+  function measure() {
     const rect=panel.getBoundingClientRect();
     const toast=document.querySelector('#toast');
     toast.style.left=rect.x+rect.width/2+'px';
@@ -110,5 +211,6 @@ window.mountFloating = function(host, panel) {
     }
     return !popup.hidden || !drop.hidden || !menu.hidden || !toast.hidden ||
       Boolean(panel.querySelector('input:focus,textarea:focus,select:focus'));
-  };
+  }
+  return {measure, finishGesture, pauseEditor};
 };

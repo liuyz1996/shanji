@@ -13,7 +13,9 @@
       catch (error) { console.error(error.name); host.loadFailed(); return; }
     }
     const panel = document.querySelector('#shelf');
-    const measure = window.mountFloating(host, panel);
+    const {measure, finishGesture, pauseEditor} = window.mountFloating(host, panel);
+    const appendSelection = window.mountImporting();
+    window.mountNavigation();
     document.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) { if(e.target.closest('article')) host.activity('detail'); return; }
@@ -29,31 +31,58 @@
     for (const name of ['paste','drop','copy']) document.addEventListener(name,()=>host.activity(name),true);
     // The system owns desktop coordinates. Send only visible bounds, in CSS pixels.
     let previous = '';
-    function sync(force = false) {
+    function sync(force = false, passive = false) {
       const popup = document.querySelector('#popup'), toast = document.querySelector('#toast');
       const box = document.body.classList.contains('open') ? panel : null;
-      const busy = measure();
-      // Dialogs are now clipped to the panel. Only a real size change should resize Qt.
-      const active = box ? [box] : [popup.hidden ? null : popup, toast.hidden ? null : toast].filter(Boolean);
-      const bounds = active.map(el => {
-        const r = el.getBoundingClientRect();
-        return [Math.floor(r.left), Math.floor(r.top), Math.ceil(r.right), Math.ceil(r.bottom)];
-      });
+      // Keep the native crop fixed until the user releases the grip.
+      if (box && !quickActive && panel.classList.contains('resizing')) {
+        if (!popup.hidden || !toast.hidden) measure();
+        return;
+      }
+      const busy = !!box && measure();
+      // Dialogs and notices live inside the panel. A notice must never keep a
+      // closed panel alive as a tiny, independently positioned native window.
+      const bounds = box ? [box.offsetLeft, box.offsetTop, box.offsetWidth, box.offsetHeight] : [0,0,0,0];
       const key = JSON.stringify([bounds,quickActive,busy]);
-      if (force === true || previous !== key) host.setBounds(JSON.stringify(bounds),quickActive,busy);
+      if (force === true || previous !== key) host.setBounds(...bounds,quickActive,busy,passive === true);
       previous = key;
     }
+    function dismissPicker() {
+      if (!quickActive) return;
+      close();
+      sync(true, true);
+    }
+    // The desktop hook handles other applications. Inside this transparent
+    // window only an actual blank surface (including the shadow) dismisses.
+    function dismissOnBlank(event) {
+      if (!quickActive || event.button > 2) return;
+      const target = event.target;
+      if (!(target instanceof Element) ||
+          !target.matches('html,body,#shelf,#drop,#drop .lead,#drop .lead .sp,' +
+                          '#drop .finderMount,#drop .finder,#drop .fbody,#drop .ffoot,#drop .fgtitle,#drop .fnothing')) return;
+      if (target.matches('.fbody') && event.clientX >= target.getBoundingClientRect().left + target.clientWidth) return;
+      event.stopImmediatePropagation();
+      dismissPicker();
+    }
+    window.addEventListener('click', dismissOnBlank, true);
+    window.addEventListener('auxclick', dismissOnBlank, true);
     document.addEventListener('focusin', () => queueMicrotask(sync));
     document.addEventListener('focusout', () => queueMicrotask(sync));
     const size = new ResizeObserver(sync);
     [panel,document.querySelector('#popup'),document.querySelector('#toast')].forEach(el => size.observe(el));
+    new MutationObserver(sync).observe(panel, {attributeFilter:['style']});
     new MutationObserver(sync).observe(document.body, {subtree:true,attributes:true,attributeFilter:['hidden','class']});
     window.sjDesktop = {
       async exitAfterSave() {
         host.flushed(!workspace || await window.flushWorkspace());
       },
-      showPanel() { if(quickActive) close(); open(); sync(true); },
+      finishGesture,
+      dismissPicker,
+      showPanel() { finishGesture(); open(); sync(true); },
       importText(text) {
+        finishGesture();
+        if (appendSelection(text)) { sync(true); return; }
+        pauseEditor();
         popup.hidden = true;
         document.querySelector('#toast').hidden = true;
         quickImport(asText(text),660,410);

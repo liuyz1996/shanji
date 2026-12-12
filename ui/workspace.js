@@ -17,11 +17,16 @@ window.connectWorkspace = async function (store) {
   paper.value = data?.paper ?? '';
   autoHide = data?.autoHide ?? false;
   for (const v of [...items, ...history.map(h => h.value)]) {
-    if (v?.k === 'img' && v.attachment) {
-      if (previews[v.attachment]) v.img = previews[v.attachment];
-      else { v.k = 'file'; v.sub = '本地图片副本缺失'; }
-    }
+    if (v?.k === 'img') v.img = previews[v.attachment] || '';
   }
+  const imageMissing = v => v.k === 'img' && !v.img;
+  const missingImageText = '本地图片副本缺失';
+  const originalCard = card;
+  card = v => {
+    if (!imageMissing(v)) return originalCard(v);
+    return originalCard({...v, k: v.todo ? v.k : 'file',
+      sub: [v.sub, missingImageText].filter(Boolean).join(' · ')});
+  };
   syncKeys(); paintKey(); render();
   const staged = new WeakMap();
   const originalRead = readDrop;
@@ -38,14 +43,19 @@ window.connectWorkspace = async function (store) {
     const token = await call('begin', file.name);
     if (!token) throw new Error('begin failed');
     const chunk = 768 * 1024;
-    for (let pos = 0; pos < Math.max(file.size, 1); pos += chunk) {
-      const part = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file.slice(pos, pos + chunk));
-      });
-      if (!await call('write', token, part, pos + chunk >= file.size)) throw new Error('write failed');
+    try {
+      for (let pos = 0; pos < Math.max(file.size, 1); pos += chunk) {
+        const part = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result.split(',')[1]);
+          reader.onerror = reader.onabort = reject;
+          reader.readAsDataURL(file.slice(pos, pos + chunk));
+        });
+        if (!await call('write', token, part, pos + chunk >= file.size)) throw new Error('write failed');
+      }
+    } catch (error) {
+      await call('abort', token);
+      throw error;
     }
     return token;
   }
@@ -54,7 +64,18 @@ window.connectWorkspace = async function (store) {
     mod, autoHide, paper: paper.value
   }, (k, v) => k === 'img' ? undefined : v);
   let saved = snapshot(), pending = null, dirty = false;
+  const toast = document.querySelector('#toast');
   const completed = new WeakMap();
+  // A removed card can still be restored by its undo button. Keep its retry
+  // state there, never in the saved history or in unrelated future saves.
+  function detachRemoved(handle) {
+    if (items.some(item => item.upload === handle)) return false;
+    handle.detached = history.filter(entry => entry.value?.upload === handle);
+    for (const entry of handle.detached) {
+      delete entry.value.upload;
+    }
+    return true;
+  }
   async function persist() {
     while (dirty) {
       dirty = false;
@@ -63,8 +84,16 @@ window.connectWorkspace = async function (store) {
         if (!row.upload) continue;
         const handle = row.upload;
         if (!completed.has(handle)) {
-          completed.set(handle, await transfer(staged.get(handle)));
+          if (handle.failed && row.id != null && detachRemoved(handle)) continue;
+          try {
+            completed.set(handle, await transfer(staged.get(handle)));
+          } catch (error) {
+            handle.failed = true;
+            if (row.id != null && detachRemoved(handle)) continue;
+            throw error;
+          }
           staged.delete(handle);
+          for (const entry of handle.detached || []) entry.value.attachment = completed.get(handle);
         }
         row.attachment = completed.get(handle);
         delete row.upload;
@@ -76,18 +105,19 @@ window.connectWorkspace = async function (store) {
       if (!await call('save', body)) throw new Error('save failed');
       saved = body;
     }
+    if (toast.querySelector('[data-retry]')) msg('已保存');
     return true;
   }
   function flush() {
     dirty = true;
     if (!pending) {
       pending = Promise.resolve().then(persist).catch(() => {
-        const toast = document.querySelector('#toast');
         clearTimeout(toastTimer);
-        toast.textContent = '未能保存，请检查磁盘空间';
+        toast.textContent = '未能保存，请检查源文件或磁盘空间';
         const retry = document.createElement('button');
+        retry.dataset.retry = '';
         retry.textContent = '重试';
-        retry.onclick = async () => { if (await flush()) msg('已保存'); };
+        retry.onclick = flush;
         toast.append(retry); toast.hidden = false;
         return false;
       }).finally(() => { pending = null; });
@@ -116,6 +146,12 @@ window.connectWorkspace = async function (store) {
   const oldDetail = detail;
   detail = v => {
     oldDetail(v);
+    if (imageMissing(v)) {
+      const status = document.createElement('p');
+      status.className = 'sub';
+      status.textContent = missingImageText;
+      popup.append(status);
+    }
     if (!v.attachment) return;
     const button = document.createElement('button');
     button.className = 'act'; button.textContent = '定位副本';
@@ -125,18 +161,58 @@ window.connectWorkspace = async function (store) {
     popup.append(button);
   };
   const oldNotice = putNotice;
-  putNotice = (...args) => {
-    const quick = quickActive;
-    if (quick) close();
+  // The prototype restores the whole card on undo. Persisted cards can change
+  // again while the notice is pending (completion, edits, attachment commit).
+  const applyPurpose = changeUse;
+  const priorCards = new WeakMap();
+  changeUse = (rows, ...args) => {
+    priorCards.set(rows, rows.map(row => ({...row})));
+    try { applyPurpose(rows, ...args); }
+    finally { priorCards.delete(rows); }
+  };
+  function purposeUndo(rows, before) {
+    const changes = rows.map((row, i) => Object.keys(row)
+      .filter(key => row[key] !== before[i][key])
+      .map(key => [key, row[key]]));
+    return () => {
+      rows.forEach((row, i) => {
+        for (const [key, applied] of changes[i]) {
+          if (row[key] !== applied) continue;
+          if (Object.hasOwn(before[i], key)) row[key] = before[i][key];
+          else delete row[key];
+        }
+        log(row.t, '撤销变更', row);
+      });
+      selectP(rows[0].p);
+      go(rows[0].todo ? 1 : 0);
+      reveal(rows[0]);
+    };
+  }
+  const showMessage = msg;
+  let noticeVersion = 0;
+  msg = (...args) => {
+    noticeVersion++;
+    return showMessage(...args);
+  };
+  putNotice = (rows, mode, undo) => {
+    const before = priorCards.get(rows);
+    if (before) undo = purposeUndo(rows, before);
+    const version = ++noticeVersion;
+    // An earlier undo can remove the card being changed until this save finishes.
+    toast.hidden = true;
+    toast.replaceChildren();
+    if (quickActive) close();
     flush().then(ok => {
-      if (ok && !quickActive) oldNotice(...args);
+      // A later move or undo owns its feedback even if the import just finished saving.
+      if (ok && version === noticeVersion && !quickActive) oldNotice(rows, mode, undo);
     });
   };
   const help = document.querySelector('#help');
   help.onclick = () => {
     menu.hidden = true;
     dialog('使用闪记','<p>点击标题新建或切换项目。点图钉固定最多 3 个常用项目。</p>' +
-      '<p>按住导入键并单击外部文字，选择项目和用途。无法取词时可直接粘贴。</p>' +
+      '<p>按住导入键，用左键点选内容。无法取词时可直接粘贴。</p>' +
+      '<p>松开导入键，点弹窗留白或其他窗口可取消本次导入。拖文件进来可以继续添加。</p>' +
       '<p>拖入文件后，闪记保留本地副本。右键卡片查看详情并定位副本。</p>' +
       '<p>项目、待办和记录自动保存在本机。移除卡片不会删除历史或附件副本。</p>');
   };
@@ -144,6 +220,7 @@ window.connectWorkspace = async function (store) {
   document.querySelector('#follow').hidden = true;
   document.querySelector('#resetpos').hidden = true;
   const notes = document.createElement('button');
+  notes.id = 'notes';
   notes.textContent = '随手写';
   notes.onclick = () => {
     menu.hidden = true;

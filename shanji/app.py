@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import subprocess
 
-from PySide6.QtCore import QObject, QTimer, Slot, Qt, QLockFile
+from PySide6.QtCore import QObject, QPoint, QTimer, Slot, Qt, QLockFile
 from PySide6.QtGui import QCursor
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMessageBox
@@ -27,10 +27,17 @@ class Controller(QObject):
         super().__init__(window)
         self.hook = hook
         self.capture = capture
+        self._dismissing = False
+        self._deferred = []
+        self._focus_on_ready = True
         self.tray = Tray(window, log_dir, self.toggle)
         self.hook.failed.connect(self.tray.failed)
         self.hook.clicked.connect(self.clicked, Qt.QueuedConnection)
-        self.capture.ready.connect(window.import_text)
+        self.hook.outside_pressed.connect(self.outside_pressed, Qt.QueuedConnection)
+        self.hook.outside_clicked.connect(self.dismiss_picker, Qt.QueuedConnection)
+        window.picker_watch.connect(self.watch_picker)
+        self.capture.ready.connect(self.import_ready)
+        self.capture.skipped.connect(window.selection_skipped)
         self.check = ShortcutCheck(hook, self)
         window.test_requested.connect(self.check.begin)
         self.check.feedback.connect(self.feedback)
@@ -56,7 +63,47 @@ class Controller(QObject):
 
     @Slot(int, int)
     def clicked(self, x, y):
+        self._focus_on_ready = True
+        self.hook.watch_picker(True)
         self.capture.request(x, y, QCursor.pos())
+
+    @Slot()
+    def outside_pressed(self):
+        self._focus_on_ready = False
+        self.parent().stop_picker_focus()
+
+    @Slot(str, QPoint)
+    def import_ready(self, text, point):
+        if self._dismissing:
+            # The prior picker is still returning to its original position.
+            self._deferred.append((text, point))
+            return
+        self.parent().import_text(text, point, focus=self._focus_on_ready)
+
+    @Slot(bool)
+    def watch_picker(self, active):
+        if self._dismissing:
+            # An outside click already cancelled that request. Its delayed
+            # close acknowledgement must not cancel a newer shortcut.
+            if not active:
+                self._dismissing = False
+                deferred, self._deferred = self._deferred, []
+                for text, point in deferred:
+                    self.import_ready(text, point)
+            return
+        self.hook.watch_picker(active)
+        if not active:
+            # Closing from inside the picker must also invalidate a second
+            # shortcut still waiting for its background selection.
+            self.capture.cancel()
+
+    @Slot()
+    def dismiss_picker(self):
+        self.capture.cancel()
+        self.hook.watch_picker(False)
+        self._deferred.clear()
+        if not self._dismissing:
+            self._dismissing = self.parent().dismiss_picker()
 
 
 def run(mode, log_dir):

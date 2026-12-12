@@ -5,13 +5,15 @@ from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QMenu, QStyle, QSystemTrayIcon
 
+from .. import __version__
+
 log = logging.getLogger(__name__)
 
 
 class Tray(QSystemTrayIcon):
     def __init__(self, window, log_dir, toggle):
         super().__init__(window.style().standardIcon(QStyle.SP_FileDialogDetailedView), window)
-        self.setToolTip("闪记")
+        self.setToolTip(f"闪记 v{__version__}")
         self.menu = QMenu(window)
         self.menu.addAction("打开闪记", window.reopen)
         self.menu.addAction("打开数据目录", window.open_data)

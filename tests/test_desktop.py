@@ -55,6 +55,49 @@ class Tests(unittest.TestCase):
         self.assertEqual(spy.at(0)[0], "disabled")
         self.assertIsNone(self.hook.probe)
 
+    def test_plain_click_tracking_is_limited_to_the_picker(self):
+        pressed = QSignalSpy(self.hook.outside_pressed)
+        clicked = QSignalSpy(self.hook.outside_clicked)
+        pt = wintypes.POINT(20, 42)
+        addr = c.addressof(pt)
+        def send(*messages):
+            for message in messages:
+                self.assertEqual(self.hook.mouse(0, message, addr), 17)
+        with patch("shanji.windows.hook.key", return_value=0), \
+             patch("shanji.windows.hook.external", return_value=True) as external, \
+             patch("shanji.windows.hook.chain", return_value=17):
+            send(0x201, 0x200, 0x202, 0x204, 0x205, 0x207, 0x208)
+            external.assert_not_called()
+            self.hook.watch_picker(True)
+            send(0x201)
+            self.hook.watch_picker(False)
+            self.hook.watch_picker(True)
+            send(0x202, 0x205, 0x20A)
+            self.assertEqual(clicked.count(), 0)
+            send(0x201)
+            pt.x += 1
+            send(0x200, 0x202)
+            self.assertEqual((pressed.count(), clicked.count()), (2, 1))
+            self.hook.watch_picker(False)
+            external.reset_mock()
+            send(0x201, 0x202)
+            external.assert_not_called()
+
+    def test_right_click_never_confirms_a_shortcut_probe(self):
+        self.check.begin("Shift")
+        try:
+            with patch("shanji.windows.hook.key", side_effect=lambda k: 0x8000 if k == 16 else 0), \
+                 patch("shanji.windows.hook.external", return_value=True), \
+                 patch("shanji.windows.hook.chain", return_value=17):
+                pt = wintypes.POINT(5, 8)
+                for message in (0x204, 0x205):
+                    self.assertEqual(self.hook.mouse(0, message, c.addressof(pt)), 17)
+                app.processEvents()
+                self.assertIsNotNone(self.hook.probe)
+                self.assertEqual(self.hook.modifier, "Alt")
+        finally:
+            self.check.cancel()
+
     def test_stale_capture_is_ignored(self):
         service = CaptureService(lambda x, y: "")
         spy = QSignalSpy(service.ready)

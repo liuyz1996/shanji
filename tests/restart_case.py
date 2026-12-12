@@ -33,7 +33,9 @@ CREATE = """(() => {
   ingest(image, 0, 0);
   const dt = new DataTransfer();
   dt.items.add(new File(['shanji'.repeat(150000)],'报告.txt',{type:'text/plain'}));
-  ingest(dt,0,0);
+  sjDesktop.importText('比对模拟报告');
+  document.querySelector('#drop [data-to="0"][data-mode="0"]').dispatchEvent(
+    new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}));
   return 'ok';
 })()"""
 
@@ -45,6 +47,7 @@ REOPEN = """(() => {
   if (!items[0].attachment || items[0].upload || mod !== 'Control') return 'attachment';
   detail(items[0]);
   if (!popup.textContent.includes('定位副本')) return 'locate';
+  if (!popup.querySelector('.capture-note')?.textContent.includes('比对模拟报告')) return 'note';
   return 'ok';
 })()"""
 

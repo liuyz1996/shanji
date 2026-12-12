@@ -9,9 +9,15 @@ import uuid
 from pathlib import Path
 
 log = logging.getLogger(__name__)
+PART_FILE = ".upload-part"
 
 
-def validate(data):
+def valid_token(token):
+    return isinstance(token, str) and re.fullmatch("[a-f0-9]{32}", token) is not None
+
+
+def validate(data, *, recover=False):
+    """Reject malformed data, or repair known legacy fields in a private load copy."""
     if not isinstance(data, dict) or data.get("version") != 1:
         raise ValueError("Unsupported version")
     for field in ("projects", "items", "history", "pinnedIds", "usedIds"):
@@ -32,16 +38,38 @@ def validate(data):
         raise ValueError("Invalid view")
     ids = set()
     for item in data["items"]:
-        if not isinstance(item.get("t"), str) or item.get("p") not in range(-2, count):
+        if (not isinstance(item, dict) or not isinstance(item.get("t"), str)
+                or item.get("p") not in range(-2, count)):
             raise ValueError("Invalid card")
         if type(item.get("id")) is not int or item["id"] in ids:
             raise ValueError("Invalid card ID")
         ids.add(item["id"])
     if type(data.get("serial")) is not int or data["serial"] <= max(ids, default=0):
         raise ValueError("Invalid next ID")
+    repairs = 0
+    cards = list(data["items"])
     for entry in data["history"]:
-        if not isinstance(entry.get("t"), str):
+        if not isinstance(entry, dict) or not isinstance(entry.get("t"), str):
             raise ValueError("Invalid history")
+        snapshot = entry.get("value")
+        if snapshot is None:
+            continue
+        if isinstance(snapshot, dict) and isinstance(snapshot.get("t"), str):
+            cards.append(snapshot)
+        elif recover:
+            # The UI can use the history title if the captured card is unreadable.
+            entry["value"] = None
+            repairs += 1
+        else:
+            raise ValueError("Invalid history snapshot")
+    for card in cards:
+        token = card.get("attachment")
+        if token is not None and not valid_token(token):
+            if not recover:
+                raise ValueError("Invalid attachment reference")
+            del card["attachment"]
+            repairs += 1
+    return repairs
 
 
 class Workspace:
@@ -53,11 +81,35 @@ class Workspace:
         self.db = sqlite3.connect(self.folder / "shanji.sqlite3", timeout=1)
         with self.db:
             self.db.execute("CREATE TABLE IF NOT EXISTS workspace (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
-        row = self.db.execute("SELECT body FROM workspace WHERE id=1").fetchone()
-        self.data = json.loads(row[0]) if row else None
-        if self.data is not None:
-            validate(self.data)
+        try:
+            self.data = self._load()
+        except Exception:
+            self.db.close()
+            raise
         log.info("workspace.open existing=%s", self.data is not None)
+
+    def _load(self):
+        while row := self.db.execute("SELECT body FROM workspace WHERE id=1").fetchone():
+            original = row[0]
+            data = json.loads(original)
+            repairs = validate(data, recover=True)
+            if not repairs:
+                return data
+
+            with self.db:
+                changed = self.db.execute(
+                    "UPDATE workspace SET body=? WHERE id=1 AND body=?",
+                    (json.dumps(data), original),
+                )
+                if not changed.rowcount:
+                    continue  # A concurrent writer won. Re-read its committed state.
+                self.db.execute("CREATE TABLE IF NOT EXISTS workspace_recovery ("
+                                "id INTEGER PRIMARY KEY, recovered_at TEXT DEFAULT CURRENT_TIMESTAMP, "
+                                "body TEXT NOT NULL)")
+                self.db.execute("INSERT INTO workspace_recovery (body) VALUES (?)", (original,))
+            log.warning("workspace.recovered 已保留修复前工作区 修复字段数=%d", repairs)
+            return data
+        return None
 
     def save(self, body):
         data = json.loads(body)
@@ -79,7 +131,7 @@ class Workspace:
 
     def append(self, token, encoded, final):
         dest = self.pending[token]
-        tmp = dest.parent / ".upload-part"
+        tmp = dest.parent / PART_FILE
         if len(encoded) > 1500000:
             raise ValueError("Oversized chunk")
         with tmp.open("ab") as stream:
@@ -90,29 +142,39 @@ class Workspace:
             log.info("attachment.commit 附件副本保存成功")
 
     def resolve(self, token):
-        if not re.fullmatch("[a-f0-9]{32}", token) or token in self.pending:
+        if not valid_token(token) or token in self.pending:
             return None
         folder = self.files / token
         if not folder.is_dir() or folder.resolve().parent != self.files.resolve():
             return None
-        return next((p for p in folder.iterdir() if p.is_file() and not p.is_symlink()), None)
+        return next((p for p in folder.iterdir()
+                     if p.name.casefold() != PART_FILE and p.is_file() and not p.is_symlink()), None)
 
     def initial(self):
         previews = {}
         if self.data:
             rows = self.data["items"] + [h.get("value") for h in self.data["history"]]
             for row in rows:
-                if row and row.get("k") == "img" and (key := row.get("attachment")) and key not in previews:
+                if not row or row.get("k") != "img":
+                    continue
+                key = row.get("attachment")
+                if isinstance(key, str) and key and key not in previews:
                     file = self.resolve(key)
                     previews[key] = file.as_uri() if file else ""
         return json.dumps({"data": self.data, "previews": previews})
 
+    def abort(self, token):
+        """Release only this session's unfinished copy. Committed tokens are inert."""
+        dest = self.pending.pop(token, None)
+        if dest is None:
+            return
+        try:
+            (dest.parent / PART_FILE).unlink(missing_ok=True)
+            dest.parent.rmdir()
+        except OSError:
+            log.warning("workspace.partial_cleanup_failed")
+
     def close(self):
-        for dest in self.pending.values():
-            try:
-                (dest.parent / ".upload-part").unlink(missing_ok=True)
-                dest.parent.rmdir()
-            except OSError:
-                log.warning("workspace.partial_cleanup_failed")
-        self.pending.clear()
+        for token in list(self.pending):
+            self.abort(token)
         self.db.close()
