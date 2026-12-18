@@ -82,6 +82,7 @@
     const {measure, finishGesture, pauseEditor} = window.mountFloating(host, panel);
     const appendSelection = window.mountImporting(artwork);
     window.mountNavigation();
+    window.mountDates();
     // Enrich results only after the reference list and workspace decorators
     // have run. Icons must see both original and note-only matches.
     const refreshDiscovery = window.mountDiscovery(artwork);
