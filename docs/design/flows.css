@@ -1,0 +1,211 @@
+/* v0.5 · Working dimensions in CSS px. Used by the design sheet and prototype. */
+:root {
+  --sj-ink: #1e293b;
+  --sj-secondary: #58687e;
+  --sj-action: #195fbe;
+  --sj-fill: #e9f1ff;
+  --sj-line: #dce4ef;
+  --sj-fog: #f0f4f9;
+  --sj-danger: #bb353e;
+  --sj-radius: 10px;
+}
+
+.sj-review {
+  font-size: 13px;
+  color: var(--sj-ink);
+  border: 1px solid var(--sj-line);
+  background: #fff;
+  border-radius: var(--sj-radius);
+}
+
+.sj-review > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  cursor: pointer;
+  min-height: 30px;
+  color: var(--sj-action);
+  font-weight: 500;
+  padding: 4px 10px;
+}
+
+.sj-review > summary::after {
+  content: "";
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  width: 6px;
+  height: 6px;
+  margin: 0 4px 3px 0;
+  transform: rotate(45deg);
+}
+
+.sj-review[open] > summary::after { transform: rotate(225deg); margin-top: 5px; }
+.sj-review > summary:focus-visible { outline: 2px solid #538ce4; border-radius: 9px; }
+.sj-review > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 6px;
+  max-height: 108px;
+  overscroll-behavior: contain;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.sj-review .sj-entry {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border-top: 1px solid #edf1f6;
+  min-height: 36px;
+  line-height: 18px;
+}
+.sj-entry::before {
+  content: attr(data-order);
+  font-size: 11px;
+  min-width: 12px;
+  color: var(--sj-secondary);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.sj-entry .sj-label, .sj-queue .sj-label {
+  flex: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+  text-align: left;
+}
+.sj-size::after {
+  content: attr(data-size);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--sj-secondary);
+  white-space: nowrap;
+}
+.sj-entry .attachmentIcon { --size: 22px; margin: 0; }
+#drop .sj-review .sj-remove, .sj-review .sj-remove {
+  display: grid;
+  place-items: center;
+  background: none;
+  flex: 0 0 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--sj-secondary);
+  border-radius: 7px;
+  border: 0;
+}
+#drop .sj-review .sj-remove:hover, .sj-review .sj-remove:hover {
+  background: #ffebeb;
+  color: var(--sj-danger);
+}
+.sj-review .sj-remove:disabled { opacity: .32; cursor: default; }
+.sj-review .sj-status {
+  padding: 2px 7px 3px 10px;
+  font-size: 12px;
+  color: var(--sj-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #edf1f6;
+}
+#drop .sj-review .sj-undo, .sj-review .sj-undo {
+  flex: none;
+  padding: 3px 6px;
+  min-height: 26px;
+  background: none;
+  color: var(--sj-action);
+  font-size: 12px;
+  font-weight: 500;
+  border: 0;
+}
+.sj-hit {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 7px;
+  border-radius: 8px;
+  background: var(--sj-fog);
+  color: #475a73;
+  font-size: 12px;
+  line-height: 18px;
+  padding: 6px 8px;
+}
+.sj-hit > span {white-space: nowrap; overflow: hidden; text-overflow: ellipsis}
+.sj-hit::before {content:"备注"; color:var(--sj-action); flex:none; font-weight:500}
+.sj-hit mark {background:#ffe49c; color:#533807; border-radius:3px}
+#shelf #inboxEntry, .sj-inbox {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--sj-action);
+  background: var(--sj-fill);
+  flex: none;
+  padding: 0;
+}
+.sj-inbox .sj-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 15px;
+  padding: 0 4px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  background: #2b6de2;
+  color: white;
+  box-shadow: 0 0 0 1.5px white;
+  font-variant-numeric: tabular-nums;
+}
+.sj-queue {margin-top:10px}
+.sj-queue .sj-route {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--sj-line);
+  border-radius: 0;
+  min-height: 51px;
+  padding: 7px 4px;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--sj-ink);
+  display: flex;
+  align-items: center;
+  background: transparent;
+}
+.sj-queue .sj-route:last-child {border-bottom:0}
+.sj-queue .sj-route:hover {background:var(--sj-fill); border-radius:8px}
+.sj-queue .sj-route .attachmentIcon {--size:30px}
+.sj-queue .sj-route .sj-label {display:grid; gap:2px}
+.sj-queue .sj-label span {text-overflow:ellipsis;overflow:hidden}
+.sj-queue small {font-size:12px;color:var(--sj-secondary)}
+.sj-action {color:var(--sj-action);display:inline-flex;align-items:center;gap:3px;font-size:12px;white-space:nowrap}
+.sj-queue .sj-type {width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--sj-fill);color:var(--sj-action);flex:none}
+
+.sj-dates {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: -3px 0 13px;
+}
+.sj-dates button {
+  min-height: 29px;
+  flex: 1;
+  padding: 4px 6px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--sj-secondary);
+  background: var(--sj-fog);
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+.sj-dates button[aria-pressed=true], .sj-dates button:hover {
+  color: var(--sj-action);
+  border-color: #aac6fa;
+  background: var(--sj-fill);
+}
+.sj-dates button:disabled {opacity:.5;cursor:default}
+.sj-dates button:last-child {flex:0 0 48px;background:none}
