@@ -129,12 +129,9 @@ window.mountIcons = function (native) {
     }
   }
 
-  const draw = render;
-  render = () => { draw(); decorateList(); };
-  // The original page assigned the old function directly to the search box.
-  search.oninput = () => render();
   return {
     mark,
+    decorateList,
     transferred(token) { uploading.add(token); },
     committed() {
       uploading.clear();

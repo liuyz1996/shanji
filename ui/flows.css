@@ -233,3 +233,21 @@ body.importing #shelf #drop:has(.sj-review[open]) .lead {min-height:28px}
   #drop .sj-review .sj-status {min-height:22px;padding:0 8px}
   #drop .sj-review .sj-undo {min-height:22px;padding:1px 6px}
 }
+
+#shelf .item .sj-hit {
+  width:100%;
+  justify-content:flex-start;
+  text-align:left;
+  padding:6px 8px;
+  font-size:12px;
+}
+#shelf .item .sj-hit:hover {background:#e5efff}
+#shelf #inboxEntry:hover {background:#d9e9ff}
+#shelf #inboxEntry .sj-badge {pointer-events:none}
+#shelf header:has(#inboxEntry:not([hidden])) {gap:3px}
+#shelf header:has(#inboxEntry:not([hidden])) .sp {min-width:4px}
+#shelf header:has(#inboxEntry:not([hidden])) #bar {min-width:0}
+#shelf header:has(#inboxEntry:not([hidden])) #pickP {font-size:16px;gap:4px;padding-inline:2px}
+#shelf header:has(#inboxEntry:not([hidden])) #pickP svg {width:13px;height:13px}
+#popup .sj-action svg {transform:rotate(-90deg)}
+#popup .sj-queue .sj-label small {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

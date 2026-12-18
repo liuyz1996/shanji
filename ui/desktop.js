@@ -82,6 +82,20 @@
     const {measure, finishGesture, pauseEditor} = window.mountFloating(host, panel);
     const appendSelection = window.mountImporting(artwork);
     window.mountNavigation();
+    // Enrich results only after the reference list and workspace decorators
+    // have run. Icons must see both original and note-only matches.
+    const refreshDiscovery = window.mountDiscovery(artwork);
+    const draw = render;
+    function decorateList() {
+      refreshDiscovery();
+      artwork.decorateList();
+    }
+    render = () => {
+      draw();
+      decorateList();
+    };
+    search.oninput = () => render();
+    decorateList();
     document.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) { if(e.target.closest('article')) host.activity('detail'); return; }

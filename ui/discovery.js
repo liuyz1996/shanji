@@ -1,0 +1,165 @@
+// Build display state from existing records. Only the established picker moves a card.
+(() => {
+  const UNFILED = -2;
+  const MAX_BADGE = 99;
+  const CONTEXT_BEFORE = 6;
+  const CONTEXT_AFTER = 60;
+  const SHORT_NOTE = 18;
+  const SYMBOL_SIZE = 18;
+  const ARROW_SIZE = 13;
+
+  function createHit(item, note, match) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sj-hit';
+    button.dataset.cmd = 'noteHit';
+    button.title = '查看完整导入备注';
+    const text = document.createElement('span');
+    const mark = document.createElement('mark');
+    mark.textContent = match[0];
+    const prefix = Array.from(note.slice(0, match.index));
+    const suffix = Array.from(note.slice(match.index + match[0].length));
+    const before = note.length <= SHORT_NOTE ? SHORT_NOTE : CONTEXT_BEFORE;
+    text.append(prefix.length > before ? '…' : '',
+      prefix.slice(-before).join(''), mark,
+      suffix.slice(0, CONTEXT_AFTER).join(''),
+      suffix.length > CONTEXT_AFTER ? '…' : '');
+    button.append(text);
+    button.onclick = event => {
+      event.stopPropagation();
+      if (popup.hidden && items.includes(item)) {
+        detail(item);
+      }
+    };
+    return button;
+  }
+
+  function addNoteMatches() {
+    const query = search.value.trim();
+    if (!query) {
+      return;
+    }
+    // Literal matching with original string offsets, even with mixed case.
+    const literal = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'iu');
+    const hits = new Map();
+    for (const item of items) {
+      if (typeof item.captureNote !== 'string' || !scope(item)) {
+        continue;
+      }
+      const match = literal.exec(item.captureNote);
+      if (match) {
+        hits.set(item.id, createHit(item, item.captureNote, match));
+      }
+    }
+    if (!hits.size) {
+      return;
+    }
+    const existing = new Map();
+    for (const node of list.querySelectorAll('article[data-id]')) {
+      existing.set(Number(node.dataset.id), node);
+    }
+    const results = document.createDocumentFragment();
+    const header = document.createElement('div');
+    header.className = 'head';
+    header.textContent = '搜索结果';
+    results.append(header);
+    const template = document.createElement('template');
+    for (const item of items) {
+      let node = existing.get(item.id);
+      const hit = hits.get(item.id);
+      if (!node && hit) {
+        template.innerHTML = card(item);
+        node = template.content.firstElementChild;
+      }
+      if (node) {
+        if (hit) {
+          node.append(hit);
+        }
+        results.append(node);
+      }
+    }
+    list.replaceChildren(results);
+  }
+
+  function createRoute(item, artwork) {
+    const route = document.createElement('button');
+    route.className = 'sj-route';
+    route.type = 'button';
+    route.dataset.cmd = 'assignProject';
+    route.dataset.id = String(item.id);
+    if (item.k === 'file' || item.k === 'img') {
+      route.append(artwork.mark(item));
+    } else {
+      const thumbnail = document.createElement('span');
+      thumbnail.className = 'sj-type';
+      const symbol = item.todo ? 'SquareCheckBig' : item.k === 'link' ? 'Globe' : 'TextQuote';
+      thumbnail.innerHTML = ic(symbol, SYMBOL_SIZE);
+      route.append(thumbnail);
+    }
+    const label = document.createElement('span');
+    const title = document.createElement('span');
+    const info = document.createElement('small');
+    label.className = 'sj-label';
+    title.textContent = item.t;
+    title.title = item.t;
+    info.textContent = [item.todo ? '待办' : '资料', item.src || '手动', item.star ? '收藏' : '']
+      .filter(Boolean).join(' · ');
+    label.append(title, info);
+    const action = document.createElement('span');
+    action.className = 'sj-action';
+    action.innerHTML = '归入项目' + ic('ChevronDown', ARROW_SIZE);
+    route.append(label, action);
+    return route;
+  }
+
+  function showQueue(artwork) {
+    if (!popup.hidden || !drop.hidden || quickActive) {
+      return;
+    }
+    const unfiled = items.filter(value => value.p === UNFILED);
+    if (!unfiled.length) {
+      return;
+    }
+    menu.hidden = true;
+    dialog('待整理 · ' + unfiled.length, '<div class="sj-queue"></div>');
+    const queue = popup.querySelector('.sj-queue');
+    for (const item of unfiled) {
+      queue.append(createRoute(item, artwork));
+    }
+    queue.onclick = event => {
+      const row = event.target.closest('.sj-route');
+      if (!row) {
+        return;
+      }
+      const value = items.find(item => item.id === Number(row.dataset.id) && item.p === UNFILED);
+      if (value) {
+        picker(value);
+      }
+    };
+    popup.scrollTop = 0;
+    queue.firstElementChild.focus({preventScroll:true});
+  }
+
+  window.mountDiscovery = function (artwork) {
+    const button = document.createElement('button');
+    button.id = 'inboxEntry';
+    button.className = 'sj-inbox ic';
+    button.type = 'button';
+    button.innerHTML = ic('Inbox', SYMBOL_SIZE);
+    const badge = document.createElement('span');
+    badge.className = 'sj-badge';
+    badge.setAttribute('aria-hidden', 'true');
+    button.append(badge);
+    button.onclick = () => showQueue(artwork);
+    shelf.querySelector('#find').before(button);
+
+    return function refreshDiscovery() {
+      const count = items.reduce((sum, item) => sum + Number(item.p === UNFILED), 0);
+      button.hidden = !count;
+      button.title = '待整理 · ' + count + ' 条未分类';
+      button.setAttribute('aria-label', button.title);
+      badge.textContent = count > MAX_BADGE ? '99+' : String(count);
+      addNoteMatches();
+    };
+  };
+})();
