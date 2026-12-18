@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>闪记 · 多项目工作台</title>
+  <link rel="stylesheet" href="../ui/typography.css">
+  <link rel="stylesheet" href="../ui/icons.css">
+  <link rel="stylesheet" href="../docs/design/flows.css">
+  <link rel="stylesheet" href="workbench.css">
+</head>
+<body>
+<header class="top">
+  <div class="identity"><img src="../ui/shanji.svg" alt=""><b>闪记</b><span>交互原型</span></div>
+  <nav id="scenes" aria-label="体验场景">
+    <button data-scene="collect" aria-pressed="true">核对归档</button>
+    <button data-scene="find">备注检索</button>
+    <button data-scene="inbox">待整理</button>
+    <button data-scene="task">待办日期</button>
+  </nav>
+  <button id="reset" title="恢复初始示例"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg>重置演示</button>
+</header>
+<main>
+  <section class="context" aria-label="模拟工作场景">
+    <div class="sceneTitle"><small id="step"></small><h1 id="headline"></h1></div>
+    <div class="source">
+      <div class="sourceBar"><div class="avatar group">交</div><div><strong>交付工作群</strong><small>演示会话 · 3 人</small></div><span class="grow"></span><time>09:30</time></div>
+      <div class="conversation">
+        <div class="avatar">林</div>
+        <div class="bubble"><b>林可</b><div id="message"></div></div>
+      </div>
+      <div id="samples"></div>
+      <div class="sourceFoot" id="sourceFoot"></div>
+    </div>
+    <div id="guide" aria-live="polite"></div>
+  </section>
+  <section id="surface" aria-label="闪记模拟窗口">
+    <section id="panel" aria-label="闪记"></section>
+    <div id="notice" hidden role="status"></div>
+    <button id="restore" hidden>展开闪记</button>
+  </section>
+</main>
+<footer class="bottom">
+  <span>仅在本页演示 · 使用 50 个示例项目</span>
+  <span>不上传文件 · 刷新后复原</span>
+</footer>
+<script src="demo.js"></script>
+</body>
+</html>
