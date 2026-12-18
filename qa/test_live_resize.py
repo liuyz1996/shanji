@@ -46,6 +46,7 @@ class LiveResize(SurfaceHarness):
         """)
         QTest.qWait(120)
         start, inset = self.visible_panel()
+        work_area = self.window.screen().availableGeometry()
         cursor = self.handle("sw")
         traces = {}
         for widget in (self.window, self.window.view):
@@ -63,7 +64,11 @@ class LiveResize(SurfaceHarness):
                     self.send(QEvent.MouseMove, position, wait=7)
                 QTest.qWait(75)
                 panel, margins = self.visible_panel()
-                expected = start.adjusted(-16 * peak, 0, 0, 8 * peak)
+                # A high DPI screen can have fewer than 80 logical pixels
+                # below the initial panel. Only the moving edges may stop.
+                growth_x = min(16 * peak, max(0, start.left() - work_area.left()))
+                growth_y = min(8 * peak, max(0, work_area.bottom() - start.bottom()))
+                expected = start.adjusted(-growth_x, 0, 0, growth_y)
                 self.assert_rect(panel, expected)
                 self.assertEqual(margins, inset)
                 self.assertTrue(self.window.updatesEnabled())
@@ -82,8 +87,9 @@ class LiveResize(SurfaceHarness):
         self.assert_native_changes(traces, 2)
         cursor = self.handle("sw")
         self.send(QEvent.MouseButtonPress, cursor)
-        self.send(QEvent.MouseMove, cursor + QPoint(48, -24))
-        self.send(QEvent.MouseButtonRelease, cursor + QPoint(48, -24))
+        restore = cursor + start.bottomLeft() - expected.bottomLeft()
+        self.send(QEvent.MouseMove, restore)
+        self.send(QEvent.MouseButtonRelease, restore)
         QTest.qWait(220)
         self.assert_rect(self.visible_panel()[0], start)
         self.assert_rect(self.window.geometry(), start.marginsAdded(SHADOW))

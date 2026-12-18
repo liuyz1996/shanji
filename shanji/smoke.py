@@ -6,9 +6,10 @@ from PySide6.QtWidgets import QApplication
 
 def check(window):
     def verify(result):
-        passed = result == "356,572,372,436,50,6,6,true,true,true,true"
+        passed = result == "356,572,372,436,50,6,6,true,true,true,true,true,true,true,true"
         logging.getLogger(__name__).info("smoke.result passed=%s", passed)
-        print("panel, picker, projects, rows, unique, task, feedback, reopened, shortcut:", result, flush=True)
+        print("panel, picker, projects, rows, unique, task, feedback, reopened, shortcut, F1-F4:",
+              result, flush=True)
         QApplication.exit(0 if passed else 4)
 
     def inspect():
@@ -25,6 +26,22 @@ def check(window):
           result.push(document.body.classList.contains('open'));
           sjDesktop.shortcutResult('passed', 'Control');
           result.push(mod === 'Control' && document.querySelector('#mod').value === mod);
+          const click = selector => document.querySelector(selector).click();
+          sjDesktop.importText('暂存 A');
+          sjDesktop.importText('暂存 B');
+          click('#drop summary');click('#drop .sj-remove');
+          result.push(queued.length===1 && !!drop.querySelector('.sj-undo'));
+          click('#drop .cancel');
+          const sample = items[0];
+          sample.captureNote = '快速检查文字';
+          sample.p = -2;
+          selectP(-1);go(0);click('#find');
+          search.value='检查文字';search.dispatchEvent(new Event('input'));
+          result.push(document.querySelector('.sj-hit mark')?.textContent==='检查文字');
+          click('#inboxEntry');
+          result.push(!!popup.querySelector('.sj-route[data-id="'+sample.id+'"]'));
+          click('#dismiss');detail(sample);click('[data-date=tomorrow]');
+          result.push(document.querySelector('#ed').value.length===10);
           return result.join(',');
         })()""", 0, verify)
     QTimer.singleShot(400, inspect)
