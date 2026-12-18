@@ -1,5 +1,5 @@
 // Desktop import extends the reference project's picker and its normal save path.
-window.mountImporting = function () {
+window.mountImporting = function (artwork) {
   const css = document.createElement('style');
   css.textContent = `
     .import-preview {font-size:12px;color:#435369}
@@ -26,6 +26,7 @@ window.mountImporting = function () {
     for (const value of values) {
       const name = document.createElement('li');
       name.textContent = value.t;
+      if (isFile(value)) name.prepend(artwork.mark(value));
       names.append(name);
     }
     list.append(summary, names);
@@ -48,6 +49,9 @@ window.mountImporting = function () {
     zones(values[0]);
     if (values.length > 1 || isFile(values[0]) || explicitText.has(values[0])) queued = values;
     const lead = drop.querySelector('.lead');
+    if (values.length === 1 && isFile(values[0])) {
+      lead.querySelector('svg')?.replaceWith(artwork.mark(values[0]));
+    }
     if (values.length > 1) {
       lead.querySelector('b').textContent = '选择项目和用途';
       lead.after(fileList(values));
@@ -119,6 +123,7 @@ window.mountImporting = function () {
         const title = document.createElement('div');
         title.className = 'srcbox';
         title.textContent = values[0].t;
+        if (isFile(values[0])) title.prepend(artwork.mark(values[0]));
         preview.append(title);
       }
       const caption = noteOf(values);
@@ -313,6 +318,9 @@ window.mountImporting = function () {
   const originalDetail = detail;
   detail = value => {
     originalDetail(value);
+    if (value.k === 'file') {
+      popup.querySelector('.row strong')?.prepend(artwork.mark(value));
+    }
     if (value.captureNote) popup.append(notePreview(value.captureNote));
   };
 

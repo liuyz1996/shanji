@@ -1,5 +1,5 @@
 // The reference page stays byte-for-byte identical in demo mode.
-window.connectWorkspace = async function (store) {
+window.connectWorkspace = async function (store, reportFailure, artwork) {
   const call = (method, ...args) => new Promise(resolve => store[method](...args, resolve));
   const raw = await call('load');
   if (!raw) throw new Error('workspace unavailable');
@@ -64,6 +64,15 @@ window.connectWorkspace = async function (store) {
     mod, autoHide, paper: paper.value
   }, (k, v) => k === 'img' ? undefined : v);
   let saved = snapshot(), pending = null, dirty = false;
+  // Only one persist loop runs at a time. Qt receives these markers in the
+  // same channel as begin/write/save, without another awaited round trip.
+  let inBatch = false;
+  function startBatch() {
+    if (!inBatch) {
+      store.startBatch?.();
+      inBatch = true;
+    }
+  }
   const toast = document.querySelector('#toast');
   const completed = new WeakMap();
   // A removed card can still be restored by its undo button. Keep its retry
@@ -86,7 +95,9 @@ window.connectWorkspace = async function (store) {
         if (!completed.has(handle)) {
           if (handle.failed && row.id != null && detachRemoved(handle)) continue;
           try {
+            startBatch();
             completed.set(handle, await transfer(staged.get(handle)));
+            artwork?.transferred(completed.get(handle));
           } catch (error) {
             handle.failed = true;
             if (row.id != null && detachRemoved(handle)) continue;
@@ -102,8 +113,10 @@ window.connectWorkspace = async function (store) {
       if (dirty) continue;
       const body = snapshot();
       if (body === saved) continue;
+      startBatch();
       if (!await call('save', body)) throw new Error('save failed');
       saved = body;
+      artwork?.committed();
     }
     if (toast.querySelector('[data-retry]')) msg('已保存');
     return true;
@@ -111,7 +124,10 @@ window.connectWorkspace = async function (store) {
   function flush() {
     dirty = true;
     if (!pending) {
-      pending = Promise.resolve().then(persist).catch(() => {
+      pending = Promise.resolve().then(persist).catch(error => {
+        startBatch();
+        store.failBatch?.();
+        reportFailure?.(error);
         clearTimeout(toastTimer);
         toast.textContent = '未能保存，请检查源文件或磁盘空间';
         const retry = document.createElement('button');
@@ -120,7 +136,7 @@ window.connectWorkspace = async function (store) {
         retry.onclick = flush;
         toast.append(retry); toast.hidden = false;
         return false;
-      }).finally(() => { pending = null; });
+      }).finally(() => { inBatch = false; pending = null; });
     }
     return pending;
   }
@@ -210,11 +226,12 @@ window.connectWorkspace = async function (store) {
   const help = document.querySelector('#help');
   help.onclick = () => {
     menu.hidden = true;
-    dialog('使用闪记','<p>点击标题新建或切换项目。点图钉固定最多 3 个常用项目。</p>' +
-      '<p>按住导入键，用左键点选内容。无法取词时可直接粘贴。</p>' +
-      '<p>松开导入键，点弹窗留白或其他窗口可取消本次导入。拖文件进来可以继续添加。</p>' +
-      '<p>拖入文件后，闪记保留本地副本。右键卡片查看详情并定位副本。</p>' +
-      '<p>项目、待办和记录自动保存在本机。移除卡片不会删除历史或附件副本。</p>');
+    dialog('使用闪记',
+      '<p><b>项目与搜索</b>　点标题切换项目。最多置顶 3 个项目。按 Ctrl+F 搜索，点「搜全部项目」可跨项目查找。</p>' +
+      '<p><b>快捷导入</b>　按住 ' + modName() + ' 用左键点选内容，选择项目和用途。也可粘贴或拖入文件。松开按键后点空白处取消。</p>' +
+      '<p><b>移动资料</b>　点卡片的项目名或「…」移动。提示消失后，可在主菜单撤销本次运行中最近一次移动。</p>' +
+      '<p><b>窗口与日志</b>　点右上角「…」调节背景透明度或打开日志管理。按 Esc 可逐层返回。</p>' +
+      '<p><b>保存与退出</b>　减号收起窗口。选「退出闪记」可保存并退出。文件保留本地副本，移除卡片不会删除历史和附件副本。</p>');
   };
   document.querySelector('#autohide').addEventListener('click', flush);
   document.querySelector('#follow').hidden = true;

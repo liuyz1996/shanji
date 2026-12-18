@@ -1,20 +1,86 @@
 // Injected only into the desktop host. Keep the HTML's CSS breakpoints intact.
 (() => {
+  // Never send exception text or a raw stack to the host. Keep only locations
+  // in our injected scripts and the local HTML. Python checks the list again.
+  function report(kind, error, event) {
+    const frames = [];
+    let category = 'other';
+    function locationOf(source, line, column) {
+      const file = source === location.href ? 'reference.html' :
+        /^shanji:\/\/\/[a-z]+\.js$/.test(source) ? source.slice('shanji:///'.length) : null;
+      if (!file || !(line > 0 && line <= 999999 && column >= 0 && column <= 999999)) return;
+      const frame = file + ':' + Number(line) + ':' + Number(column);
+      if (!frames.includes(frame)) frames.push(frame);
+    }
+    if (event) locationOf(event.filename, event.lineno, event.colno);
+    try {
+      if (error instanceof Error || error instanceof DOMException) {
+        const name = error.name;
+        if (typeof name === 'string' &&
+            /^(?:Error|TypeError|RangeError|ReferenceError|SyntaxError|URIError|EvalError|AggregateError|DOMException)$/.test(name)) category = name;
+        const stack = error.stack;
+        if (typeof stack === 'string') {
+          for (const entry of stack.slice(0, 8192).split('\n').slice(1)) {
+            const match = /^\s*at (?:[^()]*\()?([^()]+?):(\d+):(\d+)\)?$/.exec(entry);
+            if (match) locationOf(match[1], match[2], match[3]);
+            if (frames.length === 6) break;
+          }
+        }
+      }
+    } catch { /* A thrown object can have throwing name or stack getters. */ }
+    console.error(['SJERR', kind, category, frames.join(',')].join('|'));
+  }
+  window.addEventListener('error', e => {
+    // Muted evaluation errors may still have a usable native console entry.
+    if (!e.error && !e.filename && !e.lineno) return;
+    report('runtime', e.error, e);
+    e.preventDefault();
+  });
+  window.addEventListener('unhandledrejection', e => {
+    report('promise', e.reason);
+    e.preventDefault();
+  });
+
   const style = document.createElement('style');
   style.textContent = `
     html, body { background: transparent !important; }
     #wall, #desk, #deskNote, #sim, #edge {display:none !important}
     #shelf {left:50% !important;top:50% !important;transform:translate(-50%,-50%) !important}
   `;
-  document.head.append(style);
-  new QWebChannel(qt.webChannelTransport, async ({objects: {host, workspace}}) => {
+  // Load the local Chinese face while the workspace opens. Measure the first
+  // visible frame with its final font, even on a cold start.
+  const typography = document.createElement('link');
+  typography.rel = 'stylesheet';
+  typography.href = 'typography.css';
+  function loadStyle(href) {
+    return new Promise(resolve => {
+      const sheet = document.createElement('link');
+      sheet.rel = 'stylesheet';
+      sheet.href = href;
+      sheet.onload = sheet.onerror = resolve;
+      document.head.append(sheet);
+    });
+  }
+  const typeReady = new Promise(resolve => {
+    typography.onload = () => resolve(true);
+    typography.onerror = () => resolve(false);
+  }).then(async loaded => {
+    if (!loaded) { console.warn('TypographyStyleError'); return; }
+    const faces = await document.fonts.load('400 14px "Shanji SC"', '闪记').catch(() => []);
+    if (!faces.length) console.warn('TypographyFontError');
+  });
+  document.head.append(style, typography);
+  const styles = Promise.all([typeReady, loadStyle('menu.css'), loadStyle('icons.css')]);
+  new QWebChannel(qt.webChannelTransport, async ({objects: {host, workspace, controls, fileIcons}}) => {
+    const artwork = window.mountIcons(fileIcons);
     if (workspace) {
-      try { await window.connectWorkspace(workspace); }
-      catch (error) { console.error(error.name); host.loadFailed(); return; }
+      try { await window.connectWorkspace(workspace, error => report('workspace', error), artwork); }
+      catch (error) { report('workspace', error); host.loadFailed(); return; }
     }
+    await styles;
     const panel = document.querySelector('#shelf');
     const {measure, finishGesture, pauseEditor} = window.mountFloating(host, panel);
-    const appendSelection = window.mountImporting();
+    const appendSelection = window.mountImporting(artwork);
     window.mountNavigation();
     document.addEventListener('click', e => {
       const b = e.target.closest('button');
@@ -23,6 +89,7 @@
       const event = d.tab != null ? 'tab'+d.tab : d.pin != null || d.swap != null ? 'projectPin' :
         b.matches('.cancel') ? 'cancel' : d.to != null || d.cmd === 'none' ?
           (quickActive || !drop.hidden ? 'import'+(d.mode || '0') : 'select') :
+        d.retry != null ? 'retry' :
         b.closest('#toast') ? (b.classList.contains('doit') ? 'purpose' : 'undo') :
         d.act || d.option || d.cmd || b.id;
       if (event) host.activity(event);
@@ -73,14 +140,21 @@
     new MutationObserver(sync).observe(panel, {attributeFilter:['style']});
     new MutationObserver(sync).observe(document.body, {subtree:true,attributes:true,attributeFilter:['hidden','class']});
     window.sjDesktop = {
-      async exitAfterSave() {
-        host.flushed(!workspace || await window.flushWorkspace());
+      async exitAfterSave(request, discard) {
+        let success = false;
+        try {
+          if (!await appMenu.allowExit(request, discard)) return;
+          success = !workspace || await window.flushWorkspace();
+        }
+        catch (error) { report('workspace', error); }
+        host.flushed(request, success);
       },
       finishGesture,
       dismissPicker,
       showPanel() { finishGesture(); open(); sync(true); },
       importText(text) {
         finishGesture();
+        appMenu.closeLogs();
         if (appendSelection(text)) { sync(true); return; }
         pauseEditor();
         popup.hidden = true;
@@ -162,6 +236,7 @@
         status('');
       }
     }).observe(menu, {attributes:true,attributeFilter:['hidden']});
+    const appMenu = window.mountAppMenu(controls);
     window.sjDesktop.showPanel();
     requestAnimationFrame(() => requestAnimationFrame(() => host.ready()));
   });

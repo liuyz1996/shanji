@@ -1,15 +1,20 @@
 """Qt surface and position management. No Windows capture logic here."""
 import json
 import logging
+from contextlib import nullcontext
+from time import monotonic
 
 from PySide6.QtCore import QFile, QIODevice, QPoint, QRect, QSize, Qt, QTimer, QUrl, Signal
-from PySide6.QtGui import QCursor, QDesktopServices
+from PySide6.QtGui import QCursor, QDesktopServices, QIcon
 from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineCore import QWebEngineProfile
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import QApplication, QWidget, QMessageBox
 
+from ..diagnostics import current_number, operation, trace_call
 from .docking import Dock, EDGES, nearest, place
+from .icon_bridge import IconBridge
+from .menu_bridge import MenuBridge
 from .storage_bridge import StorageBridge
 from .web import Bridge, LocalPage, MAX_PANEL, MIN_PANEL, PANEL_ORIGIN, SHADOW, UI, URL, VIEWPORT
 
@@ -20,12 +25,15 @@ class Desktop(QWidget):
     loaded = Signal()
     test_requested = Signal(str)
     picker_watch = Signal(bool)
+    exit_pending = Signal(bool)
 
-    def __init__(self, smoke=False, store=None):
+    def __init__(self, smoke=False, store=None, log_dir=None):
         self.smoke = smoke
+        self.started_at = monotonic()
         super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setWindowTitle("闪记")
+        self.setWindowIcon(QIcon(str(UI / "shanji.svg")))
         self.dock = Dock(self, store.folder if store else None)
         self.picker_pos = self.dock.pos
         self.panel_size = QSize(356, 572)
@@ -34,6 +42,13 @@ class Desktop(QWidget):
         self.drag_edge = ""
         self.importing = False
         self.picker_return = None
+        self.picker_capture = None
+        self.picker_started = None
+        self.exit_started = None
+        self.exit_approved = False
+        self.exit_sequence = 0
+        self.exit_guard = QTimer(self, singleShot=True, interval=60000)
+        self.exit_guard.timeout.connect(self.exit_timed_out)
         self.focus_timer = QTimer(self, singleShot=True, interval=75)
         self.focus_timer.timeout.connect(lambda: self.focus_import())
         self.frame_guard = QTimer(self, singleShot=True, interval=200)
@@ -50,21 +65,26 @@ class Desktop(QWidget):
         self.channel = QWebChannel(self.page)
         self.bridge = Bridge(self)
         self.channel.registerObject("host", self.bridge)
+        self.controls = MenuBridge(self, log_dir)
+        self.channel.registerObject("controls", self.controls)
         if store is not None:
-            self.storage = StorageBridge(store, self.channel)
+            self.storage = StorageBridge(store, self.channel, self.bridge)
             self.channel.registerObject("workspace", self.storage)
+            self.icons = IconBridge(store, self.channel)
+            self.channel.registerObject("fileIcons", self.icons)
         self.page.setWebChannel(self.channel)
         self.page.loadFinished.connect(self.inject)
-        self.page.renderProcessTerminated.connect(
-            lambda status, code: log.error("web.terminated reason=%s code=%d", status.name, code)
-        )
+        self.page.renderProcessTerminated.connect(self.render_terminated)
         self.resize(380,600)
         self.setWindowOpacity(0)
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setWindowFlag(Qt.WindowTransparentForInput, self.smoke)
         self.show()
+        log.info("web.load_start mode=%s scale=%.2f", "smoke" if smoke else "desktop",
+                 self.devicePixelRatioF())
         self.page.load(URL)
 
+    @trace_call
     def inject(self, ok):
         if not ok:
             log.error("web.load_failed")
@@ -80,14 +100,23 @@ class Desktop(QWidget):
             screen = QApplication.screenAt(self.dock.pos) or self.screen()
             size = size.boundedTo(MAX_PANEL).boundedTo(screen.availableSize()).expandedTo(MIN_PANEL)
         config = dict(width=size.width(), height=size.height(), pinned=self.dock.pinned,
+                      transparency=self.dock.transparency,
                       x=PANEL_ORIGIN.x(), y=PANEL_ORIGIN.y(),
                       left=SHADOW.left(), top=SHADOW.top(), right=SHADOW.right(), bottom=SHADOW.bottom(),
                       minWidth=MIN_PANEL.width(), minHeight=MIN_PANEL.height(),
                       maxWidth=MAX_PANEL.width(), maxHeight=MAX_PANEL.height())
-        scripts = [bytes(lib.readAll()).decode(), "window.sjWindowConfig=" + json.dumps(config)]
-        for name in ("floating.js", "workspace.js", "importing.js", "navigation.js", "desktop.js"):
-            scripts.append((UI / name).read_text("utf-8"))
-        self.js("\n;".join(scripts))
+        scripts = [("qwebchannel.js", bytes(lib.readAll()).decode()),
+                   ("config.js", "window.sjWindowConfig=" + json.dumps(config))]
+        for name in ("floating.js", "icons.js", "workspace.js", "importing.js", "navigation.js",
+                     "logs.js", "menu.js", "desktop.js"):
+            try:
+                scripts.append((name, (UI / name).read_text("utf-8")))
+            except (OSError, UnicodeError):
+                log.exception("web.script_load_failed file=%s", name)
+                QApplication.exit(3)
+                return
+        self.page.inject_scripts(scripts)
+        log.debug("web.scripts_dispatched count=%d", len(scripts))
 
     def load_failed(self):
         log.error("workspace.load_failed")
@@ -96,23 +125,73 @@ class Desktop(QWidget):
         QApplication.exit(6)
 
     def request_restart(self):
+        if self.exit_started is not None:
+            return
         self.restart_requested = True
         self.request_exit()
 
-    def request_exit(self):
-        log.info("app.quit_requested 退出前保存")
-        self.js("sjDesktop.exitAfterSave()")
+    def request_exit(self, *, discard=False):
+        if self.exit_started is not None:
+            return
+        self.exit_approved = False
+        self.exit_sequence += 1
+        self.exit_started = monotonic()
+        # Keep the event loop and WebChannel running for the final flush, but
+        # do not let a late click or key create another unsaved draft.
+        self.view.setEnabled(False)
+        self.exit_pending.emit(True)
+        self.exit_guard.start()
+        log.info("app.quit_requested 退出前保存 restart=%s", getattr(self, "restart_requested", False))
+        self.js(f"sjDesktop.exitAfterSave({self.exit_sequence}, {json.dumps(discard)})")
+
+    def active_exit(self, request):
+        return (self.exit_started is not None and not self.exit_approved
+                and self.exit_sequence == request)
+
+    def cancel_exit(self):
+        self.exit_guard.stop()
+        self.exit_started = None
+        self.exit_approved = False
+        self.restart_requested = False
+        self.view.setEnabled(True)
+        self.exit_pending.emit(False)
+
+    def exit_timed_out(self):
+        if self.exit_started is None or self.exit_approved:
+            return
+        log.warning("app.quit_cancelled reason=timeout request=%d", self.exit_sequence)
+        self.cancel_exit()
+        self.reopen()
+        QMessageBox.warning(self, "已取消退出", "保存等待超时，窗口已恢复。写入可能仍在继续，请稍后重试。")
+
+    def render_terminated(self, status, code):
+        log.error("web.terminated reason=%s code=%d", status.name, code)
+        if self.exit_started is not None and not self.exit_approved:
+            self.cancel_exit()
 
     def finish_exit(self, success):
+        if self.exit_started is None or self.exit_approved:
+            return
+        self.exit_guard.stop()
+        elapsed = (monotonic() - self.exit_started) * 1000
+        log.info("app.exit_flush success=%s elapsed_ms=%d", success, elapsed)
         if success:
+            # Qt can send a final QCloseEvent to the visible panel during
+            # quit. Ignoring it turns an explicit exit into a tray hide.
+            self.exit_approved = True
             QApplication.quit()
         else:
-            self.restart_requested = False
+            self.cancel_exit()
             log.warning("workspace.exit_cancelled")
             self.reopen()
             QMessageBox.warning(self, "闪记", "有内容尚未保存，已取消退出。请检查磁盘空间后重试。")
 
     def closeEvent(self, event):
+        if self.exit_approved:
+            log.info("window.close reason=saved_exit")
+            event.accept()
+            return
+        log.info("window.hide source=native picker=%s", self.importing)
         event.ignore()
         self.stop_picker_focus()
         self.closed_to_tray = True
@@ -124,11 +203,12 @@ class Desktop(QWidget):
         self.page.runJavaScript(script)
 
     def on_ready(self):
-        log.info("web.ready")
+        log.info("web.ready elapsed_ms=%d", (monotonic() - self.started_at) * 1000)
         if not self.smoke:
             QTimer.singleShot(160, lambda: self.setWindowOpacity(1))
         self.loaded.emit()
 
+    @trace_call
     def wake(self):
         self.closed_to_tray = False
         self.dock.tab.hide()
@@ -139,6 +219,7 @@ class Desktop(QWidget):
             self.setWindowOpacity(0)
             self.show()
 
+    @trace_call
     def reopen(self):
         log.info("window.reopen 展开主面板")
         self.wake()
@@ -152,8 +233,10 @@ class Desktop(QWidget):
         if hasattr(self, "storage"):
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(self.storage.store.folder)))
 
+    @trace_call
     def import_text(self, text, pt=None, *, focus=True):
-        log.info("picker.open mode=%s", "preview" if text else "manual")
+        self.picker_capture = current_number("capture")
+        self.picker_started = monotonic()
         pt = pt or QCursor.pos()
         screen = QApplication.screenAt(pt) or self.screen()
         area = screen.availableGeometry()
@@ -162,6 +245,9 @@ class Desktop(QWidget):
         if self.picker_return is None or not self.isVisible():
             self.picker_return = ("edge" if self.dock.tab.isVisible() else
                                   "panel" if self.isVisible() else "tray")
+        log.info("picker.open mode=%s from=%s append=%s focus=%s scale=%.2f",
+                 "preview" if text else "manual", self.picker_return, self.importing, focus,
+                 screen.devicePixelRatio())
         self.wake()
         self.picker_pos = QPoint(x, y)
         self.js("sjDesktop.importText(" + json.dumps(text) + ")")
@@ -174,6 +260,7 @@ class Desktop(QWidget):
     def selection_skipped(self):
         self.js("if (quickActive) msg('取词时又收到点选，请重新点选遗漏的内容')")
 
+    @trace_call
     def dismiss_picker(self):
         self.stop_picker_focus()
         if self.closed_to_tray or not self.isVisible() or not (self.importing or self.picker_return):
@@ -181,11 +268,16 @@ class Desktop(QWidget):
         self.js("sjDesktop.dismissPicker()")
         return True
 
+    @trace_call
     def focus_import(self):
         if self.isVisible() and self.importing:
             self.raise_()
             self.activateWindow()
             self.view.setFocus()
+
+    def picker_context(self):
+        # A manual picker may be opened entirely by the page, with no capture.
+        return operation("capture", self.picker_capture) if self.picker_capture else nullcontext()
 
     def pin_panel(self, pinned):
         self.dock.pinned = pinned
@@ -222,7 +314,13 @@ class Desktop(QWidget):
 
     def begin_drag(self, edge):
         if self.importing or self.dock.moving or self.region.isEmpty():
+            log.debug("window.drag_ignored picker=%s moving=%s empty=%s",
+                      self.importing, self.dock.moving, self.region.isEmpty())
             return
+        self.drag_started = monotonic()
+        with operation("drag") as self.drag_number:
+            log.info("window.drag_start edge=%s size=%dx%d scale=%.2f", edge or "move",
+                     self.panel_size.width(), self.panel_size.height(), self.devicePixelRatioF())
         self.compact_timer.stop()
         if self.frame_guard.isActive():
             self.hold_frame(False)
@@ -239,6 +337,7 @@ class Desktop(QWidget):
         else:
             self.layout_region()
 
+    @trace_call
     def prepare_resize(self, edge):
         # Give the moving edges all the room they can reach in one gesture.
         # Both native widgets then stay still while Chromium paints complete
@@ -305,7 +404,11 @@ class Desktop(QWidget):
             self.compact_timer.start()
         else:
             self.layout_region()
-        log.info("window.drag 移动或缩放完成 size=%dx%d side=%s", width, height, self.dock.side or "free")
+        with operation("drag", self.drag_number):
+            log.info("window.drag status=%s size=%dx%d side=%s elapsed_ms=%d",
+                     "cancelled" if cancelled else "ok", self.panel_size.width(), self.panel_size.height(),
+                     self.dock.side if self.dock.side in EDGES else "free",
+                     (monotonic() - self.drag_started) * 1000)
 
     def fit(self, panel, quick, busy, passive=False):
         was_quick = self.importing
@@ -328,6 +431,7 @@ class Desktop(QWidget):
             self.hide()
             log.info("window.hide 用户收起面板")
             if ended:
+                self.picker_capture = self.picker_started = None
                 self.picker_watch.emit(False)
             return
         if not quick:
@@ -341,7 +445,6 @@ class Desktop(QWidget):
                     self.dock.tab.raise_()
                 else:
                     self.closed_to_tray = True
-            log.info("picker.dismiss 点击空白或外部收起" if passive else "picker.restore 已返回主面板")
         self.update_topmost()
         self.layout_region()
         if not (self.smoke or self.closed_to_tray or self.dock.tab.isVisible() or self.isVisible()):
@@ -351,7 +454,16 @@ class Desktop(QWidget):
             del self.resume_opacity
         if was_quick and not quick and not passive:
             self.raise_()
+        if quick and (not was_quick or self.picker_started is not None):
+            with self.picker_context():
+                elapsed = (monotonic() - self.picker_started) * 1000 if self.picker_started is not None else 0
+                log.info("picker.shown visible=%s elapsed_ms=%d", self.isVisible(), elapsed)
+            self.picker_started = None
         if ended:
+            with self.picker_context():
+                target = "edge" if self.dock.tab.isVisible() else "panel" if self.isVisible() else "tray"
+                log.info("%s target=%s", "picker.dismiss" if passive else "picker.restore", target)
+            self.picker_capture = self.picker_started = None
             self.picker_watch.emit(False)
 
     def layout_region(self):

@@ -77,6 +77,61 @@ class Navigation(SurfaceHarness):
         self.wait_project(0)
         self.assertEqual(len(self.store.data["items"]), 1)
 
+    def test_last_move_can_be_undone_once_after_notice_expires(self):
+        self.assertEqual(self.js("""
+          add(asText('原稿'),0,true);
+          picker(items[0]);click('#projectChooser [data-to="1"]');
+          clearTimeout(toastTimer);el('#toast').hidden=true;
+          items[0].t='后续校对';items[0].star=true;render();
+          click('#pin');
+          const available=!el('#undoMove').hidden;
+          click('#undoMove');
+          return [available, el('#undoMove').hidden, items[0].t, items[0].star, items[0].p];
+        """), [True, True, '后续校对', True, 0])
+        self.assertTrue(self.flush())
+        self.assertEqual(self.store.data['items'][0]['p'], 0)
+
+    def test_stale_move_never_overwrites_a_later_project_choice(self):
+        self.js("""
+          add(asText('已换归属'),0,true);
+          picker(items[0]);click('#projectChooser [data-to="1"]');
+          items[0].p=2;render();click('#pin');
+        """)
+        self.assertEqual(self.js("click('#undoMove');return [el('#undoMove').hidden,items[0].p]"), [True, 2])
+
+    def test_move_cannot_be_undone_under_an_open_task_form(self):
+        self.js("""
+          shelf.style.setProperty('--panel-w','860px');
+          add(asText('移动中的待办'),1,true);
+          picker(items[0]);click('#projectChooser [data-to="1"]');
+          detail(items[0]);input('#titleTask','继续校对');
+          click('#pin');
+        """)
+        self.assertEqual(self.js("""
+          return [el('#undoMove').hidden,el('#toast button').hidden,
+                  items[0].p,el('#ep').value,el('#titleTask').value];
+        """), [True, True, 1, '1', '继续校对'])
+        self.js("menu.hidden=true;click('#saveT');click('#pin')")
+        self.assertTrue(self.js("return !el('#undoMove').hidden"))
+        self.js("click('#undoMove')")
+        self.assertTrue(self.flush())
+        task, = self.store.data['items']
+        self.assertEqual((task['t'],task['p']), ('继续校对',0))
+
+    def test_main_search_keyboard_preserves_draft_and_closes_in_stages(self):
+        result = self.js("""
+          const key=(name,ctrl=false)=>document.dispatchEvent(
+            new KeyboardEvent('keydown',{key:name,ctrlKey:ctrl,bubbles:true,cancelable:true}));
+          input('#quick input','保留草稿');q.focus();key('f',true);
+          const focused=document.activeElement===search;
+          input('#search input','关键词');key('Escape');
+          const first=[search.value,el('#search').hidden,isOpen()];
+          key('Escape');
+          return [focused,first,el('#search').hidden,isOpen(),q.value];
+        """)
+        self.assertEqual(result,[True,['',False,True],True,True,'保留草稿'])
+        self.js("q.value=''")
+
     def test_similar_long_names_show_suffix_in_import_picker(self):
         result = self.js("""
           const prefix='测试资料归档与业务交付联合项目设计验收';

@@ -57,8 +57,12 @@ class Dock:
     def __init__(self, window, folder):
         self.window = window
         self.settings = QSettings(str(folder / "window.ini"), QSettings.IniFormat) if folder else None
-        self.side = self.get("side", "")
+        side = self.get("side", "")
+        self.side = side if side in EDGES else ""
         self.pinned = self.get("pinned", False)
+        self.transparency = self.get("transparency", 4)
+        if not 0 <= self.transparency <= 80:
+            self.transparency = 4
         self.size = self.get("size", QSize())
         self.pos = self.get("position", QApplication.primaryScreen().availableGeometry().center() - QPoint(178,286))
         self.tab = EdgeTab(window)
@@ -76,12 +80,13 @@ class Dock:
     def save(self):
         if self.settings:
             for key, value in (("position", self.pos), ("size", self.size),
-                               ("side", self.side), ("pinned", self.pinned)):
+                               ("side", self.side), ("pinned", self.pinned),
+                               ("transparency", self.transparency)):
                 self.settings.setValue(key, value)
             self.settings.sync()
 
     def can_fold(self):
-        return bool(self.side and not self.pinned and not self.busy and not self.moving
+        return bool(self.side in EDGES and not self.pinned and not self.busy and not self.moving
                     and not self.window.importing and self.window.isVisible()
                     and not self.tab.isVisible() and not QApplication.mouseButtons()
                     and not self.window.geometry().contains(QCursor.pos()))

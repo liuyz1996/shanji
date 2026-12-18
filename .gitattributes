@@ -3,3 +3,5 @@
 *.html -text
 *.png binary
 *.pdf binary
+*.woff2 binary
+*.ico binary

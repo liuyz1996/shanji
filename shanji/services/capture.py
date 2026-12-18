@@ -5,6 +5,8 @@ from time import monotonic
 
 from PySide6.QtCore import QObject, QTimer, Signal, Slot, Qt, QPoint
 
+from ..diagnostics import operation
+
 log = logging.getLogger(__name__)
 
 
@@ -28,18 +30,25 @@ class CaptureService(QObject):
             # Do not replace an in-flight selection with an empty "busy" reply,
             # or read from these coordinates later when another app may be there.
             self.overlap = True
-            log.warning("capture.skipped active=%d status=busy", self.active[0])
+            with operation("capture", self.active[0]):
+                log.warning("capture.skipped active=%d status=busy", self.active[0])
             return
         self.sequence += 1
         ticket = self.sequence
         self.active = (ticket, point, monotonic())
-        log.info("capture.start id=%d", ticket)
-        if not self.lock.acquire(False):
-            self.finish(ticket, "", "busy")
-            return
-        QTimer.singleShot(self.timeout_ms, lambda: self.finish(ticket, "", "timeout"))
-        threading.Thread(target=self._read, args=(ticket, x, y),
-                         name="UIAutomation", daemon=True).start()
+        with operation("capture", ticket):
+            log.info("capture.start id=%d timeout_ms=%d", ticket, self.timeout_ms)
+            if not self.lock.acquire(False):
+                self.finish(ticket, "", "busy")
+                return
+            QTimer.singleShot(self.timeout_ms, lambda: self.finish(ticket, "", "timeout"))
+            try:
+                threading.Thread(target=self._read, args=(ticket, x, y),
+                                 name="UIAutomation", daemon=True).start()
+            except RuntimeError:
+                self.lock.release()
+                log.exception("capture.worker_start_failed")
+                self.finish(ticket, "", "error")
 
     def cancel(self):
         # The worker may already be reading. Discard its reply and timeout so
@@ -48,30 +57,41 @@ class CaptureService(QObject):
         if self.active:
             ticket, _, start = self.active
             self.active = None
-            log.info("capture.end id=%d status=cancelled elapsed_ms=%d",
-                     ticket, (monotonic() - start) * 1000)
+            with operation("capture", ticket):
+                log.info("capture.end id=%d status=cancelled elapsed_ms=%d",
+                         ticket, (monotonic() - start) * 1000)
 
     def _read(self, ticket, x, y):
-        try:
-            text = self.reader(x, y)
-            status = "ok" if text else "empty"
-        except Exception:
-            log.exception("capture.error id=%d", ticket)
-            text, status = "", "error"
-        finally:
-            self.lock.release()
-        self.completed.emit(ticket, text, status)
+        with operation("capture", ticket):
+            started = monotonic()
+            try:
+                log.debug("capture.read_start")
+                text = self.reader(x, y)
+                status = "ok" if text else "empty"
+            except Exception:
+                log.exception("capture.error id=%d", ticket)
+                text, status = "", "error"
+            finally:
+                self.lock.release()
+            elapsed = (monotonic() - started) * 1000
+            # Queue the reply before any disk I/O can delay its delivery past
+            # the timeout. Logs from the GUI and reader can interleave.
+            self.completed.emit(ticket, text, status)
+            log.info("capture.read_end status=%s elapsed_ms=%.2f", status, elapsed)
 
     @Slot(int, str, str)
     def finish(self, ticket, text, status):
-        if self.active is None or self.active[0] != ticket:
-            return
-        _, point, start = self.active
-        self.active = None
-        level = logging.INFO if status in ("ok", "empty") else logging.WARNING
-        log.log(level, "capture.end id=%d status=%s elapsed_ms=%d",
-                ticket, status, (monotonic() - start) * 1000)
-        skipped, self.overlap = self.overlap, False
-        self.ready.emit(text, point)
-        if skipped:
-            self.skipped.emit()
+        with operation("capture", ticket):
+            if self.active is None or self.active[0] != ticket:
+                if status != "timeout":  # Completed requests also have an idle timeout callback.
+                    log.info("capture.late_result ignored=True")
+                return
+            _, point, start = self.active
+            self.active = None
+            level = logging.INFO if status in ("ok", "empty") else logging.WARNING
+            log.log(level, "capture.end id=%d status=%s elapsed_ms=%d",
+                    ticket, status, (monotonic() - start) * 1000)
+            skipped, self.overlap = self.overlap, False
+            self.ready.emit(text, point)
+            if skipped:
+                self.skipped.emit()

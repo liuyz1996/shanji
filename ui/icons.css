@@ -1,0 +1,105 @@
+/* Keep artwork independent of device scaling and of the attachment's title. */
+#shelf #logo {
+  background: center / contain no-repeat url("shanji.svg");
+  flex: 0 0 28px;
+}
+#shelf #logo svg {display:none}
+.attachmentIcon {
+  --size: 40px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  width: var(--size);
+  height: var(--size);
+  flex: 0 0 var(--size);
+  color: var(--ink);
+  user-select: none;
+  pointer-events: none;
+}
+.attachmentIcon > :is(.docGlyph, .appGlyph) {
+  display: grid;
+  place-items: center;
+  position: relative;
+  box-sizing: border-box;
+}
+.attachmentIcon .docGlyph {
+  width: 78%;
+  height: 96%;
+  background: linear-gradient(155deg, white, color-mix(in srgb,var(--ink) 13%,white));
+  border: 1px solid color-mix(in srgb,var(--ink) 27%,white);
+  border-radius: calc(var(--size) * .12);
+  clip-path: polygon(0 0,70% 0,100% 24%,100% 100%,0 100%);
+}
+.attachmentIcon .docGlyph::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 31%;
+  height: 25%;
+  border-bottom-left-radius: calc(var(--size) * .09);
+  background: color-mix(in srgb,var(--ink) 40%,white);
+}
+.attachmentIcon .docGlyph svg {width:72%;height:auto;margin-top:20%}
+.attachmentIcon[data-kind=pdf] .docGlyph::after {
+  content:"PDF";
+  margin-top:22%;
+  background:var(--ink);
+  border-radius:calc(var(--size) * .08);
+  padding:.12em .24em;
+  font:700 calc(var(--size) * .25)/1.35 "Segoe UI",sans-serif;
+  color:white;
+}
+.attachmentIcon[data-kind=archive] .docGlyph {background:#fff1cd;border-color:#e9c481}
+.attachmentIcon[data-kind=archive] .docGlyph svg {margin:0;width:78%}
+.attachmentIcon .appGlyph {
+  width:90%;
+  height:90%;
+  border-radius:25%;
+  color:white;
+  background:linear-gradient(145deg,#72b9ff,#296ae0);
+  box-shadow:inset 0 0 0 1px #1253af24,0 1px 3px #22345c1f;
+}
+.attachmentIcon .appGlyph svg {width:72%;height:72%}
+.attachmentIcon > img {display:block;width:100%;height:100%;object-fit:contain}
+.attachmentIcon .shortcutBadge {
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:42%;
+  height:42%;
+  border-radius:25%;
+  display:grid;
+  place-items:center;
+  color:#1963c9;
+  background:white;
+  box-shadow:0 1px 3px #123a6730,0 0 0 1px #2145781c;
+}
+.attachmentIcon .shortcutBadge svg {width:78%;height:78%}
+.attachmentIcon.taskIcon {--size:28px;margin-inline:-2px}
+:is(.import-preview, .srcbox, #drop .lead, #popup strong) .attachmentIcon {
+  --size:22px;
+  margin-right:6px;
+}
+#drop .lead .attachmentIcon {margin-right:0}
+#shelf .item .sub {color:#677589}
+#shelf .meta {color:#687587}
+#shelf header .ic, #shelf .meta button:not(.labelP) {
+  display:grid;
+  place-items:center;
+  padding:0;
+  flex-shrink:0;
+}
+#shelf header .ic {width:30px;height:30px;color:#465364}
+#shelf header .ic svg {width:18px;height:18px}
+#shelf .meta button:not(.labelP) {width:26px;height:26px;color:#687587}
+#shelf .meta button:not(.labelP) svg {width:16px;height:16px}
+#shelf .meta button.starred {color:#cb8204}
+#shelf .meta button.starred svg {fill:#ffbc31}
+#shelf .meta button:is(:hover,:focus-visible) {color:#155fcc;background:#e7effc}
+#shelf :is(.ic, .meta button, #quick button) svg {display:block;pointer-events:none}
+#shelf :is(#pin, [data-act=options]) circle {fill:currentColor;stroke-width:1.5}
+#shelf #windowPin[aria-pressed=true] svg {fill:#cde2ff}
+#shelf #quick button {width:28px;height:28px;flex:none}
+#shelf #quick button svg {width:17px;height:17px;stroke-width:2.1}

@@ -6,15 +6,18 @@ from pathlib import Path
 import sys
 import subprocess
 
-from PySide6.QtCore import QObject, QPoint, QTimer, Slot, Qt, QLockFile
+from PySide6 import __version__ as pyside_version
+from PySide6.QtCore import QObject, QPoint, QTimer, Slot, Qt, QLockFile, qVersion
 from PySide6.QtGui import QCursor
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication, QMessageBox
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
+from .desktop.health import UiWatchdog
 from .desktop.tray import Tray
 from .desktop.web import URL
 from .desktop.window import Desktop
+from .diagnostics import current_number, operation, trace_call
 from .services.capture import CaptureService
 from .services.shortcuts import ShortcutCheck
 from .storage.workspace import Workspace
@@ -36,6 +39,7 @@ class Controller(QObject):
         self.hook.outside_pressed.connect(self.outside_pressed, Qt.QueuedConnection)
         self.hook.outside_clicked.connect(self.dismiss_picker, Qt.QueuedConnection)
         window.picker_watch.connect(self.watch_picker)
+        window.exit_pending.connect(self.pause_import)
         self.capture.ready.connect(self.import_ready)
         self.capture.skipped.connect(window.selection_skipped)
         self.check = ShortcutCheck(hook, self)
@@ -45,30 +49,48 @@ class Controller(QObject):
         QApplication.instance().aboutToQuit.connect(self.hook.stop)
         self.started = False
 
+    @trace_call
     def start(self):
         if not self.started:
             self.started = True
             self.tray.show()
             self.hook.start()
+            log.info("app.ready tray=%s hook=requested", self.tray.isVisible())
 
     def toggle(self, enabled):
-        self.hook.enabled = enabled
+        self.hook.enabled = enabled and self.parent().exit_started is None
         if not enabled:
             self.check.cancel()
         log.info("hook.enabled value=%s", enabled)
+
+    @Slot(bool)
+    def pause_import(self, pending):
+        self.hook.enabled = not pending and self.tray.switch.isChecked()
+        if pending:
+            self.capture.cancel()
+            self._deferred.clear()
+            self.hook.watch_picker(False)
+        elif self.parent().importing and self.parent().isVisible():
+            self.hook.watch_picker(True)
 
     def feedback(self, status, name):
         import json
         self.parent().js(f"sjDesktop.shortcutResult({json.dumps(status)}, {json.dumps(name)})")
 
     @Slot(int, int)
+    @trace_call
     def clicked(self, x, y):
+        # This slot runs on the GUI thread. The mouse hook only posts a signal.
+        if self.parent().exit_started is not None:
+            return
+        log.info("shortcut.trigger picker=%s closing=%s", self.parent().importing, self._dismissing)
         self._focus_on_ready = True
         self.hook.watch_picker(True)
         self.capture.request(x, y, QCursor.pos())
 
     @Slot()
     def outside_pressed(self):
+        log.debug("picker.outside_press focus_suppressed=True")
         self._focus_on_ready = False
         self.parent().stop_picker_focus()
 
@@ -76,8 +98,10 @@ class Controller(QObject):
     def import_ready(self, text, point):
         if self._dismissing:
             # The prior picker is still returning to its original position.
-            self._deferred.append((text, point))
+            self._deferred.append((text, point, current_number("capture")))
+            log.info("picker.deferred count=%d", len(self._deferred))
             return
+        log.debug("picker.deliver request_focus=%s", self._focus_on_ready)
         self.parent().import_text(text, point, focus=self._focus_on_ready)
 
     @Slot(bool)
@@ -88,8 +112,10 @@ class Controller(QObject):
             if not active:
                 self._dismissing = False
                 deferred, self._deferred = self._deferred, []
-                for text, point in deferred:
-                    self.import_ready(text, point)
+                for text, point, number in deferred:
+                    with operation("capture", number):
+                        log.info("picker.resume")
+                        self.import_ready(text, point)
             return
         self.hook.watch_picker(active)
         if not active:
@@ -98,7 +124,10 @@ class Controller(QObject):
             self.capture.cancel()
 
     @Slot()
+    @trace_call
     def dismiss_picker(self):
+        log.debug("picker.outside_click pending=%s deferred=%d",
+                  self.capture.active is not None, len(self._deferred))
         self.capture.cancel()
         self.hook.watch_picker(False)
         self._deferred.clear()
@@ -108,6 +137,9 @@ class Controller(QObject):
 
 def run(mode, log_dir):
     app = QApplication(sys.argv[:1])
+    log.info("runtime.ready platform=%s qt=%s pyside=%s screens=%d scale=%.2f",
+             sys.platform, qVersion(), pyside_version, len(app.screens()),
+             app.primaryScreen().devicePixelRatio() if app.primaryScreen() else 0)
     if mode == "desktop":
         folder = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "Shanji"
         folder.mkdir(parents=True, exist_ok=True)
@@ -133,6 +165,7 @@ def run(mode, log_dir):
             QMessageBox.information(None, "闪记", message)
             return 1
         if command == b"quit":
+            log.info("app.command_skipped command=quit reason=not_running")
             return 0
         try:
             store = Workspace(folder)
@@ -148,7 +181,8 @@ def run(mode, log_dir):
         window.show()
     else:
         app.setQuitOnLastWindowClosed(False)
-        window = Desktop(smoke=mode == "smoke", store=store if mode == "desktop" else None)
+        window = Desktop(smoke=mode == "smoke", store=store if mode == "desktop" else None,
+                         log_dir=log_dir if mode == "desktop" else None)
         if mode == "smoke":
             from .smoke import check
             window.loaded.connect(lambda: check(window))
@@ -169,7 +203,10 @@ def run(mode, log_dir):
                 action = bytes(client.readLine(32)).strip()
                 client.close()
                 if not window.controller.started:
+                    log.warning("app.command_skipped reason=starting")
                     return
+                if action in (b"restart", b"quit", b"show"):
+                    log.info("app.command_received command=%s", action.decode())
                 if action == b"restart":
                     window.request_restart()
                 elif action == b"quit":
@@ -189,7 +226,12 @@ def run(mode, log_dir):
             if not server.listen(server_name):
                 log.warning("app.reactivation_unavailable")
             app.aboutToQuit.connect(server.close)
+            watchdog = UiWatchdog(app)
+            watchdog.start()
+            app.aboutToQuit.connect(watchdog.stop)
+    log.debug("app.event_loop_start")
     code = app.exec()
+    log.debug("app.event_loop_end code=%d", code)
     if mode == "desktop":
         lock.unlock()
         if code == 0 and getattr(window, "restart_requested", False):

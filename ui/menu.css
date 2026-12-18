@@ -1,0 +1,108 @@
+/* Only the background changes. Text, controls, and modal panels stay opaque. */
+body:not(.importing) #shelf {
+  background: linear-gradient(145deg, rgba(255,254,253,var(--panel-alpha,.96)),
+                                     rgba(247,248,252,var(--panel-alpha,.96)));
+}
+#shelf #panelMenu {
+  top:54px; right:12px; width:226px; max-height:calc(100% - 66px);
+  overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  scrollbar-color:#c5cbd5 transparent; padding:6px;
+  border:1px solid #e6e9ee; border-radius:16px;
+  box-shadow:0 12px 34px #192d4926, 0 2px 6px #18283f0a;
+  background:#fff; color:#222c3a;
+}
+#panelMenu button, #panelMenu label, #panelMenu .ic {
+  display:flex; align-items:center; min-height:35px; padding:7px 10px;
+  font-size:13px; gap:9px; line-height:20px;
+}
+#panelMenu button svg {color:#5c6e83}
+#panelMenu button:hover {background:#f0f4fa}
+#panelMenu select {height:26px; padding:0 3px}
+#panelMenu hr {margin:4px 7px}
+#panelMenu .keySymbol {position:absolute; margin:7px 0 0 10px; color:#236ee7; pointer-events:none}
+#panelMenu #checkShortcut {padding-left:36px}
+#panelMenu #openLogs svg:last-child {color:#939eae}
+#panelMenu #quitApp, #panelMenu #quitApp svg, #panelMenu #discardAndQuit {color:#c23936}
+#panelMenu #quitApp:hover, #panelMenu #discardAndQuit:hover {background:#fff0ef}
+#panelMenu .alphaControl {padding:3px 10px 0}
+#panelMenu .alphaControl > div {display:flex; align-items:center; gap:6px}
+#panelMenu .alphaControl label {padding:0; min-height:24px; flex:auto}
+#panelMenu output {color:#1765c4; font-size:13px; font-variant-numeric:tabular-nums}
+#panelMenu #resetTransparency {width:24px; min-height:24px; padding:4px; justify-content:center}
+#panelMenu #transparency {display:block; width:100%; height:23px; margin:0; padding:0;
+  cursor:pointer; accent-color:#3979f4; outline-offset:2px}
+#panelMenu #transparency:focus-visible {outline:2px solid #4275f6}
+#panelMenu:has(#quitConfirm:not([hidden])) > :not(#quitConfirm) {display:none}
+body:has(#panelMenu:not([hidden]) #quitConfirm:not([hidden])) #popup {visibility:hidden}
+#quitConfirm {padding:8px 6px 3px}
+#quitConfirm strong {font-size:14px}
+#quitHint {margin:6px 0 12px; font-size:13px; color:#536279; overflow-wrap:anywhere}
+#panelMenu #quitConfirm button {justify-content:center; margin-top:4px}
+#panelMenu #saveAndQuit {color:white; background:#326be6}
+
+/* The list scrolls independently of the session selector and the footer. */
+#popup:has(#logManager) {
+  height:530px; display:flex; flex-direction:column; padding:13px 14px 8px;
+  background:#fbfcff; overflow:hidden; border-radius:19px;
+}
+#popup:has(#logManager) > .row {flex:none; padding:0 0 9px 3px}
+#logDetail {display:flex; align-items:center; gap:7px; font-size:12px; color:#526175; padding:4px}
+#logDetail span {display:flex; align-items:center; width:30px; height:18px; border-radius:20px;
+  background:#c7cdd7; padding:2px}
+#logDetail span::before {content:""; width:14px; height:14px; border-radius:50%; background:white;
+  box-shadow:0 1px 3px #21375e33}
+#logDetail[aria-checked=true] span {background:#2575ed; justify-content:end}
+#logManager {display:flex; flex-direction:column; min-height:0; flex:1; font-size:13px; gap:8px;
+  container:log-view / size}
+#logManager > :not(#logRows) {flex:none}
+.logRun,.logTools,.logLevels,.logSearchBox,.logEntry summary {display:flex; align-items:center}
+.logRun {gap:5px}
+#popup #logSession {font-size:12px; min-width:0; flex:1; background:#fff;
+  padding:6px 4px; border-color:#dce3ed; text-overflow:ellipsis; height:33px}
+#popup #logSession:disabled {color:#425268; opacity:1}
+#logSize {color:#4d5f74; font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums}
+#refreshLogs {width:29px; height:30px; color:#42628e}
+.logSearchBox {background:#edf1f6; border-radius:9px; padding:0 10px; gap:7px; color:#607289}
+#popup #logSearch {padding:0; flex:1; height:33px; background:none; border:0; color:#253951}
+.logSearchBox:focus-within {box-shadow:inset 0 0 0 1px #88b5ff}
+.logLevels {gap:3px; background:#e9edf4; padding:3px; border-radius:10px}
+.logLevels button {flex:1; font-size:13px; line-height:26px; color:#536178; border-radius:7px}
+.logLevels [aria-pressed=true] {background:white; color:#202e45; font-weight:550;
+  box-shadow:0 1px 3px #12234123}
+#logRows {flex:1; min-height:42px; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  scrollbar-color:#c6cfdb transparent; overflow-anchor:none}
+#logRows[aria-busy=true] {opacity:.65}
+.logEntry {border-bottom:1px solid #2534510f}
+.logEntry summary {gap:8px; min-height:38px; padding:4px 3px; list-style:none;
+  cursor:pointer; border-radius:8px}
+.logEntry summary:hover {background:#edf2fa}
+.logEntry summary:focus-visible {outline:2px solid #88b5ff; outline-offset:-2px}
+.logEntry summary svg {color:#8894a6}
+.logEntry[open] summary svg {transform:rotate(90deg)}
+.logLevel {font-size:11px; padding:2px 5px; background:#e9f0fa; color:#42659c; border-radius:5px}
+.logLevel.DEBUG {color:#687282; background:#eceff3}
+.logLevel.WARNING {color:#92550a; background:#fff0cd}
+.logLevel.ERROR,.logLevel.CRITICAL {color:#bc303b; background:#ffe7e8}
+.logTitle {flex:1; text-overflow:ellipsis; overflow:hidden; white-space:nowrap}
+.logEntry time {font-size:12px; font-variant-numeric:tabular-nums; color:#506077}
+.entryActions {display:flex; justify-content:flex-end; gap:3px; margin:-3px 0 3px}
+.entryActions button {color:#175ebd; font-size:12px; padding:4px 7px}
+.logEntry pre {font:13px/1.55 Consolas, "Shanji SC", "Microsoft YaHei UI", monospace;
+  white-space:pre-wrap; overflow-wrap:anywhere; margin:0 0 7px; padding:9px;
+  border-radius:9px; background:#edf2f9; color:#364864; user-select:text; cursor:text}
+.logsEmpty {display:grid; place-items:center; color:#66768c; height:100%; min-height:38px}
+.logsMore {color:#175ebd; width:100%; padding:8px}
+.logTools {border-top:1px solid #e0e6ee; justify-content:space-between; padding-top:5px}
+.logTools button {color:#1d5ebc; font-size:12px; min-height:30px; padding:0 6px}
+.logTools button:last-child {color:#a84238}
+.logTools button:disabled {opacity:.48; cursor:default}
+#logHint,#logStatus {font-size:12px; color:#596984; line-height:17px}
+#logStatus:empty {display:none}
+#backToLogs {display:none; color:#175ebd; font-size:13px; align-self:flex-start; padding:3px 6px}
+#backToLogs svg {transform:rotate(180deg)}
+@container log-view (max-height: 340px) {
+  #logManager:has(.logEntry[open]) #backToLogs {display:inline-flex}
+  #logManager:has(.logEntry[open]) :is(.logRun,.logSearchBox,.logLevels,.logTools,.logsMore,.logEntry:not([open])) {
+    display:none;
+  }
+}

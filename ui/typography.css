@@ -1,0 +1,45 @@
+/* Desktop only. Keep Latin text and numbers in the Windows UI typeface. */
+@font-face {
+  font-family: "Shanji SC";
+  src: url("fonts/NotoSansSC-UI.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+body, button, input, textarea, select {
+  font-family: "Segoe UI", "Shanji SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+}
+
+#shelf nav button, #quick input, #popup > .row > strong,
+.finder, .finder button, .finder input {
+  letter-spacing: .02em;
+}
+
+#shelf nav button, #shelf #quick input, #shelf #search input,
+:is(#popup, #drop) .finder .fsearch input,
+:is(#popup, #drop) .finder button[data-mode="0"] {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+#shelf nav button:not(.sel) { color: #4e5867; font-weight: 450; }
+#shelf input::placeholder, #popup input::placeholder {
+  color: #5e6e83;
+  font-weight: 425;
+  opacity: 1;
+}
+
+#popup > .row > strong { font-size: 15px; line-height: 22px; font-weight: 600; }
+.finder .fgtitle { color: #526176; font-size: 13px; line-height: 20px; }
+.finder .fgtitle span { color: #62728a; font-size: 12px; }
+.finder .fnothing, .finder .fprompt { color: #576982; font-weight: 425; }
+
+:is(#popup, #drop) .finder .ffoot button {
+  color: #1760bd;
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 20px;
+  white-space: nowrap;
+}
+:is(#popup, #drop) .finder .ffoot button:last-child { color: #52627a; }
+#drop .finder button[data-mode] small { color: #64748b; font-size: 12px; }

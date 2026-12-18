@@ -36,6 +36,58 @@ window.mountNavigation = function () {
   }
   expand.onclick = () => { switchScope(-1); search.focus(); };
   clear.onclick = () => { search.value = ''; render(); search.focus(); };
+  window.addEventListener('keydown', event => {
+    if (event.isComposing || !isOpen() || quickActive || !menu.hidden || !popup.hidden || !drop.hidden) return;
+    if (event.ctrlKey && !event.altKey && event.key.toLowerCase() === 'f') {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (form.hidden) document.querySelector('#find').click();
+      search.focus();
+      search.select();
+    } else if (event.key === 'Escape' && !form.hidden) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (search.value) clear.click();
+      else document.querySelector('#find').click();
+    }
+  }, true);
+
+  // The short notification should not be the only way to undo a move.
+  // Keep just the most recent project change, not a snapshot of the card.
+  const undoMove = document.createElement('button');
+  undoMove.id = 'undoMove';
+  undoMove.innerHTML = ic('Undo2') + '撤销上次移动';
+  undoMove.hidden = true;
+  document.querySelector('#notes, #help').before(undoMove);
+  let lastMove = null;
+  function available(move) {
+    // The task editor holds its own copy of the project. Do not undo under
+    // that form: saving it would silently restore the old destination.
+    return move && move === lastMove && items.includes(move.item) && move.item.p === move.next &&
+      (popup.hidden || !popup.querySelector('#titleTask'));
+  }
+  function updateUndo() {
+    undoMove.hidden = !available(lastMove);
+    undoMove.title = undoMove.hidden ? '' : '移回「' + projectName(lastMove.previous) + '」';
+    if (lastMove?.notice?.isConnected) lastMove.notice.hidden = undoMove.hidden;
+  }
+  new MutationObserver(updateUndo).observe(menu, {attributeFilter:['hidden']});
+  new MutationObserver(updateUndo).observe(popup, {attributeFilter:['hidden'], childList:true});
+  function restore(move) {
+    if (!available(move)) return false;
+    move.item.p = move.previous;
+    log(move.item.t, '撤销移动 · ' + projectName(move.previous), move.item);
+    lastMove = null;
+    updateUndo();
+    return true;
+  }
+  undoMove.onclick = () => {
+    menu.hidden = true;
+    const move = lastMove;
+    if (!restore(move)) return;
+    render();
+    msg('已移回' + projectName(move.previous));
+  };
 
   picker = item => {
     dialog(item ? '移动到项目' : '切换项目', '<div id="projectChooser"></div>');
@@ -51,10 +103,12 @@ window.mountNavigation = function () {
       recentP(next);
       log(item.t, '归入' + projectName(next), item);
       render();
-      msg('已归入' + projectName(next), () => {
-        item.p = previous;
-        log(item.t, '撤销移动 · ' + projectName(previous), item);
-      });
+      const move = lastMove = {item, previous, next};
+      updateUndo();
+      msg('已归入' + projectName(next), () => restore(move));
+      move.notice = document.querySelector('#toast button');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { document.querySelector('#toast').hidden = true; }, 8000);
     }, !item, item ? item.p : project);
   };
 

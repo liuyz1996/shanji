@@ -5,8 +5,12 @@ import logging
 import os
 import re
 import sqlite3
+import stat
 import uuid
 from pathlib import Path
+from time import monotonic
+
+from ..diagnostics import trace_call
 
 log = logging.getLogger(__name__)
 PART_FILE = ".upload-part"
@@ -16,6 +20,7 @@ def valid_token(token):
     return isinstance(token, str) and re.fullmatch("[a-f0-9]{32}", token) is not None
 
 
+@trace_call
 def validate(data, *, recover=False):
     """Reject malformed data, or repair known legacy fields in a private load copy."""
     if not isinstance(data, dict) or data.get("version") != 1:
@@ -88,6 +93,7 @@ class Workspace:
             raise
         log.info("workspace.open existing=%s", self.data is not None)
 
+    @trace_call
     def _load(self):
         while row := self.db.execute("SELECT body FROM workspace WHERE id=1").fetchone():
             original = row[0]
@@ -111,14 +117,29 @@ class Workspace:
             return data
         return None
 
+    @trace_call
     def save(self, body):
-        data = json.loads(body)
-        validate(data)
-        with self.db:
-            self.db.execute("INSERT OR REPLACE INTO workspace VALUES (1, ?)", (body,))
+        started = monotonic()
+        stage = "decode"
+        try:
+            data = json.loads(body)
+            stage = "validate"
+            validate(data)
+            stage = "sqlite"
+            writing = monotonic()
+            with self.db:
+                self.db.execute("INSERT OR REPLACE INTO workspace VALUES (1, ?)", (body,))
+        except Exception:
+            # The bridge logs the sanitized exception. Report only the stage here.
+            log.warning("workspace.stage_failed stage=%s elapsed_ms=%.2f",
+                        stage, (monotonic() - started) * 1000)
+            raise
         self.data = data
-        log.info("workspace.commit 本地保存成功 项目=%d 卡片=%d", len(data["projects"]), len(data["items"]))
+        log.info("workspace.commit 本地保存成功 项目=%d 卡片=%d check_ms=%.2f sql_ms=%.2f",
+                 len(data["projects"]), len(data["items"]), (writing - started) * 1000,
+                 (monotonic() - writing) * 1000)
 
+    @trace_call
     def start_file(self, name):
         safe = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip(" .")[:150].rstrip(" .")
         if not safe or os.path.isreserved(safe):
@@ -145,11 +166,24 @@ class Workspace:
         if not valid_token(token) or token in self.pending:
             return None
         folder = self.files / token
-        if not folder.is_dir() or folder.resolve().parent != self.files.resolve():
+        try:
+            # Check the directory and each entry without following shortcuts,
+            # junctions or symlinks, including when an attachment was replaced.
+            for directory in (self.files, folder):
+                info = directory.lstat()
+                if not stat.S_ISDIR(info.st_mode) or info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                    return None
+            for path in folder.iterdir():
+                info = path.lstat()
+                if (path.name.casefold() != PART_FILE and stat.S_ISREG(info.st_mode)
+                        and not info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                        and info.st_nlink == 1):
+                    return path
+        except OSError:
             return None
-        return next((p for p in folder.iterdir()
-                     if p.name.casefold() != PART_FILE and p.is_file() and not p.is_symlink()), None)
+        return None
 
+    @trace_call
     def initial(self):
         previews = {}
         if self.data:
@@ -163,6 +197,7 @@ class Workspace:
                     previews[key] = file.as_uri() if file else ""
         return json.dumps({"data": self.data, "previews": previews})
 
+    @trace_call
     def abort(self, token):
         """Release only this session's unfinished copy. Committed tokens are inert."""
         dest = self.pending.pop(token, None)
@@ -175,6 +210,8 @@ class Workspace:
             log.warning("workspace.partial_cleanup_failed")
 
     def close(self):
+        pending = len(self.pending)
         for token in list(self.pending):
             self.abort(token)
         self.db.close()
+        log.info("workspace.closed pending_at_exit=%d", pending)

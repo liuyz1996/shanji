@@ -1,13 +1,23 @@
 """Local UI and bounded JavaScript bridge."""
+import json
 import logging
+import re
 from pathlib import Path
 
 from PySide6.QtCore import QMargins, QObject, QPoint, QRect, QSize, QUrl, Slot
 from PySide6.QtWebEngineCore import QWebEnginePage
 
+from ..diagnostics import operation
+
 log = logging.getLogger(__name__)
 UI = Path(__file__).resolve().parents[2] / "ui"
 URL = QUrl.fromLocalFile(str(UI / "reference.html"))
+SCRIPT_PREFIX = "shanji:///"
+SCRIPTS = {"qwebchannel.js", "config.js", "floating.js", "icons.js", "workspace.js",
+           "importing.js", "navigation.js", "logs.js", "menu.js", "desktop.js"}
+ERROR_TYPES = {"Error", "ReferenceError", "SyntaxError", "TypeError", "RangeError",
+               "URIError", "EvalError", "AggregateError", "DOMException"}
+WARNING_TYPES = {"TypographyStyleError", "TypographyFontError"}
 SHADOW = QMargins(12, 10, 12, 18)
 MIN_PANEL = QSize(336, 320)
 MAX_PANEL = QSize(860, 764)
@@ -27,20 +37,62 @@ def valid_panel(x, y, width, height):
 
 
 class LocalPage(QWebEnginePage):
+    def inject_scripts(self, scripts):
+        # Direct evaluation mutes runtime ErrorEvents in Qt WebEngine. Execute
+        # the same trusted scripts in order, with file-relative V8 locations.
+        sources = []
+        for name, code in scripts:
+            if name not in SCRIPTS:
+                raise ValueError("Unknown desktop script")
+            sources.append(f"{code}\n//# sourceURL={SCRIPT_PREFIX}{name}")
+        self.runJavaScript("for (const source of " + json.dumps(sources) + """) {
+            const script = document.createElement('script');
+            script.textContent = source;
+            document.head.append(script);
+            script.remove();
+        }""")
+
     def acceptNavigationRequest(self, url, kind, main):
         return main and url == URL
 
     def javaScriptConsoleMessage(self, level, message, line, source):
-        if level != self.JavaScriptConsoleMessageLevel.InfoMessageLevel:
-            category = message.split(":", 1)[0].removeprefix("Uncaught ")
-            safe = {"ReferenceError", "SyntaxError", "TypeError", "RangeError"}
-            severity = logging.ERROR if level == self.JavaScriptConsoleMessageLevel.ErrorMessageLevel else logging.WARNING
-            log.log(severity, "web.console line=%d category=%s", line,
-                    category if category in safe else "other")
+        if level == self.JavaScriptConsoleMessageLevel.InfoMessageLevel:
+            return
+        if message.startswith("SJERR|") and len(message) <= 512:
+            self._script_error(message)
+            return
+        category = message[:64].split(":", 1)[0].removeprefix("Uncaught ").removeprefix("(in promise) ")
+        safe = category if category in ERROR_TYPES or category in WARNING_TYPES else "other"
+        file = "unknown"
+        if source.startswith(SCRIPT_PREFIX) and source[len(SCRIPT_PREFIX):] in SCRIPTS:
+            file = source[len(SCRIPT_PREFIX):]
+        elif source in (URL.toString(), URL.toString(QUrl.FullyEncoded)):
+            file = "reference.html"
+        severity = logging.ERROR if level == self.JavaScriptConsoleMessageLevel.ErrorMessageLevel else logging.WARNING
+        log.log(severity, "web.console line=%d category=%s file=%s", line, safe, file)
+
+    @staticmethod
+    def _script_error(message):
+        # Treat even the diagnostic channel as untrusted. Never forward a URL,
+        # function name, arbitrary exception name or original console text.
+        parts = message.split("|", 3)
+        if len(parts) != 4 or parts[1] not in {"runtime", "promise", "workspace"}:
+            log.error("web.exception kind=unknown category=other")
+            return
+        _, kind, category, stack = parts
+        frames = []
+        for frame in stack.split(",")[:6]:
+            match = re.fullmatch(r"([a-z]+\.(?:js|html)):[0-9]{1,6}:[0-9]{1,6}", frame)
+            if match and (match[1] in SCRIPTS or match[1] == "reference.html"):
+                frames.append(frame)
+        log.error("web.exception kind=%s category=%s stack=%s", kind,
+                  category if category in ERROR_TYPES else "other", " <- ".join(frames) or "unknown")
 
 
 class Bridge(QObject):
     """This prototype never exposes a filesystem or generic command API."""
+    last_activity = None
+
     @Slot()
     def ready(self):
         self.parent().on_ready()
@@ -49,9 +101,12 @@ class Bridge(QObject):
     def loadFailed(self):
         self.parent().load_failed()
 
-    @Slot(bool)
-    def flushed(self, success):
-        self.parent().finish_exit(success)
+    @Slot(int, bool)
+    def flushed(self, request, success):
+        if self.parent().active_exit(request):
+            self.parent().finish_exit(success)
+        else:
+            log.info("app.stale_flush ignored=True")
 
     @Slot(str)
     def testShortcut(self, name):
@@ -88,7 +143,10 @@ class Bridge(QObject):
     @Slot(str)
     def activity(self, event):
         if event in EVENTS:
-            log.info("操作 %s", EVENTS[event])
+            capture = getattr(self.parent(), "picker_capture", None)
+            with operation("ui") as self.last_activity:
+                log.info("web.activity event=%s 操作 %s picker=%s", event, EVENTS[event],
+                         f"capture-{capture}" if capture is not None else "-")
 
     @Slot(int, int, int, int, bool, bool, bool)
     def setBounds(self, x, y, width, height, quick, busy, passive):
@@ -106,7 +164,10 @@ EVENTS = dict(open="展开面板", hide="收起面板", cancel="取消导入", s
               quick="提交快速记录", import0="导入资料", import1="导入待办", import2="导入收藏",
               tab0="查看资料", tab1="查看待办", tab2="查看收藏", tab3="查看记忆",
               projectPin="调整置顶项目", copy="复制", paste="粘贴", drop="拖入内容",
-              undo="撤销", edit="编辑", projectForm="创建项目并导入", select="选择项目",
+              undo="撤销", retry="重试保存", edit="编辑", projectForm="创建项目并导入", select="选择项目",
               detail="查看卡片", notes="打开随手写", collectNote="收进闪记", write="放入随手写",
               save="提交更改", options="更多操作",
-              switchKey="检测快捷键", locate="定位附件", shortcut="按键导入")
+              switchKey="检测快捷键", locate="定位附件", shortcut="按键导入",
+              openLogs="打开日志管理", quitApp="请求退出闪记", resetTransparency="恢复默认透明度",
+              undoMove="撤销上次移动", saveAndQuit="保存并退出", keepEditing="继续编辑",
+              discardAndQuit="放弃未提交内容并退出")

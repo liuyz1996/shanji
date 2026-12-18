@@ -3,6 +3,8 @@ import logging
 
 from PySide6.QtCore import QObject, Signal, Slot, QTimer, Qt
 
+from ..diagnostics import operation, trace_call
+
 log = logging.getLogger(__name__)
 
 
@@ -19,21 +21,23 @@ class ShortcutCheck(QObject):
         hook.tested.connect(self.confirm, Qt.QueuedConnection)
 
     @Slot(str)
+    @trace_call
     def begin(self, name):
         if not name:
             self.cancel()
             return
         if name not in ("Alt", "Control", "Shift"):
             return
+        self.sequence += 1
         if not self.hook.enabled:
             self.report("disabled", name)
             return
-        self.sequence += 1
         self.hook.probe = (self.sequence, name)
         self.timer.start(12000)
         self.report("waiting", name)
 
     @Slot(int)
+    @trace_call
     def confirm(self, ticket):
         current = self.hook.probe
         if current and current[0] == ticket and self.hook.enabled:
@@ -41,8 +45,9 @@ class ShortcutCheck(QObject):
             self.finish("passed")
 
     def report(self, status, name):
-        log.info("shortcut.check status=%s modifier=%s", status, name)
-        self.feedback.emit(status, name)
+        with operation("shortcut", self.sequence):
+            log.info("shortcut.check status=%s modifier=%s", status, name)
+            self.feedback.emit(status, name)
 
     def finish(self, status):
         if self.hook.probe:
