@@ -70,7 +70,7 @@
     if (!faces.length) console.warn('TypographyFontError');
   });
   document.head.append(style, typography);
-  const styles = Promise.all([typeReady, loadStyle('menu.css'), loadStyle('icons.css')]);
+  const styles = Promise.all([typeReady, loadStyle('menu.css'), loadStyle('icons.css'), loadStyle('flows.css')]);
   new QWebChannel(qt.webChannelTransport, async ({objects: {host, workspace, controls, fileIcons}}) => {
     const artwork = window.mountIcons(fileIcons);
     if (workspace) {

@@ -13,8 +13,9 @@ log = logging.getLogger(__name__)
 UI = Path(__file__).resolve().parents[2] / "ui"
 URL = QUrl.fromLocalFile(str(UI / "reference.html"))
 SCRIPT_PREFIX = "shanji:///"
-SCRIPTS = {"qwebchannel.js", "config.js", "floating.js", "icons.js", "workspace.js",
-           "importing.js", "navigation.js", "logs.js", "menu.js", "desktop.js"}
+DESKTOP_SCRIPTS = ("floating.js", "icons.js", "workspace.js", "review.js",
+                   "importing.js", "navigation.js", "logs.js", "menu.js", "desktop.js")
+SCRIPTS = {"qwebchannel.js", "config.js", *DESKTOP_SCRIPTS}
 ERROR_TYPES = {"Error", "ReferenceError", "SyntaxError", "TypeError", "RangeError",
                "URIError", "EvalError", "AggregateError", "DOMException"}
 WARNING_TYPES = {"TypographyStyleError", "TypographyFontError"}
@@ -170,4 +171,5 @@ EVENTS = dict(open="展开面板", hide="收起面板", cancel="取消导入", s
               switchKey="检测快捷键", locate="定位附件", shortcut="按键导入",
               openLogs="打开日志管理", quitApp="请求退出闪记", resetTransparency="恢复默认透明度",
               undoMove="撤销上次移动", saveAndQuit="保存并退出", keepEditing="继续编辑",
+              reviewRemove="移出本次清单", reviewUndo="撤销移出清单",
               discardAndQuit="放弃未提交内容并退出")

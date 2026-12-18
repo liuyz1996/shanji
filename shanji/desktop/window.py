@@ -16,7 +16,8 @@ from .docking import Dock, EDGES, nearest, place
 from .icon_bridge import IconBridge
 from .menu_bridge import MenuBridge
 from .storage_bridge import StorageBridge
-from .web import Bridge, LocalPage, MAX_PANEL, MIN_PANEL, PANEL_ORIGIN, SHADOW, UI, URL, VIEWPORT
+from .web import (DESKTOP_SCRIPTS, MAX_PANEL, MIN_PANEL, PANEL_ORIGIN, SHADOW, UI,
+                  URL, VIEWPORT, Bridge, LocalPage)
 
 log = logging.getLogger(__name__)
 
@@ -107,8 +108,7 @@ class Desktop(QWidget):
                       maxWidth=MAX_PANEL.width(), maxHeight=MAX_PANEL.height())
         scripts = [("qwebchannel.js", bytes(lib.readAll()).decode()),
                    ("config.js", "window.sjWindowConfig=" + json.dumps(config))]
-        for name in ("floating.js", "icons.js", "workspace.js", "importing.js", "navigation.js",
-                     "logs.js", "menu.js", "desktop.js"):
+        for name in DESKTOP_SCRIPTS:
             try:
                 scripts.append((name, (UI / name).read_text("utf-8")))
             except (OSError, UnicodeError):

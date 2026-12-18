@@ -2,11 +2,8 @@
 window.mountImporting = function (artwork) {
   const css = document.createElement('style');
   css.textContent = `
-    .import-preview {font-size:12px;color:#435369}
-    .import-preview summary {cursor:pointer;padding:4px 6px;overflow-wrap:anywhere}
-    .import-preview ul {margin:0;padding:0 6px 0 24px;overflow:auto;max-height:82px}
-    .import-preview li,.capture-note {white-space:pre-wrap;overflow-wrap:anywhere}
-    .capture-note {margin:6px 0;background:#eef2f8;border-radius:9px;padding:7px 9px;
+    .capture-note {white-space:pre-wrap;overflow-wrap:anywhere;
+      margin:6px 0;background:#eef2f8;border-radius:9px;padding:7px 9px;
       font-size:12px;max-height:84px;overflow:auto}
     #projectForm label {display:grid;gap:4px}
     #projectForm select {padding:7px;border:1px solid #dce3ee;border-radius:8px;background:white}
@@ -16,22 +13,6 @@ window.mountImporting = function (artwork) {
       white-space:nowrap;pointer-events:none;z-index:20}
   `;
   document.head.append(css);
-
-  function fileList(values) {
-    const list = document.createElement('details');
-    list.className = 'import-preview';
-    const summary = document.createElement('summary');
-    summary.textContent = values.length + ' 项 · 查看清单';
-    const names = document.createElement('ul');
-    for (const value of values) {
-      const name = document.createElement('li');
-      name.textContent = value.t;
-      if (isFile(value)) name.prepend(artwork.mark(value));
-      names.append(name);
-    }
-    list.append(summary, names);
-    return list;
-  }
 
   function notePreview(text) {
     const note = document.createElement('p');
@@ -46,18 +27,30 @@ window.mountImporting = function (artwork) {
 
   function stage(values) {
     const query = !drop.hidden && drop.querySelector('.fsearch input')?.value;
+    const expanded = !drop.hidden && drop.querySelector('.sj-review')?.open;
     zones(values[0]);
     if (values.length > 1 || isFile(values[0]) || explicitText.has(values[0])) queued = values;
     const lead = drop.querySelector('.lead');
     if (values.length === 1 && isFile(values[0])) {
       lead.querySelector('svg')?.replaceWith(artwork.mark(values[0]));
     }
-    if (values.length > 1) {
-      lead.querySelector('b').textContent = '选择项目和用途';
-      lead.after(fileList(values));
+    function updateSelection() {
+      selected = values[0];
+      drop.querySelector('.capture-note')?.remove();
+      const caption = noteOf(values);
+      if (caption) {
+        lead.after(notePreview(caption));
+      }
+      const title = lead.querySelector('b');
+      title.textContent = values.length > 1 ? '选择项目和用途' : selected.t;
+      title.title = title.textContent;
     }
-    const caption = noteOf(values);
-    if (caption) lead.after(notePreview(caption));
+    if (values.length > 1) {
+      const review = window.createBatchReview(values, artwork, updateSelection);
+      review.open = Boolean(expanded);
+      lead.after(review);
+    }
+    updateSelection();
     if (query) {
       const input = drop.querySelector('.fsearch input');
       input.value = query;
@@ -116,18 +109,25 @@ window.mountImporting = function (artwork) {
     dialog('新建项目', '');
     const preview = document.createElement('div');
     popup.append(preview);
+    function updateCaption() {
+      preview.querySelector('.capture-note')?.remove();
+      const caption = noteOf(values);
+      if (caption) {
+        preview.append(notePreview(caption));
+      }
+    }
     function showDraft() {
       preview.replaceChildren();
-      if (values.length > 1) preview.append(fileList(values));
-      else {
+      if (values.length > 1) {
+        preview.append(window.createBatchReview(values, artwork, updateCaption));
+      } else {
         const title = document.createElement('div');
         title.className = 'srcbox';
         title.textContent = values[0].t;
         if (isFile(values[0])) title.prepend(artwork.mark(values[0]));
         preview.append(title);
       }
-      const caption = noteOf(values);
-      if (caption) preview.append(notePreview(caption));
+      updateCaption();
     }
     showDraft();
     const form = projectForm(popup, initialName, mode, () => {
