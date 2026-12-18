@@ -36,6 +36,53 @@ window.mountNavigation = function () {
   }
   expand.onclick = () => { switchScope(-1); search.focus(); };
   clear.onclick = () => { search.value = ''; render(); search.focus(); };
+
+  // Protect an editor even on a wide panel where the underlying header and
+  // list are still clickable. Window, log and exit commands remain available.
+  const editing = '#titleTask, #edit, #projectForm, #localNote';
+  const replacesDraft = '#pickP, #list, #inboxEntry, #notes, #help, #toast .doit';
+  let hintTimer;
+  function guardDraft(event) {
+    if (popup.hidden || !event.target.closest?.(replacesDraft) || popup.contains(event.target)) return;
+    const field = popup.querySelector(editing);
+    if (!field) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    menu.hidden = true;
+    const hint = popup.querySelector('.sj-edit-hint') || document.createElement('span');
+    hint.className = 'sj-edit-hint';
+    hint.setAttribute('role', 'status');
+    hint.textContent = '请先保存或关闭当前编辑';
+    popup.querySelector('#dismiss').before(hint);
+    (field.querySelector('input') || field).focus({preventScroll:true});
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => hint.remove(), 2400);
+  }
+  for (const type of ['click','contextmenu']) window.addEventListener(type, guardDraft, true);
+
+  // The original non-input branch assumes all three numbered slots exist.
+  // Never let an absent destination clear a draft or persist an invalid view.
+  let shortcutTimer;
+  window.addEventListener('keydown', event => {
+    if (!event.altKey || !/^Digit[123]$/.test(event.code) || !popup.hidden ||
+        event.target.matches?.('input,textarea,select')) return;
+    if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey) {
+      event.stopImmediatePropagation();
+      return;
+    }
+    const slot = Number(event.code.slice(-1)) - 1;
+    const destination = activeProjects[slot];
+    if (Number.isInteger(destination) && destination >= 0 && destination < projects.length) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const hint = shelf.querySelector('.sj-slot-hint') || document.createElement('div');
+    hint.className = 'sj-slot-hint';
+    hint.setAttribute('role','status');
+    hint.textContent = '第 ' + (slot + 1) + ' 个位置还没有项目';
+    shelf.append(hint);
+    clearTimeout(shortcutTimer);
+    shortcutTimer = setTimeout(() => hint.remove(), 2000);
+  }, true);
   window.addEventListener('keydown', event => {
     if (event.isComposing || !isOpen() || quickActive || !menu.hidden || !popup.hidden || !drop.hidden) return;
     if (event.ctrlKey && !event.altKey && event.key.toLowerCase() === 'f') {

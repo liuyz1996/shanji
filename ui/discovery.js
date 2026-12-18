@@ -5,8 +5,38 @@
   const CONTEXT_BEFORE = 6;
   const CONTEXT_AFTER = 60;
   const SHORT_NOTE = 18;
+  const MAX_HIGHLIGHT = 80;
   const SYMBOL_SIZE = 18;
   const ARROW_SIZE = 13;
+
+  // Fold case like the main title search. A pasted paragraph must not be
+  // compiled into a regular expression. Map expanding characters such as İ
+  // back to their original UTF-16 offsets for the highlighted excerpt.
+  function findLiteral(note, needle) {
+    const folded = note.toLowerCase();
+    const start = folded.indexOf(needle);
+    if (start < 0) {
+      return null;
+    }
+    const end = start + needle.length;
+    if (folded.length === note.length) {
+      return {start, end};
+    }
+    let offset = 0;
+    let source = 0;
+    let first = 0;
+    for (const character of note) {
+      if (offset <= start) {
+        first = source;
+      }
+      source += character.length;
+      offset += character.toLowerCase().length;
+      if (offset >= end) {
+        return {start:first, end:source};
+      }
+    }
+    return null;
+  }
 
   function createHit(item, note, match) {
     const button = document.createElement('button');
@@ -16,12 +46,15 @@
     button.title = '查看完整导入备注';
     const text = document.createElement('span');
     const mark = document.createElement('mark');
-    mark.textContent = match[0];
-    const prefix = Array.from(note.slice(0, match.index));
-    const suffix = Array.from(note.slice(match.index + match[0].length));
+    const {start, end} = match;
+    const sample = Array.from(note.slice(start, Math.min(start + 2 * MAX_HIGHLIGHT, end)));
+    mark.textContent = sample.slice(0, MAX_HIGHLIGHT).join('');
     const before = note.length <= SHORT_NOTE ? SHORT_NOTE : CONTEXT_BEFORE;
+    const prefix = Array.from(note.slice(Math.max(0, start - 2 * (before + 1)), start));
+    const suffix = Array.from(note.slice(end, end + 2 * (CONTEXT_AFTER + 1)));
     text.append(prefix.length > before ? '…' : '',
       prefix.slice(-before).join(''), mark,
+      sample.length > MAX_HIGHLIGHT || end - start > 2 * MAX_HIGHLIGHT ? '…' : '',
       suffix.slice(0, CONTEXT_AFTER).join(''),
       suffix.length > CONTEXT_AFTER ? '…' : '');
     button.append(text);
@@ -39,14 +72,13 @@
     if (!query) {
       return;
     }
-    // Literal matching with original string offsets, even with mixed case.
-    const literal = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'iu');
+    const literal = query.toLowerCase();
     const hits = new Map();
     for (const item of items) {
       if (typeof item.captureNote !== 'string' || !scope(item)) {
         continue;
       }
-      const match = literal.exec(item.captureNote);
+      const match = findLiteral(item.captureNote, literal);
       if (match) {
         hits.set(item.id, createHit(item, item.captureNote, match));
       }

@@ -14,19 +14,22 @@ window.mountImporting = function (artwork) {
   `;
   document.head.append(css);
 
-  function notePreview(text) {
+  function notePreview(text, pending = false) {
     const note = document.createElement('p');
     note.className = 'capture-note';
-    note.textContent = '导入备注 · ' + text;
+    note.textContent = (pending ? '文件备注（待追加文件） · ' : '导入备注 · ') + text;
     return note;
   }
 
   const isFile = value => value.k === 'file' || value.k === 'img';
   const explicitText = new WeakSet();
-  const noteOf = values => values.find(value => value.captureNote)?.captureNote;
+  // A caption belongs to the batch, even between removing the last file
+  // and appending its replacement. Standalone text must not inherit it.
+  const draftCaptions = new WeakMap();
+  const noteOf = values => draftCaptions.get(values) || values.find(value => value.captureNote)?.captureNote;
 
-  function stage(values) {
-    const query = !drop.hidden && drop.querySelector('.fsearch input')?.value;
+  function stage(values, savedQuery) {
+    const query = savedQuery ?? (!drop.hidden && drop.querySelector('.fsearch input')?.value);
     const expanded = !drop.hidden && drop.querySelector('.sj-review')?.open;
     zones(values[0]);
     if (values.length > 1 || isFile(values[0]) || explicitText.has(values[0])) queued = values;
@@ -39,7 +42,7 @@ window.mountImporting = function (artwork) {
       drop.querySelector('.capture-note')?.remove();
       const caption = noteOf(values);
       if (caption) {
-        lead.after(notePreview(caption));
+        lead.after(notePreview(caption, !values.some(isFile)));
       }
       const title = lead.querySelector('b');
       title.textContent = values.length > 1 ? '选择项目和用途' : selected.t;
@@ -113,7 +116,7 @@ window.mountImporting = function (artwork) {
       preview.querySelector('.capture-note')?.remove();
       const caption = noteOf(values);
       if (caption) {
-        preview.append(notePreview(caption));
+        preview.append(notePreview(caption, !values.some(isFile)));
       }
     }
     function showDraft() {
@@ -132,7 +135,7 @@ window.mountImporting = function (artwork) {
     showDraft();
     const form = projectForm(popup, initialName, mode, () => {
       popup.hidden = true;
-      stage(values);
+      stage(values, initialName);
     }, (p, m) => {
       popup.hidden = true;
       putMany(values, m, p);
@@ -251,13 +254,16 @@ window.mountImporting = function (artwork) {
   }
 
   function mergeDraft(rows, draft = queued || (selected ? [selected] : [])) {
-    if (!isFile(rows[0])) return [...draft, ...rows];
     const first = draft[0];
     // Only the original shortcut selection or manual caption can become a note.
-    const caption = quickActive && first && !isFile(first) && !explicitText.has(first);
+    const caption = isFile(rows[0]) && quickActive && first && !isFile(first) && !explicitText.has(first);
     const capture = caption ? first.t : noteOf(draft);
-    if (capture) for (const file of rows) file.captureNote = capture;
-    return [...(caption ? draft.slice(1) : draft), ...rows];
+    const combined = [...(caption ? draft.slice(1) : draft), ...rows];
+    if (capture) {
+      draftCaptions.set(combined, capture);
+      for (const file of rows.filter(isFile)) file.captureNote = capture;
+    }
+    return combined;
   }
 
   const activeDraft = () => !popup.hidden && projectDrafts.get(popup.querySelector('#projectForm'));

@@ -251,3 +251,9 @@ body.importing #shelf #drop:has(.sj-review[open]) .lead {min-height:28px}
 #shelf header:has(#inboxEntry:not([hidden])) #pickP svg {width:13px;height:13px}
 #popup .sj-action svg {transform:rotate(-90deg)}
 #popup .sj-queue .sj-label small {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#popup .sj-edit-hint {color:var(--sj-secondary);font-size:12px;font-weight:400}
+#shelf .sj-slot-hint {
+  position:absolute;left:50%;top:12px;transform:translateX(-50%);
+  background:#263344;color:white;border-radius:10px;padding:7px 10px;
+  font-size:12px;white-space:nowrap;pointer-events:none;z-index:25;
+}

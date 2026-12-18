@@ -101,6 +101,10 @@
 
     // A cancelled or replaced draft must not retain its File objects.
     const lifetime = new MutationObserver(() => {
+      // The log overlay parks the current editor's actual nodes until close.
+      if (!review.isConnected && popup.querySelector('#logManager')) {
+        return;
+      }
       if (!review.isConnected || review.closest('[hidden]')) {
         lifetime.disconnect();
         releaseRemoved();

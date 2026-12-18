@@ -82,6 +82,30 @@ class LogManager(SurfaceHarness):
         self.wait("el('#logRows').textContent.includes('oldest') && !el('.logsMore')")
         self.assertEqual(self.js("return document.querySelectorAll('.logEntry').length"), 62)
 
+    def test_review_and_undo_survive_log_overlay(self):
+        self.js("""
+          shelf.style.setProperty('--panel-w','860px');shelf.style.setProperty('--panel-h','764px');
+          zones(null);
+          const dt=new DataTransfer();
+          for(const n of ['一','二','三'])dt.items.add(new File([n],n+'.txt'));
+          el('#drop .lead').dispatchEvent(new DragEvent('drop',
+            {dataTransfer:dt,bubbles:true,cancelable:true}));
+          click('#drop [data-cmd=new]');input('#projectName','模拟草稿');
+          click('#popup summary');click('#popup .sj-remove');
+        """)
+        self.show()
+        self.js("click('#dismiss')")
+        self.wait("!shelf.inert && !el('#logManager') && !!el('#projectName')")
+        self.assertEqual(self.js("""
+          return [el('#projectName').value, !!el('.sj-review[open] .sj-undo'),
+                  popup.querySelectorAll('.sj-entry').length];
+        """), ["模拟草稿", True, 2])
+        self.assertEqual(self.js("""
+          click('#popup .sj-undo');click('#backPick');
+          const names=queued.map(v=>v.t);
+          click('#drop .cancel');return names;
+        """), ["一.txt", "二.txt", "三.txt"])
+
     def test_copy_paste_and_keyboard_stay_inside_log_view(self):
         self.show()
         outcome = self.js("""
