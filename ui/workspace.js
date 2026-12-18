@@ -171,6 +171,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     if (!v.attachment) return;
     const button = document.createElement('button');
     button.className = 'act'; button.textContent = '定位副本';
+    button.dataset.cmd = 'locate';
     button.onclick = async () => {
       if (!await call('locate', v.attachment)) msg('找不到本地副本');
     };
@@ -220,7 +221,11 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     if (quickActive) close();
     flush().then(ok => {
       // A later move or undo owns its feedback even if the import just finished saving.
-      if (ok && version === noticeVersion && !quickActive) oldNotice(rows, mode, undo);
+      // Do not cover an editor, or allow an old undo to invalidate its card.
+      if (ok && version === noticeVersion && !quickActive &&
+          (popup.hidden || !popup.querySelector('#titleTask'))) {
+        oldNotice(rows, mode, undo);
+      }
     });
   };
   const help = document.querySelector('#help');

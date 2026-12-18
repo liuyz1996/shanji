@@ -173,5 +173,5 @@ EVENTS = dict(open="展开面板", hide="收起面板", cancel="取消导入", s
               undoMove="撤销上次移动", saveAndQuit="保存并退出", keepEditing="继续编辑",
               reviewRemove="移出本次清单", reviewUndo="撤销移出清单",
               noteHit="查看匹配备注", inboxEntry="打开待整理", assignProject="分配未分类记录",
-              setDueDate="设置截止时间",
+              setDueDate="设置截止时间", makeTask="附件转为待办",
               discardAndQuit="放弃未提交内容并退出")

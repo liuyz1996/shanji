@@ -1,4 +1,6 @@
 """Regression cases discovered in a second review of the integrated desktop client."""
+from unittest.mock import patch
+
 from qa.surface import SurfaceHarness
 
 
@@ -18,6 +20,92 @@ class FlowEdges(SurfaceHarness):
             target.dispatchEvent(key);
           };
         """)
+
+    def test_undo_cannot_remove_the_task_under_an_open_editor(self):
+        self.js("""
+          shelf.style.setProperty('--panel-w','860px');shelf.style.setProperty('--panel-h','764px');
+          add(asText('先收下的任务'),1);
+        """)
+        self.assertTrue(self.flush())
+        state = self.js("""
+          const undo=el('#toast button:not(.doit)');
+          const before=!!undo&&!el('#toast').hidden;
+          detail(items[0]);input('#titleTask','修改后的任务');
+          const hidden=!!undo.closest('[hidden]') || !undo.checkVisibility({visibilityProperty:true});
+          undo.click();
+          const during=[items.length,popup.hidden];
+          click('#saveT');
+          return [before,hidden,...during];
+        """)
+        self.assertEqual(state, [True, True, 1, False])
+        self.assertTrue(self.flush())
+        row, = self.store.data["items"]
+        self.assertEqual(row["t"], "修改后的任务")
+
+    def test_copying_draft_text_is_not_an_import(self):
+        state = self.js("""
+          const accepted=[];
+          function copySelection(selector, sample) {
+            input(selector,sample);
+            el(selector).select();
+            const event=new ClipboardEvent('copy',{
+              clipboardData:new DataTransfer(),bubbles:true,cancelable:true});
+            accepted.push(el(selector).dispatchEvent(event));
+          }
+          go(1);click('[data-new="0"]');
+          copySelection('#titleTask','草稿待办');click('#dismiss');
+          sjDesktop.importText('外部测试');click('#drop [data-cmd=new]');
+          copySelection('#projectName','不提交的项目名称');click('#dismiss');
+          click('#find');copySelection('#search input','不收录的检索词');click('#find');
+          copySelection('#quick input','只在编辑框中');input('#quick input','');
+          return [accepted,items.length,history.length,projects.length];
+        """)
+        self.assertEqual(state, [[True]*4, 0, 0, 50])
+        self.assertTrue(self.flush())
+        self.assertFalse(self.store.data['items'] or self.store.data['history'])
+
+    def test_retry_remains_available_with_task_editor_open(self):
+        with patch.object(self.store, "save", side_effect=OSError("simulated")), \
+                self.assertLogs("shanji", "ERROR"):
+            self.js("add(asText('等待再次保存'),1)")
+            self.assertFalse(self.flush())
+        self.js("detail(items[0]);input('#titleTask','仍然在编辑')")
+        for width, height in [(356, 572), (336, 320)]:
+            self.js("""
+              shelf.style.setProperty('--panel-w','%dpx');shelf.style.setProperty('--panel-h','%dpx');
+            """ % (width, height))
+            self.assertTrue(self.js("""
+              const retry=el('#toast [data-retry]');
+              const r=retry.getBoundingClientRect(), notice=el('#toast').getBoundingClientRect();
+              return retry.checkVisibility({visibilityProperty:true}) &&
+                     retry.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)) &&
+                     notice.top>=shelf.getBoundingClientRect().top &&
+                     notice.bottom<=popup.getBoundingClientRect().top;
+            """))
+        self.js("click('#toast [data-retry]')")
+        self.wait_items(1)
+        self.assertEqual(self.store.data['items'][0]['t'], '等待再次保存')
+        self.assertTrue(self.js("return !popup.hidden && el('#titleTask').value==='仍然在编辑'"))
+        self.js("click('#saveT')")
+        self.assertTrue(self.flush())
+        self.assertEqual(self.store.data['items'][0]['t'], '仍然在编辑')
+
+    def test_interrupted_editor_does_not_receive_import_undo(self):
+        self.js("add(asText('进入编辑的任务'),1)")
+        self.assertTrue(self.flush())
+        self.js("""
+          detail(items[0]);input('#titleTask','等待继续编辑');
+          sjDesktop.importText('另一条资料');
+          click('#drop [data-to="1"][data-mode="0"]');
+        """)
+        self.assertTrue(self.flush())
+        self.assertEqual(self.js("""
+          return [items.length, popup.hidden, el('#titleTask').value, el('#toast').hidden];
+        """), [2, False, '等待继续编辑', True])
+        self.js("click('#saveT')")
+        self.assertTrue(self.flush())
+        self.assertCountEqual([(v["t"],v["p"]) for v in self.store.data["items"]],
+                              [('等待继续编辑', 0), ('另一条资料', 1)])
 
     def test_header_does_not_discard_task_draft_or_file_form(self):
         self.assertEqual(self.js("""

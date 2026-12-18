@@ -145,7 +145,8 @@
   }
 
   function showQueue(artwork) {
-    if (!popup.hidden || !drop.hidden || quickActive) {
+    if (!drop.hidden || quickActive || (!popup.hidden &&
+        popup.querySelector('#titleTask,#edit,#projectForm,#localNote,#logManager'))) {
       return;
     }
     const unfiled = items.filter(value => value.p === UNFILED);
@@ -172,6 +173,60 @@
     queue.firstElementChild.focus({preventScroll:true});
   }
 
+  // Offer the same two routes from an attachment detail as from its card.
+  // Reuse the existing project picker, purpose change and save queue.
+  window.addAttachmentActions = function (value) {
+    const secondary = popup.querySelector('#copy')?.closest('.row');
+    if (!secondary || value.todo) {
+      return;
+    }
+    const info = popup.querySelector(':scope > .sub');
+    const localPrefix = '本地文件 · ';
+    if (info && value.sub?.startsWith(localPrefix)) {
+      const type = popup.querySelector('.attachmentIcon')?.getAttribute('aria-label');
+      const source = value.src === '文件' && type ? type : value.src;
+      info.textContent = [projectName(value.p), source, value.sub.slice(localPrefix.length)]
+        .filter(Boolean).join(' · ');
+    }
+    const main = document.createElement('div');
+    main.className = 'sj-file-actions';
+    const move = document.createElement('button');
+    move.type = 'button';
+    move.id = 'moveAttachment';
+    move.dataset.cmd = 'project';
+    move.textContent = '移动到项目';
+    move.onclick = () => {
+      if (items.includes(value)) {
+        picker(value);
+      }
+    };
+    const convert = document.createElement('button');
+    convert.type = 'button';
+    convert.id = 'taskAttachment';
+    convert.dataset.cmd = 'makeTask';
+    convert.textContent = '转为待办';
+    convert.onclick = () => {
+      if (!items.includes(value) || value.todo) {
+        return;
+      }
+      act(value, 'todo');
+      detail(value);
+      popup.scrollTop = 0;
+    };
+    main.append(move, convert);
+    const caption = popup.querySelector('.capture-note');
+    if (caption) {
+      secondary.before(caption);
+    }
+    const locate = popup.querySelector('[data-cmd=locate]');
+    if (locate) {
+      secondary.querySelector('#remove').before(locate);
+    }
+    secondary.classList.add('sj-file-secondary');
+    secondary.before(main);
+    move.focus({preventScroll:true});
+  };
+
   window.mountDiscovery = function (artwork) {
     const button = document.createElement('button');
     button.id = 'inboxEntry';
@@ -184,10 +239,21 @@
     button.append(badge);
     button.onclick = () => showQueue(artwork);
     shelf.querySelector('#find').before(button);
+    const menuEntry = document.createElement('button');
+    menuEntry.id = 'menuInbox';
+    menuEntry.type = 'button';
+    menuEntry.dataset.cmd = 'inboxEntry';
+    menuEntry.innerHTML = ic('Inbox', SYMBOL_SIZE) + '待整理<span class="sp"></span>';
+    const total = document.createElement('span');
+    menuEntry.append(total);
+    menuEntry.onclick = button.onclick;
+    menu.querySelector('#help').before(menuEntry);
 
     return function refreshDiscovery() {
       const count = items.reduce((sum, item) => sum + Number(item.p === UNFILED), 0);
       button.hidden = !count;
+      menuEntry.hidden = !count;
+      total.textContent = String(count);
       button.title = '待整理 · ' + count + ' 条未分类';
       button.setAttribute('aria-label', button.title);
       badge.textContent = count > MAX_BADGE ? '99+' : String(count);

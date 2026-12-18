@@ -103,6 +103,8 @@ class Compare(SurfaceHarness):
         size = [372, 436] if name.startswith("F1") else [356, 572]
         self.assertEqual(web['size'], size)
         self.assertEqual(qt['size'], size)
+        for key, item in qt["controls"].items():
+            self.assertTrue(item["hit"], (name, key, "desktop center not reachable"))
         for key in labels:
             self.assertEqual(web['controls'][key]['label'], qt['controls'][key]['label'], key)
         self.measurements[name] = {"html": web, "qt": qt}
@@ -166,12 +168,31 @@ class Compare(SurfaceHarness):
             page("click('.sj-hit')")
         self.assertTrue(self.html("return el('#dialog').textContent.includes('请保留上一版的蓝底。')"))
         self.assertTrue(self.js("return popup.textContent.includes('请保留上一版的蓝底。')"))
+        self.pair("F2-detail", {
+            "dialog": ("#dialog", "#popup"),
+            "note": ("#dialog .note", "#popup .capture-note"),
+            "move": ("#dialog [data-cmd=move]", "#moveAttachment"),
+            "convert": ("#dialog [data-cmd=makeTask]", "#taskAttachment"),
+        }, ("note", "move", "convert"))
+        self.html("click('#dialog [data-cmd=makeTask]')")
+        self.js("click('#taskAttachment')")
+        for page in (self.html, self.js):
+            self.assertTrue(page("return el('#titleTask').value.includes('上一版封面.pdf')"))
+        self.assertTrue(self.flush())
+        self.assertEqual(len(self.store.data["items"]), 6)
         self.html("click('#dialog [data-cmd=close]')")
         self.js("click('#dismiss')")
+        self.html("click('#reset')")
+        self.js(DESKTOP_SAMPLE)
 
     def check_queue(self):
-        self.html("click('[data-scene=inbox]');click('#inboxEntry')")
-        self.js("selectP(-1);go(0);click('#inboxEntry')")
+        self.html("click('[data-scene=inbox]');click('[data-cmd=options]')")
+        self.js("selectP(-1);go(0);click('#pin')")
+        self.pair("F3-menu", {
+            "queue": ("#dialog [data-cmd=queue]", "#menuInbox"),
+        })
+        self.html("click('#dialog [data-cmd=queue]')")
+        self.js("click('#menuInbox')")
         self.pair("F3", {
             "dialog": ("#dialog", "#popup"), "queue": ".sj-queue",
             "route": ".sj-route", "action": ".sj-action",

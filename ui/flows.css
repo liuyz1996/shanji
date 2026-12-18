@@ -217,9 +217,12 @@
 #popup .sj-review {margin:8px 0}
 #drop .sj-entry .attachmentIcon {margin:0}
 /* Keep the three usual single-line projects reachable during review. */
-body.importing #shelf #drop:has(.sj-review[open]) .lead {min-height:28px}
-#drop:has(.sj-review[open]) .capture-note {padding-block:5px}
+body.importing #shelf #drop:has(.sj-review[open]) {gap:5px;padding-inline:5px}
+body.importing #shelf #drop:has(.sj-review[open]) .lead {min-height:32px}
+#drop:has(.sj-review[open]) .capture-note {padding-block:7px}
 #drop:has(.sj-review[open]) .finder .fgtitle {min-height:22px}
+body.importing #shelf #drop:has(.sj-review[open]) .fgtitle {min-height:20px}
+body.importing #shelf #drop:has(.sj-review[open]) .frow + .fgtitle {margin-top:7px}
 #drop:has(.sj-review[open]) .finder .frow {min-height:32px;padding-block:1px}
 #drop:has(.sj-review[open]) .finder .frow button[data-mode],
 #drop:has(.sj-review[open]) .finder .frow .fpin {min-height:30px}
@@ -243,7 +246,7 @@ body.importing #shelf #drop:has(.sj-review[open]) .lead {min-height:28px}
 }
 #shelf .item .sj-hit:hover {background:#e5efff}
 #shelf #inboxEntry:hover {background:#d9e9ff}
-#shelf #inboxEntry .sj-badge {pointer-events:none}
+#shelf #inboxEntry .sj-badge {cursor:pointer}
 #shelf header:has(#inboxEntry:not([hidden])) {gap:3px}
 #shelf header:has(#inboxEntry:not([hidden])) .sp {min-width:4px}
 #shelf header:has(#inboxEntry:not([hidden])) #bar {min-width:0}
@@ -251,6 +254,52 @@ body.importing #shelf #drop:has(.sj-review[open]) .lead {min-height:28px}
 #shelf header:has(#inboxEntry:not([hidden])) #pickP svg {width:13px;height:13px}
 #popup .sj-action svg {transform:rotate(-90deg)}
 #popup .sj-queue .sj-label small {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shelf #list > .head {margin-top:6px;font-size:13px;line-height:18px;color:#526176}
+#shelf #list > .item:has(.sj-hit) {padding-inline:2px}
+#shelf #search:focus-within, #shelf #search:has(input:not(:placeholder-shown)) {
+  box-shadow:inset 0 0 0 1px #91b9ff;
+  background:#e9eef5;
+}
+#shelf #menuInbox[hidden] {display:none}
+#popup:has(.sj-dates) .opts select {color:#526278}
+#popup:has(.sj-dates) .srcbox {
+  margin-bottom:12px;
+  padding:7px 9px;
+  line-height:18px;
+  font-size:12px;
+  color:#475a73;
+  background:var(--sj-fog);
+}
+#popup .sj-file-actions {
+  display:flex;
+  gap:8px;
+  margin:12px 0 7px;
+}
+#popup .sj-file-actions button {
+  font-size:13px;
+  min-height:34px;
+  padding:7px 11px;
+  border-radius:9px;
+  color:var(--sj-action);
+  background:var(--sj-fill);
+}
+#popup #taskAttachment {background:#2469d9;color:white}
+#popup #taskAttachment:hover {background:#195fbe}
+#popup #moveAttachment:hover {background:#dceaff}
+#popup .sj-file-secondary {gap:3px;flex-wrap:wrap}
+#popup .sj-file-secondary .act {
+  padding:5px 6px;
+  font-size:12px;
+  min-height:29px;
+  color:#52647c;
+  background:transparent;
+}
+#popup .sj-file-secondary .act:hover {background:#e7edf6}
+#popup .sj-file-secondary #remove {margin-left:auto}
+#popup:has(.sj-file-actions) .sub {color:var(--sj-secondary)}
+body:has(#popup:not([hidden])) #toast:has(button:not([data-retry])) {display:none}
+#toast:has([data-retry]) {background:#25374e}
+#toast [data-retry] {color:#cce3ff;min-height:28px}
 #popup .sj-edit-hint {color:var(--sj-secondary);font-size:12px;font-weight:400}
 #shelf .sj-slot-hint {
   position:absolute;left:50%;top:12px;transform:translateX(-50%);

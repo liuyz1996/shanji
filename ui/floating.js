@@ -201,13 +201,19 @@ window.mountFloating = function(host, panel) {
   function measure() {
     const rect=panel.getBoundingClientRect();
     const toast=document.querySelector('#toast');
+    // A retry is actionable, not transient feedback. Give it its own strip
+    // above the dialog, including on short panels, without moving the window.
+    const retry = !popup.hidden && !toast.hidden && toast.querySelector('[data-retry]');
+    const gap = 6;
+    toast.style.maxWidth = Math.min(328, rect.width - gap * 2) + 'px';
+    const strip = retry ? toast.offsetHeight + gap : 0;
     toast.style.left=rect.x+rect.width/2+'px';
-    toast.style.top=rect.bottom-66+'px';
+    toast.style.top = (strip ? rect.top + strip : rect.bottom - 66) + 'px';
     if (!popup.hidden) {
       popup.style.width=Math.min(408,rect.width-12)+'px';
-      popup.style.maxHeight=(rect.height-12)+'px';
+      popup.style.maxHeight=(rect.height-12-strip)+'px';
       popup.style.left=rect.x+rect.width/2+'px';
-      popup.style.top=rect.y+rect.height/2+'px';
+      popup.style.top=rect.y+(rect.height+strip)/2+'px';
     }
     return !popup.hidden || !drop.hidden || !menu.hidden || !toast.hidden ||
       Boolean(panel.querySelector('input:focus,textarea:focus,select:focus'));

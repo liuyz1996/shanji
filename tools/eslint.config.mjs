@@ -24,7 +24,7 @@ export default [
         Event:'readonly', MutationObserver:'readonly', URL:'readonly', Element:'readonly',
         items:'readonly', list:'readonly', scope:'readonly', projectName:'readonly',
         shelf:'readonly', popup:'readonly', drop:'readonly', card:'readonly', search:'readonly',
-        dialog:'readonly', detail:'readonly', picker:'readonly', ic:'readonly',
+        dialog:'readonly', detail:'readonly', picker:'readonly', ic:'readonly', act:'readonly',
         editTask:'writable', quickActive:'readonly', menu:'readonly',
       },
     },

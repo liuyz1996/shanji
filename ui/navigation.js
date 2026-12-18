@@ -40,12 +40,26 @@ window.mountNavigation = function () {
   // Protect an editor even on a wide panel where the underlying header and
   // list are still clickable. Window, log and exit commands remain available.
   const editing = '#titleTask, #edit, #projectForm, #localNote';
-  const replacesDraft = '#pickP, #list, #inboxEntry, #notes, #help, #toast .doit';
+  const replacesDraft = '#pickP, #list, #inboxEntry, #menuInbox, #notes, #help';
   let hintTimer;
   function guardDraft(event) {
-    if (popup.hidden || !event.target.closest?.(replacesDraft) || popup.contains(event.target)) return;
+    if (popup.hidden || popup.contains(event.target)) {
+      return;
+    }
+    // An already visible undo could remove the very record being edited.
+    // Retry belongs to storage and must remain available while a dialog is up.
+    if (event.target.closest?.('#toast button:not([data-retry])')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    if (!event.target.closest?.(replacesDraft)) {
+      return;
+    }
     const field = popup.querySelector(editing);
-    if (!field) return;
+    if (!field) {
+      return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
     menu.hidden = true;
@@ -58,21 +72,27 @@ window.mountNavigation = function () {
     clearTimeout(hintTimer);
     hintTimer = setTimeout(() => hint.remove(), 2400);
   }
-  for (const type of ['click','contextmenu']) window.addEventListener(type, guardDraft, true);
+  for (const type of ['click','contextmenu']) {
+    window.addEventListener(type, guardDraft, true);
+  }
 
   // The original non-input branch assumes all three numbered slots exist.
   // Never let an absent destination clear a draft or persist an invalid view.
   let shortcutTimer;
   window.addEventListener('keydown', event => {
     if (!event.altKey || !/^Digit[123]$/.test(event.code) || !popup.hidden ||
-        event.target.matches?.('input,textarea,select')) return;
+        event.target.matches?.('input,textarea,select')) {
+      return;
+    }
     if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey) {
       event.stopImmediatePropagation();
       return;
     }
     const slot = Number(event.code.slice(-1)) - 1;
     const destination = activeProjects[slot];
-    if (Number.isInteger(destination) && destination >= 0 && destination < projects.length) return;
+    if (Number.isInteger(destination) && destination >= 0 && destination < projects.length) {
+      return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
     const hint = shelf.querySelector('.sj-slot-hint') || document.createElement('div');

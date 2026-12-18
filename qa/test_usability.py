@@ -94,6 +94,100 @@ class Usability(SurfaceHarness):
         self.tap("#toast button")
         self.assertEqual(self.js("return [items[2].p,el('.sj-badge').textContent]"), [-2, "2"])
 
+    def test_menu_path_and_badge_target(self):
+        self.tap("#inboxEntry .sj-badge")
+        self.assertEqual(self.js("return popup.querySelectorAll('.sj-route').length"), 2)
+        self.tap("#dismiss")
+        self.tap("#pin")
+        self.js("el('#menuInbox').scrollIntoView({block:'center'})")
+        self.tap("#menuInbox")
+        self.assertTrue(self.js("return menu.hidden && !popup.hidden && !!el('.sj-queue')"))
+        self.tap("#dismiss")
+        self.js("items=items.filter(v=>v.p!==-2);render()")
+        self.assertTrue(self.js("return el('#inboxEntry').hidden && el('#menuInbox').hidden"))
+
+    def test_dialog_tab_focus_and_menu_over_attachment_detail(self):
+        self.js("""
+          shelf.style.setProperty('--panel-w','860px');shelf.style.setProperty('--panel-h','764px');
+          click('#find');input('#search input','蓝底');
+        """)
+        QTest.qWait(220)
+        self.tap(".sj-hit")
+        self.assertEqual(self.js("return document.activeElement.id"), "moveAttachment")
+        self.key(Qt.Key_Tab)
+        self.assertEqual(self.js("return document.activeElement.id"), "taskAttachment")
+        self.tap("#pin")
+        self.tap("#menuInbox")
+        self.assertTrue(self.js("return menu.hidden && !!popup.querySelector('.sj-route')"))
+        self.tap("#dismiss")
+        self.tap(".sj-hit")
+        self.tap("#taskAttachment")
+        self.assertEqual(self.js("return document.activeElement.id"), "titleTask")
+        self.key(Qt.Key_Tab)
+        self.assertEqual(self.js("return document.activeElement.id"), "epPick")
+
+    def test_search_to_move_and_task_from_file_detail(self):
+        self.js("click('#find');input('#search input','蓝底')")
+        self.tap(".sj-hit")
+        self.tap("#moveAttachment")
+        self.tap('#projectChooser [data-to="2"]')
+        self.assertEqual(self.js("return [items[0].p,items[0].todo||false,items.length]"), [2, False, 6])
+        self.tap("#toast button")
+        self.tap(".sj-hit")
+        self.tap("#taskAttachment")
+        self.assertTrue(self.flush())
+        self.assertTrue(self.js("""
+          return !popup.hidden && !!el('#titleTask') && el('#toast').hidden &&
+                 !el('#taskAttachment') && el('.capture-note').textContent.includes('蓝底');
+        """))
+        self.tap('[data-date="tomorrow"]')
+        self.tap('#saveT')
+        self.assertTrue(self.flush())
+        rows = self.store.data["items"]
+        self.assertEqual(len(rows), 6)
+        self.assertEqual((rows[0]["id"], rows[0]["original"], rows[0]["todo"], rows[0]["p"]),
+                         (1, "上一版封面.pdf", True, 1))
+        self.assertTrue(rows[0].get("due"))
+
+    def test_short_window_file_actions_preserve_real_copy(self):
+        self.js("""
+          shelf.style.setProperty('--panel-w','336px');shelf.style.setProperty('--panel-h','320px');
+          const data=new DataTransfer();
+          data.items.add(new File(['proof'],'样本.txt'));
+          ingest(data,0,1);
+        """)
+        self.assertTrue(self.flush())
+        QTest.qWait(180)
+        self.js("el('#toast').hidden=true;detail(items[0])")
+        QTest.qWait(240)
+        self.assertTrue(self.js("""
+          return !popup.textContent.includes('文件 本地文件') &&
+            popup.scrollWidth<=popup.clientWidth+1 && !!popup.querySelector('[data-cmd=locate]') &&
+            ['#copy','#write','#remove','#taskAttachment','#moveAttachment'].every(s=>!!el(s));
+        """))
+        self.tap("#taskAttachment")
+        self.assertTrue(self.flush())
+        row = self.store.data['items'][0]
+        self.assertTrue(row['todo'])
+        self.assertEqual(self.store.resolve(row['attachment']).read_bytes(), b'proof')
+
+    def test_third_project_visible_without_part_of_next_heading(self):
+        self.js(DRAFT)
+        QTest.qWait(250)
+        self.tap("#drop summary")
+        for removed in (False, True):
+            if removed:
+                self.tap("#drop .sj-entry:nth-child(2) .sj-remove")
+            self.assertTrue(self.js("""
+              const last=el('#drop [data-to="2"][data-mode="1"]').getBoundingClientRect();
+              const end=el('#drop .fbody').getBoundingClientRect().bottom;
+              const next=drop.querySelectorAll('.fgtitle')[1].getBoundingClientRect();
+              return last.bottom<=end+1 && next.top>=end-1;
+            """))
+        self.tap('#drop [data-to="2"][data-mode="1"]')
+        self.assertTrue(self.flush())
+        self.assertEqual([v["p"] for v in self.store.data["items"][:2]], [2, 2])
+
     def test_ctrl_f_chinese_input_expand_and_open(self):
         # Smoke windows never activate themselves. Establish the same initial
         # keyboard focus a user already typing in this panel would have.

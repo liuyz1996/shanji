@@ -111,6 +111,14 @@
     },true);
     document.addEventListener('submit', e => host.activity(e.target.id || 'save'),true);
     for (const name of ['paste','drop','copy']) document.addEventListener(name,()=>host.activity(name),true);
+    // Keep the browser's normal copy action, but do not pass private draft
+    // input to the reference demo's page-level copy-to-card listener.
+    document.addEventListener('copy', event => {
+      if (!popup.hidden || !drop.hidden ||
+          event.target.closest?.('input,textarea,select,[contenteditable=true]')) {
+        event.stopPropagation();
+      }
+    }, true);
     // The system owns desktop coordinates. Send only visible bounds, in CSS pixels.
     let previous = '';
     function sync(force = false, passive = false) {
@@ -152,6 +160,7 @@
     document.addEventListener('focusout', () => queueMicrotask(sync));
     const size = new ResizeObserver(sync);
     [panel,document.querySelector('#popup'),document.querySelector('#toast')].forEach(el => size.observe(el));
+    new MutationObserver(() => sync()).observe(document.querySelector('#toast'), {childList:true});
     new MutationObserver(sync).observe(panel, {attributeFilter:['style']});
     new MutationObserver(sync).observe(document.body, {subtree:true,attributes:true,attributeFilter:['hidden','class']});
     window.sjDesktop = {

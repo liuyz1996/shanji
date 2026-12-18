@@ -59,5 +59,6 @@ window.mountDates = function () {
   editTask = (item, fresh = false) => {
     showTask(item, fresh);
     attachDates(popup.querySelector('#ed'));
+    popup.querySelector('#titleTask').focus({preventScroll:true});
   };
 };

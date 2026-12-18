@@ -261,7 +261,9 @@ window.mountImporting = function (artwork) {
     const combined = [...(caption ? draft.slice(1) : draft), ...rows];
     if (capture) {
       draftCaptions.set(combined, capture);
-      for (const file of rows.filter(isFile)) file.captureNote = capture;
+      for (const file of rows.filter(isFile)) {
+        file.captureNote = capture;
+      }
     }
     return combined;
   }
@@ -344,6 +346,9 @@ window.mountImporting = function (artwork) {
       popup.querySelector('.row strong')?.prepend(artwork.mark(value));
     }
     if (value.captureNote) popup.append(notePreview(value.captureNote));
+    if (isFile(value) && !value.todo) {
+      window.addAttachmentActions(value);
+    }
   };
 
   // A second shortcut belongs to the open draft. Recreating the picker here
