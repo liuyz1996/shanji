@@ -1,5 +1,9 @@
 # 闪记 Windows 开发工程
 
+**[完整交付目录与提交记录](docs/README.md)　·　[最终测试结果](docs/07-results.md)　·　[HTML 与桌面逐项对照](docs/07-parity.md)**
+
+下载完整源码后，双击 [docs/index.html](docs/index.html) 进入本地项目手册。点 [并排与叠图对照](docs/compare.html) 可查看真实窗口和原型的差异。Windows 运行包、完整源码包和交互原型可单独使用。
+
 **闪记 v0.5.0** 运行 `run.cmd` 后，点顶部「全部项目」，输入项目名称并点「新建」。点项目图钉可固定最多 3 个项目。也可以直接输入第一条记录，稍后再归入项目。
 
 先体验 [新版单文件 HTML 原型](prototype/standalone.html)，下载后用浏览器打开即可。内置 50 个模拟项目，所有操作只在演示页面内生效。[产品评审](docs/01-product.md) · [界面设计](docs/02-ui.md) · [原型说明](docs/03-prototype.md) · [软件架构](docs/04-architecture.md) · [开发规范](docs/04-engineering-standard.md)。原有 `reference.cmd` 仍用于查看早期 HTML。
