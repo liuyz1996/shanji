@@ -1,0 +1,1273 @@
+{
+  "prototype_sha256": "b08119f17c003d4ff699662cbd64a85b003e9c2af650b9ab2f35c4612cfe9fe5",
+  "scenes": {
+    "F1": {
+      "html": {
+        "controls": {
+          "summary": {
+            "box": [
+              16,
+              85,
+              341,
+              30
+            ],
+            "font": "13px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "3 项 · 查看清单"
+          },
+          "review": {
+            "box": [
+              15,
+              84,
+              342,
+              140
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "3 项 · 查看清单报价单.pdf报价单.pdf封面校样.png"
+          },
+          "first": {
+            "box": [
+              22,
+              115,
+              329,
+              36
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "报价单.pdf"
+          },
+          "remove": {
+            "box": [
+              324,
+              120,
+              26,
+              26
+            ],
+            "font": "13px",
+            "color": "rgb(88, 104, 126)",
+            "hit": true,
+            "label": ""
+          },
+          "secondLabel": {
+            "box": [
+              68,
+              160,
+              211,
+              18
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "报价单.pdf"
+          },
+          "query": {
+            "box": [
+              47,
+              235,
+              300,
+              21
+            ],
+            "font": "14px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": ""
+          },
+          "purpose": {
+            "box": [
+              229,
+              336,
+              58,
+              34
+            ],
+            "font": "12px",
+            "color": "rgb(83, 103, 126)",
+            "hit": true,
+            "label": "待办"
+          },
+          "third": {
+            "box": [
+              229,
+              374,
+              58,
+              34
+            ],
+            "font": "12px",
+            "color": "rgb(83, 103, 126)",
+            "hit": false,
+            "label": "待办"
+          },
+          "footer": {
+            "box": [
+              15,
+              390,
+              342,
+              35
+            ],
+            "font": "14px",
+            "color": "rgb(26, 41, 63)",
+            "hit": true,
+            "label": "全部项目 50新建项目未分类"
+          }
+        },
+        "size": [
+          372,
+          436
+        ],
+        "ratio": 1.25
+      },
+      "qt": {
+        "controls": {
+          "summary": {
+            "box": [
+              16,
+              85,
+              341,
+              30
+            ],
+            "font": "13px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "3 项 · 查看清单"
+          },
+          "review": {
+            "box": [
+              15,
+              84,
+              342,
+              140
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "3 项 · 查看清单报价单.pdf报价单.pdf封面校样.png"
+          },
+          "first": {
+            "box": [
+              22,
+              115,
+              329,
+              36
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "报价单.pdf"
+          },
+          "remove": {
+            "box": [
+              324,
+              120,
+              26,
+              26
+            ],
+            "font": "16px",
+            "color": "rgb(88, 104, 126)",
+            "hit": true,
+            "label": ""
+          },
+          "secondLabel": {
+            "box": [
+              68,
+              160,
+              211,
+              18
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "报价单.pdf"
+          },
+          "query": {
+            "box": [
+              48,
+              236,
+              299,
+              20
+            ],
+            "font": "14px",
+            "color": "rgb(30, 47, 66)",
+            "hit": true,
+            "label": ""
+          },
+          "purpose": {
+            "box": [
+              228,
+              322,
+              58,
+              30
+            ],
+            "font": "12px",
+            "color": "rgb(84, 101, 120)",
+            "hit": true,
+            "label": "待办"
+          },
+          "third": {
+            "box": [
+              228,
+              354,
+              58,
+              30
+            ],
+            "font": "12px",
+            "color": "rgb(84, 101, 120)",
+            "hit": true,
+            "label": "待办"
+          },
+          "footer": {
+            "box": [
+              15,
+              392,
+              342,
+              35
+            ],
+            "font": "13px",
+            "color": "rgb(30, 32, 37)",
+            "hit": true,
+            "label": "全部项目 50新建项目未分类"
+          }
+        },
+        "size": [
+          372,
+          436
+        ],
+        "ratio": 1.25
+      }
+    },
+    "F1-undo": {
+      "html": {
+        "controls": {
+          "summary": {
+            "box": [
+              16,
+              85,
+              341,
+              30
+            ],
+            "font": "13px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "2 项 · 查看清单"
+          },
+          "review": {
+            "box": [
+              15,
+              84,
+              342,
+              135
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "2 项 · 查看清单报价单.pdf封面校样.png已移出 1 项撤销"
+          },
+          "first": {
+            "box": [
+              22,
+              115,
+              329,
+              36
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "报价单.pdf"
+          },
+          "remove": {
+            "box": [
+              324,
+              120,
+              26,
+              26
+            ],
+            "font": "13px",
+            "color": "rgb(88, 104, 126)",
+            "hit": true,
+            "label": ""
+          },
+          "secondLabel": {
+            "box": [
+              68,
+              160,
+              211,
+              18
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "封面校样.png"
+          },
+          "query": {
+            "box": [
+              47,
+              231,
+              300,
+              21
+            ],
+            "font": "14px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": ""
+          },
+          "purpose": {
+            "box": [
+              229,
+              332,
+              58,
+              34
+            ],
+            "font": "12px",
+            "color": "rgb(83, 103, 126)",
+            "hit": true,
+            "label": "待办"
+          },
+          "third": {
+            "box": [
+              229,
+              370,
+              58,
+              34
+            ],
+            "font": "12px",
+            "color": "rgb(83, 103, 126)",
+            "hit": false,
+            "label": "待办"
+          },
+          "footer": {
+            "box": [
+              15,
+              390,
+              342,
+              35
+            ],
+            "font": "14px",
+            "color": "rgb(26, 41, 63)",
+            "hit": true,
+            "label": "全部项目 50新建项目未分类"
+          },
+          "undo": {
+            "box": [
+              313,
+              189,
+              36,
+              26
+            ],
+            "font": "12px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "撤销"
+          }
+        },
+        "size": [
+          372,
+          436
+        ],
+        "ratio": 1.25
+      },
+      "qt": {
+        "controls": {
+          "summary": {
+            "box": [
+              16,
+              85,
+              341,
+              30
+            ],
+            "font": "13px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "2 项 · 查看清单"
+          },
+          "review": {
+            "box": [
+              15,
+              84,
+              342,
+              135
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "2 项 · 查看清单报价单.pdf封面校样.png已移出 1 项撤销"
+          },
+          "first": {
+            "box": [
+              22,
+              115,
+              329,
+              36
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "报价单.pdf"
+          },
+          "remove": {
+            "box": [
+              324,
+              120,
+              26,
+              26
+            ],
+            "font": "16px",
+            "color": "rgb(88, 104, 126)",
+            "hit": true,
+            "label": ""
+          },
+          "secondLabel": {
+            "box": [
+              68,
+              160,
+              211,
+              18
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "封面校样.png"
+          },
+          "query": {
+            "box": [
+              48,
+              232,
+              299,
+              20
+            ],
+            "font": "14px",
+            "color": "rgb(30, 47, 66)",
+            "hit": true,
+            "label": ""
+          },
+          "purpose": {
+            "box": [
+              228,
+              318,
+              58,
+              30
+            ],
+            "font": "12px",
+            "color": "rgb(84, 101, 120)",
+            "hit": true,
+            "label": "待办"
+          },
+          "third": {
+            "box": [
+              228,
+              350,
+              58,
+              30
+            ],
+            "font": "12px",
+            "color": "rgb(84, 101, 120)",
+            "hit": true,
+            "label": "待办"
+          },
+          "footer": {
+            "box": [
+              15,
+              392,
+              342,
+              35
+            ],
+            "font": "13px",
+            "color": "rgb(30, 32, 37)",
+            "hit": true,
+            "label": "全部项目 50新建项目未分类"
+          },
+          "undo": {
+            "box": [
+              313,
+              189,
+              36,
+              26
+            ],
+            "font": "12px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "撤销"
+          }
+        },
+        "size": [
+          372,
+          436
+        ],
+        "ratio": 1.25
+      }
+    },
+    "F2": {
+      "html": {
+        "controls": {
+          "search": {
+            "box": [
+              27,
+              119,
+              236,
+              21
+            ],
+            "font": "14px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "蓝底"
+          },
+          "scope": {
+            "box": [
+              269,
+              117,
+              60,
+              25
+            ],
+            "font": "12px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "搜全部项目"
+          },
+          "hit": {
+            "box": [
+              20,
+              266,
+              316,
+              30
+            ],
+            "font": "12px",
+            "color": "rgb(71, 90, 115)",
+            "hit": true,
+            "label": "…保留上一版的蓝底。"
+          },
+          "highlight": {
+            "box": [
+              139,
+              272,
+              24,
+              16
+            ],
+            "font": "12px",
+            "color": "rgb(83, 56, 7)",
+            "hit": true,
+            "label": "蓝底"
+          },
+          "inbox": {
+            "box": [
+              173,
+              25,
+              30,
+              30
+            ],
+            "font": "14px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "2"
+          },
+          "badge": {
+            "box": [
+              192,
+              21,
+              15,
+              15
+            ],
+            "font": "10px",
+            "color": "rgb(255, 255, 255)",
+            "hit": true,
+            "label": "2"
+          },
+          "bar": {
+            "box": [
+              17,
+              69,
+              322,
+              35
+            ],
+            "font": "14px",
+            "color": "rgb(26, 41, 63)",
+            "hit": true,
+            "label": "资料待办1收藏记忆"
+          },
+          "footer": {
+            "box": [
+              17,
+              516,
+              322,
+              42
+            ],
+            "font": "14px",
+            "color": "rgb(26, 41, 63)",
+            "hit": true,
+            "label": ""
+          }
+        },
+        "size": [
+          356,
+          572
+        ],
+        "ratio": 1.25
+      },
+      "qt": {
+        "controls": {
+          "search": {
+            "box": [
+              26,
+              118,
+              187,
+              22
+            ],
+            "font": "14px",
+            "color": "rgb(30, 32, 37)",
+            "hit": true,
+            "label": "蓝底"
+          },
+          "scope": {
+            "box": [
+              221,
+              115,
+              72,
+              29
+            ],
+            "font": "12px",
+            "color": "rgb(35, 103, 189)",
+            "hit": true,
+            "label": "搜全部项目"
+          },
+          "hit": {
+            "box": [
+              20,
+              266,
+              316,
+              30
+            ],
+            "font": "12px",
+            "color": "rgb(71, 90, 115)",
+            "hit": true,
+            "label": "请保留上一版的蓝底。"
+          },
+          "highlight": {
+            "box": [
+              142,
+              273,
+              24,
+              16
+            ],
+            "font": "12px",
+            "color": "rgb(83, 56, 7)",
+            "hit": true,
+            "label": "蓝底"
+          },
+          "inbox": {
+            "box": [
+              177,
+              25,
+              30,
+              30
+            ],
+            "font": "14px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "2"
+          },
+          "badge": {
+            "box": [
+              196,
+              21,
+              15,
+              15
+            ],
+            "font": "10px",
+            "color": "rgb(255, 255, 255)",
+            "hit": true,
+            "label": "2"
+          },
+          "bar": {
+            "box": [
+              17,
+              69,
+              322,
+              35
+            ],
+            "font": "14px",
+            "color": "rgb(30, 32, 37)",
+            "hit": true,
+            "label": "资料待办1收藏记忆"
+          },
+          "footer": {
+            "box": [
+              17,
+              516,
+              322,
+              42
+            ],
+            "font": "14px",
+            "color": "rgb(30, 32, 37)",
+            "hit": true,
+            "label": ""
+          }
+        },
+        "size": [
+          356,
+          572
+        ],
+        "ratio": 1.25
+      }
+    },
+    "F2-detail": {
+      "html": {
+        "controls": {
+          "dialog": {
+            "box": [
+              6,
+              179,
+              344,
+              213
+            ],
+            "font": "14px",
+            "color": "rgb(26, 41, 63)",
+            "hit": true,
+            "label": "卡片详情客户交付 · 文件上一版封面.pdf导入备注 · 请保留上一版的蓝底。移动到项目转为待办"
+          },
+          "note": {
+            "box": [
+              27,
+              296,
+              303,
+              32
+            ],
+            "font": "12px",
+            "color": "rgb(67, 83, 105)",
+            "hit": true,
+            "label": "导入备注 · 请保留上一版的蓝底。"
+          },
+          "move": {
+            "box": [
+              27,
+              338,
+              87,
+              34
+            ],
+            "font": "13px",
+            "color": "rgb(40, 89, 178)",
+            "hit": true,
+            "label": "移动到项目"
+          },
+          "convert": {
+            "box": [
+              120,
+              338,
+              74,
+              34
+            ],
+            "font": "13px",
+            "color": "rgb(255, 255, 255)",
+            "hit": true,
+            "label": "转为待办"
+          }
+        },
+        "size": [
+          356,
+          572
+        ],
+        "ratio": 1.25
+      },
+      "qt": {
+        "controls": {
+          "dialog": {
+            "box": [
+              6,
+              158,
+              344,
+              257
+            ],
+            "font": "14px",
+            "color": "rgb(32, 43, 59)",
+            "hit": true,
+            "label": "卡片详情客户交付 · PDF 文档 · 128 KB上一版封面.pdf导入备注 · 请保留上一版"
+          },
+          "note": {
+            "box": [
+              27,
+              279,
+              302,
+              32
+            ],
+            "font": "12px",
+            "color": "rgb(32, 43, 59)",
+            "hit": true,
+            "label": "导入备注 · 请保留上一版的蓝底。"
+          },
+          "move": {
+            "box": [
+              27,
+              323,
+              87,
+              34
+            ],
+            "font": "13px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "移动到项目"
+          },
+          "convert": {
+            "box": [
+              122,
+              323,
+              74,
+              34
+            ],
+            "font": "13px",
+            "color": "rgb(255, 255, 255)",
+            "hit": true,
+            "label": "转为待办"
+          }
+        },
+        "size": [
+          356,
+          572
+        ],
+        "ratio": 1.25
+      }
+    },
+    "F3-menu": {
+      "html": {
+        "controls": {
+          "queue": {
+            "box": [
+              27,
+              273,
+              61,
+              34
+            ],
+            "font": "13px",
+            "color": "rgb(40, 89, 178)",
+            "hit": true,
+            "label": "待整理"
+          }
+        },
+        "size": [
+          356,
+          572
+        ],
+        "ratio": 1.25
+      },
+      "qt": {
+        "controls": {
+          "queue": {
+            "box": [
+              124,
+              323,
+              212,
+              35
+            ],
+            "font": "13px",
+            "color": "rgb(34, 44, 58)",
+            "hit": true,
+            "label": "待整理2"
+          }
+        },
+        "size": [
+          356,
+          572
+        ],
+        "ratio": 1.25
+      }
+    },
+    "F3": {
+      "html": {
+        "controls": {
+          "dialog": {
+            "box": [
+              6,
+              191,
+              344,
+              189
+            ],
+            "font": "14px",
+            "color": "rgb(26, 41, 63)",
+            "hit": true,
+            "label": "待整理 · 2会场平面图.pdf资料 · 文件归入项目确认供应商到场时间待办 · 微信归入项目"
+          },
+          "queue": {
+            "box": [
+              27,
+              252,
+              303,
+              108
+            ],
+            "font": "14px",
+            "color": "rgb(26, 41, 63)",
+            "hit": true,
+            "label": "会场平面图.pdf资料 · 文件归入项目确认供应商到场时间待办 · 微信归入项目"
+          },
+          "route": {
+            "box": [
+              27,
+              252,
+              303,
+              54
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "会场平面图.pdf资料 · 文件归入项目"
+          },
+          "action": {
+            "box": [
+              261,
+              270,
+              64,
+              18
+            ],
+            "font": "12px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "归入项目"
+          },
+          "secondLabel": {
+            "box": [
+              70,
+              313,
+              183,
+              20
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "确认供应商到场时间"
+          },
+          "inbox": {
+            "box": [
+              173,
+              25,
+              30,
+              30
+            ],
+            "font": "14px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "2"
+          },
+          "badge": {
+            "box": [
+              192,
+              21,
+              15,
+              15
+            ],
+            "font": "10px",
+            "color": "rgb(255, 255, 255)",
+            "hit": true,
+            "label": "2"
+          }
+        },
+        "size": [
+          356,
+          572
+        ],
+        "ratio": 1.25
+      },
+      "qt": {
+        "controls": {
+          "dialog": {
+            "box": [
+              6,
+              191,
+              344,
+              189
+            ],
+            "font": "14px",
+            "color": "rgb(32, 43, 59)",
+            "hit": true,
+            "label": "待整理 · 2会场平面图.pdf资料 · 文件归入项目确认供应商到场时间待办 · 微信归入项目"
+          },
+          "queue": {
+            "box": [
+              27,
+              252,
+              302,
+              108
+            ],
+            "font": "14px",
+            "color": "rgb(32, 43, 59)",
+            "hit": true,
+            "label": "会场平面图.pdf资料 · 文件归入项目确认供应商到场时间待办 · 微信归入项目"
+          },
+          "route": {
+            "box": [
+              27,
+              252,
+              302,
+              54
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "会场平面图.pdf资料 · 文件归入项目"
+          },
+          "action": {
+            "box": [
+              261,
+              270,
+              64,
+              18
+            ],
+            "font": "12px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "归入项目"
+          },
+          "secondLabel": {
+            "box": [
+              70,
+              313,
+              182,
+              20
+            ],
+            "font": "13px",
+            "color": "rgb(30, 41, 59)",
+            "hit": true,
+            "label": "确认供应商到场时间"
+          },
+          "inbox": {
+            "box": [
+              177,
+              25,
+              30,
+              30
+            ],
+            "font": "14px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "2"
+          },
+          "badge": {
+            "box": [
+              196,
+              21,
+              15,
+              15
+            ],
+            "font": "10px",
+            "color": "rgb(255, 255, 255)",
+            "hit": true,
+            "label": "2"
+          }
+        },
+        "size": [
+          356,
+          572
+        ],
+        "ratio": 1.25
+      }
+    },
+    "F4": {
+      "html": {
+        "controls": {
+          "dialog": {
+            "box": [
+              6,
+              59,
+              344,
+              454
+            ],
+            "font": "14px",
+            "color": "rgb(26, 41, 63)",
+            "hit": true,
+            "label": "任务详情确认供应商到场时间归属项目未分类产品研发客户交付短视频运营官网重构品牌设计活动执行会议筹"
+          },
+          "title": {
+            "box": [
+              27,
+              122,
+              303,
+              78
+            ],
+            "font": "14px",
+            "color": "rgb(26, 41, 63)",
+            "hit": true,
+            "label": "确认供应商到场时间"
+          },
+          "project": {
+            "box": [
+              27,
+              247,
+              147,
+              37
+            ],
+            "font": "13px",
+            "color": "rgb(82, 98, 120)",
+            "hit": true,
+            "label": "0"
+          },
+          "dateInput": {
+            "box": [
+              27,
+              314,
+              147,
+              37
+            ],
+            "font": "13px",
+            "color": "rgb(82, 98, 120)",
+            "hit": true,
+            "label": "2026-12-19"
+          },
+          "dates": {
+            "box": [
+              27,
+              361,
+              303,
+              29
+            ],
+            "font": "14px",
+            "color": "rgb(26, 41, 63)",
+            "hit": true,
+            "label": "今天明天下周一清除"
+          },
+          "tomorrow": {
+            "box": [
+              112,
+              361,
+              80,
+              29
+            ],
+            "font": "12px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "明天"
+          },
+          "clear": {
+            "box": [
+              281,
+              361,
+              48,
+              29
+            ],
+            "font": "12px",
+            "color": "rgb(88, 104, 126)",
+            "hit": true,
+            "label": "清除"
+          },
+          "save": {
+            "box": [
+              27,
+              403,
+              74,
+              34
+            ],
+            "font": "13px",
+            "color": "rgb(40, 89, 178)",
+            "hit": true,
+            "label": "保存任务"
+          }
+        },
+        "size": [
+          356,
+          572
+        ],
+        "ratio": 1.25
+      },
+      "qt": {
+        "controls": {
+          "dialog": {
+            "box": [
+              6,
+              59,
+              344,
+              454
+            ],
+            "font": "14px",
+            "color": "rgb(32, 43, 59)",
+            "hit": true,
+            "label": "任务详情确认供应商到场时间归属项目未分类处理状态今天稍后已完成截止时间优先级普通重要今天明天下周"
+          },
+          "title": {
+            "box": [
+              27,
+              122,
+              302,
+              78
+            ],
+            "font": "14px",
+            "color": "rgb(32, 43, 59)",
+            "hit": true,
+            "label": "确认供应商到场时间"
+          },
+          "project": {
+            "box": [
+              27,
+              247,
+              147,
+              37
+            ],
+            "font": "13px",
+            "color": "rgb(34, 53, 74)",
+            "hit": true,
+            "label": "未分类"
+          },
+          "dateInput": {
+            "box": [
+              27,
+              314,
+              147,
+              37
+            ],
+            "font": "13px",
+            "color": "rgb(82, 98, 120)",
+            "hit": true,
+            "label": "2026-12-19"
+          },
+          "dates": {
+            "box": [
+              27,
+              361,
+              302,
+              29
+            ],
+            "font": "14px",
+            "color": "rgb(32, 43, 59)",
+            "hit": true,
+            "label": "今天明天下周一清除"
+          },
+          "tomorrow": {
+            "box": [
+              112,
+              361,
+              80,
+              29
+            ],
+            "font": "12px",
+            "color": "rgb(25, 95, 190)",
+            "hit": true,
+            "label": "明天"
+          },
+          "clear": {
+            "box": [
+              281,
+              361,
+              48,
+              29
+            ],
+            "font": "12px",
+            "color": "rgb(88, 104, 126)",
+            "hit": true,
+            "label": "清除"
+          },
+          "save": {
+            "box": [
+              27,
+              403,
+              74,
+              34
+            ],
+            "font": "13px",
+            "color": "rgb(40, 89, 178)",
+            "hit": true,
+            "label": "保存任务"
+          }
+        },
+        "size": [
+          356,
+          572
+        ],
+        "ratio": 1.25
+      }
+    }
+  }
+}

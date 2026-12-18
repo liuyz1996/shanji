@@ -1,0 +1,1514 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>闪记 · Windows 项目手册</title>
+  <link rel="icon" href="../ui/shanji.svg">
+  <link rel="stylesheet" href="design/reader.css">
+  <script src="design/reader.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#start"><img src="../ui/shanji.svg" alt="">闪记 <span>项目手册</span></a>
+    <div><button id="contents" aria-controls="outline" aria-expanded="false">目录</button>
+      <a class="compare" href="compare.html">原型对照</a>
+      <a class="try" href="../prototype/standalone.html">体验原型 <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="layout">
+    <aside id="outline">
+      <nav aria-label="手册目录">
+        <a class="home" href="#start">交付概览</a>
+        <h2>阅读导航</h2>
+<a href="#s-00-baseline">原有问题与图标</a>
+<a href="#s-01-product">产品评审与竞品</a>
+<a href="#s-02-ui">界面与交互设计</a>
+<a href="#s-03-prototype">HTML 原型</a>
+<h2>架构与实现</h2>
+<a href="#s-04-architecture">客户端架构</a>
+<a href="#s-04-engineering-standard">开发规范</a>
+<a href="#s-05a-quality">质量检查</a>
+<a href="#s-05b-batch">收纳前核对</a>
+<a href="#s-05c-discovery">回查和待整理</a>
+<a href="#s-05d-dates">待办日期</a>
+<h2>验证与交付</h2>
+<a href="#s-06-plan">验收计划</a>
+<a href="#s-06-review">问题与修复</a>
+<a href="#s-06-usability">实际操作路径</a>
+<a href="#s-06-bundle">Windows 运行包</a>
+<a href="#s-06-test">首轮测试结果</a>
+<a href="#s-07-first-pass">原型首轮审查</a>
+<a href="#s-07-fixes">对照回补</a>
+<a href="#s-07-results">最终验收</a>
+<a href="#s-07-parity">原型逐项对照</a>
+      </nav>
+    </aside>
+    <main>
+      <section id="start">
+        <p class="edition">WINDOWS　 /　0.5.0　 ·　 项目手册</p>
+        <h1>把材料放进项目，<br>凭一句话找回来。</h1>
+        <p class="lead">用一条客户留言、两份同名报价和一张校样，走完收集、核对、查找与跟进。适合同时推进几个项目的个人工作台。</p>
+        <div class="links">
+          <a href="../prototype/standalone.html"><b>试用 HTML 原型</b><span>50 个模拟项目，刷新重置</span></a>
+          <a href="compare.html"><b>看七组画面对照</b><span>并排查看或拖动分隔线</span></a>
+          <a href="#s-07-results"><b>查看最终验收</b><span>测试证据与未验证范围</span></a>
+        </div>
+        <a href="../prototype/standalone.html" class="poster"><img src="assets/prototype.png" alt="模拟客户会话、待归档附件及项目选择面板"></a>
+        <div class="how">
+          <h2>第一次使用</h2>
+          <p>运行包请完整解压，打开 <code>Shanji.exe</code>。从源码运行请用 <code>run.cmd</code>。若旧版仍在托盘，请先保存并退出。只有浏览器时可以直接打开上方原型。</p>
+          <p>在标题栏创建常用项目，置顶不超过三个。拖入材料后直接选资料、待办或收藏。暂时不确定去向的内容可先放未分类，随后点蓝色数字分配。搜索时按 <kbd>Ctrl</kbd> + <kbd>F</kbd> 输入当初那句话。</p>
+        </div>
+        <p class="note">目录按开发顺序排列。首轮和复测数字分别保留，最终结论以<a href="#s-07-results">最终验收</a>为准。正文和图片可离线阅读，外部参考与源码链接需要网络。</p>
+      </section>
+      <article id="s-00-baseline">
+<h1>00 · 评审基线与文件图标</h1>
+<p>2026-12-18 · Windows 桌面版 v0.4.11</p>
+<p>本次以此前本地 v0.4.7 至 v0.4.10 的字体、日志、菜单和退出改动为基础，合入文件类型与快捷方式图标修复。后续评审以这个版本为起点。原版 <code>ui/reference.html</code> 保持原样。</p>
+<h2>用户看到的问题</h2>
+<p>快捷方式、电子表格、压缩包原本共用字母 F。对照图来自 125% 缩放的隔离测试窗口，文件名和内容均为模拟数据。右图第一项使用闪记自己的图标资源，未读取用户的快捷方式。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>原显示</th>
+<th>按文件类型区分</th>
+<th>本地快捷方式有图标资源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="初始文件卡片" src="assets/icons-before.png" /></td>
+<td><img alt="分类图标" src="assets/icons-types.png" /></td>
+<td><img alt="带快捷箭头的本地图标" src="assets/icons-local.png" /></td>
+</tr>
+</tbody>
+</table></div>
+<h2>方案和限制</h2>
+<ul>
+<li>文档、表格、演示、PDF、压缩包、文本、图片、视频、音频、程序、代码、快捷方式和未知类型共 13 类。按原始文件名的最后一个扩展名识别，普通文字不会变成附件。待办改标题后仍沿用原文件图标。</li>
+<li>只有已保存的本地附件可申请程序图标。后台仅为可见项处理资源，页面缓存最多 96 项，不往数据库写图像。快捷方式始终有左下角箭头。无适用资源时保留备用图标。</li>
+<li>不执行附件，不启动或自动修复快捷方式。仅尝试读取受支持的本地绝对路径资源，忽略网络、相对、环境变量和重解析点等位置。链接失效、文件缺失或图标提取不可用时可能与资源管理器不同。</li>
+<li>窗口、托盘及打包图标统一为蓝色闪电。统一标题栏及卡片按钮的图形、对齐和点击区域。</li>
+</ul>
+<h2>验证</h2>
+<p>初轮启动检查及 162 项自动化测试通过。复核后补了保存失败再搜索、重试后恢复原生图标的测试，相关 24 项通过。五项图标界面用例分别在 100%、125%、150%、200% 有效缩放下通过。使用模拟图标验证并发返回，另用本地测试资源验证真实的图标提取。未测试用户的实际快捷方式。</p>
+<p>见 <a href="https://github.com/liuyz1996/shanji/blob/main/tests/test_file_icons.py">Windows 资源读取测试</a>、<a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_icons.py">桌面图标测试</a> 及 <a href="https://github.com/liuyz1996/shanji/blob/main/qa/闪记-v0.4.10-实机验收.md">上一版实机验收</a>。</p>
+</article>
+<article id="s-01-product">
+<h1>01 · 闪记产品评审与 v0.5.0 需求</h1>
+<p>2026-12-18　评审基线 <a href="https://github.com/liuyz1996/shanji/commit/618d6cf4f8172f48316903f333275a2ca6bf2666" target="_blank" rel="noopener noreferrer">v0.4.11 / 618d6cf</a>　目标平台 Windows</p>
+<h2>决策</h2>
+<p><strong>同意进入原型与实现，正式发布仍需验收。</strong> 目标用户是一名同时推进三个项目的执行者，项目库可达 50 项。一天中反复发生的动作是从聊天、邮件、网页和文件夹拿到材料，决定归属和下一步，随后回到原工作。最有价值的承诺是，用户仅凭当时的一句话也能找回交付文件。</p>
+<p>例如，客户说“外发前先换成蓝底”。用户用 Alt + 左键带入说明，把两份报价和一张截图丢进窗口。发现一份报价拿错，移除它，剩余材料作为「客户交付」的待办。次日搜“蓝底”，应能找到那两条记录并看到命中原因。</p>
+<h2>市场参照</h2>
+<p>以下为厂商公开资料核验，查阅日同上。只比较收集、组织、执行和回找四个环节。对方没写明的功能按未知处理，未比较未经实测的速度、准确率和资源消耗。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>产品与平台</th>
+<th>官方说明能确认的做法</th>
+<th>闪记现状与决策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.edgedrop.app/" target="_blank" rel="noopener noreferrer">Edge Drop · Windows</a></td>
+<td>屏幕边缘唤起，复制后自动入架，可叠放并拖回其他应用。其官网还说明本机历史索引有 DPAPI 加密。</td>
+<td>保留贴边、显式选取和材料加用途的一步选择。闪记当前数据库未加密，不能宣称具有同等保护。</td>
+</tr>
+<tr>
+<td><a href="https://dropoverapp.com/" target="_blank" rel="noopener noreferrer">Dropover · macOS</a></td>
+<td>可以给不同项目建彩色暂存架，支持追加、预览和移除，常用架可固定。</td>
+<td>分项目和拖放已经有成熟参照。闪记有三置顶、三最近和用途选择，但缺少提交前单项纠错。优先补齐。</td>
+</tr>
+<tr>
+<td><a href="https://www.oppo.com/cn/newsroom/press/541/" target="_blank" rel="noopener noreferrer">OPPO 一键闪记 · ColorOS</a></td>
+<td>三指手势收取当前内容，能生成摘要、打标签，并提供记忆搜索与问答。</td>
+<td>保留键鼠主动触发，先把用户给出的原话用好。没有授权时不采集整个屏幕或后台活动。</td>
+</tr>
+<tr>
+<td><a href="https://kingsfw.com/" target="_blank" rel="noopener noreferrer">小孩桌面便签</a></td>
+<td>官网公开摘要列有贴边隐藏、时间轴、富文本和多种提醒。本轮可检索到官方摘要，页面直连不稳定。</td>
+<td>贴边已实现。先减轻日期录入负担，定时提醒另做调度、关机补偿和免打扰验证。</td>
+</tr>
+<tr>
+<td><a href="https://support.microsoft.com/zh-cn/windows/apps/stickynotes/get-started-with-sticky-notes" target="_blank" rel="noopener noreferrer">Windows 便笺</a> / <a href="https://support.microsoft.com/zh-cn/windows/apps/using-the-clipboard" target="_blank" rel="noopener noreferrer">剪贴板历史</a></td>
+<td>便笺提供快速新建和文本搜索。系统剪贴板支持固定条目和可选同步。</td>
+<td>直接输入保持简单。闪记把副本、备注、项目和待办状态放到同一条记录；不扩大后台采集范围。</td>
+</tr>
+<tr>
+<td><a href="https://support.microsoft.com/zh-cn/todo/add-due-dates-and-reminders-in-microsoft-to-do" target="_blank" rel="noopener noreferrer">Microsoft To Do · 日期</a> / <a href="https://support.microsoft.com/zh-cn/todo/add-steps-importance-notes-tags-and-categories-to-your-tasks" target="_blank" rel="noopener noreferrer">任务步骤</a></td>
+<td>有截止日快捷项、计划视图、提醒、重复、步骤和跨清单标签。</td>
+<td>保留今天、稍后、已完成及优先级。先加日期快捷项，避免在小窗口内增加整套任务层级。</td>
+</tr>
+<tr>
+<td><a href="https://anybox.app/" target="_blank" rel="noopener noreferrer">Anybox · Mac 与 iPhone</a></td>
+<td>离线快速查找、嵌套标签与文件夹、智能列表。</td>
+<td>检索扩展至已有附件备注，并说明匹配字段。暂不引入第二套标签体系。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>基线问题与迭代边界</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>基线证据</th>
+<th>优先级与要做的事</th>
+<th>可检查的验收条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td><a href="https://github.com/liuyz1996/shanji/blob/main/ui/importing.js">暂存清单</a> 原先只显示名称，混入同名文件后只能整批重来。</td>
+<td>P0　从待归档清单移除某一项，允许撤销最近一次移除。</td>
+<td>A、B 同名但内容不同，移除 B 后追加 C，最终只入库 A、C。备注、项目查询、用途不被清空。移除不删除源文件，不产生历史或副本。剩余一项可整批取消。</td>
+</tr>
+<tr>
+<td>F2</td>
+<td><a href="https://github.com/liuyz1996/shanji/blob/main/ui/reference.html#L325">原型搜索</a> 检查标题、说明、原名和项目，遗漏了保存过的导入备注。</td>
+<td>P0　按导入备注检索，直观看到命中的上下文。</td>
+<td>当前项目和全部项目均支持，延续来源筛选，大小写不敏感，同条只出现一次。重启后仍可查，使用纯文本安全展示，不读取附件正文。</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>未分类已有固定内部归属 <code>-2</code>，但只有切换项目后才便于整理，待办和资料还分在两页。</td>
+<td>P0　把未分类汇集为「待整理」，呈现数量和快捷分配入口。</td>
+<td>有未分类才显示入口。点击后同屏看到资料与待办，每条仅计一次，归入其他项目时不改变标题、用途、备注和收藏。撤销恢复数量，清空后入口隐藏。</td>
+</tr>
+<tr>
+<td>F4</td>
+<td><a href="https://github.com/liuyz1996/shanji/blob/main/ui/reference.html#L125">待办编辑器</a> 截止时间依靠手输。</td>
+<td>P1　常用日期一键填写，仍允许手写时间。</td>
+<td>今天、明天、下周一和清除均可点击；本机日历跨月、跨年和周一边界正确。仅保存才提交，原自由文本仍可编辑，不修改任务分组或优先级，不生成提醒。</td>
+</tr>
+<tr>
+<td>B1</td>
+<td><a href="#s-00-baseline">原图标问题</a> 和 <a href="https://github.com/liuyz1996/shanji/blob/main/qa/闪记-v0.4.10-实机验收.md">窗口验收</a></td>
+<td>保持以前已修复的操作可用。</td>
+<td>336 × 320 最小尺寸、356 × 572 常规尺寸、372 × 436 快捷面板和多档缩放下检查点击、滚动、回退。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>操作预算</h2>
+<p>从已看到目标内容开始按鼠标点击或按键次数计，输入整串关键词、文件拖放各记一次。以下是设计门槛，结果在验收阶段填写。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>门槛</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>把一份文件直接归到可见项目的一种用途</td>
+<td>一次拖放，不出现额外必填弹窗</td>
+</tr>
+<tr>
+<td>打开已暂存清单并排除错项</td>
+<td>至多两次点击，无系统文件操作</td>
+</tr>
+<tr>
+<td>在项目内按备注查找，再扩大范围</td>
+<td>Ctrl+F、输入关键词、点「搜全部项目」，不重输</td>
+</tr>
+<tr>
+<td>把一条未分类记录归到可见的置顶项目</td>
+<td>入口、选记录、选项目，至多三次点击</td>
+</tr>
+<tr>
+<td>在已打开的任务上设置明天到期</td>
+<td>日期快捷项和保存，共两次点击</td>
+</tr>
+</tbody>
+</table></div>
+<h2>不做什么与迭代顺序</h2>
+<p>本轮不增加云账号、整机文件监控、跨应用剪贴板常驻收集、联网 AI、OCR 或计划提醒。没有足够证据说明它们比上述故障更优先，且会扩大权限和维护成本。后续按用户反馈考虑附件拖出、加密与备份恢复、到期提醒。真实微信和邮件取词、混合缩放双屏列为独立的实机验收项。</p>
+<p>本轮先冻结 UI 和可操作 HTML，再规划数据流、测试边界与回退方式。开发后按 F1–F4、B1 逐项比较，任何未实现内容列入偏差表并给出处理结论。</p>
+</article>
+<article id="s-02-ui">
+<h1>02 · 界面与交互设计</h1>
+<p>2026-12-18　对应 <a href="#s-01-product">产品评审 F1–F4</a>　适用 Windows 浮窗与浏览器原型</p>
+<p><img alt="四个关键状态的实际组件设计稿" src="assets/ui-board.png" /></p>
+<p><a href="design/index.html">本地设计稿</a> 用于核对外观、尺寸和字重。<a href="design/flows.css">组件样式</a> 固定本轮的视觉基线。设计稿中的色块只用于分隔示例，桌面应用不增加背景色块或导航栏。</p>
+<h2>让出空间给项目和内容</h2>
+<p>主窗口保留原有的标题、资料／待办／收藏／记忆四个标签和底部输入框。默认 356 × 572，范围 336 × 320 至 860 × 764。快捷导入仍为 372 × 436。数值为逻辑像素。标题过长允许省略，悬停显示完整项目名。文件图标 40，待办内用 28，清单内用 22。图标占位固定，读到系统图标时不改变行高。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>元素</th>
+<th>规格</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>字体</td>
+<td>Segoe UI 加本地 Noto Sans SC，主标题 15/22，正文 14/20，列表 13/18，辅助 12/18</td>
+<td>仅序号、体积与计数可更小。字重在 400–600 间区分层级。</td>
+</tr>
+<tr>
+<td>基础色</td>
+<td>正文 <code>#1E293B</code>，辅助 <code>#58687E</code>，边界 <code>#DCE4EF</code></td>
+<td>当前项目仍用原有颜色点，必配名称。</td>
+</tr>
+<tr>
+<td>操作色</td>
+<td>蓝 <code>#195FBE</code>，浅底 <code>#E9F1FF</code>，移除悬停 <code>#BB353E</code></td>
+<td>颜色与动词、描边或图标配合。关键词仅局部用 <code>#FFE49C</code>。</td>
+</tr>
+<tr>
+<td>控件</td>
+<td>卡片圆角 10；图形按钮 26–30；日期按钮高至少 29；分配行至少 51</td>
+<td>可点击区域覆盖完整按钮或整行，禁止用文字大小充当命中范围。</td>
+</tr>
+<tr>
+<td>响应</td>
+<td>列表内部滚动，标题与底部输入位置不变</td>
+<td>文字换行不挤压用途按钮。弹窗不能超出主窗口，同一动作无需二次调整窗口。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>状态与回退</h2>
+<h3>F1　收下之前纠错</h3>
+<ol>
+<li>将文件直接松到项目或用途仍立即归档。松到选择器的空白处进入暂存。两项起提供「N 项 · 查看清单」，默认折叠，给项目行留空间。</li>
+<li>展开后按加入顺序显示序号、类型、名称与可用的大小。鼠标悬停可读完整文件名，移除按钮的辅助标签包含序号和名称。同名材料按所在行处理。</li>
+<li>点击 × 后保持展开，保留当前查询并更新总数，显示「已移出 1 项」和「撤销」。只可撤销最近一次移出；追加、切换到创建项目或确认归档后结束本次撤销。最后一项保留取消整批的路径。</li>
+<li>错项不写库、不落附件副本。已归档后的提示「撤销」属于另一个操作，不与暂存撤销混用。新项目表单要保留输入的项目名及用途。</li>
+</ol>
+<h3>F2　用原话回查</h3>
+<p>Ctrl+F 后输入关键词，保留原项目、来源范围。命中导入备注时，卡片下只加一行带「备注」标记的上下文，突出首次命中。标题与备注同时命中仍为一张。点摘录看完整备注，原有点标题复制和待办编辑手势保留。多项目搜索只扩大项目范围，清空查询即移除摘录。文本按普通字符展示。</p>
+<h3>F3　待整理</h3>
+<p>标题栏在搜索图标前有一个条件入口。未分类数为零时隐藏，有内容时显示托盘形图标和数量，超过 99 显示 99+，辅助标签提供准确值。点击弹出「待整理 · N」。资料、收藏和待办按现有收纳顺序呈现，同一项不重复计数。整行可点，右侧「归入项目」进入已有的三置顶和三最近选择器。选择后返回工作面板并允许撤销。取消不改变归属，最后一项归档后入口消失。</p>
+<h3>F4　明确截止日</h3>
+<p>「截止时间」和「优先级」下方增加「今天、明天、下周一、清除」。日期以设备本地日历计算，周一选择下周一等于加七天。按键只填 <code>YYYY-MM-DD</code>，不提交、不改变处理状态。选中项用蓝色底和按下状态标示，手输非标准时间时取消匹配。清除只清草稿，Esc 放弃，点「保存任务」才写入。</p>
+<h2>可用性与无障碍验收</h2>
+<ul>
+<li>实际窗口按 100%、125%、150%、200% 的有效缩放验证。常用宽度及最小尺寸都检查越界、Tab 顺序与点击命中。</li>
+<li>核对快捷导入时中途打断任务编辑、点击外部取消、输入法合成和重新打开。键盘 Enter 不应把移除动作变成提交。面板交互不依赖悬停才可发现。</li>
+<li>空、加载失败、取消与重试均保留已有数据。导入备注和命名可能含私人内容，日志只记固定动作。原始 HTML 维持原校验值。</li>
+<li>设计稿用合成样例说明控件。最终验收将检查独立 HTML 和实装中的动作、状态、关键区域位置，并单列原型无法覆盖的系统行为。</li>
+</ul>
+</article>
+<article id="s-03-prototype">
+<h1>03 · 可操作的 HTML 原型</h1>
+<p>2026-12-18　适用 <a href="#s-01-product">F1–F4</a>　<a href="#s-02-ui">查看控件设计稿</a></p>
+<p>下载 <a href="../prototype/standalone.html">单文件原型</a> 后用浏览器打开。GitHub 文件页面可使用 Download raw file。样例、字体、图标、脚本和样式在同一个文件里，断网可用。打开 <a href="../prototype/index.html">源码入口</a> 时请保留整个工程目录。</p>
+<p><img alt="模拟交付会话与闪记上的核对清单" src="assets/prototype.png" /></p>
+<h2>用两分钟走一遍</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>试一下</th>
+<th>预期结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核对归档</td>
+<td>展开「3 项 · 查看清单」，移出 176 KB 的报价单，点撤销，再移出一次。点客户交付的「待办」。</td>
+<td>收下 248 KB 的报价单与 620 KB 的校样。两项带同一条聊天备注。</td>
+</tr>
+<tr>
+<td>备注检索</td>
+<td>切到「备注检索」，关键词预填“蓝底”。点「搜全部项目」，再点黄色高亮所在的摘录。</td>
+<td>能看到旧版封面、新归档材料和其他项目命中项。完整备注可读。</td>
+</tr>
+<tr>
+<td>待整理</td>
+<td>切到「待整理」，点顶部带数字的收件箱。把会场平面图分给产品研发，再点撤销。</td>
+<td>未分类计数从 2 变为 1，撤销后恢复 2。</td>
+</tr>
+<tr>
+<td>待办日期</td>
+<td>切到「待办日期」，点明天并保存，再打开同一待办试试清除和取消。</td>
+<td>日期取本机日历，保存生效，放弃编辑不会改动已保存日期。</td>
+</tr>
+</tbody>
+</table></div>
+<p>可继续拖动左侧文件、搜索项目首字母（例如 khjf）、翻到第 50 项、新建项目、收藏和勾选完成。拖入自己选定的文件只使用名称与大小，不保存文件内容。演示数据放在页面内存，点「重置演示」或刷新即复原。</p>
+<h2>原型边界</h2>
+<ul>
+<li>左侧聊天窗口、顶部场景切换、步骤提示和重置是演示工具，方便反复验证输入。桌面端使用实际工作来源。</li>
+<li>右侧模拟保留浮窗主要操作，置顶和收起只作用于当前页面。没有连接原生快捷键、真实剪贴板、托盘、日志目录、数据库、系统提醒或网络服务。图标样例表示文件类型，真实 Windows 资源另验。</li>
+<li>首要比对对象为清单、备注摘录、待整理和日期组件。对照控件行为、尺寸、文案、焦点及恢复路径。浏览器外壳不纳入 Windows 交付要求。</li>
+<li>生成命令为 <code>python prototype/export.py</code>。执行 <code>python prototype/check.py</code> 可在 Qt 内核内重跑。需要项目已有的 PySide6 环境。</li>
+<li>冻结检查通过 14 个断言场景，另核对 360、390、768、940、1280 五档浏览器宽度下的页面与清单底部宽度。测试使用模拟拖放事件。此时尚未据此宣称桌面实现通过。</li>
+<li>冻结版 SHA-256 为 <code>b08119f17c003d4ff699662cbd64a85b003e9c2af650b9ab2f35c4612cfe9fe5</code>。后续以这个文件复核，不将实现后的画面回填成最初设计。</li>
+</ul>
+</article>
+<article id="s-04-architecture">
+<h1>04 · Windows 客户端架构与实现计划</h1>
+<p>2026-12-18　输入为 <a href="#s-01-product">产品要求</a>、<a href="#s-02-ui">UI 设计</a>、<a href="#s-03-prototype">冻结的 HTML</a>。开发目标为 v0.5.0。原型提交 <code>285d6ae</code>，开发前基线 <code>618d6cf</code>。</p>
+<h2>架构决定</h2>
+<p>保留单进程桌面应用的现有分层。Python 负责 Windows 集成、窗口生命周期、文件副本与 SQLite。Qt WebEngine 在独立渲染进程中绘制本地页面。界面的临时选择、搜索、日期快捷输入属于页面状态。四项新功能沿用已存在的数据字段，无需迁移数据库或安装额外运行库。</p>
+<div class="diagram" role="group" aria-label="程序分层和运行边界">
+  <div class="lane">
+    <div><strong>鼠标与键盘</strong><small>组合键 · 点选 · 取消</small></div>
+    <div><strong>Windows 控件</strong><small>UI Automation · 标准编辑框</small></div>
+    <div><strong>拖放与粘贴</strong><small>用户主动提供的材料</small></div>
+  </div>
+  <span class="flow">↓　按需取词或输入</span>
+  <div class="lane accent">
+    <div><strong>Python 控制器</strong><small>超时 · 过期响应 · 事件转发</small></div>
+    <div><strong>PySide6 桌面窗口</strong><small>位置 · 缩放 · 托盘 · 退出</small></div>
+    <div><strong>本地 WebEngine</strong><small>清单 · 检索 · 分配 · 待办</small></div>
+  </div>
+  <span class="flow">↕　Qt WebChannel 受限接口</span>
+  <div class="lane">
+    <div><strong>工作区</strong><small>SQLite 事务 · 分块附件副本</small></div>
+    <div><strong>本地资源</strong><small>图标读取 · 窗口位置和偏好</small></div>
+    <div><strong>诊断</strong><small>分卷日志 · 操作编号 · 脱敏</small></div>
+  </div>
+</div>
+
+<details><summary>查看 Mermaid 源图</summary><pre>flowchart TB
+  User[&quot;键鼠 · 拖放 · 粘贴&quot;] --&gt; View[&quot;Qt 顶层窗 / WebEngine&quot;]
+  User --&gt; Hook[&quot;Windows 快捷键线程&quot;]
+  Hook --&gt; Ctrl[&quot;Controller · Qt 主线程&quot;]
+  Ctrl --&gt; Cap[&quot;CaptureService · 取词线程&quot;]
+  Cap --&gt;|编号校验| Ctrl
+  Ctrl --&gt; View
+  View &lt;--&gt; Client[&quot;desktop.js 组装页面与事件&quot;]
+  Client --&gt; Draft[&quot;importing.js / review.js · 暂存和纠错&quot;]
+  Client --&gt; Browse[&quot;navigation.js / discovery.js · 检索和待整理&quot;]
+  Client --&gt; Task[&quot;dates.js · 日期快捷输入&quot;]
+  Draft --&gt; State[&quot;项目、卡片、待办和历史&quot;]
+  Browse --&gt; State
+  Task --&gt; State
+  State --&gt; Save[&quot;workspace.js · 串行保存&quot;]
+  Save --&gt; Bridge[&quot;Qt WebChannel · StorageBridge&quot;]
+  Bridge --&gt; Store[&quot;Workspace · SQLite 和附件目录&quot;]
+  Client &lt;--&gt; Host[&quot;Bridge / MenuBridge / IconBridge&quot;]
+  Host --&gt; Desk[&quot;Desktop / Dock / Tray&quot;]
+  Host --&gt; Workers[&quot;日志查询与图标线程池&quot;]
+  Desk --&gt; Log[&quot;diagnostics.py · 本地分卷日志&quot;]
+  Ctrl --&gt; Log
+  Bridge --&gt; Log
+</pre></details>
+
+<h2>边界与所有权</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>负责什么</th>
+<th>不能做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>main.py、shanji/app.py</td>
+<td>建立日志、运行锁、单实例 IPC、托盘、事件循环和退出顺序</td>
+<td>收到重复实例请求时不能再安装鼠标钩子</td>
+</tr>
+<tr>
+<td>windows、services/capture.py</td>
+<td>仅在有效组合键时读取控件；用编号拒绝取消或超时后的返回</td>
+<td>鼠标回调不做磁盘 I/O，不记录键入正文，不解析网络快捷方式</td>
+</tr>
+<tr>
+<td>desktop/window.py、docking.py</td>
+<td>保持固定网页视口，裁切浮窗，持久化位置和透明度，处理收起与退出</td>
+<td>不在逐帧拖动时读文件或更新数据库</td>
+</tr>
+<tr>
+<td>desktop/web.py、各专用桥</td>
+<td>只注入白名单本地模块，校验消息，传递受限动作</td>
+<td>不向网页开放任意路径读写、执行或任意日志正文接口</td>
+</tr>
+<tr>
+<td>ui/<em>.js、ui/</em>.css</td>
+<td>组装视图，维护当前选择和草稿，输出可访问 HTML</td>
+<td>不在用户输入上执行脚本，不直接操作存储路径</td>
+</tr>
+<tr>
+<td>storage/workspace.py</td>
+<td>数据校验、数据库事务、旧数据修复、流式附件与定位</td>
+<td>不读原始工作目录，不覆盖损坏工作区的唯一副本</td>
+</tr>
+<tr>
+<td>diagnostics、health、log_archive</td>
+<td>记录代码位置、耗时、受限事件、窗口停顿，按会话读取</td>
+<td>不输出原始异常、用户文件名、剪贴板或正文</td>
+</tr>
+<tr>
+<td>prototype</td>
+<td>浏览器内存演示与对照</td>
+<td>不连接正式数据、系统钩子或云服务</td>
+</tr>
+</tbody>
+</table></div>
+<h2>新功能和状态转换</h2>
+<h3>F1　可纠错的导入清单</h3>
+<p><code>importing.js</code> 已掌握选择器的 <code>selected</code> 和 <code>queued</code>。新 <code>review.js</code> 只维护当前数组引用和至多一个可撤销的移除项。用下标和对象身份区分同名附件。就地更新列表，选区始终指向保留下来的首项，保留项目搜索 DOM 与新项目表单。通过显式回调同步备注和条数。撤销不写入正式历史。新增内容、切换表单或结束暂存后，旧的撤销操作作废。不得把移除当成文件系统删除。</p>
+<div class="diagram" role="group" aria-label="三份附件核对、写入和失败重试的时序">
+  <div class="steps">
+    <div><small>1 · 暂存</small><strong>带入三份材料</strong><small>只放在当前草稿</small></div>
+    <div><small>2 · 核对</small><strong>移出错项</strong><small>剩两份，可撤销</small></div>
+    <div><small>3 · 确认</small><strong>选项目与用途</strong><small>分块写入附件副本</small></div>
+    <div><small>4 · 完成</small><strong>提交工作区</strong><small>显示归档反馈</small></div>
+  </div>
+  <p>如果附件或数据库写入失败，保留待保存状态和重试入口。</p>
+</div>
+
+<details><summary>查看 Mermaid 源图</summary><pre>sequenceDiagram
+  participant U as 用户
+  participant V as 导入面板
+  participant F as 保存队列
+  participant P as Python 工作区
+  U-&gt;&gt;V: 拖入 A、B、C
+  U-&gt;&gt;V: 移出 B 并核对
+  Note over V: 只变更草稿，不写副本
+  U-&gt;&gt;V: 选客户交付 / 待办
+  V-&gt;&gt;F: 提交 A、C 和备注
+  F-&gt;&gt;P: begin / write / final
+  P--&gt;&gt;F: 返回本机附件引用
+  F-&gt;&gt;P: 校验快照并提交 SQLite
+  alt 成功
+    P--&gt;&gt;V: 显示归档反馈
+  else 写入失败
+    P--&gt;&gt;V: 保留待保存数据和重试按钮
+  end
+</pre></details>
+
+<p>文件与数据库跨两种存储介质。附件先完成副本，再提交快照。数据库失败后保留已完成附件供重试，崩溃可能留下未引用副本。清理日志不能触碰附件。临时上传以 768 KiB 分块，保留原有写入上限和中止逻辑。</p>
+<h3>F2　备注检索</h3>
+<p>在通用列表绘制后、文件图标装饰前合并 <code>captureNote</code> 命中项。保留原有标题、说明、原名和项目名匹配。沿用 <code>scope</code>，按原数组顺序去重；不向 <code>sub</code> 或标题拼接关键词。查询是普通字符串。用独立文本节点和 <code>mark</code> 绘制摘录，点摘录复用详情。项目与来源切换仍走既有导航。单次查询的成本随记录数量和文字总量线性变化。暂不引入第二份全文索引。</p>
+<h3>F3　待整理</h3>
+<p>从当前卡片数组派生 <code>p === -2</code> 的结果，按卡片计数，忽略历史快照。入口在主界面条件显示；打开时渲染混合列表，选择某一行时检查卡片仍存在并且仍未分类。移动复用已有项目选择、撤销和保存逻辑。保留待办、收藏、优先级及附件引用。编辑弹窗、快捷导入和待整理不能相互覆盖草稿。</p>
+<h3>F4　日期</h3>
+<p>日期模块只增强任务表单，不持有计时器。以本地年月日计算明天和下一周的周一，避免 UTC 截日。写入输入框后派发输入事件，用户保存时再写回 <code>due</code>。旧的自然语言、带小时的时间及空字符串可保留。不改 <code>later</code>、<code>done</code> 或优先级。</p>
+<h2>数据与兼容</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>project</code> / <code>p</code></td>
+<td>当前视图 -1 为全部项目，-2 为未分类；记录使用原有项目序号</td>
+</tr>
+<tr>
+<td><code>id</code>、<code>serial</code></td>
+<td>记录标识唯一，暂存删除不分配正式 ID</td>
+</tr>
+<tr>
+<td><code>attachment</code>、<code>original</code></td>
+<td>使用现有附件引用和原始名称；图标与 File 对象不入库</td>
+</tr>
+<tr>
+<td><code>captureNote</code></td>
+<td>可选字符串；缺失时按无备注处理，不解析正文</td>
+</tr>
+<tr>
+<td><code>todo</code>、<code>star</code>、<code>done</code>、<code>later</code>、<code>due</code></td>
+<td>仍支持同时为收藏和待办。日期是可选文本，与分组独立</td>
+</tr>
+<tr>
+<td><code>pinnedIds</code>、<code>usedIds</code></td>
+<td>置顶上限三条，最近排除置顶后最多再显示三条</td>
+</tr>
+</tbody>
+</table></div>
+<h2>构建、验收和回退</h2>
+<ul>
+<li>生产环境加载 <code>ui</code>，不依赖设计目录或演示脚本。<code>ui/reference.html</code> 保留原型原文件。WebChannel 只增加固定事件名称，不增加通用文件权限。</li>
+<li>开发前通过 <a href="#s-04-engineering-standard">工程规范</a> 选择局部重构范围。完成后以隔离临时目录分别验证正常、空态、取消、并发返回、写入失败和重启。保留菜单退出确认和超时保护。</li>
+<li>正式程序在用户目录保存本地数据。回退时先正常退出并另存数据库与附件，再用已验证源码启动。新功能不改变工作区版本，旧版仍能显示卡片和原始截止日期。回退不需要删除现有日志、附件或用户数据。</li>
+<li>截图、测试记录与原型差异单独交付。桌面实装与 HTML 共享设计值，数据、原生行为和验收各自独立。</li>
+</ul>
+</article>
+<article id="s-04-engineering-standard">
+<h1>04B · 开发规范与质量检查</h1>
+<p>适用闪记 Windows v0.5.0。目标是在现有 Python、JavaScript 工程中执行可公开核对的华为相关工程要求，并留下可复跑证据。</p>
+<h2>适用依据</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>公开依据</th>
+<th>能够核实的要求</th>
+<th>本轮如何执行</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://support.huaweicloud.com/usermanual-codecheck/devcloud_hlp_00116.html" target="_blank" rel="noopener noreferrer">华为云 CodeArts Check 预置规则集</a></td>
+<td>Python 与 JavaScript 均有华为预置规则集。</td>
+<td>分语言检查语法、错误、复杂度和可读性，记录实际启用的工具和版本。</td>
+</tr>
+<tr>
+<td><a href="https://support.huaweicloud.com/usermanual-codecheck/codecheck_01_1004.html" target="_blank" rel="noopener noreferrer">华为云 CodeArts Check 质量门禁</a></td>
+<td>按项目的质量标准设定检查阈值。</td>
+<td>本地执行下列合入条件，留存失败与复测记录。</td>
+</tr>
+<tr>
+<td><a href="https://www.mindspore.cn/mindformers/docs/zh-CN/r1.8.0/contribution/mindformers_contribution.html" target="_blank" rel="noopener noreferrer">昇思 MindSpore Transformers 贡献指南</a></td>
+<td>Python 采用 PEP 8，建议使用 PyLint 与 Lizard。该社区使用非注释代码行数 100、圈复杂度 20 的阈值。</td>
+<td>以这些数值作为本工程生产函数的上限，超过就拆分、复测。</td>
+</tr>
+<tr>
+<td><a href="https://github.com/openharmony/applications_app_samples/blob/master/CodeCommitChecklist.md" target="_blank" rel="noopener noreferrer">OpenHarmony 应用样例代码提交检查单</a></td>
+<td>JS 命名、双空格缩进、显式条件块、提前返回、避免无意义数字和提交验证信息。</td>
+<td>新增业务模块采用动宾小驼峰命名、常量大写、两空格缩进、条件块加花括号。提交附场景、步骤、结果。</td>
+</tr>
+</tbody>
+</table></div>
+<p>华为云的公开页面没有给出全部内部条款。此处单列了社区实践与闪记自己的检查口径。本轮未获企业内部规则配置，未连接企业 CodeArts 租户；不声称已通过华为官方全规则扫描、认证或内部评审。不会为检查而把源码或工作区上传到其他平台。</p>
+<h2>本工程合入条件</h2>
+<ol>
+<li>Python 使用四空格缩进、模块和函数蛇形命名、类名大驼峰。Qt 约定的虚方法和对外 WebChannel 接口可以保留已有拼写。新函数应能说明输入、返回与异常路径。新增代码优先控制在每行 100 字符内，确需更长时优先拆分表达式。</li>
+<li>生产范围为 <code>main.py</code>、<code>shanji/**/*.py</code> 和 <code>ui/*.js</code>。Python 编译、Node 语法、Ruff 选定规则、Pylint 错误级检查、Lizard 函数阈值、空白检查均须通过。嵌入的历史 HTML、冻结的演示前端以及第三方字体不参与生产复杂度统计；原型用独立脚本验证。Pylint 允许分析 PySide6 扩展，Qt 动态信号的 <code>connect</code> 由真实 Qt 集成测试覆盖。</li>
+<li>识别外部输入与可信常量，DOM 中用户文本使用 textContent 或统一转义。页面不得任意打开本机路径。日志只记录白名单事件与位置。磁盘读写、系统图标提取都不能进入高频鼠标回调。</li>
+<li>每项产品要求至少一个正向用例和一个取消或失败用例。对模块边界、保存一致性和回退风险做独立复核。必须解决的数据丢失、越权、启动失败和核心流程阻断问题清零后才给出通过结论。</li>
+<li>按阶段提交文档、代码和验收记录。公开仓库仅放模拟数据。排除真实日志、工作区、原始用户截图、本地路径、构建缓存和早期包含私人信息的材料。推送后核对主分支与开发分支的提交号，不做强制覆盖。</li>
+</ol>
+<h2>开发前测量</h2>
+<p>在 <code>618d6cf</code> 上使用 Lizard 1.26.2，按 <code>-T nloc=100 -C 20</code> 检查。以下六处圈复杂度超限。NLOC 只计函数自身非注释代码行，不能以包含嵌套函数的物理跨度替代。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>函数</th>
+<th style="text-align: right;">NLOC</th>
+<th style="text-align: right;">圈复杂度</th>
+<th>拆分方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Desktop.fit</code></td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">35</td>
+<td>面板过渡、恢复与显示</td>
+</tr>
+<tr>
+<td><code>LogArchive.entries</code></td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">25</td>
+<td>校验、读取分卷、匹配与分页</td>
+</tr>
+<tr>
+<td><code>validate</code></td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">36</td>
+<td>项目、卡片、历史与附件规则</td>
+</tr>
+<tr>
+<td><code>HotClick.mouse</code></td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">22</td>
+<td>修饰键匹配、按下和松开</td>
+</tr>
+<tr>
+<td><code>app.run</code></td>
+<td style="text-align: right;">82</td>
+<td style="text-align: right;">23</td>
+<td>单实例转发、服务器和启动</td>
+</tr>
+<tr>
+<td><code>document.ondrop</code></td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">22</td>
+<td>弹窗投放、落点识别、确认或暂存</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ruff 选定的 E4、E7、E9、F、B 检查初测通过。Pylint 在配置 Qt 动态成员之后仍报告 Windows 图标函数的可调用性，需要显式校验。开发和验收记录将报告复测数字和仍然存在的限制。</p>
+</article>
+<article id="s-05a-quality">
+<h1>05A · 代码整改和本地检查</h1>
+<p>依据 <a href="#s-04-engineering-standard">开发规范</a> 实施。此阶段只拆分职责、增加明确的原生 API 防护和复跑工具，尚未启用新产品功能。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>函数</th>
+<th style="text-align: right;">整改前圈复杂度</th>
+<th style="text-align: right;">整改后</th>
+<th style="text-align: right;">整改后非注释行</th>
+<th>抽出的职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Desktop.fit</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">28</td>
+<td>快捷窗口状态、上一窗口显示与定位</td>
+</tr>
+<tr>
+<td>LogArchive.entries</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">25</td>
+<td>日志分卷尾部读取、检索和过滤</td>
+</tr>
+<tr>
+<td>validate</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">10</td>
+<td>项目、卡片和历史附件校验</td>
+</tr>
+<tr>
+<td>HotClick.mouse</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">12</td>
+<td>识别组合键、按下及跟踪松开</td>
+</tr>
+<tr>
+<td>run</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">61</td>
+<td>重复实例转发、接收本地命令</td>
+</tr>
+<tr>
+<td>document.ondrop</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">12</td>
+<td>对话框接收与项目选择器接收</td>
+</tr>
+</tbody>
+</table></div>
+<p>Windows 图标资源函数在调用前检查可调用性，缺失或不可调用时显示备用图标。保留原生句柄释放逻辑。首次调用 Pylint 时动态 Qt 信号出现误报；允许 PySide6 扩展和动态 <code>connect</code> 成员后，仍然保留 E1102 规则并修复了图标接口告警。</p>
+<h2>验证证据</h2>
+<ul>
+<li><a href="https://github.com/liuyz1996/shanji/blob/main/tools/quality.py">本地检查脚本</a> 校验两份 HTML 哈希，检查 26 个 Python 文件和 8 个桌面 JavaScript 文件。Lizard 报告 427 个函数、最长 NLOC 70、最大 CCN 20、超限 0。Ruff、Pylint、ESLint 和差异空白检查均通过。</li>
+<li>针对数据、日志、鼠标和图标的 38 项隔离检查，以及退出、浮窗和快捷导入的 18 项检查均通过。另验证独立命名的两进程 IPC，show、restart、quit 三种指令各触发一次回调。导入和快捷键后拖放的 21 项检查通过。</li>
+<li>后续功能阶段再次运行检查。历史代码执行全工程规则，新增交互模块还执行 <a href="https://github.com/liuyz1996/shanji/blob/main/tools/eslint.config.mjs">更严格的 JS 规则</a>。检查工具是开发依赖，不进入用户运行包。</li>
+</ul>
+<h2>在 Windows 工程根目录复跑</h2>
+<p>使用项目虚拟环境和 Node.js 24。测试机 Node.js 为 24.15.0。以下命令的安装步骤只需首次执行，之后检查可离线运行。</p>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe -m pip install -r tools/requirements-check.txt
+npm.cmd --prefix .qa-tools install --ignore-scripts --no-fund --no-audit eslint@10.17.0
+.\.venv\Scripts\python.exe tools/quality.py
+.\.venv\Scripts\python.exe prototype/check.py
+.\test.cmd
+</code></pre>
+<p>检查的覆盖范围、工具例外和企业云端扫描的限制见 <a href="#s-04-engineering-standard">工程规范</a>。</p>
+</article>
+<article id="s-05b-batch">
+<h1>05B · 归档前纠错</h1>
+<p>对应 F1。清单使用 <a href="https://github.com/liuyz1996/shanji/blob/main/ui/review.js">review.js</a>，由 <a href="https://github.com/liuyz1996/shanji/blob/main/ui/importing.js">importing.js</a> 挂载到快捷导入、普通拖放和创建项目的草稿。网页模块由单一白名单控制注入顺序。原生桥接不增加文件权限。</p>
+<p><img alt="移出较小报价单后的界面" src="assets/desktop-review.png" /></p>
+<ul>
+<li>直接投到目标用途仍立即收下。暂存两项及以上可展开清单，按序号与大小核对。移除按钮仅读取所在行的序号。选中的第一项被移出时同步更新选区，不会把同名文件混淆。</li>
+<li>可撤销最近一次移出。仅剩一项时禁用该行的移除，可取消整批。继续追加或切换到新项目会结束此前的移除撤销。归档后的撤销仍走原有操作记录。</li>
+<li>取消或替换时释放移出的图片临时地址，清单与未提交内容均不进入历史。确认后复用原有附件、重试和退出流程。</li>
+<li>与原型有意保留的差异是，在快捷面板展开清单时紧凑排列项目行。实测 372 × 436、三份材料和一行备注时，第三个常用项目也完整可见。长备注、更多文件与长项目名可在各自区域滚动。</li>
+</ul>
+<p><a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_batch_review.py">5 项专测</a> 覆盖大小不同的同名文件，最终从 SQLite 和副本同时核对 A、C 两项及备注与用途；另覆盖移除首项、撤销、取消、保留新项目名称、最小窗口及快捷面板点击区域。5 项与 41 项关联检查分别通过。</p>
+</article>
+<article id="s-05c-discovery">
+<h1>05C · 备注回查与待整理</h1>
+<p>对应 F2、F3。在 <a href="https://github.com/liuyz1996/shanji/blob/main/ui/discovery.js">discovery.js</a> 中从现有卡片得到两种视图，不改变数据库格式。导航、移动和持久化仍由原有模块执行。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>按聊天原话搜索</th>
+<th>混合待整理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="搜索蓝底" src="assets/desktop-search.png" /></td>
+<td><img alt="未分类资料和待办" src="assets/desktop-inbox.png" /></td>
+</tr>
+</tbody>
+</table></div>
+<h2>关键决定</h2>
+<ul>
+<li>Ctrl+F 仍支持当前项目与全部项目。用文字匹配已有导入备注，按原有项目和来源筛选。复用标题命中项，按原数组顺序补入只命中备注的项，再装饰图标。普通卡片不展示备注。短备注尽量整句显示，长备注高亮匹配附近原文。</li>
+<li>摘录由文本节点构造，点摘录进入详情。正则特殊字符按字面匹配，不把输入当脚本或表达式运行。日志只增加固定动作名。</li>
+<li>待整理入口按未分类的卡片条数出现。超过 99 条时显示 99+，辅助标签仍给出准确数量。点击一条再点可见项目，复用原有移动、撤销和保存；打开编辑器时不能覆盖原表单。</li>
+<li>默认宽度首轮检查发现四字项目名被截断。仅在待整理入口显示时收紧标题栏间距，336、356 宽度复测「客户交付」实际字宽和可见宽度同为 64 像素。超长名称仍有悬停提示。</li>
+</ul>
+<h2>验证</h2>
+<p><a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_discovery.py">5 项专项</a> 分别在 100%、125%、200% 有效缩放运行。包括独立数据库连接和新窗口重开、同项去重、中文与大小写、HTML 字面内容、101 条记录最后一项可见可点、全量字段保持、移动撤销、取消与编辑保护。关联的 37 项导航、图标、字体、批量清单、菜单与存储检查通过。最终验收另做进程级重开。</p>
+</article>
+<article id="s-05d-dates">
+<h1>05D · 截止时间与任务编辑</h1>
+<p>对应 <a href="#s-01-product">产品要求 F4</a> 和 <a href="#s-02-ui">任务交互</a>。本轮桌面代码版本标记为 v0.5.0，当前仍是源码验收版本。</p>
+<p><img alt="用“明天”填写截止时间，处理状态仍为今天，优先级仍为重要" src="assets/desktop-dates.png" /></p>
+<h2>实现</h2>
+<ul>
+<li><a href="https://github.com/liuyz1996/shanji/blob/main/ui/dates.js">dates.js</a> 在现有任务编辑器的字段区下方添加一组按钮。新建、编辑和从搜索结果进详情复用同一逻辑。键盘和鼠标均可触发。选中状态使用 <code>aria-pressed</code> 标记，空白时禁止再清除。</li>
+<li>取点击时刻的本地年月日，按日历推进。周一取后七天，周日取下一天。使用本地中午构造日期，避免将 UTC 的日期当成本地日期。停留过夜后下一次点击会重新计算。</li>
+<li>日期只是对原输入框的填写建议。可以输入「展会前 17:00」等自由文本。日期和处理状态、优先级、收藏相互独立。只有「保存任务」写回，取消保留原值，不添加后台定时器。清除日期不会删除任务。</li>
+<li><a href="https://github.com/liuyz1996/shanji/blob/main/shanji/desktop/web.py">WebChannel</a> 只增加「设置截止时间」这一固定日志动作。菜单中的使用帮助补充了本轮四项交互。</li>
+</ul>
+<h2>验证</h2>
+<p><a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_dates.py">4 项日期专项</a> 通过。测试只替换临时测试页的时钟，未调整电脑时间。覆盖周一、周日、闰日、跨月、跨年、跨午夜、清除和取消、手输覆盖、二级项目选择、已完成且已收藏的任务、最小窗口下的按钮与保存命中。日期、导入、备注与待整理、字体合计 33 项通过。进程级重启、组合操作和多档缩放归入下一步软件测试。</p>
+<h2>关联工作</h2>
+<p><a href="#s-05a-quality">代码整改和质量检查</a> · <a href="#s-05b-batch">批量核对</a> · <a href="#s-05c-discovery">备注与待整理</a> · <a href="#s-04-architecture">架构与回退</a></p>
+</article>
+<article id="s-06-plan">
+<h1>06A · 桌面测试计划</h1>
+<p>测试对象为 <a href="https://github.com/liuyz1996/shanji/commit/95469ec3c906e98ad410a1e71243ef6fc49dbc45" target="_blank" rel="noopener noreferrer">Windows v0.5.0 源码</a>。原型来自 <a href="#s-03-prototype">独立 HTML</a>，验收目标以 <a href="#s-01-product">产品要求</a> 与 <a href="#s-02-ui">UI 设计</a> 为准。下面列出要执行的检查，执行结果另行记录。</p>
+<h2>隔离和证据</h2>
+<p>使用 Windows 的 Python、PySide6、Qt WebEngine 与 SQLite。准备 50 个虚构项目、三条置顶、三条最近使用、混合的模拟聊天、邮件和网页文字，以及自建同名附件。测试窗口独立于用户的工作区，不安装全局输入钩子，不碰真实桌面文档、系统剪贴板或应用会话。仅记录测试窗口、断言结果和运行环境。重开指新进程使用刚创建的测试目录。</p>
+<h2>检查清单</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>操作</th>
+<th>放行条件</th>
+<th>验证层次</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T01 · F1</td>
+<td>同名 A、B 加一条聊天备注，移出 B，继续追加 C，归到第 50 个项目的待办</td>
+<td>一次展开、一次移出。只写入 A、C，内容、备注、归属与用途正确</td>
+<td>页面事件、存储字节</td>
+</tr>
+<tr>
+<td>T02 · F1</td>
+<td>移出、撤销、再移出、取消、创建新项目，滚到最小窗最后一项</td>
+<td>可撤销最近的移出，保留项目名和用途，取消不生成副本</td>
+<td>页面事件、命中检测</td>
+</tr>
+<tr>
+<td>T03 · F2</td>
+<td>Ctrl+F，输入备注中的原话，再搜全部项目，点高亮</td>
+<td>三步扩大搜索。保留词与来源；仅标题、仅备注、双重命中均正确，字面输入安全</td>
+<td>按键、卡片、详情、独立进程</td>
+</tr>
+<tr>
+<td>T04 · F3</td>
+<td>点待整理，选记录，选项目，撤销；另测 0、1、2、101 条</td>
+<td>三次点击分配。原字段保持，空时入口消失，长列表末项可选</td>
+<td>按钮命中、持久化</td>
+</tr>
+<tr>
+<td>T05 · F4</td>
+<td>明天、保存，清除、取消，手输、改项目，模拟跨日</td>
+<td>两次点击设置日期。状态、优先级、原文和归属不受意外影响</td>
+<td>本地日历、页面和独立进程</td>
+</tr>
+<tr>
+<td>T06 · 组合使用</td>
+<td>编辑时打断导入，再返回；快捷键弹出后拖入文件；空白、外部点击或 Esc 取消</td>
+<td>草稿恢复，不写入已取消内容，不误操作，回到原显示状态</td>
+<td>Qt 鼠标、键盘、拖放及模拟取词</td>
+</tr>
+<tr>
+<td>T07 · 可用性</td>
+<td>核对键盘焦点、Tab 与 Enter、中文输入法合成、窗内滚动、最小尺寸和缩放</td>
+<td>不吞编辑、不误提交。关键控件中心可点，操作不依赖调整窗口</td>
+<td>Qt 事件与网页几何</td>
+</tr>
+<tr>
+<td>T08 · 窗口回归</td>
+<td>逐边与四角连续拖动、反向、取消，检查停靠、图钉和恢复</td>
+<td>固定边、视口和底部控件与预期相符。移动和锚点按既有断言检查</td>
+<td>Qt 窗口与渲染</td>
+</tr>
+<tr>
+<td>T09 · 附件与图标</td>
+<td>文件、图片、坏引用、本地自定义快捷图标、不可用目标</td>
+<td>无错误执行和意外读写。保留副本、图标占位和可识别的备用图形</td>
+<td>模拟资源、Windows 本地接口</td>
+</tr>
+<tr>
+<td>T10 · 可靠性</td>
+<td>保存失败、重试、退出、重启、运行日志与日志管理</td>
+<td>无静默丢失。退出失败后可恢复。日志不含输入值与正文</td>
+<td>单元、集成、双进程</td>
+</tr>
+<tr>
+<td>T11 · 工程检查</td>
+<td>工程规则、源码静态检查、两份 HTML 哈希、原型自动检查、全量回归</td>
+<td>未处理的数据丢失、越权、启动失败和主流程阻断问题为零；记录全部未过项目与例外</td>
+<td>本地工具与独立复核</td>
+</tr>
+<tr>
+<td>T12 · 原型复核</td>
+<td>用相同合成样本分别打开独立 HTML 和桌面版本</td>
+<td>关键动作、文本、尺寸和结果均有证据，逐项区分已交付、差异和缺口</td>
+<td>单独的对照报告</td>
+</tr>
+</tbody>
+</table></div>
+<h2>测试次序与覆盖限制</h2>
+<p>先跑专项与组合用例，发现问题先构造失败用例再修复。按 100%、125%、150%、200% 的有效缩放分进程运行界面用例，记录实际设备比。之后在默认缩放执行完整 <code>test.cmd</code> 和本地规范检查，再进行 T12。修复后重跑受影响项和最终回归。</p>
+<p>真实微信、浏览器或邮件客户端的取词，真实资源管理器跨进程拖放，双显示器硬件切换及目标用户参与的计时试用，另列为实机检查项。本轮的动作次数来自测试脚本执行的路径，不用于声明用户学习成本和真实操作耗时。</p>
+</article>
+<article id="s-06-review">
+<h1>06B · 独立复核发现和修复</h1>
+<p>独立审查对比 <a href="https://github.com/liuyz1996/shanji/compare/618d6cf...95469ec" target="_blank" rel="noopener noreferrer">v0.4.11 到 v0.5.0 的代码</a>，依据 <a href="#s-06-plan">验收清单</a> 复现 6 类问题。主开发在修复前为它们编写 7 个失败用例，修复后全部转绿。原始 HTML 和冻结版原型保持不变。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>优先级</th>
+<th>操作与失败证据</th>
+<th>修正与复测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>高</td>
+<td>无项目时按 Alt+1，或者只有一个常用项目时，移出清单一项再按 Alt+Shift+3。项目变成无效值，工作区报 Invalid view。</td>
+<td>桌面导航在原有处理器前校验目标。无对应项目时保留清单、撤销和项目归属，给出提示。再按可用的组合键，实际副本和待办写入正确。</td>
+</tr>
+<tr>
+<td>高</td>
+<td>填写任务及日期后点标题栏项目名；新建项目已移出一个附件时再切项目。编辑控件被替换。</td>
+<td>阻止会替换表单的外部点击和右键操作，提示先保存或关闭。保留表单内选项目、日志、窗口和退出流程。</td>
+</tr>
+<tr>
+<td>中</td>
+<td>新建项目中移出一项，查看日志后返回。只有项目名还在，清单显示 0 行、撤销消失。</td>
+<td>日志临时保管编辑器时不释放清单。核对返回仍显示 2 行，撤销后得到原来 3 份材料。</td>
+</tr>
+<tr>
+<td>中</td>
+<td>收下聊天备注、附件和另一句话，移出唯一文件再追加新文件。备注消失。</td>
+<td>在当前批次内保留文件备注。没有附件时提示仍待追加文件，替换件带原备注，独立文字保持原文。</td>
+</tr>
+<tr>
+<td>中</td>
+<td>项目搜索输入「客户」，进新建项目、改名、移出一项，再点返回。搜索为空。</td>
+<td>返回原选择器时恢复进入表单时的查询；第 50 个项目可见。</td>
+</tr>
+<tr>
+<td>中</td>
+<td>粘贴约 6.5 万字符，原表达式过长导致渲染异常。</td>
+<td>改为普通字符串查找，摘录长度有上限。用 7 万个含特殊符号的字符和大小写长度不同的 Unicode 字符复测。可清空后继续搜索。</td>
+</tr>
+</tbody>
+</table></div>
+<p>复现与断言见 <a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_flow_edges.py">组合用例</a> 和 <a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_log_manager.py">日志中断用例</a>。另在 <a href="https://github.com/liuyz1996/shanji/blob/main/tests/restart_case.py">双进程测试</a> 中保存闰日、重要度、项目归属、完成及收藏状态，重开后从备注搜索进入附件详情，验证「定位副本」仍可用。这里只检查按钮和引用，未启动系统文件浏览器。</p>
+<p>相关检查共 72 项，全部通过。范围包括新回归、项目导航、日志管理、批量、导入、日期、检索、菜单和工作区。注入的退出超时、取消和无效工作区样本会输出预期告警。全量测试按计划另行运行。</p>
+</article>
+<article id="s-06-usability">
+<h1>06C · Windows 操作路径与缩放</h1>
+<p>目标是验证按键、鼠标、中文输入、卡片内容和保存结果。这里是脚本操作测试。没有招募参与者，没有把等待渲染的时间换算成人的完成速度。</p>
+<h2>桌面操作</h2>
+<p><a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_usability.py">Qt 操作脚本</a> 运行独立测试窗口。先用脚本准备 <a href="https://github.com/liuyz1996/shanji/blob/main/qa/sample_flows.py">50 个模拟项目和聊天材料</a>，再给测试窗口派发 Qt 鼠标按下与松开、键盘及输入法提交事件。鼠标定位取目标的实际中心，分别核对网页命中元素与原生窗口覆盖范围。脚本不会在点击前自动滚动，也不移动系统指针。操作数从产品文档约定的起始状态算起，测试环境的初次激活单列。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>要做的事</th>
+<th>实际操作</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>已有目标，直接拖入</td>
+<td>一次放到目标用途</td>
+<td><a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_shortcut_drop.py">Qt 拖放用例</a> 走隐藏窗口、模拟快捷键、投放、确认。回到原位置；原件和副本的字节均与模拟文件相同。</td>
+</tr>
+<tr>
+<td>从三项中排除小报价单</td>
+<td>点清单，点第二项移除，共 2 次</td>
+<td>写库之前仍是 6 条初始资料、0 条新增历史。确认后有 248 KB、620 KB 两个副本，均有备注，归入客户交付的待办。</td>
+</tr>
+<tr>
+<td>找到原话</td>
+<td>在已激活面板按 Ctrl+F，输入蓝底，点搜全部项目，共 3 步</td>
+<td>先有 1 条，再有 2 条。点摘录能看整句。连续 Esc 依次关详情、清词、收搜索，主窗口保留。</td>
+</tr>
+<tr>
+<td>整理未分类</td>
+<td>点入口、待办、项目，共 3 次</td>
+<td>数量 2 → 1，优先级和待办状态保持。点撤销后归属恢复，数量回到 2。</td>
+</tr>
+<tr>
+<td>明天到期</td>
+<td>打开任务后点明天、保存，共 2 次</td>
+<td>第一次只填输入框，第二次工作区有日期。处理状态、归属与重要度保持。</td>
+</tr>
+<tr>
+<td>键盘与打断</td>
+<td>展开后按两次 Tab、Enter、Enter；编辑日期时发起另一次导入再取消</td>
+<td>移出、撤销时是 3 → 2 → 3 项，未误提交。取消快捷导入后返回原任务、日期和按钮焦点。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>两次失败及判定</h2>
+<ul>
+<li>首轮直接向透明的后台窗口发送中文输入，页面没有收到文字。测试窗口默认不抢焦点。改为先点窗口内的快速输入框并断言已有焦点，再从 Ctrl+F 计数。输入和回退均通过。未使用系统剪贴板或真实输入法词库。</li>
+<li>第一轮每档 52 项，100%、125%、150% 均通过，200% 有 1 项失败。200% 环境工作区高度 720，底边坐标 719。旧断言把起点 73 加高度 572 再加 80，要求底边达到 724。实际窗口正确停在 719。按工作区限制修正活动边的期望值，固定边仍逐个验证，允差仍是 1 个逻辑像素。200% 下复跑全部 17 项拉伸与反向拖动用例通过。该问题只调整测试。</li>
+</ul>
+<h2>复现</h2>
+<p>使用项目虚拟环境在工程根目录运行 <code>python -m qa.matrix</code>。它为每个缩放启动独立进程，读取基准设备像素比，换算 Qt 进程变量，启动后再次核对实际比值。测试过程不更改 Windows 显示设置。</p>
+<p><a href="https://github.com/liuyz1996/shanji/blob/main/qa/matrix.py">扩展矩阵</a> 将其余 16 个拉伸用例也加入每档。用例数量变为每档 68 项。完整结果在总测试报告记录。本组单屏缩放覆盖无法代表真实双屏切换。</p>
+<p><a href="https://github.com/liuyz1996/shanji/blob/main/shanji/smoke.py">启动检查</a> 也已扩展，保留面板尺寸、快捷导入、三个置顶和三个最近等旧断言，新增从暂存移出、备注查找、待整理、日期输入。便于对构建后的可执行文件运行 <code>Shanji.exe --smoke</code>。</p>
+</article>
+<article id="s-06-bundle">
+<h1>06D · Windows 运行包验证</h1>
+<h2>如何使用</h2>
+<p>收到运行包时，保留 <code>Shanji.exe</code> 及同级的 <code>_internal</code> 目录，完整解压后双击程序。无需另外安装 Python。第一次使用可点标题新建项目，也可以从未分类开始。如已有在运行的旧版本，先保存并退出，再打开新包，避免单实例机制唤回旧版本。</p>
+<ul>
+<li>更新包不删除历史数据。正式运行会使用当前账户已有的闪记目录，重启时保留已保存的内容。不将未确认的暂存清单作为已保存材料。</li>
+<li>程序没有安装服务或加入自启动。Windows 包未做数字签名，交付前还没有在另一台全新电脑上安装验收。公司设备应遵守本地软件使用规则。</li>
+<li>想只看界面，可以先用 <a href="#s-03-prototype">HTML 原型</a>，无需启动实际工作区。</li>
+</ul>
+<h2>复现构建</h2>
+<p>64 位 Windows、Python 3.13.2、PySide6 6.12.1、comtypes 1.5.0、PyInstaller 6.22.3。用 <a href="https://github.com/liuyz1996/shanji/blob/main/rebuild.cmd">rebuild.cmd</a> 准备 UI Automation 类型库并构建单目录包，随后运行 <a href="https://github.com/liuyz1996/shanji/blob/main/tools/check_bundle.py">check_bundle.py</a>。也可以单独检查自己刚构建或重新解压的可信目录。</p>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe tools\check_bundle.py dist\Shanji
+</code></pre>
+<p>实际测试使用新的虚拟环境，按 <a href="https://github.com/liuyz1996/shanji/commit/a3d689861fa5a1302382e9927d1fd62f77c458a6" target="_blank" rel="noopener noreferrer">开发提交 a3d6898</a> 中的程序、界面文件和构建参数运行。输出 64 位 Windows 应用，PE 机器类型 0x8664。程序目录 3,139 个文件，共 594,704,205 字节。构建时 PyInstaller 提示未找到 Qt.labs.assetdownloader 的私有 QML 插件；工程没有使用 QML 下载器。保留警告，不补装不相关的插件。</p>
+<h2>独立校验</h2>
+<ol>
+<li>校验包内 QtWebEngineProcess 和 21 个界面文件。二进制与 <code>reference.html</code> 按字节比较，脚本、样式、SVG 和说明允许平台换行差异。</li>
+<li>从实际 EXE、临时构造的 Windows 快捷方式和源码 ICO 中取 64 × 64 图像。三者解码像素与 PNG 字节一致。未读取真实快捷方式。</li>
+<li>在独立临时目录设置本次进程的用户数据路径。只执行 <code>--smoke</code>，没有安装全局钩子、启动个人工作区或读取平时的日志。检查窗口、导入、三置顶三最近、待办、反馈、重开、改键和 F1–F4。</li>
+<li>程序退出码为 0，新生成一份测试日志，包含打包模式、启动检查通过和正常退出，未见异常事件，未创建 SQLite 工作区。正式模式的写入与重开由源码集成测试单独验证。</li>
+</ol>
+<p>GitHub 同步的是源码、构建流程、检查脚本与报告。生成的运行包本地交付，未将依赖目录、运行日志或工作区推到仓库。</p>
+</article>
+<article id="s-06-test">
+<h1>06E · v0.5.0 测试报告</h1>
+<p>2026-12-18 · Windows 10 x64（19042） · Python 3.13.2 · PySide6 与 Qt 6.12.1 · 默认缩放 125%</p>
+<p><strong>结论：通过本轮隔离验收，可以本地试用。</strong> <a href="https://github.com/liuyz1996/shanji/commit/a3d689861fa5a1302382e9927d1fd62f77c458a6" target="_blank" rel="noopener noreferrer">测试对象</a> 包含本轮已知阻断问题的修复。尚未完成真实第三方应用与双屏组合验收。以下只报告执行过的步骤。</p>
+<h2>复跑结果</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>范围</th>
+<th>执行入口</th>
+<th style="text-align: right;">成功</th>
+<th style="text-align: right;">耗时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基础逻辑、日志、退出、附件图标、双进程重开</td>
+<td>tests</td>
+<td style="text-align: right;">40 / 40</td>
+<td style="text-align: right;">22.522 秒</td>
+</tr>
+<tr>
+<td>旧数据恢复、损坏快照、界面与保存重试</td>
+<td>qa.risk 和 qa.surface</td>
+<td style="text-align: right;">22 / 22</td>
+<td style="text-align: right;">12.808 秒</td>
+</tr>
+<tr>
+<td>窗口、实际控件、键鼠、快捷导入、工程回归</td>
+<td>qa/test_*.py</td>
+<td style="text-align: right;">128 / 128</td>
+<td style="text-align: right;">140.339 秒</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>test.cmd</td>
+<td style="text-align: right;">190 / 190</td>
+<td style="text-align: right;">175.669 秒</td>
+</tr>
+</tbody>
+</table></div>
+<p>运行时间为三组 unittest 的用时之和，不含创建子进程与启动自检。没有跳过、失败或错误。另通过源码与打包后的启动检查。测试中的无效工作区、故意失败的附件传输、保存重试及超时退出会产生预期错误日志，判定依据包括失败后的状态、重试结果和最终落库值。</p>
+<p><a href="https://github.com/liuyz1996/shanji/blob/main/qa/evidence/0.5.0-tests.json">机器可读记录和 190 个用例名</a> 只包含受限测试元数据。没有上传用户工作区、日志正文、用户截图或个人文件名。</p>
+<h2>缩放复测</h2>
+<p>每档在一个新 Qt 进程中重新运行相同的 68 项，包含控件、键盘、导入、取消、字体、图标与 17 项窗口拉伸检查。四档共 272 次重复执行，不计入 190 个独立测试。首轮失败及原因见 <a href="#s-06-usability">操作实测</a>。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>目标</th>
+<th style="text-align: right;">实测设备像素比</th>
+<th style="text-align: right;">通过数</th>
+<th style="text-align: right;">耗时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100%</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">68 / 68</td>
+<td style="text-align: right;">94.261 秒</td>
+</tr>
+<tr>
+<td>125%</td>
+<td style="text-align: right;">1.25</td>
+<td style="text-align: right;">68 / 68</td>
+<td style="text-align: right;">95.499 秒</td>
+</tr>
+<tr>
+<td>150%</td>
+<td style="text-align: right;">1.50</td>
+<td style="text-align: right;">68 / 68</td>
+<td style="text-align: right;">98.212 秒</td>
+</tr>
+<tr>
+<td>200%</td>
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">68 / 68</td>
+<td style="text-align: right;">97.128 秒</td>
+</tr>
+</tbody>
+</table></div>
+<h2>验收追溯</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>清单</th>
+<th>验证结果和证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T01、T02</td>
+<td>同名文件按行排除、最近移出撤销、取消、创建项目时编辑和返回、混合文字替换唯一文件均通过。<a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_batch_review.py">清单测试</a></td>
+</tr>
+<tr>
+<td>T03</td>
+<td>搜索入口、输入法提交、字面匹配、跨项目保留来源、Unicode 和长输入、独立重开均通过。<a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_discovery.py">查找和整理</a> · <a href="https://github.com/liuyz1996/shanji/blob/main/tests/restart_case.py">双进程</a></td>
+</tr>
+<tr>
+<td>T04</td>
+<td>0、1、2、101 条及最后一行命中，移动和撤销保留其他字段。正常分配一条用 3 次点击。<a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_usability.py">操作脚本</a></td>
+</tr>
+<tr>
+<td>T05</td>
+<td>手写时间、取消、清空、周一和周日、跨午夜、跨年、闰日与重要度保持均通过。<a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_dates.py">日期</a></td>
+</tr>
+<tr>
+<td>T06、T07</td>
+<td>实际测试窗口内发送键鼠、输入法与拖放事件，并模拟取词返回。包含外部点击、二次快捷导入、取消和表单恢复。<a href="#s-06-usability">易用性记录</a> · <a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_picker_dismiss.py">弹窗关闭</a></td>
+</tr>
+<tr>
+<td>T08</td>
+<td>主窗口四边、四角、Esc 恢复、反向拖动、底栏标记和固定边位置检查通过。<a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_live_resize.py">连续拖动</a> · <a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_resize.py">拉伸与停靠</a></td>
+</tr>
+<tr>
+<td>T09</td>
+<td>真实程序图标、自建链接、图标迟到、备用图形和失败重试均通过。<a href="#s-00-baseline">本地图标</a> · <a href="#s-06-bundle">运行包检查</a></td>
+</tr>
+<tr>
+<td>T10</td>
+<td>存储、退出、分卷日志、内容脱敏和日志页面中断后恢复均通过。独立复核发现的 6 类问题有 7 项回归用例。<a href="#s-06-review">问题清单</a></td>
+</tr>
+<tr>
+<td>T11</td>
+<td>原型本地资源、14 项交互以及浏览器宽度 360、390、768、940、1280 通过。生产代码和两份 HTML 通过下列工程检查。</td>
+</tr>
+<tr>
+<td>T12</td>
+<td>在上述回归之后，用相同输入另做原型对照，保留截图、尺寸和未实现清单。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>工程规范与复现</h2>
+<p>复测 <code>tools/quality.py</code>。生产 Python 26 个文件、桌面 JS 11 个文件，语法检查通过。Lizard 统计 464 个函数，最长非注释代码行 70，最高圈复杂度 20，超限 0。Ruff、Pylint、ESLint、差异空白与 HTML 哈希通过。Pylint 使用错误级别检查并允许 Qt 动态连接成员。规则与例外见 <a href="#s-04-engineering-standard">开发规范</a> 和 <a href="#s-05a-quality">复跑环境</a>。</p>
+<pre><code class="language-powershell">.\test.cmd
+.\.venv\Scripts\python.exe -m qa.matrix
+.\.venv\Scripts\python.exe prototype/check.py
+.\.venv\Scripts\python.exe tools/quality.py
+</code></pre>
+<h2>尚未覆盖</h2>
+<ul>
+<li>真正微信、浏览器、邮件的跨应用选区与权限差异，资源管理器实际鼠标拖入。此处验证了模拟钩子信号、Qt 真实投递和合成文件读回。</li>
+<li>双显示器之间拖动并跨 DPI 切换。单屏四档通过仍需区分真实硬件切换和驱动合成。</li>
+<li>参与者试用和长时间高负载体验。自动化事件可确认动作数与实际结果，无法代表所有人的主观感受或完全排除可见抖动。</li>
+<li>运行包未签名，未在另一台干净机器上安装验收。打包版运行到启动自检；持久化、系统钩子模拟和深层交互在源码版完成。</li>
+</ul>
+</article>
+<article id="s-07-first-pass">
+<h1>07A · 桌面版对照冻结原型的首轮审查</h1>
+<p>输入是 <a href="#s-03-prototype">最初的独立 HTML</a> 和 <a href="#s-06-test">刚完成首轮回归的程序</a>。原型保持冻结，不能用桌面版本重画一份。两边使用相同日期、六条卡片、50 个项目和三份合成附件。运行 <a href="https://github.com/liuyz1996/shanji/blob/main/qa/parity.py">对照脚本</a>，另沿着页面进入二级操作，避免只看主面板。</p>
+<h2>首轮结果</h2>
+<ul>
+<li>125% 有效缩放下，两个收集状态都为 372 × 436，检索、整理和任务编辑都是 356 × 572。核对 A、B 同名文件时，双方均能移出第二项、撤销、再排除第二项，最后附备注收下两项。原型只保留样本数据，桌面另查实际副本大小。</li>
+<li>两边都能按“蓝底”检索并从当前项目扩大到全部项目，点摘录看原话。待整理移动与撤销、明天日期的选择和重开均通过。</li>
+<li><a href="https://github.com/liuyz1996/shanji/blob/main/qa/evidence/0.5.0-before-parity.json">原始测量表</a> 的 box 为相对面板左上角的 x、y、宽、高，单位为逻辑像素。hit 表示该节点或它的子节点是否命中中心点。角标原先把鼠标转交给父按钮，因而记录为 false。容器测量不代表它是按钮。</li>
+</ul>
+<h2>需要回补</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>发现</th>
+<th>处理目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>点击高亮进入附件详情后，原型可直接「移动到项目」和「转为待办」，桌面版要先返回卡片。</td>
+<td>补齐直接操作。保留副本定位与附件备注，不新建重复卡片。</td>
+</tr>
+<tr>
+<td>原型中的「更多」也可进入待整理。桌面版只有标题栏入口。</td>
+<td>有待整理内容时在菜单补充入口，空时隐藏。数字角标本身也可点。</td>
+</tr>
+<tr>
+<td>搜索框焦点不明显，检索摘要比设计低 5 像素。任务表单的按钮比设计低 2 像素。</td>
+<td>调整对齐、焦点和阅读对比度；保留正式版清空搜索与删除任务功能。</td>
+</tr>
+<tr>
+<td>展开清单时原型需要滚动才能点第三个置顶项目，桌面版已可直点，但列表末尾露出半行标题。</td>
+<td>保留三项可达的改进，减少残缺标题。</td>
+</tr>
+</tbody>
+</table></div>
+<p>下一轮用相同样本再跑对照与回归。演示聊天、重置示例等原型工具不纳入生产功能。图标、手势和快捷键等原生行为另按 Windows 验收。</p>
+</article>
+<article id="s-07-fixes">
+<h1>07B · 根据原型和独立复核回补</h1>
+<p>在 <a href="#s-07-first-pass">首轮对照</a> 的基础上处理。原型哈希保持不变。对照脚本由五个画面增加到七个，包含进入二级详情和菜单后的状态。所有原始截图取自独立测试窗口。</p>
+<h2>从搜索结果直接处理附件</h2>
+<ul>
+<li>备注摘录打开附件详情，可以直接「移动到项目」或「转为待办」，保留底部复制、放入随手写、定位已有副本和删除。转为待办复用现有卡片，保留记录编号、项目、备注和副本，再打开任务编辑器。不保存新增日期时，已确认的用途变更仍然有效。</li>
+<li>打开附件详情时，键盘焦点先到「移动到项目」，Tab 到「转为待办」。转换后焦点进入任务标题。项目选择仍然支持查找和置顶。</li>
+<li>文件类型和大小在详情中各出现一次。只有确实存在附件引用的卡片才提供「定位副本」。合成样本仅提供显示数据的截图不会出现该入口。</li>
+</ul>
+<h2>一眼知道还有什么要整理</h2>
+<ul>
+<li>标题数字和托盘形按钮都可以点，菜单新增「待整理」与实时数量，没有未分类内容时两个入口都隐藏。</li>
+<li>阅览附件时从菜单打开待整理可以直接切换。存在待保存草稿时先提示，保护正在编辑的内容。</li>
+<li>调整搜索框焦点、清单外框、列表标题和日期来源区。三份材料展开或移出一项后，置顶三个项目都能点，最近使用在下方继续滚动。长项目名允许换行，更多材料仍需滚动。</li>
+</ul>
+<h2>第二轮独立复核与故障注入</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>之前可复现的问题</th>
+<th>处理方式</th>
+<th>测试证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先添加一条任务，进入编辑后点击之前的撤销按钮，原条目消失，保存却给出成功提示</td>
+<td>编辑期间隐藏旧撤销和改用途，并在捕获阶段阻止旧操作。禁止刚完成的异步导入提示叠到任务表单</td>
+<td><a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_flow_edges.py">在宽窗下保留编辑对象及中断恢复</a></td>
+</tr>
+<tr>
+<td>复制草稿的项目名、标题、搜索词和输入框内容，演示逻辑意外创建了 4 条资料和历史</td>
+<td>桌面版保留正常复制，阻止这些内容传给演示页的自动收录监听</td>
+<td>只分发合成复制事件。4 次默认动作均未取消，新增资料和历史均为 0</td>
+</tr>
+<tr>
+<td>附件详情打开时菜单里的待整理无响应；键盘从详情跳出表单</td>
+<td>非编辑详情可以切换，打开、转为待办时显式设置焦点</td>
+<td><a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_usability.py">Qt Tab 和鼠标操作</a></td>
+</tr>
+<tr>
+<td>注入磁盘写入失败后，重试按钮在编辑器下面，无法命中</td>
+<td>仅失败时为重试预留独立位置，表单按剩余高度滚动，浮窗外框不变</td>
+<td>356 × 572 与 336 × 320 均核对中心点和边界，再确认重试后可继续编辑保存</td>
+</tr>
+</tbody>
+</table></div>
+<p>首轮回归数字保留在 <a href="#s-06-test">06E 测试报告</a>。本次新增代码和用例在最终对照前重新运行完整测试、缩放矩阵、工程检查和运行包验证。</p>
+</article>
+<article id="s-07-results">
+<h1>07C · v0.5.0 最终验收</h1>
+<p><strong>建议本地试用。</strong> <a href="https://github.com/liuyz1996/shanji/commit/aa9ff3b1b19b20e4a49bb09b71f7de02a90f039d" target="_blank" rel="noopener noreferrer">程序提交 aa9ff3b</a> 覆盖最终回补。Windows 10 x64，Python 3.13.2，PySide6 6.12.1。使用临时工作区、测试窗口、模拟文字和合成文件。未访问个人快捷方式、真实应用会话或日常工作区。</p>
+<h2>结果摘要</h2>
+<p><a href="https://github.com/liuyz1996/shanji/blob/main/qa/evidence/0.5.0-final.json">完整测试索引与计数</a> 按运行分组列出用例名，不包含原始日志。先前的 <a href="#s-06-test">190 项报告</a> 对应首轮版本。在此基础上补了 9 个案例并全部重跑。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>执行范围</th>
+<th style="text-align: right;">最终结果</th>
+<th style="text-align: right;">用时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基础、存储、退出、跨进程</td>
+<td style="text-align: right;">40 / 40</td>
+<td style="text-align: right;">24.769 秒</td>
+</tr>
+<tr>
+<td>风险与窗口集成</td>
+<td style="text-align: right;">22 / 22</td>
+<td style="text-align: right;">13.771 秒</td>
+</tr>
+<tr>
+<td>桌面功能和实际操作回归</td>
+<td style="text-align: right;">137 / 137</td>
+<td style="text-align: right;">160.129 秒</td>
+</tr>
+<tr>
+<td>合计</td>
+<td style="text-align: right;"><strong>199 / 199</strong></td>
+<td style="text-align: right;">198.669 秒</td>
+</tr>
+</tbody>
+</table></div>
+<p>以上没有跳过、失败或错误。合计只计算三组 unittest 自报时间。以下是同一套 77 项窗口、操作与缩放用例在独立进程重复执行。总共 <strong>308 次</strong>，不与上表相加。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>目标与实测</th>
+<th style="text-align: right;">最终结果</th>
+<th style="text-align: right;">用时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100% / 1.00</td>
+<td style="text-align: right;">77 / 77</td>
+<td style="text-align: right;">108.336 秒</td>
+</tr>
+<tr>
+<td>125% / 1.25</td>
+<td style="text-align: right;">77 / 77</td>
+<td style="text-align: right;">108.524 秒</td>
+</tr>
+<tr>
+<td>150% / 1.50</td>
+<td style="text-align: right;">77 / 77</td>
+<td style="text-align: right;">108.935 秒</td>
+</tr>
+<tr>
+<td>200% / 2.00</td>
+<td style="text-align: right;">77 / 77</td>
+<td style="text-align: right;">111.872 秒</td>
+</tr>
+</tbody>
+</table></div>
+<h2>对照后追加检查</h2>
+<ol>
+<li>在 <a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_usability.py">Qt 操作脚本</a> 增加 5 项。验证菜单和数字入口，附件详情的 Tab 顺序与窗口切换，搜索后移动、撤销、转待办，最小窗口转换后实际副本的字节，以及三条置顶可达且没有残缺标题。</li>
+<li>在 <a href="https://github.com/liuyz1996/shanji/blob/main/qa/test_flow_edges.py">交互边界</a> 增加 4 项。验证旧撤销不能移走正在编辑的待办，表单复制不额外生成资料和历史，保存失败能在两种尺寸下重试，编辑器被第二个项目打断后恢复。保留未提交标题，保存后再验证工作区。</li>
+<li><a href="#s-05a-quality">工程检查</a> 两份 HTML 哈希正确，26 个 Python 文件、11 个桌面 JS 文件，Lizard 扫描 469 个函数，最高圈复杂度 20，最长非注释行数 70，超限 0。Ruff、Pylint、ESLint 及差异空白检查通过。实际规则和未接入的企业检查见 <a href="#s-04-engineering-standard">工程规范</a>。</li>
+<li>冻结 HTML 的 14 个交互场景、字体图片就绪和五档浏览器宽度通过。与 Windows 的进一步比对见 <a href="#s-07-parity">界面对照</a>。</li>
+</ol>
+<h2>本地交付核验</h2>
+<p><a href="#s-06-bundle">构建说明</a> 记录第一轮环境与告警。本轮从上面的最终程序提交重新构建，未使用首轮二进制。PyInstaller 再次报告未用的 QML 下载插件缺失，Qt WebEngine 实际可用。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows 文件</td>
+<td><code>Shanji-v0.5.0-Windows-x64.zip</code>，228,135,874 字节，另有已解压目录</td>
+</tr>
+<tr>
+<td>SHA-256</td>
+<td><code>fb3b4fea2426185c793602c9d23a60c5b8754759a36cc1894fe416e79fc91b39</code></td>
+</tr>
+<tr>
+<td>内容</td>
+<td>3,139 个程序文件、594,710,320 字节，另附使用说明。压缩后解压，每个程序文件与构建目录逐一比对大小及 SHA-256，全部相符。</td>
+</tr>
+<tr>
+<td>独立运行</td>
+<td>打包前后对应的源码启动、构建成品与解压成品的 <code>--smoke</code> 都通过。生成一次性测试日志，未创建用户数据库。</td>
+</tr>
+<tr>
+<td>图标和资源</td>
+<td>21 个项目界面资源及 QtWebEngineProcess 校验通过。EXE、模拟 .lnk 和 ICO 对应的 64 × 64 图标像素一致。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>仍需实机确认</h2>
+<p>真实微信、浏览器和邮件控件取词，资源管理器原生跨进程拖入、双屏混合 DPI 切换、不同机器的窗口合成以及有用户参与的长时间试用。运行包没有签名或安装器，尚未在另一台全新 Windows 机器上完成验证。源码的完整测试和打包成品的启动检查分别记录。不据此声称已经通过华为企业内审或完成所有硬件环境的发布验收。</p>
+</article>
+<article id="s-07-parity">
+<h1>07 · HTML 原型与 Windows 实装逐项对照</h1>
+<p><strong>结论：F1–F4 的主路径和归档结果都已实现。</strong> 回查二级页面后补齐了两个缺口，分别是附件详情内的直接操作、更多菜单里的待整理。原型和桌面版仍有布局与操作差异，见下表。</p>
+<p><a href="compare.html">并排看图或拖动分隔线</a> · <a href="../prototype/standalone.html">冻结版交互原型</a> · <a href="#s-07-first-pass">首轮发现</a> · <a href="#s-07-fixes">修复记录</a> · <a href="assets/compare/metrics.json">最终测量</a></p>
+<h2>怎样比较</h2>
+<p>用 <a href="https://github.com/liuyz1996/shanji/blob/main/qa/parity.py">对照脚本</a> 在同一台 Windows 电脑中加载独立 HTML 和 <a href="https://github.com/liuyz1996/shanji/commit/aa9ff3b1b19b20e4a49bb09b71f7de02a90f039d" target="_blank" rel="noopener noreferrer">桌面程序 aa9ff3b</a>。两个窗口都使用 Qt WebEngine，实际缩放 125%。每次先核对原型 SHA-256，再准备相同的 50 个项目、六张初始卡片、两份同名报价和校样，固定测试页日期为 2026-12-18。不改系统时间，也不截取桌面上其他应用。</p>
+<p>按面板左上角计算区域的 x、y、宽和高，各值四舍五入到一个逻辑像素。7 个状态共测量 47 个区域，22 个矩形完全相同，另 7 个各分量的差值不超过 1，余下 18 个差值较大。47 个桌面区域的中心都命中预期节点或其子节点，包含文字与容器，并非 47 个独立按钮。位置一致也不表示字体渲染和像素颜色完全一致。</p>
+<h2>主路径和偏差</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>原型与桌面实际结果</th>
+<th>还保留的差异</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1 收集</td>
+<td>372 × 436。展开、移出较小同名项、撤销、再移出。收下后 248 KB 报价和 620 KB 校样都归到客户交付待办。</td>
+<td>展开后桌面用途按钮高 30，原型高 34。实装让第三个置顶项目可以直接点到，原型需滚动。</td>
+</tr>
+<tr>
+<td>F2 备注检索</td>
+<td>356 × 572。用原话在三项带备注资料中找到匹配。复位后，当前项目搜到 1 条，扩到全部项目搜到 2 条。</td>
+<td>桌面保留独立的清空键，「搜全部项目」宽 72，原型宽 60。输入区从 236 缩为 187。短备注完整显示。</td>
+</tr>
+<tr>
+<td>F2 附件详情</td>
+<td>点击摘录看原话。可移动项目，或在同一张卡片上转为待办，直接编辑日期。</td>
+<td>桌面弹窗高 257，原型高 213。多一排复制、随手写、删除操作。已有附件引用时还可定位副本。文件任务默认标题带「处理」。</td>
+</tr>
+<tr>
+<td>F3 菜单</td>
+<td>两边都能从更多进入待整理。条件入口有数量，空时隐藏。</td>
+<td>原型菜单以解释演示为主。Windows 菜单还承担快捷键检测、透明度、日志、恢复窗口和退出。没有加入原型的「返回收集」模拟按钮。</td>
+</tr>
+<tr>
+<td>F3 混合列表</td>
+<td>待整理弹窗 344 × 189，行高 54。移动与撤销后数量 2 → 1 → 2。</td>
+<td>实装每行宽 302，原型 303。标题角标水平位置相差 4。</td>
+</tr>
+<tr>
+<td>F4 截止日期</td>
+<td>编辑框、日期组和保存操作排列一致。点明天，两边都是 2026-12-19，保存后重开仍在。</td>
+<td>桌面使用可搜索的项目选择器，避免在单个下拉框列出全部 50 项。保留删除任务。来源提示、图钉描边与系统下拉箭头略有不同。</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>关键区域</th>
+<th>HTML 与 Windows 均测得的 x、y、宽、高</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>展开清单</td>
+<td>15，84，342，140</td>
+</tr>
+<tr>
+<td>第一项移除按钮</td>
+<td>324，120，26，26</td>
+</tr>
+<tr>
+<td>最近一次移出的撤销</td>
+<td>313，189，36，26</td>
+</tr>
+<tr>
+<td>备注摘录</td>
+<td>20，266，316，30</td>
+</tr>
+<tr>
+<td>待整理弹窗</td>
+<td>6，191，344，189</td>
+</tr>
+<tr>
+<td>任务详情弹窗</td>
+<td>6，59，344，454</td>
+</tr>
+<tr>
+<td>明天按钮</td>
+<td>112，361，80，29</td>
+</tr>
+<tr>
+<td>保存任务按钮</td>
+<td>27，403，74，34</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一脚本在另外三档也重复运行。每次重新加载两套界面并独立完成交互。下表的「差值 ≤ 1」包含完全一致的区域，用于区分像素取整和布局差异，不能相加。此处保存的截图和逐项 JSON 是 125% 版本。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>有效缩放</th>
+<th style="text-align: right;">通过的状态</th>
+<th style="text-align: right;">桌面中心命中</th>
+<th style="text-align: right;">矩形一致</th>
+<th style="text-align: right;">差值 ≤ 1</th>
+<th style="text-align: right;">差值 &gt; 1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100%</td>
+<td style="text-align: right;">7 / 7</td>
+<td style="text-align: right;">47 / 47</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td>125%</td>
+<td style="text-align: right;">7 / 7</td>
+<td style="text-align: right;">47 / 47</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td>150%</td>
+<td style="text-align: right;">7 / 7</td>
+<td style="text-align: right;">47 / 47</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td>200%</td>
+<td style="text-align: right;">7 / 7</td>
+<td style="text-align: right;">47 / 47</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">18</td>
+</tr>
+</tbody>
+</table></div>
+<h2>未照搬或尚未覆盖</h2>
+<ol>
+<li>左侧聊天、场景跳转、重置样本、页面内恢复浮窗都用于演示，未加入桌面版。桌面端直接接收用户主动选取的内容。</li>
+<li>原型点普通卡片会打开详情，桌面保留单击正文复制或编辑待办的原有手势。附件详情可以通过备注摘录、右键或更多进入。普通纯文字详情仍用编辑与保存布局，移动和改变用途通过卡片菜单完成。</li>
+<li>原型可在演示菜单撤销最近一步，桌面区分清单撤销、归档提示撤销、最近一次移动撤销。尚无跨会话通用撤销。桌面取消整个快捷导入用 Esc，创建项目时若要继续保留清单，可点「返回选项目」。</li>
+<li>日期目前只作记录，没有系统到期提醒。真实外部应用取词、混合缩放双显示器、长期运行表现和实际使用者计时另列。桌面使用 PySide6 窗口和本地 WebEngine；全原生 Qt 控件重写、全局鼠标跟随、自动监控文件变更均未实施。</li>
+</ol>
+<h2>成对截图</h2>
+<p>左侧为冻结 HTML，右侧为实际桌面窗口。完整截图与数据保留在 <a href="assets/compare/">对照目录</a>。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>原型</th>
+<th>Windows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="原型展开" src="assets/compare/F1-html.png" /></td>
+<td><img alt="桌面展开" src="assets/compare/F1-qt.png" /></td>
+</tr>
+<tr>
+<td><img alt="原型撤销" src="assets/compare/F1-undo-html.png" /></td>
+<td><img alt="桌面撤销" src="assets/compare/F1-undo-qt.png" /></td>
+</tr>
+<tr>
+<td><img alt="原型按原话搜索" src="assets/compare/F2-html.png" /></td>
+<td><img alt="桌面按原话搜索" src="assets/compare/F2-qt.png" /></td>
+</tr>
+<tr>
+<td><img alt="原型附件详情" src="assets/compare/F2-detail-html.png" /></td>
+<td><img alt="桌面附件详情" src="assets/compare/F2-detail-qt.png" /></td>
+</tr>
+<tr>
+<td><img alt="原型菜单" src="assets/compare/F3-menu-html.png" /></td>
+<td><img alt="桌面菜单" src="assets/compare/F3-menu-qt.png" /></td>
+</tr>
+<tr>
+<td><img alt="原型待整理" src="assets/compare/F3-html.png" /></td>
+<td><img alt="桌面待整理" src="assets/compare/F3-qt.png" /></td>
+</tr>
+<tr>
+<td><img alt="原型任务日期" src="assets/compare/F4-html.png" /></td>
+<td><img alt="桌面任务日期" src="assets/compare/F4-qt.png" /></td>
+</tr>
+</tbody>
+</table></div>
+<h2>复现命令</h2>
+<p>在工程根目录运行以下命令。输出参数使用尚不存在的路径，避免覆盖别的验收材料。</p>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe -m qa.parity --output .qa-tools\comparison
+</code></pre>
+<p>运行时的设备缩放会影响坐标取整和实际图片像素数。输出包含两份界面的 14 张 PNG 与一份 JSON。正式程序无需加载这些文件。</p>
+</article>
+      <footer><a href="#start">返回概览 ↑</a><a href="https://github.com/liuyz1996/shanji">GitHub 仓库 ↗</a></footer>
+    </main>
+  </div>
+</body>
+</html>

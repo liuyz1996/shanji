@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>闪记 · 原型与实装对照</title>
+  <link rel="icon" href="../ui/shanji.svg">
+  <link rel="stylesheet" href="design/compare.css">
+  <script src="design/compare.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="../ui/shanji.svg" alt="">闪记<span>设计验收</span></div>
+    <nav aria-label="相关资料"><a href="index.html">项目手册</a><a class="demo" href="../prototype/standalone.html">体验原型 <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main>
+    <aside>
+      <p class="eyebrow">WINDOWS　/　0.5.0</p>
+      <h1>原型与实装</h1>
+      <p class="intro">用同一组材料，核对每一步。</p>
+      <nav id="steps" aria-label="选择对照画面"></nav>
+      <div class="outcome" aria-live="polite">
+        <h2 id="subject"></h2><p id="description"></p>
+      </div>
+    </aside>
+    <section aria-label="窗口画面对比" class="viewer">
+      <div class="controls">
+        <div class="modes" role="group" aria-label="对照方式">
+          <button id="two" type="button" aria-pressed="true">并排</button>
+          <button id="wipe" type="button" aria-pressed="false">叠图</button>
+        </div>
+        <span id="size"></span>
+      </div>
+      <div class="stage" id="stage">
+        <figure><figcaption><i></i>HTML 原型</figcaption><img id="original" alt=""></figure>
+        <figure><figcaption><i></i>Windows 实装</figcaption><img id="actual" alt=""></figure>
+      </div>
+      <div class="composite" id="composite" hidden>
+        <div class="keys"><span>左 · HTML 原型</span><span>右 · Windows 实装</span></div>
+        <div class="sweep">
+          <img id="under" alt="">
+          <img id="over" alt="">
+          <span class="line" aria-hidden="true"><b>↔</b></span>
+          <input id="divide" type="range" min="0" max="100" value="50" aria-label="拖动以改变原型和实装的分界">
+        </div>
+        <p>拖动蓝线或使用左右键，对比同一位置。</p>
+      </div>
+      <div class="direction">
+        <button type="button" id="prev" aria-label="上一张">←</button>
+        <span id="current"></span>
+        <button type="button" id="next" aria-label="下一张">→</button>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>独立窗口截图 · 同屏 125% 缩放 · 仅使用模拟数据</span>
+    <a href="index.html#s-07-parity">查看逐项结论 →</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<div class="diagram" role="group" aria-label="程序分层和运行边界">
+  <div class="lane">
+    <div><strong>鼠标与键盘</strong><small>组合键 · 点选 · 取消</small></div>
+    <div><strong>Windows 控件</strong><small>UI Automation · 标准编辑框</small></div>
+    <div><strong>拖放与粘贴</strong><small>用户主动提供的材料</small></div>
+  </div>
+  <span class="flow">↓　按需取词或输入</span>
+  <div class="lane accent">
+    <div><strong>Python 控制器</strong><small>超时 · 过期响应 · 事件转发</small></div>
+    <div><strong>PySide6 桌面窗口</strong><small>位置 · 缩放 · 托盘 · 退出</small></div>
+    <div><strong>本地 WebEngine</strong><small>清单 · 检索 · 分配 · 待办</small></div>
+  </div>
+  <span class="flow">↕　Qt WebChannel 受限接口</span>
+  <div class="lane">
+    <div><strong>工作区</strong><small>SQLite 事务 · 分块附件副本</small></div>
+    <div><strong>本地资源</strong><small>图标读取 · 窗口位置和偏好</small></div>
+    <div><strong>诊断</strong><small>分卷日志 · 操作编号 · 脱敏</small></div>
+  </div>
+</div>
