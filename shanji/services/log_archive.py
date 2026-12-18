@@ -65,6 +65,34 @@ def _records(data):
         yield "", "INFO", suffix[3:]
 
 
+def _validate_query(level, query, offset, limit):
+    if (not isinstance(level, str) or level not in _LEVELS or
+            not isinstance(query, str) or len(query) > 256 or
+            type(offset) is not int or offset < 0 or
+            type(limit) is not int or not 1 <= limit <= 100):
+        raise ValueError("Invalid log query")
+
+
+def _read_tail(file, expected):
+    """Recheck the open file's identity, then return only complete trailing lines."""
+    with file.open("rb") as stream:
+        actual = os.fstat(stream.fileno())
+        if not _regular(actual) or not os.path.samestat(expected, actual):
+            raise OSError("Log file changed during read")
+        start = max(0, actual.st_size - _MAX_BYTES)
+        stream.seek(start)
+        data = stream.read(_MAX_BYTES)
+    if start:
+        return data.partition(b"\n")[2], True
+    return data, False
+
+
+def _matches(text, keyword, operation):
+    if operation:
+        return operation.search(text.partition(" | ")[0]) is not None
+    return not keyword or keyword in text.casefold() or keyword in log_title(text).casefold()
+
+
 class LogArchive:
     def __init__(self, folder: Path, current: Path | None = None):
         self.folder = Path(folder).absolute()
@@ -144,34 +172,19 @@ class LogArchive:
         return next(self._parts(session_id))[0]
 
     def entries(self, session_id: str, level="all", query="", offset=0, limit=60):
-        if (not isinstance(level, str) or level not in _LEVELS or
-                not isinstance(query, str) or len(query) > 256 or
-                type(offset) is not int or offset < 0 or
-                type(limit) is not int or not 1 <= limit <= 100):
-            raise ValueError("Invalid log query")
+        _validate_query(level, query, offset, limit)
         wanted, keyword = _LEVELS[level], query.strip().casefold()
         # A drill-down for save-1 must not bring back save-10.
         operation = (re.compile(r"\b" + re.escape(keyword) + r"\b", re.I)
                      if re.fullmatch(r"op=[a-z]+-[0-9]+", keyword) else None)
         result = dict(rows=[], more=False, truncated=False)
         for file, expected in self._parts(session_id):
-            with file.open("rb") as stream:
-                actual = os.fstat(stream.fileno())
-                if not _regular(actual) or not os.path.samestat(expected, actual):
-                    raise OSError("Log file changed during read")
-                start = max(0, actual.st_size - _MAX_BYTES)
-                stream.seek(start)
-                data = stream.read(_MAX_BYTES)
-            if start:
-                result["truncated"] = True
-                data = data.partition(b"\n")[2]
+            data, truncated = _read_tail(file, expected)
+            result["truncated"] |= truncated
             for when, severity, text in _records(data):
                 if wanted and severity not in wanted:
                     continue
-                if operation:
-                    if not operation.search(text.partition(" | ")[0]):
-                        continue
-                elif keyword and keyword not in text.casefold() and keyword not in log_title(text).casefold():
+                if not _matches(text, keyword, operation):
                     continue
                 if offset:
                     offset -= 1

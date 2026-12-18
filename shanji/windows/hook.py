@@ -14,6 +14,15 @@ MOVE = 0x200
 LEFT, RIGHT, MIDDLE = 0x201, 0x204, 0x207
 RELEASE = {LEFT: 0x202, RIGHT: 0x205, MIDDLE: 0x208}
 MODIFIERS = {"Alt": 18, "Control": 17, "Shift": 16}
+MODIFIER_KEYS = (16, 17, 18, 91, 92)  # Shift, Ctrl, Alt and both Windows keys
+KEY_DOWN = 0x8000
+DRAG_THRESHOLD = 4
+
+
+def _matches_modifier(wanted):
+    return bool(key(wanted) & KEY_DOWN) and not any(
+        key(v) & KEY_DOWN for v in MODIFIER_KEYS if v != wanted
+    )
 
 
 def external(point):
@@ -79,33 +88,42 @@ class HotClick(QObject):
             self._swallow_left_up = False
             return 1
         if message in RELEASE:
-            self._press = None
-            probe = self.probe
-            wanted = MODIFIERS[probe[1] if probe else self.modifier]
-            shortcut = (self.enabled and message == LEFT and key(wanted) & 0x8000
-                        and not any(key(v) & 0x8000 for v in (16, 17, 18, 91, 92) if v != wanted))
-            if shortcut or self._watch_picker:
-                pt = c.cast(addr, c.POINTER(w.POINT)).contents
-                if external(pt):
-                    if shortcut:
-                        self._swallow_left_up = True
-                        if probe:
-                            self.tested.emit(probe[0])
-                        else:
-                            self.watch_picker(True)
-                            self.clicked.emit(pt.x, pt.y)
-                        return 1
-                    # A press in Explorer can be the start of dragging a file
-                    # into the picker. Wait for a matching click before closing.
-                    self._press = (RELEASE[message], pt.x, pt.y)
-                    self.outside_pressed.emit()
+            if self._handle_press(message, addr):
+                return 1
         elif (press := self._press) and message in (MOVE, press[0]):
-            release, x, y = press
-            pt = c.cast(addr, c.POINTER(w.POINT)).contents
-            if max(abs(pt.x - x), abs(pt.y - y)) >= 4:
-                self._press = None
-            elif message == release:
-                self._press = None
-                if self._watch_picker and external(pt):
-                    self.outside_clicked.emit()
+            self._track_click(press, message, addr)
         return chain(None, code, message, addr)
+
+    def _handle_press(self, message, addr):
+        """Consume only a valid external shortcut press and its paired release."""
+        self._press = None
+        probe = self.probe
+        wanted = MODIFIERS[probe[1] if probe else self.modifier]
+        shortcut = self.enabled and message == LEFT and _matches_modifier(wanted)
+        if not shortcut and not self._watch_picker:
+            return False
+        pt = c.cast(addr, c.POINTER(w.POINT)).contents
+        if not external(pt):
+            return False
+        if not shortcut:
+            # A press in Explorer can be the start of dragging a file into the picker.
+            self._press = (RELEASE[message], pt.x, pt.y)
+            self.outside_pressed.emit()
+            return False
+        self._swallow_left_up = True
+        if probe:
+            self.tested.emit(probe[0])
+        else:
+            self.watch_picker(True)
+            self.clicked.emit(pt.x, pt.y)
+        return True
+
+    def _track_click(self, press, message, addr):
+        release, x, y = press
+        pt = c.cast(addr, c.POINTER(w.POINT)).contents
+        if max(abs(pt.x - x), abs(pt.y - y)) >= DRAG_THRESHOLD:
+            self._press = None
+        elif message == release:
+            self._press = None
+            if self._watch_picker and external(pt):
+                self.outside_clicked.emit()

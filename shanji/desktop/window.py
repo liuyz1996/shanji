@@ -410,16 +410,21 @@ class Desktop(QWidget):
                      self.dock.side if self.dock.side in EDGES else "free",
                      (monotonic() - self.drag_started) * 1000)
 
-    def fit(self, panel, quick, busy, passive=False):
+    def _update_picker_state(self, quick):
         was_quick = self.importing
         previous = self.picker_return
         self.importing = quick
-        ended = not quick and (was_quick or previous is not None)
         if quick and not was_quick:
             self.picker_watch.emit(not self.closed_to_tray)
         if not quick:
             self.stop_picker_focus()
             self.picker_return = None
+        return was_quick, previous
+
+    def fit(self, panel, quick, busy, passive=False):
+        was_quick, previous = self._update_picker_state(quick)
+        returning = was_quick and not quick
+        ended = not quick and (was_quick or previous is not None)
         self.dock.busy = busy
         if self.drag_edge and not quick and not panel.isEmpty():
             return
@@ -431,20 +436,32 @@ class Desktop(QWidget):
             self.hide()
             log.info("window.hide 用户收起面板")
             if ended:
-                self.picker_capture = self.picker_started = None
-                self.picker_watch.emit(False)
+                self._finish_picker(passive)
             return
         if not quick:
             self.adjust_size(panel.size())
-        if was_quick and not quick:
-            self.dock.timer.stop()
-            if passive and previous in ("tray", "edge"):
-                self.hide()
-                if previous == "edge":
-                    self.dock.tab.show()
-                    self.dock.tab.raise_()
-                else:
-                    self.closed_to_tray = True
+        if returning:
+            self._restore_after_picker(previous, passive)
+        self._present_region()
+        if returning and not passive:
+            self.raise_()
+        if quick and (not was_quick or self.picker_started is not None):
+            self._report_picker_shown()
+        if ended:
+            self._finish_picker(passive)
+
+    def _restore_after_picker(self, previous, passive):
+        self.dock.timer.stop()
+        if not passive or previous not in ("tray", "edge"):
+            return
+        self.hide()
+        if previous == "edge":
+            self.dock.tab.show()
+            self.dock.tab.raise_()
+        else:
+            self.closed_to_tray = True
+
+    def _present_region(self):
         self.update_topmost()
         self.layout_region()
         if not (self.smoke or self.closed_to_tray or self.dock.tab.isVisible() or self.isVisible()):
@@ -452,19 +469,22 @@ class Desktop(QWidget):
         if hasattr(self, "resume_opacity"):
             self.setWindowOpacity(self.resume_opacity)
             del self.resume_opacity
-        if was_quick and not quick and not passive:
-            self.raise_()
-        if quick and (not was_quick or self.picker_started is not None):
-            with self.picker_context():
-                elapsed = (monotonic() - self.picker_started) * 1000 if self.picker_started is not None else 0
-                log.info("picker.shown visible=%s elapsed_ms=%d", self.isVisible(), elapsed)
-            self.picker_started = None
-        if ended:
+
+    def _report_picker_shown(self):
+        with self.picker_context():
+            start = self.picker_started
+            elapsed = (monotonic() - start) * 1000 if start is not None else 0
+            log.info("picker.shown visible=%s elapsed_ms=%d", self.isVisible(), elapsed)
+        self.picker_started = None
+
+    def _finish_picker(self, passive):
+        if not self.region.isEmpty():
             with self.picker_context():
                 target = "edge" if self.dock.tab.isVisible() else "panel" if self.isVisible() else "tray"
                 log.info("%s target=%s", "picker.dismiss" if passive else "picker.restore", target)
-            self.picker_capture = self.picker_started = None
-            self.picker_watch.emit(False)
+        # The receiver may immediately start another capture.
+        self.picker_capture = self.picker_started = None
+        self.picker_watch.emit(False)
 
     def layout_region(self):
         if self.region.isEmpty() or self.drag_edge or self.compact_timer.isActive():

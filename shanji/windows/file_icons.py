@@ -99,11 +99,16 @@ def _link_resources(data):
 
 
 def _png(path, index):
-    handle = w.HICON()
-    if _extract is None or not -65535 <= index <= 65535:
+    if not callable(_extract) or not -65535 <= index <= 65535:
         return b""
+    return _extract_png(_extract, path, index)
+
+
+def _extract_png(extract, path, index):
+    """Own the native handle until its pixels have been copied to a PNG."""
+    handle = w.HICON()
     try:
-        if _extract(str(path), index, _SIZE, _SIZE, c.byref(handle), None, 1, 0) != 1 or not handle:
+        if extract(str(path), index, _SIZE, _SIZE, c.byref(handle), None, 1, 0) != 1 or not handle:
             return b""
         image = QImage.fromHICON(handle.value)
         if image.isNull():

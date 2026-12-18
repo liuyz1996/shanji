@@ -28,9 +28,15 @@ def validate(data, *, recover=False):
     for field in ("projects", "items", "history", "pinnedIds", "usedIds"):
         if not isinstance(data.get(field), list):
             raise ValueError("Missing list")
+    count = len(data["projects"])
+    _validate_projects(data, count)
+    _validate_cards(data, count)
+    return _validate_history_and_attachments(data, recover)
+
+
+def _validate_projects(data, count):
     if any(not isinstance(p, str) or not p.strip() for p in data["projects"]):
         raise ValueError("Invalid project")
-    count = len(data["projects"])
     for field in ("pinnedIds", "usedIds"):
         values = data[field]
         if any(type(i) is not int or not 0 <= i < count for i in values):
@@ -41,6 +47,9 @@ def validate(data, *, recover=False):
         raise ValueError("Invalid settings")
     if data.get("project") not in range(-2, count) or data.get("tab") not in range(4):
         raise ValueError("Invalid view")
+
+
+def _validate_cards(data, count):
     ids = set()
     for item in data["items"]:
         if (not isinstance(item, dict) or not isinstance(item.get("t"), str)
@@ -51,6 +60,10 @@ def validate(data, *, recover=False):
         ids.add(item["id"])
     if type(data.get("serial")) is not int or data["serial"] <= max(ids, default=0):
         raise ValueError("Invalid next ID")
+
+
+def _validate_history_and_attachments(data, recover):
+    """Only repair snapshot and token fields after all required fields pass."""
     repairs = 0
     cards = list(data["items"])
     for entry in data["history"]:

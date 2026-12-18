@@ -6,5 +6,6 @@ build/
 dist/
 *.spec
 .ruff_cache/
+.qa-tools/
 *.sqlite3*
 attachments/

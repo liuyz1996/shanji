@@ -135,6 +135,62 @@ class Controller(QObject):
             self._dismissing = self.parent().dismiss_picker()
 
 
+def _forward_command(server_name, command, error):
+    if error == QLockFile.LockFailedError:
+        client = QLocalSocket()
+        client.connectToServer(server_name)
+        if client.waitForConnected(700):
+            client.write(command + b"\n")
+            if not client.waitForBytesWritten(1000):
+                log.error("app.command_failed")
+                return 1
+            log.info("app.command_sent command=%s", command.decode())
+            client.disconnectFromServer()
+            return 0
+    log.warning("app.lock_failed reason=%s", error.name)
+    message = ("闪记正在运行，请从系统托盘打开。为避免快捷键冲突，本次不再启动。"
+               if error == QLockFile.LockFailedError else "无法创建运行锁，请检查日志目录权限。")
+    QMessageBox.information(None, "闪记", message)
+    return 1
+
+
+def _listen_for_commands(app, window, server_name):
+    # Qt owns the server for the entire event loop, including startup.
+    server = QLocalServer(app)
+    server.setSocketOptions(QLocalServer.UserAccessOption)
+
+    def receive(client):
+        if not client.canReadLine():
+            return
+        action = bytes(client.readLine(32)).strip()
+        client.close()
+        if not window.controller.started:
+            log.warning("app.command_skipped reason=starting")
+            return
+        if action in (b"restart", b"quit", b"show"):
+            log.info("app.command_received command=%s", action.decode())
+        if action == b"restart":
+            window.request_restart()
+        elif action == b"quit":
+            window.request_exit()
+        elif action == b"show":
+            window.reopen()
+
+    def reactivate():
+        while server.hasPendingConnections():
+            client = server.nextPendingConnection()
+            client.setReadBufferSize(32)
+            client.disconnected.connect(client.deleteLater)
+            client.readyRead.connect(lambda c=client: receive(c))
+            receive(client)
+
+    server.newConnection.connect(reactivate)
+    if not server.listen(server_name):
+        log.warning("app.reactivation_unavailable")
+    app.aboutToQuit.connect(server.close)
+    return server
+
+
 def run(mode, log_dir):
     app = QApplication(sys.argv[:1])
     log.info("runtime.ready platform=%s qt=%s pyside=%s screens=%d scale=%.2f",
@@ -146,24 +202,10 @@ def run(mode, log_dir):
         lock = QLockFile(str(folder / "desktop.lock"))
         lock.setStaleLockTime(0)
         server_name = "Shanji-" + hashlib.sha256(str(folder).encode()).hexdigest()[:20]
-        command = b"quit" if "--quit" in sys.argv else b"restart" if "--restart" in sys.argv else b"show"
+        command = (b"quit" if "--quit" in sys.argv else
+                   b"restart" if "--restart" in sys.argv else b"show")
         if not lock.tryLock(0):
-            if lock.error() == QLockFile.LockFailedError:
-                client = QLocalSocket()
-                client.connectToServer(server_name)
-                if client.waitForConnected(700):
-                    client.write(command + b"\n")
-                    if not client.waitForBytesWritten(1000):
-                        log.error("app.command_failed")
-                        return 1
-                    log.info("app.command_sent command=%s", command.decode())
-                    client.disconnectFromServer()
-                    return 0
-            log.warning("app.lock_failed reason=%s", lock.error().name)
-            message = ("闪记正在运行，请从系统托盘打开。为避免快捷键冲突，本次不再启动。"
-                       if lock.error() == QLockFile.LockFailedError else "无法创建运行锁，请检查日志目录权限。")
-            QMessageBox.information(None, "闪记", message)
-            return 1
+            return _forward_command(server_name, command, lock.error())
         if command == b"quit":
             log.info("app.command_skipped command=quit reason=not_running")
             return 0
@@ -194,38 +236,7 @@ def run(mode, log_dir):
             if store.data:
                 hook.modifier = store.data["mod"]
             window.controller = Controller(window, hook, CaptureService(read_point), log_dir)
-            server = QLocalServer(app)
-            server.setSocketOptions(QLocalServer.UserAccessOption)
-
-            def receive(client):
-                if not client.canReadLine():
-                    return
-                action = bytes(client.readLine(32)).strip()
-                client.close()
-                if not window.controller.started:
-                    log.warning("app.command_skipped reason=starting")
-                    return
-                if action in (b"restart", b"quit", b"show"):
-                    log.info("app.command_received command=%s", action.decode())
-                if action == b"restart":
-                    window.request_restart()
-                elif action == b"quit":
-                    window.request_exit()
-                elif action == b"show":
-                    window.reopen()
-
-            def reactivate():
-                while server.hasPendingConnections():
-                    client = server.nextPendingConnection()
-                    client.setReadBufferSize(32)
-                    client.disconnected.connect(client.deleteLater)
-                    client.readyRead.connect(lambda c=client: receive(c))
-                    receive(client)
-
-            server.newConnection.connect(reactivate)
-            if not server.listen(server_name):
-                log.warning("app.reactivation_unavailable")
-            app.aboutToQuit.connect(server.close)
+            window.command_server = _listen_for_commands(app, window, server_name)
             watchdog = UiWatchdog(app)
             watchdog.start()
             app.aboutToQuit.connect(watchdog.stop)

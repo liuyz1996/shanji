@@ -273,20 +273,19 @@ window.mountImporting = function (artwork) {
     else stage(mergeDraft(rows));
   };
 
-  const originalDrop = document.ondrop;
-  document.ondrop = event => {
-    if (drag) return originalDrop(event);
-    if (!event.dataTransfer?.files.length && event.target.closest('textarea,input')) return;
-    if (!popup.hidden) {
-      event.preventDefault();
-      const append = projectDrafts.get(popup.querySelector('#projectForm'));
-      if (append && popup.contains(event.target)) {
-        const rows = incoming(event.dataTransfer);
-        if (rows.length) append(rows);
-      }
+  function dropOnDialog(event) {
+    event.preventDefault();
+    const append = activeDraft();
+    if (!append || !popup.contains(event.target)) {
       return;
     }
-    if (drop.hidden) return originalDrop(event);
+    const rows = incoming(event.dataTransfer);
+    if (rows.length) {
+      append(rows);
+    }
+  }
+
+  function dropOnPicker(event) {
     event.preventDefault();
     drop.querySelector('.incoming-count')?.remove();
     if (!(atShelf(event) || shelf.contains(event.target)) || event.target.closest('.cancel')) {
@@ -294,7 +293,10 @@ window.mountImporting = function (artwork) {
       return;
     }
     const rows = incoming(event.dataTransfer);
-    if (!rows.length) { dismissEmptyPicker(); return; }
+    if (!rows.length) {
+      dismissEmptyPicker();
+      return;
+    }
     const batch = mergeDraft(rows);
     const target = event.target.closest('button') ||
       document.elementFromPoint(event.clientX, event.clientY)?.closest('button');
@@ -313,6 +315,20 @@ window.mountImporting = function (artwork) {
       }
     }
     stage(batch);
+  }
+
+  const originalDrop = document.ondrop;
+  document.ondrop = event => {
+    if (drag) {
+      return originalDrop(event);
+    }
+    if (!event.dataTransfer?.files.length && event.target.closest('textarea,input')) {
+      return;
+    }
+    if (!popup.hidden) {
+      return dropOnDialog(event);
+    }
+    return drop.hidden ? originalDrop(event) : dropOnPicker(event);
   };
 
   const originalDetail = detail;
