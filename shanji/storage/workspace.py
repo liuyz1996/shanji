@@ -11,6 +11,7 @@ from pathlib import Path
 from time import monotonic
 
 from ..diagnostics import trace_call
+from .references import References
 
 log = logging.getLogger(__name__)
 PART_FILE = ".upload-part"
@@ -31,7 +32,33 @@ def validate(data, *, recover=False):
     count = len(data["projects"])
     _validate_projects(data, count)
     _validate_cards(data, count)
-    return _validate_history_and_attachments(data, recover)
+    repairs = _validate_history_and_attachments(data, recover)
+    return repairs + _validate_folder_refs(data, count, recover)
+
+
+def _folder_entry_valid(key, entry, count):
+    return (isinstance(key, str) and key.isascii() and key.isdecimal()
+            and len(key) <= 10 and str(int(key)) == key and int(key) < count
+            and isinstance(entry, dict) and valid_token(entry.get("id"))
+            and isinstance(entry.get("name"), str) and bool(entry["name"].strip())
+            and isinstance(entry.get("path"), str) and Path(entry["path"]).name == entry["name"]
+            and bool(re.fullmatch(r"[A-Za-z]:\\", Path(entry["path"]).anchor))
+            and ".." not in Path(entry["path"]).parts)
+
+
+def _validate_folder_refs(data, count, recover):
+    entries = data.get("folderRefs", {})
+    if not isinstance(entries, dict):
+        if not recover:
+            raise ValueError("Invalid folder references")
+        data["folderRefs"] = {}
+        return 1
+    bad = [key for key, value in entries.items() if not _folder_entry_valid(key, value, count)]
+    if bad and not recover:
+        raise ValueError("Invalid folder entry")
+    for key in bad:
+        del entries[key]
+    return len(bad)
 
 
 def _validate_projects(data, count):
@@ -100,6 +127,7 @@ class Workspace:
         with self.db:
             self.db.execute("CREATE TABLE IF NOT EXISTS workspace (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
         try:
+            self.references = References(self.db)
             self.data = self._load()
         except Exception:
             self.db.close()
@@ -112,6 +140,7 @@ class Workspace:
             original = row[0]
             data = json.loads(original)
             repairs = validate(data, recover=True)
+            repairs += self.references.recover(data)
             if not repairs:
                 return data
 
@@ -141,7 +170,10 @@ class Workspace:
             stage = "sqlite"
             writing = monotonic()
             with self.db:
+                links = self.references.commit(data)
                 self.db.execute("INSERT OR REPLACE INTO workspace VALUES (1, ?)", (body,))
+            for token in links:
+                self.references.pending.pop(token, None)
         except Exception:
             # The bridge logs the sanitized exception. Report only the stage here.
             log.warning("workspace.stage_failed stage=%s elapsed_ms=%.2f",

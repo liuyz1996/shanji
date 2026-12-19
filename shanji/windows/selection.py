@@ -32,6 +32,8 @@ def read_point(x, y):
     import comtypes.client as client
     comtypes.CoInitialize()
     try:
+        from .shell_hit import capture_shell
+
         u = client.GetModule("UIAutomationCore.dll")
         api = client.CreateObject(u.CUIAutomation, interface=u.IUIAutomation)
         point = u.tagPOINT(x, y)
@@ -39,6 +41,9 @@ def read_point(x, y):
         if not el or el.CurrentIsPassword or at(w.POINT(x, y)) != target:
             log.debug("selection.skip reason=unavailable")
             return ""
+        hit = capture_shell(target, api, u, point, el)
+        if hit is not None:
+            return hit
         kind = el.CurrentControlType
         if kind in (u.UIA_EditControlTypeId, u.UIA_DocumentControlTypeId):
             raw = el.GetCurrentPattern(u.UIA_TextPatternId)

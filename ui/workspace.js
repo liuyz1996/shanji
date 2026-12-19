@@ -4,6 +4,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   const raw = await call('load');
   if (!raw) throw new Error('workspace unavailable');
   const {data, previews} = JSON.parse(raw);
+  window.sjFolderRefs = data?.folderRefs || {};
   seedProjects.length = 0;
   projects = data?.projects ?? [];
   items = data?.items ?? [];
@@ -31,15 +32,43 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   const staged = new WeakMap();
   const originalRead = readDrop;
   readDrop = dt => {
-    const rows = originalRead(dt);
-    Array.from(dt.files).forEach((f, i) => {
+    const input = Array.from(dt.files || []);
+    if (!input.length) {
+      const raw = dt.getData('text/plain') || dt.getData('text/uri-list') || '';
+      if (new TextEncoder().encode(raw).length > 1000000) {
+        msg('文字超过 1 MB，请先保存为文件再关联');
+        return [];
+      }
+      return originalRead(dt);
+    }
+    // A browser File alone has no trustworthy filesystem path. Never silently
+    // duplicate an unsupported file or turn a failed import into a name card.
+    const allowed = input.filter(f => f.size <= 1000000 &&
+      /\.(txt|md|csv|log|json|srt|tsv|png|jpe?g|gif|bmp|webp)$/i.test(f.name));
+    if (input.length !== allowed.length) {
+      msg('无原件路径或超出复制范围，请用「选文件」关联');
+    }
+    if (!allowed.length) return [];
+    const rows = originalRead({files:allowed});
+    allowed.forEach((f, i) => {
       const handle = {};
       staged.set(handle, f);
       rows[i].upload = handle;
     });
     return rows;
   };
+  window.sjKeepSmall = item => {
+    if (!item.sourceRef || !item.canCopy || item.upload) return;
+    const handle = {};
+    staged.set(handle, {sourceRef:item.sourceRef});
+    item.upload = handle;
+  };
   async function transfer(file) {
+    if (file.sourceRef) {
+      const copy = await call('copyReference', file.sourceRef);
+      if (!copy) return null;
+      return copy;
+    }
     const token = await call('begin', file.name);
     if (!token) throw new Error('begin failed');
     const chunk = 768 * 1024;
@@ -51,7 +80,13 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
           reader.onerror = reader.onabort = reject;
           reader.readAsDataURL(file.slice(pos, pos + chunk));
         });
-        if (!await call('write', token, part, pos + chunk >= file.size)) throw new Error('write failed');
+        if (!await call('write', token, part, pos + chunk >= file.size)) {
+          if (await call('refused', token)) {
+            await call('abort', token);
+            return null;
+          }
+          throw new Error('write failed');
+        }
       }
     } catch (error) {
       await call('abort', token);
@@ -61,7 +96,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   }
   const snapshot = () => JSON.stringify({
     version: 1, projects, pinnedIds, usedIds, items, history, project, tab, serial,
-    mod, autoHide, paper: paper.value
+    mod, autoHide, paper: paper.value, folderRefs: window.sjFolderRefs
   }, (k, v) => k === 'img' ? undefined : v);
   let saved = snapshot(), pending = null, dirty = false;
   // Only one persist loop runs at a time. Qt receives these markers in the
@@ -85,6 +120,17 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     }
     return true;
   }
+  function rejectUpload(handle) {
+    if (handle.refused) return;
+    handle.refused = true;
+    for (const item of items.filter(v => v.upload === handle)) {
+      if (item.img?.startsWith('blob:')) URL.revokeObjectURL(item.img);
+    }
+    items = items.filter(v => v.upload !== handle);
+    history = history.filter(h => h.value?.upload !== handle);
+    render();
+    msg('已跳过无效附件，请用选文件关联原件');
+  }
   async function persist() {
     while (dirty) {
       dirty = false;
@@ -97,7 +143,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
           try {
             startBatch();
             completed.set(handle, await transfer(staged.get(handle)));
-            artwork?.transferred(completed.get(handle));
+            if (completed.get(handle)) artwork?.transferred(completed.get(handle));
           } catch (error) {
             handle.failed = true;
             if (row.id != null && detachRemoved(handle)) continue;
@@ -106,7 +152,15 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
           staged.delete(handle);
           for (const entry of handle.detached || []) entry.value.attachment = completed.get(handle);
         }
-        row.attachment = completed.get(handle);
+        const copy = completed.get(handle);
+        if (copy) row.attachment = copy;
+        else if (!row.sourceRef) {
+          rejectUpload(handle);
+          continue;
+        } else {
+          row.copySkipped = true;
+          row.sub = '仅关联 · 小副本未保存';
+        }
         delete row.upload;
       }
       // Another user action may have added more attachments during the transfer.
@@ -222,6 +276,11 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     flush().then(ok => {
       // A later move or undo owns its feedback even if the import just finished saving.
       // Do not cover an editor, or allow an old undo to invalidate its card.
+      if (ok && version === noticeVersion && rows.some(row => row.copySkipped)) {
+        msg('已记录关联，原件有变化或格式不符，未保存副本', undo);
+        render();
+        return;
+      }
       if (ok && version === noticeVersion && !quickActive &&
           (popup.hidden || !popup.querySelector('#titleTask'))) {
         oldNotice(rows, mode, undo);
@@ -234,11 +293,12 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     dialog('使用闪记',
       '<p><b>项目与搜索</b>　点标题切换项目。最多置顶 3 个项目。按 Ctrl+F 可搜标题和导入备注，点「搜全部项目」可跨项目查找。</p>' +
       '<p><b>快捷导入</b>　按住 ' + modName() + ' 用左键点选内容，选择项目和用途。也可粘贴或拖入文件。松开按键后点空白处取消。</p>' +
+      '<p><b>关联文件夹</b>　点文件后打字搜索。首次使用先选择范围。↑↓ 选择、回车关联，或按提示确认新建空目录。≤1 MB 文本或图片可另存至闪记，不会往目标目录写文件。</p>' +
       '<p><b>批量核对</b>　把多份文件拖到选择器空白处。点「查看清单」可移出错项或撤销，原文件不变。</p>' +
       '<p><b>移动资料</b>　点顶部带数字的「待整理」分配项目，也可点卡片的项目名或「…」移动。主菜单可撤销最近一次移动。</p>' +
       '<p><b>待办</b>　点日期快捷项或手写截止时间，再点「保存任务」。截止时间与处理状态各自独立。</p>' +
       '<p><b>窗口与日志</b>　点右上角「…」调节背景透明度或打开日志管理。按 Esc 可逐层返回。</p>' +
-      '<p><b>保存与退出</b>　减号收起窗口。选「退出闪记」可保存并退出。文件保留本地副本，移除卡片不会删除历史和附件副本。</p>');
+      '<p><b>保存与退出</b>　减号收起窗口。选「退出闪记」可保存并退出。本地文件默认只关联。移除卡片不删除原件、已存副本或历史。</p>');
   };
   document.querySelector('#autohide').addEventListener('click', flush);
   document.querySelector('#follow').hidden = true;

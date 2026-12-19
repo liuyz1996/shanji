@@ -80,6 +80,12 @@ window.mountNavigation = function () {
   // Never let an absent destination clear a draft or persist an invalid view.
   let shortcutTimer;
   window.addEventListener('keydown', event => {
+    if (event.altKey && /^Digit[123]$/.test(event.code) &&
+        !drop.hidden && drop.classList.contains('folder-mode')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
     if (!event.altKey || !/^Digit[123]$/.test(event.code) || !popup.hidden ||
         event.target.matches?.('input,textarea,select')) {
       return;

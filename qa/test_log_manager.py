@@ -106,6 +106,19 @@ class LogManager(SurfaceHarness):
           click('#drop .cancel');return names;
         """), ["一.txt", "二.txt", "三.txt"])
 
+    def test_native_file_drop_does_not_close_logs_or_import(self):
+        from shanji.desktop.collection_bridge import offers_for
+        import json
+        self.show()
+        path = self.root / "模拟.txt"
+        path.write_text("not imported", encoding="utf8")
+        packet = offers_for(self.store.references,[path])
+        self.js("sjDesktop.importFiles(" + json.dumps(packet) + ")")
+        self.assertTrue(self.flush())
+        self.assertTrue(self.js("return !popup.hidden && !!el('#logManager') && !items.length"))
+        self.assertFalse(self.store.references.pending)
+        self.js("click('#dismiss')")
+
     def test_copy_paste_and_keyboard_stay_inside_log_view(self):
         self.show()
         outcome = self.js("""

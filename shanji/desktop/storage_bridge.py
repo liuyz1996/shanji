@@ -1,12 +1,14 @@
 """Only expose workspace-specific operations to the local page."""
+import base64
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from time import monotonic
 
 from PySide6.QtCore import QObject, Slot, QUrl
 from PySide6.QtGui import QDesktopServices
 
 from ..diagnostics import operation
+from ..storage.references import COPY_LIMIT, copy_content_ok, eligible
 
 log = logging.getLogger(__name__)
 
@@ -16,6 +18,8 @@ class _Transfer:
     index: int
     started: float
     chunks: int = 0
+    data: bytearray = field(default_factory=bytearray)
+    refused: bool = False
 
 
 class StorageBridge(QObject):
@@ -77,6 +81,9 @@ class StorageBridge(QObject):
 
     @Slot(str, result=str)
     def begin(self, name):
+        if not eligible(name, 0):
+            log.warning("attachment.refused reason=type")
+            return ""
         with operation("save", self._batch):
             self._file_index += 1
             log.info("attachment.begin file_no=%d", self._file_index)
@@ -94,7 +101,20 @@ class StorageBridge(QObject):
         with operation("save", self._batch):
             transfer = self._transfers.get(token)
             try:
-                self.store.append(token, data, final)
+                if transfer is None or transfer.refused or len(data) > 1_400_000:
+                    return False
+                chunk = base64.b64decode(data, validate=True)
+                if len(transfer.data) + len(chunk) > COPY_LIMIT:
+                    transfer.refused = True
+                    return False
+                transfer.data.extend(chunk)
+                if final:
+                    dest = self.store.pending[token]
+                    if not copy_content_ok(dest.name, transfer.data):
+                        transfer.refused = True
+                        log.warning("attachment.refused reason=content")
+                        return False
+                    self.store.append(token, base64.b64encode(transfer.data).decode("ascii"), True)
             except Exception:
                 log.exception("attachment.write_failed file_no=%d chunk=%d final=%s",
                               transfer.index if transfer else 0,
@@ -117,6 +137,30 @@ class StorageBridge(QObject):
         with operation("save", self._batch):
             self.store.abort(token)
             self._finish(token, "aborted")
+
+    @Slot(str, result=bool)
+    def refused(self, token):
+        transfer = self._transfers.get(token)
+        return bool(transfer and transfer.refused)
+
+    @Slot(str, result=str)
+    def copyReference(self, key):
+        """Only an opaque live offer can request a small, validated copy."""
+        try:
+            file = self.store.references.pending[key]
+            data = file.read_small()
+            token = self.begin(file.path.name)
+            if token and self.write(token, base64.b64encode(data).decode("ascii"), True):
+                return token
+            if token:
+                self.abort(token)
+        except (KeyError, ValueError, OSError):
+            log.warning("attachment.refused reason=changed_or_ineligible")
+        return ""
+
+    @Slot(str)
+    def releaseOffer(self, key):
+        self.store.references.pending.pop(key, None)
 
     @Slot(str, result=bool)
     def locate(self, token):

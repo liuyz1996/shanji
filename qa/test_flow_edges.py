@@ -168,12 +168,12 @@ class FlowEdges(SurfaceHarness):
 
     def test_caption_survives_replacement_of_last_file_among_text(self):
         rows = self.js("""
-          sjDesktop.importText('仅随文件保存');addSample('错版.pdf');sjDesktop.importText('第二句话');
-          click('#drop summary');click('#drop .sj-remove');addSample('新版.pdf');
+          sjDesktop.importText('仅随文件保存');addSample('错版.txt');sjDesktop.importText('第二句话');
+          click('#drop summary');click('#drop .sj-remove');addSample('新版.txt');
           click('#drop [data-to="0"][data-mode="0"]');
           return items.map(v=>[v.t,v.captureNote??null]);
         """)
-        self.assertCountEqual(rows, [["第二句话", None], ["新版.pdf", "仅随文件保存"]])
+        self.assertCountEqual(rows, [["第二句话", None], ["新版.txt", "仅随文件保存"]])
         self.assertTrue(self.flush())
         self.assertEqual(sum(bool(v.get('attachment')) for v in self.store.data["items"]), 1)
 

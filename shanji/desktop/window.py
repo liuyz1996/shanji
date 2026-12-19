@@ -8,10 +8,12 @@ from PySide6.QtCore import QFile, QIODevice, QPoint, QRect, QSize, Qt, QTimer, Q
 from PySide6.QtGui import QCursor, QDesktopServices, QIcon
 from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineCore import QWebEngineProfile
-from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import QApplication, QWidget, QMessageBox
 
 from ..diagnostics import current_number, operation, trace_call
+from ..storage.references import LocalFile
+from .collection_bridge import CollectionBridge
+from .file_view import FileView
 from .docking import Dock, EDGES, nearest, place
 from .icon_bridge import IconBridge
 from .menu_bridge import MenuBridge
@@ -56,7 +58,7 @@ class Desktop(QWidget):
         self.frame_guard.timeout.connect(lambda: self.hold_frame(False))
         self.compact_timer = QTimer(self, singleShot=True, interval=80)
         self.compact_timer.timeout.connect(self.layout_region)
-        self.view = QWebEngineView(self)
+        self.view = FileView(self)
         self.view.resize(VIEWPORT)
         self.view.setContextMenuPolicy(Qt.NoContextMenu)
         self.profile = QWebEngineProfile(self)
@@ -71,6 +73,8 @@ class Desktop(QWidget):
         if store is not None:
             self.storage = StorageBridge(store, self.channel, self.bridge)
             self.channel.registerObject("workspace", self.storage)
+            self.collection = CollectionBridge(self, store.references)
+            self.channel.registerObject("collection", self.collection)
             self.icons = IconBridge(store, self.channel)
             self.channel.registerObject("fileIcons", self.icons)
         self.page.setWebChannel(self.channel)
@@ -203,6 +207,7 @@ class Desktop(QWidget):
         self.page.runJavaScript(script)
 
     def on_ready(self):
+        self.view.watch_paste()
         log.info("web.ready elapsed_ms=%d", (monotonic() - self.started_at) * 1000)
         if not self.smoke:
             QTimer.singleShot(160, lambda: self.setWindowOpacity(1))
@@ -246,11 +251,16 @@ class Desktop(QWidget):
             self.picker_return = ("edge" if self.dock.tab.isVisible() else
                                   "panel" if self.isVisible() else "tray")
         log.info("picker.open mode=%s from=%s append=%s focus=%s scale=%.2f",
-                 "preview" if text else "manual", self.picker_return, self.importing, focus,
+                 "file" if isinstance(text, LocalFile) else "preview" if text else "manual",
+                 self.picker_return, self.importing, focus,
                  screen.devicePixelRatio())
         self.wake()
         self.picker_pos = QPoint(x, y)
-        self.js("sjDesktop.importText(" + json.dumps(text) + ")")
+        if isinstance(text, LocalFile):
+            offer = self.storage.store.references.offer(text)
+            self.js("sjDesktop.importFiles(" + json.dumps({"files": [offer], "shortcut": True}) + ")")
+        else:
+            self.js("sjDesktop.importText(" + json.dumps(text) + ")")
         if focus and not self.smoke:
             self.focus_timer.start()
 

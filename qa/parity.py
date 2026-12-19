@@ -14,7 +14,7 @@ from PySide6.QtTest import QSignalSpy, QTest
 from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
-from qa.sample_flows import DESKTOP_SAMPLE, DRAFT
+from qa.sample_flows import DESKTOP_SAMPLE, prepared_draft
 from qa.surface import SurfaceHarness
 
 BASELINE = Path(__file__).resolve().parents[1] / "prototype/standalone.html"
@@ -112,7 +112,7 @@ class Compare(SurfaceHarness):
 
 
     def check_batch(self):
-        self.js(DRAFT + "click('#drop summary')")
+        self.js(prepared_draft(self.store) + "click('#drop summary')")
         self.html("click('#batch summary')")
         common = {
             "summary": ".sj-review summary", "review": ".sj-review",
@@ -137,9 +137,9 @@ class Compare(SurfaceHarness):
         self.assertTrue(self.html("""
           return el('#list').innerText.includes('248 KB') && !el('#list').innerText.includes('176 KB');
         """))
-        copies = [row for row in self.store.data['items'] if row.get('attachment')]
+        copies = [row for row in self.store.data['items'] if row.get('sourceRef')]
         self.assertEqual(len(copies), 2)
-        self.assertCountEqual([self.store.resolve(row["attachment"]).stat().st_size for row in copies],
+        self.assertCountEqual([self.store.references.source(row["sourceRef"]).stat().st_size for row in copies],
                               [248 * 1024, 620 * 1024])
         self.assertTrue(all(row["todo"] and row["p"] == 1 and '蓝底' in row["captureNote"] for row in copies))
         self.html("click('[data-scene=find]')")

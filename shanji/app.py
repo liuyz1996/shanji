@@ -94,7 +94,7 @@ class Controller(QObject):
         self._focus_on_ready = False
         self.parent().stop_picker_focus()
 
-    @Slot(str, QPoint)
+    @Slot(object, QPoint)
     def import_ready(self, text, point):
         if self._dismissing:
             # The prior picker is still returning to its original position.
@@ -196,6 +196,9 @@ def run(mode, log_dir):
     log.info("runtime.ready platform=%s qt=%s pyside=%s screens=%d scale=%.2f",
              sys.platform, qVersion(), pyside_version, len(app.screens()),
              app.primaryScreen().devicePixelRatio() if app.primaryScreen() else 0)
+    if mode == "smoke" and "--collection" in sys.argv:
+        from .smoke_collection import check as check_links
+        return check_links(app)
     if mode == "desktop":
         folder = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "Shanji"
         folder.mkdir(parents=True, exist_ok=True)
@@ -235,7 +238,7 @@ def run(mode, log_dir):
             hook = HotClick()
             if store.data:
                 hook.modifier = store.data["mod"]
-            window.controller = Controller(window, hook, CaptureService(read_point), log_dir)
+            window.controller = Controller(window, hook, CaptureService(read_point, timeout_ms=1200), log_dir)
             window.command_server = _listen_for_commands(app, window, server_name)
             watchdog = UiWatchdog(app)
             watchdog.start()

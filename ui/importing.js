@@ -1,5 +1,5 @@
 // Desktop import extends the reference project's picker and its normal save path.
-window.mountImporting = function (artwork) {
+window.mountImporting = function (artwork, folderPicker) {
   const css = document.createElement('style');
   css.textContent = `
     .capture-note {white-space:pre-wrap;overflow-wrap:anywhere;
@@ -26,10 +26,12 @@ window.mountImporting = function (artwork) {
   // A caption belongs to the batch, even between removing the last file
   // and appending its replacement. Standalone text must not inherit it.
   const draftCaptions = new WeakMap();
+  const draftOrigins = new WeakMap();
   const noteOf = values => draftCaptions.get(values) || values.find(value => value.captureNote)?.captureNote;
 
   function stage(values, savedQuery) {
     const query = savedQuery ?? (!drop.hidden && drop.querySelector('.fsearch input')?.value);
+    const folderField = !drop.hidden && drop.querySelector('#folderSearch');
     const expanded = !drop.hidden && drop.querySelector('.sj-review')?.open;
     zones(values[0]);
     if (values.length > 1 || isFile(values[0]) || explicitText.has(values[0])) queued = values;
@@ -54,6 +56,7 @@ window.mountImporting = function (artwork) {
       lead.after(review);
     }
     updateSelection();
+    if (folderField) folderPicker.openFolders(folderField.value, folderPicker.previous());
     if (query) {
       const input = drop.querySelector('.fsearch input');
       input.value = query;
@@ -181,6 +184,7 @@ window.mountImporting = function (artwork) {
       choose(p, mode);
     };
     originalChooser(root, importing, select, allowAll, current);
+    if (importing) folderPicker?.setup();
     const finder = root.querySelector('.finder');
     const input = finder.querySelector('.fsearch input');
     function create(mode) {
@@ -266,7 +270,7 @@ window.mountImporting = function (artwork) {
     const notice = document.querySelector('#folderWarning') || document.createElement('div');
     notice.id = 'folderWarning';
     notice.setAttribute('role', 'status');
-    notice.textContent = '已跳过 ' + count + ' 个文件夹，请拖入其中的文件';
+    notice.textContent = '已跳过 ' + count + ' 项文件夹或不支持的路径';
     (popup.hidden ? shelf : popup).append(notice);
     clearTimeout(warningTimer);
     warningTimer = setTimeout(() => notice.remove(), 3200);
@@ -293,11 +297,17 @@ window.mountImporting = function (artwork) {
     // Only the original shortcut selection or manual caption can become a note.
     const caption = isFile(rows[0]) && quickActive && first && !isFile(first) && !explicitText.has(first);
     const capture = caption ? first.t : noteOf(draft);
+    const originLabel = caption ? first.origin : draftOrigins.get(draft);
     const combined = [...(caption ? draft.slice(1) : draft), ...rows];
     if (capture) {
       draftCaptions.set(combined, capture);
+      if (originLabel) draftOrigins.set(combined, originLabel);
       for (const file of rows.filter(isFile)) {
         file.captureNote = capture;
+        if (originLabel) {
+          file.origin = originLabel;
+          file.src = originLabel;
+        }
       }
     }
     return combined;
@@ -381,6 +391,7 @@ window.mountImporting = function (artwork) {
       popup.querySelector('.row strong')?.prepend(artwork.mark(value));
     }
     if (value.captureNote) popup.append(notePreview(value.captureNote));
+    if (value.sourceRef) folderPicker?.sourceDetail(value);
     if (isFile(value) && !value.todo) {
       window.addAttachmentActions(value);
     }
@@ -388,7 +399,78 @@ window.mountImporting = function (artwork) {
 
   // A second shortcut belongs to the open draft. Recreating the picker here
   // would discard staged files, their captions and the project form.
-  return function appendSelection(text) {
+  function nativeRows(packet) {
+    return packet.files.map(file => ({
+      k:'file', t:file.name, sourceRef:file.ref, canCopy:file.canCopy,
+      sub:'关联原件 · ' + Math.max(1,Math.round(file.size / 1024)) + ' KB'
+    }));
+  }
+
+  function deliver(packet, start) {
+    const rows = nativeRows(packet);
+    if (packet.skipped) warnFolders(packet.skipped);
+    if (!rows.length) {
+      dismissEmptyPicker();
+      return;
+    }
+    const append = activeDraft();
+    if (append) {
+      append(rows);
+      return;
+    }
+    const pointed = Number.isFinite(packet.x);
+    if (!popup.hidden && pointed) {
+      msg('请先保存或关闭当前编辑');
+      return;
+    }
+    const target = pointed ? document.elementFromPoint(packet.x, packet.y) : null;
+    if (pointed && (!target || !shelf.contains(target) || target.closest('.cancel'))) {
+      dismissEmptyPicker();
+      return;
+    }
+    routeNative(rows, target, pointed, start);
+  }
+
+  function routeNative(rows, target, pointed, start) {
+    const destination = target?.closest('[data-to],[data-cmd=none],[data-cmd=new],[data-cmd=create]');
+    const folders = !drop.hidden && drop.querySelector('#folderSearch');
+    const already = !drop.hidden && (quickActive || selected || queued);
+    const batch = already ? mergeDraft(rows) : rows;
+    if (!already && !pointed) start(batch[0]);
+    if (destination && drop.contains(destination) && !folders) {
+      const {to, cmd, mode} = destination.dataset;
+      const query = drop.querySelector('.fsearch input')?.value.trim();
+      stop();
+      if (cmd === 'new' || cmd === 'create') newWithFiles(batch, 0, query);
+      else putMany(batch, Number(mode || 0), to == null ? -2 : Number(to));
+      return;
+    }
+    stage(batch);
+    if (!folders && (!already || (quickActive && !pointed))) {
+      folderPicker?.openFolders();
+    }
+  }
+
+  function fileHover(type, x, y) {
+    if (type === 'dragleave') {
+      dismissEmptyPicker();
+      drop.querySelectorAll('.over').forEach(node => node.classList.remove('over'));
+      return;
+    }
+    if (!popup.hidden) return;
+    const node = document.elementFromPoint(x, y);
+    if (drop.hidden && node && shelf.contains(node)) zones(null);
+    if (drop.hidden) return;
+    drop.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('over', b.contains(node)));
+    const grid = drop.querySelector('.dgrid');
+    if (grid && !drop.classList.contains('folder-mode')) {
+      const box = grid.getBoundingClientRect();
+      if (y > box.bottom - 22 && y < box.bottom) grid.scrollTop += 12;
+      if (y < box.top + 22 && y > box.top) grid.scrollTop -= 12;
+    }
+  }
+
+  function appendSelection(text) {
     const append = activeDraft();
     if (!append && (drop.hidden || drag || (!selected && !quickActive))) return false;
     if (text.trim()) {
@@ -398,5 +480,34 @@ window.mountImporting = function (artwork) {
       else stage(mergeDraft([value]));
     }
     return true;
-  };
+  }
+  // Source is a deliberate label, never inferred from a window title.
+  const filter = document.querySelector('#origin');
+  if (!filter.querySelector('[value="文档"]')) filter.add(new Option('文档','文档'));
+  function tagSource(field) {
+    const from = document.createElement('select');
+    from.id = 'captureSource';
+    from.title = '标记这条资料的来源';
+    from.setAttribute('aria-label','资料来源');
+    const auto = selected?.k === 'link' ? '网页' : '手动';
+    for (const name of ['手动','微信','邮件','网页','文档']) from.add(new Option(name, name));
+    from.value = auto;
+    const mark = () => {
+      if (!selected || isFile(selected)) return;
+      selected.src = from.value;
+      selected.origin = from.value;
+    };
+    from.onchange = mark;
+    drop.querySelector('.lead .sp').before(from);
+    if (field) {
+      from.hidden = true;
+      field.addEventListener('input', () => {
+        from.hidden = !selected;
+        if (!from.dataset.touched) from.value = selected?.k === 'link' ? '网页' : '手动';
+        if (from.dataset.touched) mark();
+      });
+    }
+    from.addEventListener('change', () => { from.dataset.touched = '1'; });
+  }
+  return {appendSelection, deliver, fileHover, tagSource};
 };

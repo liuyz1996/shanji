@@ -69,6 +69,7 @@ class ShortcutDrop(SurfaceHarness):
             item, = self.store.data["items"]
             self.assertTrue(item.get("todo"))
             self.assertEqual(item["p"], 0)
-            self.assertEqual(self.store.resolve(item["attachment"]).read_bytes(), payload)
+            self.assertNotIn("attachment", item)
+            self.assertEqual(self.store.references.source(item["sourceRef"]), source)
             self.assertEqual(source.read_bytes(), payload)
             self.assertEqual(item.get("captureNote"), note)

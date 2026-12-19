@@ -6,7 +6,7 @@ from PySide6.QtGui import QInputMethodEvent, QKeyEvent, QMouseEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from qa.sample_flows import DESKTOP_SAMPLE, DRAFT
+from qa.sample_flows import DESKTOP_SAMPLE, prepared_draft
 from qa.surface import SurfaceHarness
 
 
@@ -52,7 +52,7 @@ class Usability(SurfaceHarness):
         QTest.qWait(140)
 
     def test_mouse_excludes_second_file_before_commit(self):
-        self.js(DRAFT)
+        self.js(prepared_draft(self.store))
         QTest.qWait(260)
         self.tap("#drop summary")
         self.tap("#drop .sj-entry:nth-child(2) .sj-remove")
@@ -60,15 +60,15 @@ class Usability(SurfaceHarness):
         self.assertEqual(self.js("return [queued.length,items.length,history.length]"), [2, 6, 0])
         self.tap('#drop [data-to="1"][data-mode="1"]')
         self.assertTrue(self.flush())
-        files = [v for v in self.store.data['items'] if v.get('attachment')]
+        files = [v for v in self.store.data['items'] if v.get('sourceRef')]
         self.assertEqual(len(files), 2)
         self.assertTrue(all(row['p'] == 1 and row['todo'] for row in files))
         self.assertTrue(all(row['captureNote'] == '外发前先换成蓝底再给客户确认。' for row in files))
-        self.assertCountEqual([self.store.resolve(v['attachment']).read_bytes() for v in files],
+        self.assertCountEqual([self.store.references.source(v['sourceRef']).read_bytes() for v in files],
                               [b'A' * (248 * 1024), b'X' * (620 * 1024)])
 
     def test_tab_enter_removes_then_restores_without_submit(self):
-        self.js(DRAFT)
+        self.js(prepared_draft(self.store))
         QTest.qWait(260)
         self.tap("#drop summary")
         self.key(Qt.Key_Tab)
@@ -172,7 +172,7 @@ class Usability(SurfaceHarness):
         self.assertEqual(self.store.resolve(row['attachment']).read_bytes(), b'proof')
 
     def test_third_project_visible_without_part_of_next_heading(self):
-        self.js(DRAFT)
+        self.js(prepared_draft(self.store))
         QTest.qWait(250)
         self.tap("#drop summary")
         for removed in (False, True):

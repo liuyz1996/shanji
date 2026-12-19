@@ -228,7 +228,8 @@ class Importing(SurfaceHarness):
             self.wait_items(2)
             rows = self.store.data['items']
             self.assertTrue(all(v['captureNote']=='文件备注' for v in rows))
-            self.assertEqual({v['t']:self.store.resolve(v['attachment']).read_bytes() for v in rows},
+            self.assertTrue(all('attachment' not in v for v in rows))
+            self.assertEqual({v['t']:self.store.references.source(v['sourceRef']).read_bytes() for v in rows},
                              {empty.name:b'', sample.name:b'synthetic'})
 
     def test_explicit_new_enter_and_ordinary_search(self):

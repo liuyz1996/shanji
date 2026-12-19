@@ -1,5 +1,8 @@
 """Synthetic input shared by interactive Qt checks and the prototype comparison."""
 
+import json
+from shanji.desktop.collection_bridge import offers_for
+
 DESKTOP_SAMPLE = """
   shelf.style.setProperty('--panel-w','356px');shelf.style.setProperty('--panel-h','572px');
   projects=['产品研发','客户交付','短视频运营','官网重构','品牌设计','活动执行','会议筹备',
@@ -16,11 +19,17 @@ DESKTOP_SAMPLE = """
   serial=7;go(0);el('#toast').hidden=true;
 """
 
-DRAFT = """
-  const data=new DataTransfer();
-  data.items.add(new File(['A'.repeat(248*1024)],'报价单.pdf'));
-  data.items.add(new File(['B'.repeat(176*1024)],'报价单.pdf'));
-  data.items.add(new File(['X'.repeat(620*1024)],'封面校样.png'));
-  sjDesktop.importText('外发前先换成蓝底再给客户确认。');
-  el('#drop .lead').dispatchEvent(new DragEvent('drop',{dataTransfer:data,bubbles:true,cancelable:true}));
-"""
+
+def prepared_draft(store):
+    paths = []
+    for i, (name, fill, size) in enumerate([
+            ("报价单.pdf", b"A", 248), ("报价单.pdf", b"B", 176), ("封面校样.png", b"X", 620)]):
+        path = store.folder / "sources" / str(i) / name
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_bytes(fill * (size * 1024))
+        paths.append(path)
+    return """
+      sjDesktop.importText('外发前先换成蓝底再给客户确认。');
+      const center=el('#drop .lead').getBoundingClientRect();
+      sjDesktop.importFiles({...%s,x:center.x+5,y:center.y+5});
+    """ % json.dumps(offers_for(store.references, paths))

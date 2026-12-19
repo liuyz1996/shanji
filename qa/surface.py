@@ -63,6 +63,7 @@ class SurfaceHarness(unittest.TestCase):
           if(quickActive)close();stop();popup.hidden=true;menu.hidden=true;
           shelf.style.removeProperty('--panel-x');shelf.style.removeProperty('--panel-y');
           shelf.style.removeProperty('--panel-w');shelf.style.removeProperty('--panel-h');
+          for (const k of Object.keys(window.sjFolderRefs || {})) delete window.sjFolderRefs[k];
           projects=Array.from({length:50},(_,i)=>'项目'+String(i+1).padStart(2,'0'));
           projects[49]='客户交付';
           items=[];history=[];serial=1;pinnedIds=[0,1,2];usedIds=[0,3,1,4,5,6];

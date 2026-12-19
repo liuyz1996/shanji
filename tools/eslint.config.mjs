@@ -17,7 +17,7 @@ export default [
     },
   },
   {
-    files: ['ui/review.js', 'ui/discovery.js', 'ui/dates.js'],
+    files: ['ui/review.js', 'ui/discovery.js', 'ui/dates.js', 'ui/folders.js'],
     languageOptions: {
       globals: {
         window:'readonly', document:'readonly', requestAnimationFrame:'readonly',
@@ -25,6 +25,9 @@ export default [
         items:'readonly', list:'readonly', scope:'readonly', projectName:'readonly',
         shelf:'readonly', popup:'readonly', drop:'readonly', card:'readonly', search:'readonly',
         dialog:'readonly', detail:'readonly', picker:'readonly', ic:'readonly', act:'readonly',
+        Option:'readonly', norm:'readonly', initials:'readonly', projects:'readonly',
+        selected:'readonly', queued:'readonly', pinnedIds:'readonly', usedIds:'readonly',
+        stop:'readonly', putMany:'readonly',
         editTask:'writable', quickActive:'readonly', menu:'readonly',
       },
     },

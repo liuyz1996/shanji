@@ -23,7 +23,7 @@ _extract = (bind(user, "PrivateExtractIconsW", w.UINT, w.LPCWSTR, c.c_int, c.c_i
             if hasattr(user, "PrivateExtractIconsW") else None)
 
 
-def _local(path):
+def local_info(path):
     """Reject UNC, substitutions, network mappings and reparse points before use."""
     if not re.fullmatch(r"[a-zA-Z]:\\", path.anchor) or len(str(path)) >= 260:
         return False
@@ -42,7 +42,12 @@ def _local(path):
         info = parent.lstat()
         if info.st_file_attributes & (stat.FILE_ATTRIBUTE_REPARSE_POINT | stat.FILE_ATTRIBUTE_OFFLINE):
             return False
-    return len(path.parts) > 1 and stat.S_ISREG(info.st_mode)
+    return info if len(path.parts) > 1 else None
+
+
+def _local(path):
+    info = local_info(path)
+    return bool(info and stat.S_ISREG(info.st_mode))
 
 
 def _link_target(info):

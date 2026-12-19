@@ -11,9 +11,9 @@ log = logging.getLogger(__name__)
 
 
 class CaptureService(QObject):
-    ready = Signal(str, QPoint)
+    ready = Signal(object, QPoint)
     skipped = Signal()
-    completed = Signal(int, str, str)
+    completed = Signal(int, object, str)
 
     def __init__(self, reader, timeout_ms=500):
         super().__init__()
@@ -79,7 +79,7 @@ class CaptureService(QObject):
             self.completed.emit(ticket, text, status)
             log.info("capture.read_end status=%s elapsed_ms=%.2f", status, elapsed)
 
-    @Slot(int, str, str)
+    @Slot(int, object, str)
     def finish(self, ticket, text, status):
         with operation("capture", ticket):
             if self.active is None or self.active[0] != ticket:

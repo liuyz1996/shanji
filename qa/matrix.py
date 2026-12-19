@@ -10,7 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SCALES = (1.0, 1.25, 1.5, 2.0)
 SUITES = (
-    "qa.test_usability", "qa.test_batch_review", "qa.test_discovery", "qa.test_dates",
+    "qa.test_collection", "qa.test_manual_picker", "qa.test_usability", "qa.test_batch_review", "qa.test_discovery", "qa.test_dates",
     "qa.test_flow_edges", "qa.test_shortcut_drop", "qa.test_picker_dismiss",
     "qa.test_typography", "qa.test_icons", "qa.test_live_resize", "qa.test_resize",
 )

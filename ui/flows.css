@@ -307,3 +307,83 @@ body:has(#popup:not([hidden])) #toast:has(button:not([data-retry])) {display:non
   background:#263344;color:white;border-radius:10px;padding:7px 10px;
   font-size:12px;white-space:nowrap;pointer-events:none;z-index:25;
 }
+
+/* Native files stay in place. Only explicit project scopes are searched. */
+#drop.folder-mode .finderMount {display:none!important}
+#drop.folder-mode .sj-review[open] ul {max-height:72px}
+#drop.folder-mode .capture-note {max-height:29px;padding:4px 8px}
+#shelf #drop button.folder-button, #shelf #drop button.folder-choice {
+  flex:none;border:0;gap:6px;border-radius:8px;font-size:12px;line-height:18px;font-weight:500;
+  padding:4px 7px;background:transparent;color:#195fbe;
+}
+#shelf #drop button.folder-button:hover {background:#e1ebfc}
+#shelf #drop .folder-modes button[aria-pressed=true] {background:white}
+#shelf #drop .folder-modes button[aria-pressed=false]{color:#53647a}
+#shelf #drop .folder-results button.folder-choice {flex-direction:row;justify-content:flex-start;text-align:left;font-size:13px;min-height:50px;gap:9px;color:#233751;padding:5px 9px;}
+#shelf #drop .folder-results button.folder-choice.focused,
+#shelf #drop .folder-results button.folder-choice:hover {background:#e1edff;color:#1756ae}
+#shelf #drop .folder-results .folder-desc small {max-width:100%;display:block;white-space:nowrap;color:#526781}
+#shelf #drop .folder-button.primary, #shelf #drop #confirmChild {background:#2467d5;color:white}
+#shelf #drop .lead .folder-button {white-space:nowrap;padding:3px 4px;flex:none;font-size:12px;color:#195fbe}
+#drop .lead input {width:0}
+#drop .lead:has(input) .sp {flex:0}
+#shelf #drop #captureSource {color:#345a8d;min-width:48px;padding:3px 1px;font:12px "Segoe UI","Shanji SC",sans-serif;background:#e8eff9;border:0;border-radius:6px}
+#drop .lead:has(#captureSource:not([hidden])) {gap:3px;padding-inline:3px}
+#shelf #drop .lead:has(input):has(#captureSource:not([hidden])) #chooseFile {display:none}
+#drop .lead:has(input) input {padding:0}
+#drop .folder-panel {
+  display:flex;flex-direction:column;min-height:0;flex:1;gap:5px;
+  color:#23364f;font-size:13px;overflow:auto;overscroll-behavior:contain;
+}
+.folder-panel .folder-button {min-height:29px;font-size:12px;color:#195fbe;overflow-wrap:anywhere;padding:3px 7px}
+.folder-panel .folder-button:hover,#drop .lead .folder-button:hover {background:#e7effc}
+.folder-panel .folder-button.primary,#drop #confirmChild {background:#2467d5;color:white;border-radius:9px;padding:7px 10px}
+#drop .folder-input,.folder-parent {
+  width:100%;font:inherit;background:white;color:#213750;border:1px solid #d3deed;
+  border-radius:10px;padding:8px 10px;min-height:36px;flex:none;
+}
+#drop .folder-input:focus,.folder-parent:focus{outline:none;border-color:#76aaf9;box-shadow:inset 0 0 0 1px #d3e6ff}
+.folder-panel .folder-status {font-size:12px;line-height:18px;color:#546780;flex:none}
+.folder-panel .folder-modes,.folder-panel .folder-foot,.folder-panel .scope-line {
+  display:flex;align-items:center;gap:3px;flex:none;justify-content:space-between
+}
+.folder-panel .folder-modes {justify-content:flex-start;background:#eaf0f7;padding:3px;border-radius:10px}
+.folder-panel .folder-modes button {min-width:48px;color:#475a73}
+.folder-panel .folder-modes button[aria-pressed=true] {color:#195fbe;background:white;border-radius:8px;box-shadow:0 1px 3px #21477c1a}
+.folder-panel .folder-copy {margin-left:auto;padding:0 6px;font-size:12px;color:#405572;display:flex;gap:5px;align-items:center}
+#drop .folder-copy input {accent-color:#276ce3;width:14px;height:14px;flex:none}
+.folder-results {min-height:50px;flex:1;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.folder-panel .scope-line {font-size:12px;padding:7px 0;border-bottom:1px solid #e7edf4;overflow-wrap:anywhere}
+.scope-line button {flex:none}
+.folder-panel .folder-choice {
+  display:flex;gap:9px;align-items:center;text-align:left;color:#233751;
+  padding:6px 8px;border-radius:10px;width:100%;min-height:50px;line-height:18px;
+}
+.folder-panel .folder-choice.focused,.folder-panel .folder-choice:hover {background:#e3efff;color:#144b9b}
+.folder-desc {display:grid;grid-template-columns:minmax(0,1fr);gap:2px;min-width:0;flex:1}
+.folder-desc strong,.folder-desc small {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folder-desc strong {font-size:14px;font-weight:550}
+.folder-desc small {font-size:12px;color:#566a86;direction:rtl;text-align:left;unicode-bidi:plaintext}
+.folder-glyph {display:flex;color:#347be6}
+.folder-enter {flex:none;color:#4d6c96;opacity:0}
+.focused .folder-enter {opacity:1}
+.folder-panel .folder-foot {border-top:1px solid #dfe7f1;padding-top:4px}
+.folder-intro {line-height:1.7;color:#50637c}
+.folder-origin,.folder-path {font-size:12px;color:#52637c;word-break:break-all;user-select:text;cursor:text;padding:7px 0}
+.folder-results #childName,.folder-parent {margin:6px 0}
+#drop:has(#childName) .folder-modes {display:none}
+#shelf #drop .folder-results .folder-choice small {direction:ltr;overflow:hidden;text-overflow:ellipsis}
+#shelf #drop .folder-results .folder-choice .folder-desc {text-align:left;gap:1px}
+#shelf #drop .folder-results .folder-choice strong {font-weight:550}
+#shelf #drop .folder-results .folder-choice .folder-enter {font-size:16px}
+#shelf #drop .folder-results .folder-choice .folder-glyph {width:21px;justify-content:center}
+#shelf #drop .folder-panel .folder-foot button {white-space:nowrap}
+#shelf #drop .folder-panel .folder-results .scope-line span {word-break:break-all}
+#shelf #drop .folder-panel .folder-results {scrollbar-width:thin}
+.folder-origin {color:#516680}
+#shelf #drop .folder-panel input[hidden] {display:none!important}
+@container import-sheet (max-height:320px) {
+  #drop.folder-mode .sj-review[open] ul{max-height:38px}
+  #drop.folder-mode .folder-panel:has(#childName) .folder-results{min-height:106px}
+  #drop.folder-mode .folder-panel {gap:2px}
+}

@@ -17,7 +17,7 @@ class BatchReview(SurfaceHarness):
           };
           window.removeAt = i => drop.querySelectorAll('.sj-remove')[i].click();
           sjDesktop.importText('先换成蓝底');
-          addFiles(['报价单.pdf','A'.repeat(2048)], ['报价单.pdf','B']);
+          addFiles(['报价单.txt','A'.repeat(2048)], ['报价单.txt','B']);
         """)
 
     def assert_copies(self, expected):
@@ -46,9 +46,9 @@ class BatchReview(SurfaceHarness):
         """)
         self.assertTrue(state[0])
         self.assertIn("2", state[1])
-        self.assertIn("报价单.pdf", state[1])
+        self.assertIn("报价单.txt", state[1])
         self.assertEqual(state[2], ["2 KB", "1 KB"])
-        self.assertEqual(state[3:], [[True, True, "客户", "报价单.pdf"], [False, "客户"]])
+        self.assertEqual(state[3:], [[True, True, "客户", "报价单.txt"], [False, "客户"]])
         self.assert_copies([b"A" * 2048, b"C"])
         self.assertTrue(all(row["todo"] and row["p"] == 49 for row in self.store.data["items"]))
 

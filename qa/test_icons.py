@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import threading
 from unittest.mock import patch
+from uuid import uuid4
 
 from PySide6.QtTest import QSignalSpy, QTest
 
@@ -12,19 +13,39 @@ from tests.test_file_icons import shortcut
 
 
 class FileIcons(SurfaceHarness):
+    def seed_legacy_shortcuts(self, *samples):
+        """Seed old attachment tokens directly, with no shortcut upload or execution."""
+        rows = []
+        for name, data, project in samples:
+            token = uuid4().hex
+            folder = self.store.files / token
+            folder.mkdir(parents=True)
+            (folder / name).write_bytes(data)
+            rows.append(dict(k="file", t=name, p=project, explicit=True,
+                             attachment=token, src="文件", sub="本地文件 · 1 KB"))
+        # Keep the files out of view until their first commit and the test's
+        # reader is ready. The native bridge only serves persisted attachments.
+        self.js("""
+          go(1);
+          for (const row of %s) add(row,0,true);
+        """ % json.dumps(rows))
+        self.assertTrue(self.flush())
+        self.assertCountEqual([item["attachment"] for item in self.store.data["items"]],
+                              [row["attachment"] for row in rows])
+
     def test_native_icon_after_failed_database_save_and_redraw(self):
         data = shortcut(location=Path('ui/shanji.ico').resolve())
+        self.seed_legacy_shortcuts(('示例工具.lnk', data, 0))
         with patch.object(self.store, 'save', side_effect=OSError('simulated')), \
                 self.assertLogs('shanji', 'ERROR'):
             self.js("""
+              go(0);
               const dt=new DataTransfer();
-              const bytes=Uint8Array.from(atob('%s'), c=>c.charCodeAt(0));
-              dt.items.add(new File([bytes], '示例工具.lnk'));
               dt.items.add(new File(['text'], '项目.txt'));
               ingest(dt,0,0);
               window.qaEnd=null;
               flushWorkspace().then(ok=>window.qaEnd=ok);
-            """ % base64.b64encode(data).decode('ascii'))
+            """)
             for _ in range(100):
                 if self.js('return window.qaEnd') is False:
                     break
@@ -32,26 +53,31 @@ class FileIcons(SurfaceHarness):
             else:
                 self.fail("simulated failure was not reported")
             self.js("render()")
-            QTest.qWait(160)
-            self.assertTrue(self.js("return !!el('.attachmentIcon[data-waiting-icon]')"))
+            self.assertEqual(len(self.store.data["items"]), 1)
+            self.assertTrue(self.js("return !!el('#toast [data-retry]')"))
+            for _ in range(100):
+                if self.js("return el('.attachmentIcon img')?.naturalWidth") == 64:
+                    break
+                QTest.qWait(20)
+            else:
+                self.fail("committed legacy icon was unavailable during save failure")
+        self.js("click('#toast [data-retry]')")
         self.assertTrue(self.flush())
+        self.js("render()")
         for _ in range(100):
             if self.js("return el('.attachmentIcon img')?.naturalWidth") == 64:
                 break
             QTest.qWait(20)
         else:
-            self.fail("shortcut was permanently cached as unavailable before commit")
+            self.fail("legacy shortcut disappeared after retry")
         self.assertTrue(self.js("return !!el('.attachmentIcon .shortcutBadge')"))
         self.assertEqual(len(self.store.data["items"]), 2)
+        self.assertEqual(self.store.resolve(self.store.data["items"][1]["attachment"]).read_bytes(), data)
 
     def test_delayed_icon_stays_with_its_attachment_and_is_cached(self):
         # Same name and extension, distinct attachment content and PNG dimensions.
+        self.seed_legacy_shortcuts(('同名.lnk', b'first', 0), ('同名.lnk', b'second', 1))
         png = self.js("""
-          window.qaShortcut=(contents,projectId)=>{
-            const transfer=new DataTransfer();
-            transfer.items.add(new File([contents],'同名.lnk'));
-            ingest(transfer,0,projectId);
-          };
           return [5,9].map(n=>{
             const c=document.createElement('canvas'); c.width=c.height=n;
             c.getContext('2d').fillRect(0,0,n,n);
@@ -82,11 +108,9 @@ class FileIcons(SurfaceHarness):
         signals = QSignalSpy(self.window.icons.ready)
         with patch('shanji.desktop.icon_bridge.icon_png', side_effect=read) as reader:
             try:
-                self.js("qaShortcut('first',0)")
-                self.wait_items(1)
+                self.js("go(0)")
                 wait(started.is_set)
-                self.js("qaShortcut('second',1)")
-                self.wait_items(2)
+                self.js("selectP(1)")
                 wait(lambda: width() == 9)
             finally:
                 release.set()
@@ -140,12 +164,8 @@ class FileIcons(SurfaceHarness):
         """), [3, 0, 1, True])
 
     def test_shortcut_fallback_does_not_persist_icon_data(self):
-        self.js("""
-          const transfer = new DataTransfer();
-          transfer.items.add(new File(['invalid shortcut'], '模拟失效快捷方式.lnk'));
-          ingest(transfer,0,0);
-        """)
-        self.wait_items(1)
+        self.seed_legacy_shortcuts(('模拟失效快捷方式.lnk', b'invalid shortcut', 0))
+        self.js("go(0)")
         self.assertTrue(self.flush())
         self.assertTrue(self.js("return !!el('#list .attachmentIcon[data-kind=shortcut] .shortcutBadge')"))
         saved = self.store.data

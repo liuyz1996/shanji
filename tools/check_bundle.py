@@ -33,18 +33,19 @@ def check_assets(directory):
     print(f"WebEngine present, {checked} UI files match", flush=True)
 
 
-def check_launch(executable, folder):
+def check_launch(executable, folder, collection=False):
     env = dict(os.environ, LOCALAPPDATA=str(folder), APPDATA=str(folder))
     env.pop("PYTHONPATH", None)
     result = subprocess.run(
-        [str(executable), "--smoke"], cwd=folder, env=env,
+        [str(executable), "--smoke"] + (["--collection"] if collection else []), cwd=folder, env=env,
         timeout=65, creationflags=subprocess.CREATE_NO_WINDOW, check=False,
     )
     logs = list((folder / "Shanji/logs").glob("smoke_*.log"))
     if result.returncode or len(logs) != 1:
         raise RuntimeError(f"Exit={result.returncode}, isolated logs={len(logs)}")
     text = logs[0].read_text(encoding="utf-8")
-    required = ("mode=smoke", "frozen=True", "smoke.result passed=True", "app.exit code=0")
+    flag = "collection.smoke" if collection else "smoke.result"
+    required = ("mode=smoke", "frozen=True", flag + " passed=True", "app.exit code=0")
     forbidden = ("web.exception", " ERROR ", " CRITICAL ", "web.load_failed", "web.terminated")
     if not all(value in text for value in required) or any(value in text for value in forbidden):
         raise RuntimeError("Unexpected packaged application log")
@@ -76,6 +77,9 @@ def main():
     with tempfile.TemporaryDirectory() as root:
         check_icon(executable, Path(root))
         check_launch(executable, Path(root))
+    with tempfile.TemporaryDirectory() as root:
+        check_launch(executable, Path(root), collection=True)
+        print("Isolated file link and restart verified")
 
 
 if __name__ == "__main__":

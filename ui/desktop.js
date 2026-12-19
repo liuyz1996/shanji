@@ -71,7 +71,7 @@
   });
   document.head.append(style, typography);
   const styles = Promise.all([typeReady, loadStyle('menu.css'), loadStyle('icons.css'), loadStyle('flows.css')]);
-  new QWebChannel(qt.webChannelTransport, async ({objects: {host, workspace, controls, fileIcons}}) => {
+  new QWebChannel(qt.webChannelTransport, async ({objects: {host, workspace, controls, fileIcons, collection}}) => {
     const artwork = window.mountIcons(fileIcons);
     if (workspace) {
       try { await window.connectWorkspace(workspace, error => report('workspace', error), artwork); }
@@ -80,7 +80,19 @@
     await styles;
     const panel = document.querySelector('#shelf');
     const {measure, finishGesture, pauseEditor} = window.mountFloating(host, panel);
-    const appendSelection = window.mountImporting(artwork);
+    const folderPicker = window.mountFolders(collection);
+    const offered = new Set();
+    function releaseDrafts() {
+      if (!offered.size || !drop.hidden || !popup.hidden || quickActive) return;
+      const kept = new Set([...items, ...history.map(h => h.value)].map(v => v?.sourceRef));
+      for (const key of offered) {
+        if (!kept.has(key)) workspace.releaseOffer(key);
+      }
+      offered.clear();
+    }
+    const releaseObserver = new MutationObserver(releaseDrafts);
+    for (const node of [drop, popup]) releaseObserver.observe(node, {attributeFilter:['hidden']});
+    const {appendSelection, deliver, fileHover, tagSource} = window.mountImporting(artwork, folderPicker);
     window.mountNavigation();
     window.mountDates();
     // Enrich results only after the reference list and workspace decorators
@@ -176,6 +188,24 @@
       finishGesture,
       dismissPicker,
       showPanel() { finishGesture(); open(); sync(true); },
+      fileHover,
+      importFiles(packet) {
+        if (!packet.shortcut && !popup.hidden && popup.querySelector('#logManager')) {
+          for (const file of packet.files) workspace.releaseOffer(file.ref);
+          return;
+        }
+        finishGesture();
+        appMenu.closeLogs();
+        for (const file of packet.files) offered.add(file.ref);
+        deliver(packet, first => {
+          pauseEditor();
+          popup.hidden = true;
+          document.querySelector('#toast').hidden = true;
+          quickImport(first,660,410);
+        });
+        queueMicrotask(releaseDrafts);
+        sync(true);
+      },
       importText(text) {
         finishGesture();
         appMenu.closeLogs();
@@ -186,15 +216,17 @@
         quickImport(asText(text),660,410);
         if (!text) {
           const field = document.createElement('input');
-          field.placeholder = '未读到文字，在此粘贴或输入';
+          field.placeholder = '粘贴或输入';
           field.style.cssText = 'flex:1;min-width:0;font-size:13px;background:transparent;border:0;outline:0';
           field.setAttribute('aria-label','导入内容');
           drop.querySelector('.lead b').replaceWith(field);
+          folderPicker?.manual(field);
           field.oninput = () => {
             selected = field.value.trim() ? asText(field.value) : null;
             if (selected) drop.querySelector('#importHint')?.remove();
           };
           field.oninput();
+          tagSource(field);
           field.onkeydown = e => {
             if (e.key === 'Enter' && !e.isComposing && selected) {
               e.preventDefault();
@@ -202,6 +234,8 @@
             }
           };
           field.focus();
+        } else {
+          tagSource();
         }
         sync(true);
       }
