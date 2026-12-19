@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>闪记 · 桌面助手</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;color:#182a44;background:linear-gradient(130deg,#f0f5fb,#e8eef9 58%,#eef5f7);min-height:100vh;font:14px/1.65 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+header,.row,nav,.top,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{background:#ffffffed;border-bottom:1px solid #d7e1f1;padding:14px 4%}
+header strong{font-size:18px;letter-spacing:.03em} header svg{width:31px;filter:drop-shadow(0 3px 4px #3784fc35)}
+main{max-width:1240px;padding:0 32px 24px;margin:auto}
+nav{margin:25px 0 20px;gap:14px}
+h1,h2,h3,p{margin:0}h1{font-weight:640;font-size:clamp(21px,2.6vw,30px);letter-spacing:-.03em}
+h2{font-size:16px}h3{font-size:14px}
+small,.quiet,footer{color:#5c6e86;font-size:13px}
+.eyebrow{font-size:11px;font-weight:650;color:#235ec3;letter-spacing:.13em}
+.sp{flex:1}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{border:none;background:#edf2f9;cursor:pointer;border-radius:9px;padding:7px 13px;font-weight:500;transition:background .13s}
+button:hover,select:hover{background:#dce9fc}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8eb7ff;outline-offset:2px}
+.primary{background:#2468df;color:white}
+.primary:hover{background:#1554be}
+.top{padding:17px 21px;border-bottom:1px solid #e6ecf4;min-height:68px}
+.panel{background:white;border-radius:19px;box-shadow:0 9px 36px #2b4b7810,0 1px 3px #283f600c;min-width:0;border:1px solid #dee6f0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.pad{padding:21px}.pad>*+*{margin-top:15px}
+.segment{background:#dbe4f0;padding:4px;border-radius:13px;display:flex;gap:2px;flex-wrap:wrap}
+.segment button{background:none;color:#526480;flex:auto;white-space:nowrap}
+.segment [aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #28456316;color:#144fba;font-weight:600}
+.tag{font-size:12px;background:#ecf3ff;color:#1a5dc2;border-radius:7px;padding:3px 8px}
+kbd{display:inline-block;font:600 11px/18px "Segoe UI",sans-serif;color:#405671;border:1px solid #d2deed;background:#f9fbff;border-radius:5px;min-width:21px;text-align:center;padding:0 4px}
+.explain{font-size:13px;padding:13px 15px;color:#3c587b;background:#eff5ff;border-radius:12px;overflow-wrap:anywhere}
+.wide{width:100%}footer{margin:18px 3px} .status{min-height:22px;color:#225db0;overflow-wrap:anywhere}
+@media(max-width:960px){main{padding:0 18px 20px}.grid{grid-template-columns:minmax(0,1fr) 288px;gap:12px}.pad{padding:16px}}
+@media(max-width:810px){.grid{grid-template-columns:1fr}nav{margin-top:18px}.pad{padding:17px}.top{padding:14px 17px;min-height:52px}}
+@media(max-width:480px){main{padding:0 10px 18px}header{padding:12px;gap:7px}.segment{width:100%}.segment button,button,select{font-size:13px;padding:6px 9px}header .tag{display:none}nav{gap:9px;margin-bottom:13px}footer{font-size:12px}}
+
+.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr)}
+.source{background:#f9fbff;min-height:272px}
+#origin{font-weight:600;color:#19825d;cursor:default}
+#turns{padding:18px 21px;background:linear-gradient(115deg,#f3f7fb,#f7faff);min-height:239px}
+#turns p{background:white;padding:12px 16px;border-radius:5px 15px 15px 15px;margin:7px 0 12px;width:fit-content;max-width:96%;box-shadow:0 1px 2px #24487512;white-space:pre-wrap;font-size:15px;cursor:text;user-select:text}
+#turns p.chosen{box-shadow:0 0 0 2px #83aef4}
+#turns.mail{background:#fff}
+#turns.mail p{box-shadow:none;background:#f5f8fc}
+#turns.mail p.chosen{box-shadow:0 0 0 2px #83aef4}
+mark,::selection{background:#cfe2ff;color:#173765}
+.source .segment{background:#edf2fa}
+#docText{width:100%;resize:vertical;min-height:182px;border:none;border-radius:7px;padding:2px;line-height:2;font-size:16px}
+#paper{padding:26px 30px 16px}#paper h2{font-size:23px;margin:5px 0 14px}
+#sources{display:grid;gap:8px;border-top:1px solid #e5ebf5;margin-top:6px;padding:14px 0 0}
+#sources p{border-left:2px solid #9abcf2;padding-left:10px;white-space:pre-wrap}
+#sources p strong{display:block;font-size:12px;color:#4e6685}
+dialog{position:fixed;inset:auto;margin:0;border:1px solid #d6e1f4;width:min(416px,calc(100% - 24px));max-height:calc(100dvh - 28px);padding:0;border-radius:20px;box-shadow:0 20px 60px #1e355839;background:#fcfdff;color:inherit}
+dialog::backdrop{background:#213e6010}
+dialog .top{cursor:move;touch-action:none;user-select:none}
+#quote{padding-left:12px;border-left:3px solid #72a6fa;max-height:108px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.opt{display:flex;gap:9px;width:100%;margin:4px 0 0;align-items:center;background:transparent;padding:10px 9px;text-align:left}
+.opt.selected{background:#e7f0ff;color:#114da6}
+.opt small{font-size:12px;display:block}
+#manual{width:100%;padding:10px;border:1px solid #bacbe4;border-radius:9px;resize:vertical}
+#before{padding:7px 12px;max-height:86px;overflow:auto;white-space:pre-wrap;background:#f1f5fa;border-radius:10px}
+@media(max-width:810px){.grid{grid-template-columns:1fr}.source .segment{width:auto}#paper{padding:18px}#turns{min-height:0;padding:14px}}
+
+</style>
+<body>
+<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="sky" x1=".12" y1="0" x2=".87" y2="1"><stop stop-color="#69b4ff"/><stop offset="1" stop-color="#1d61ed"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="18" fill="url(#sky)"/><path fill="#fff" d="M34 12c1.9-2 5.1-.3 4.3 2.3L34.6 27h13.6c2 0 2.8 2.4 1.4 4L30 52c-1.9 2-5.1.3-4.3-2.3l3.7-12.6H15.8c-2 0-2.8-2.4-1.4-4Z"/></svg><strong>闪记</strong><span class="quiet">/　桌面助手</span><span class="sp"></span><span class="tag">离线交互原型</span><button id="reset">重置演示</button></header>
+<main>
+<nav><div><p class="eyebrow">04　/　跨应用收集</p><h1>工作被打断，线索留得住</h1></div><span class="sp"></span><div class="segment" id="projects"></div></nav>
+<div class="grid">
+<section class="panel"><div class="top sourcehead"><h2>模拟来源</h2><span class="sp"></span><div class="segment"><button id="chat">微信</button><button id="mail">邮件</button></div></div>
+<div class="source"><div id="turns"></div></div>
+<div class="pad"><p class="quiet">划选一句话，或按住 <kbd>Alt</kbd> 单击整条消息。也可以直接点下方按钮。</p>
+<div class="row"><button class="primary" id="invoke">⚡ 唤起闪记</button><button id="unread">模拟取词失败</button></div>
+</div></section>
+<section class="panel" id="doc"><div class="top"><h2>项目文稿</h2><span class="sp"></span><label><input type="checkbox" checked id="plugin"> 模拟可写入</label></div><div id="paper">
+<p class="eyebrow" id="project"></p><h2 id="name"></h2><textarea id="docText" aria-label="编辑项目文稿"></textarea>
+<div id="sources"></div>
+</div><div class="top"><span class="quiet" id="count"></span><span class="sp"></span><button id="undo">撤销收集</button></div>
+</section>
+</div>
+<div class="row" style="margin:17px 0"><span id="status" class="status" role="status"></span></div>
+<dialog id="picker" aria-label="闪记操作候选"><div class="top" id="grip"><strong style="color:#205dc5">⚡ 闪记</strong><span id="label" class="quiet"></span><span class="sp"></span><button id="cancel">取消</button></div><div class="pad">
+<div id="quote"></div><textarea id="manual" rows="3" placeholder="未取到文字，请自己输入…" aria-label="输入需要收下的内容"></textarea>
+<div class="row"><label for="dest">归入</label><select id="dest"></select></div>
+<div class="explain" id="why"></div>
+<div id="choices"></div>
+<div id="before" hidden></div>
+<div class="row"><small id="keys">↑ ↓ 切换 · Esc 取消</small><span class="sp"></span><button class="primary" id="apply">确认</button></div>
+</div></dialog>
+<footer>仅用模拟数据 · 不连接真实应用或大模型 · 刷新后复原</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id)
+$('reset').onclick=()=>location.reload()
+
+const P=[
+ ['北辰控制板','电源设计记录','输入电压为 12V，保护器件选型还需核对。\n\n下一步，补充过流测试条件。','陈工','请把控制板的输入保护电路也放进方案里。','周五前请确认保险丝额定电流，暂按 2A 估算。','硬件评审组','电源保护评审','本次样板实测峰值为 1.8A。','2A 仍为候选方案，等待温升测试结论。'],
+ ['青禾门店','首批设备交付计划','首批设备的签收时间待物流确认。\n\n门店接收后按清单验货。','林店长','门店周末准备试营业。','希望周五能到货，请确认物流安排。','物流部','到货安排','仓库已于周三完成首批设备配货。','司机已确认周一 15:00 到店，周五无法送达。'],
+ ['云帆发布会','主视觉交接单','舞台大屏使用蓝色主视觉。\n\n彩排前请会务组签收最终素材。','苏导','背景图这版颜色可以。','请在周四前把横版海报发给会务组。','会务组','大屏规格确认','舞台两侧的竖屏不需要新稿。','主屏尺寸确认是 3840 × 1080，请更新交接单。']
+]
+const docs=P.map(p=>({text:p[2],notes:[],last:null,point:[p[2].length,p[2].length],scroll:0}))
+let index=0,channel=0,chosen=1,excerpt='',action=0,actions=[],drag=null
+const tip=t=>$('status').textContent=t
+const texts=()=>P[index].slice(channel?8:4,channel?10:6)
+const author=()=>P[index][channel?6:3]
+const source=()=>channel?'邮件':'微信'
+const doc=() => docs[index]
+function remember(){
+ const e=$('docText')
+ doc().point=[e.selectionStart,e.selectionEnd]
+ doc().scroll=e.scrollTop
+}
+function display(){
+ const d=doc()
+ $('project').textContent=P[index][0]+'　/　工作稿'
+ $('name').textContent=P[index][1]
+ $('docText').value=d.text
+ $('docText').setSelectionRange(...d.point)
+ $('docText').scrollTop=d.scroll
+ $('count').textContent=d.notes.length+' 条已收线索'
+ $('sources').replaceChildren()
+ if(!d.notes.length)$('sources').textContent='收下的原话与待办会留在这里。'
+ d.notes.forEach(n=>{
+  const p=document.createElement('p'),label=document.createElement('strong')
+  label.textContent=n.label;p.append(label,n.text);$('sources').append(p)
+ })
+ $('undo').disabled=!d.last
+}
+function render(){
+ for(const [i,b] of [...$('projects').children].entries())b.setAttribute('aria-pressed',i===index)
+ $('chat').setAttribute('aria-pressed',!channel)
+ $('mail').setAttribute('aria-pressed',!!channel)
+ const list=$('turns')
+ list.className=channel?'mail':''
+ list.innerHTML='<div class="row"><span id="origin"></span><span class="sp"></span><small>'+P[index][0]+'</small></div>'
+ $('origin').textContent=author()+(channel?'　·　'+P[index][7]:'　·　项目群')
+ texts().forEach((s,i)=>{
+   const p=document.createElement('p')
+   p.textContent=s
+   p.dataset.num=i
+   p.tabIndex=0
+   p.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();choose(i,s);showPicker(false)}}
+   p.onmouseup=e=>{
+     const sel=getSelection()
+     if(!sel.isCollapsed&&p.contains(sel.anchorNode)&&p.contains(sel.focusNode))choose(i,sel.toString().trim())
+   }
+   p.onclick=e=>{
+     const sel=getSelection()
+     const within=p.contains(sel.anchorNode)&&p.contains(sel.focusNode)
+     if(!sel.isCollapsed&&!within&&!e.altKey){choose(i,'');tip('请只选一条消息中的文字');return}
+     choose(i,within&&!e.altKey?sel.toString().trim()||s:s)
+     if(e.altKey)showPicker(false,e.clientX,e.clientY)
+   }
+   list.append(p)
+ })
+ choose(1,texts()[1])
+ display()
+}
+function choose(i,s){
+ chosen=i;excerpt=s
+ for(const p of $('turns').querySelectorAll('p'))p.classList.toggle('chosen',+p.dataset.num===i)
+ $('invoke').disabled=!s
+}
+P.forEach(([name],i)=>{
+ const b=document.createElement('button')
+ b.textContent=name
+ b.onclick=()=>{remember();index=i;render();tip('已切换项目，保留每份文稿的编辑位置')}
+ $('projects').append(b)
+ $('dest').add(new Option(name,i))
+})
+$('chat').onclick=()=>{remember();channel=0;render()}
+$('mail').onclick=()=>{remember();channel=1;render()}
+$('docText').oninput=e=>{doc().text=e.target.value;remember()}
+$('docText').onblur=remember
+$('plugin').onchange=()=>tip($('plugin').checked?'确认后可插入模拟文稿':'无插件模式只收下原话或待办，不改文稿')
+function reposition(x,y){
+ const box=$('picker'),w=box.offsetWidth,h=box.offsetHeight
+ box.style.left=Math.max(12,Math.min(x,innerWidth-w-12))+'px'
+ box.style.top=Math.max(12,Math.min(y,innerHeight-h-12))+'px'
+}
+function showPicker(manual,x,y){
+ remember()
+ const trigger=$('invoke').getBoundingClientRect()
+ $('dest').value=index
+ $('label').textContent=manual?'手动输入':source()+' · '+author()
+ $('quote').hidden=manual
+ $('quote').textContent=manual?'':excerpt
+ $('manual').hidden=!manual
+ $('manual').value=''
+ refresh()
+ $('picker').showModal()
+ reposition(x??trigger.right+10,y??trigger.top-260)
+ if(manual)$('manual').focus();else $('apply').focus({preventScroll:true})
+}
+function selectedText(){return $('manual').hidden?excerpt:$('manual').value.trim()}
+function refresh(){
+ const request=/请|希望|待|仍为|需要确认/.test(selectedText())
+ const dest=+$('dest').value
+ const canWrite=$('plugin').checked&&dest===index
+ actions=request?['待办','原话']:['原话','待办']
+ if(canWrite)actions.splice(request?1:0,0,'引用')
+ $('why').textContent=(dest!==index?'已改归属，只在目标项目留记录。':!canWrite?'无插件，先保留资料。':'')+(request?'原话含请求或待核实事项，建议先建待办。':'可以按原话记录，保留出处。')
+ pick(0)
+}
+function pick(i){
+ action=(i+actions.length)%actions.length
+ $('choices').replaceChildren()
+ actions.forEach((a,j)=>{
+   const b=document.createElement('button')
+   b.className='opt'+(j===action?' selected':'')
+   b.setAttribute('aria-pressed',j===action)
+   const labels={待办:'列为待办',引用:'在文稿光标处插入引用',原话:'仅收下原话'}
+   b.innerHTML='<kbd>'+(j+1)+'</kbd>'+labels[a]
+   b.onclick=()=>{pick(j);$('apply').focus({preventScroll:true})}
+   $('choices').append(b)
+ })
+ $('apply').disabled=!selectedText()
+ $('apply').textContent=actions[action]==='引用'?'确认插入':'确认收下'
+ $('before').hidden=actions[action]!=='引用'
+ $('before').textContent='预览　「'+selectedText()+'」〔'+$('label').textContent+'〕'
+ if($('picker').open)reposition($('picker').offsetLeft,$('picker').offsetTop)
+}
+$('invoke').onclick=()=>showPicker(false)
+$('unread').onclick=()=>showPicker(true)
+$('manual').oninput=refresh
+$('dest').onchange=refresh
+$('cancel').onclick=()=>$('picker').close()
+$('picker').onclose=()=>{drag=null}
+$('picker').onkeydown=e=>{
+ if(e.isComposing||e.keyCode===229||e.target.matches('textarea,select'))return
+ if(['ArrowUp','ArrowDown','1','2','3'].includes(e.key)){
+   e.preventDefault()
+   if(+e.key>actions.length)return
+   pick(+e.key?+e.key-1:action+(e.key==='ArrowUp'?-1:1))
+   $('apply').focus()
+ }
+}
+$('grip').onpointerdown=e=>{
+ if(e.target.closest('button'))return
+ drag=[e.clientX-$('picker').offsetLeft,e.clientY-$('picker').offsetTop]
+ $('grip').setPointerCapture(e.pointerId)
+}
+$('grip').onpointermove=e=>{if(drag)reposition(e.clientX-drag[0],e.clientY-drag[1])}
+$('grip').onlostpointercapture=()=>drag=null
+window.onresize=()=>{if($('picker').open)reposition($('picker').offsetLeft,$('picker').offsetTop)}
+$('apply').onclick=()=>{
+ const target=+$('dest').value,d=docs[target],a=actions[action],text=selectedText()
+ if(!text||!$('picker').open)return
+ const src=$('label').textContent+' · '+P[index][0]
+ const note={label:a+' · '+src,text}
+ d.last={note,prior:d.text,point:[...d.point]}
+ if(a==='引用'&&target===index&&$('plugin').checked){
+   const pos=d.point[1],addition='「'+text+'」〔'+src+'〕'
+   d.text=d.text.slice(0,pos)+addition+d.text.slice(pos)
+   d.point=[pos+addition.length,pos+addition.length]
+   d.last.after=d.text
+ }
+ d.notes.unshift(note)
+ $('picker').close()
+ display()
+ if(a==='引用')$('docText').focus({preventScroll:true})
+ tip('已收进「'+P[target][0]+'」 · '+a+(target===index?'':'，当前文稿未动。切换到目标项目可撤销。'))
+}
+$('undo').onclick=()=>{
+ const d=doc(),prior=d.last
+ if(!prior)return
+ if(prior.after&&prior.after!==d.text){tip('插入后已有手动修改，请在文稿中自行调整，避免覆盖新内容。');return}
+ if(prior.after){d.text=prior.prior;d.point=prior.point}
+ d.notes=d.notes.filter(n=>n!==prior.note);d.last=null;display();tip('已撤销本项目最近一次收集')
+}
+render()
+tip('已选中一条消息。唤起闪记，查看它建议你怎么处理。')
+
+</script>
+</body></html>
