@@ -213,6 +213,7 @@
 /* The web viewport stays large while the native window is cropped. */
 #shelf #drop {container: import-sheet / size}
 #drop .sj-review {flex:none;min-width:0}
+#drop #importHint {font-size:12px;color:#86560b;background:#fff4dc;border-radius:8px;padding:5px 8px}
 #drop .capture-note {margin:0;max-height:50px;flex:none;line-height:18px}
 #popup .sj-review {margin:8px 0}
 #drop .sj-entry .attachmentIcon {margin:0}

@@ -190,7 +190,10 @@
           field.style.cssText = 'flex:1;min-width:0;font-size:13px;background:transparent;border:0;outline:0';
           field.setAttribute('aria-label','导入内容');
           drop.querySelector('.lead b').replaceWith(field);
-          field.oninput = () => { selected = field.value.trim() ? asText(field.value) : null; };
+          field.oninput = () => {
+            selected = field.value.trim() ? asText(field.value) : null;
+            if (selected) drop.querySelector('#importHint')?.remove();
+          };
           field.oninput();
           field.onkeydown = e => {
             if (e.key === 'Enter' && !e.isComposing && selected) {
@@ -198,12 +201,6 @@
               drop.querySelector('.fsearch input').focus();
             }
           };
-          drop.addEventListener('click', function guard(e) {
-            if (!field.isConnected) { drop.removeEventListener('click',guard,true); return; }
-            if (!selected && e.target.closest('[data-to],[data-cmd="none"],[data-cmd="new"],[data-cmd="create"]')) {
-              e.stopImmediatePropagation(); field.focus();
-            }
-          },true);
           field.focus();
         }
         sync(true);

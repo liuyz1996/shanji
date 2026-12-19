@@ -147,15 +147,50 @@ window.mountImporting = function (artwork) {
   };
 
   const originalChooser = renderChooser;
+  function requestMaterial() {
+    const field = drop.querySelector('.lead input');
+    if (!field) return;
+    const hint = drop.querySelector('#importHint') || document.createElement('div');
+    hint.id = 'importHint';
+    hint.setAttribute('role', 'status');
+    hint.textContent = '先输入内容或拖入文件，也可以先新建项目';
+    field.closest('.lead').after(hint);
+    field.focus();
+  }
+
+  function emptyProject(title, input) {
+    if (!popup.hidden) return;
+    dialog('新建项目', '');
+    projectForm(popup, title, null, () => {
+      popup.hidden = true;
+      input.focus();
+    }, p => {
+      popup.hidden = true;
+      if (quickActive) close();
+      else stop();
+      selectP(p);
+      msg('已选择项目 · ' + projectName(p));
+    });
+  }
   renderChooser = (root, importing, choose, allowAll = true, current = project) => {
-    originalChooser(root, importing, choose, allowAll, current);
+    const select = (p, mode) => {
+      if (importing && !selected && !queued?.length) {
+        requestMaterial();
+        return;
+      }
+      choose(p, mode);
+    };
+    originalChooser(root, importing, select, allowAll, current);
     const finder = root.querySelector('.finder');
     const input = finder.querySelector('.fsearch input');
     function create(mode) {
       const title = input.value.trim();
       if (importing) {
         const values = queued || (selected ? [selected] : []);
-        if (!values.length) return;
+        if (!values.length) {
+          emptyProject(title, input);
+          return;
+        }
         stop();
         newWithFiles(values, mode, title);
       } else {
