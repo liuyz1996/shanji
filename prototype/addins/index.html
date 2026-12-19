@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>闪记 · 办公插件</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;color:#182a44;background:linear-gradient(130deg,#f0f5fb,#e8eef9 58%,#eef5f7);min-height:100vh;font:14px/1.65 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+header,.row,nav,.top,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{background:#ffffffed;border-bottom:1px solid #d7e1f1;padding:14px 4%}
+header strong{font-size:18px;letter-spacing:.03em} header svg{width:31px;filter:drop-shadow(0 3px 4px #3784fc35)}
+main{max-width:1240px;padding:0 32px 24px;margin:auto}
+nav{margin:25px 0 20px;gap:14px}
+h1,h2,h3,p{margin:0}h1{font-weight:640;font-size:clamp(21px,2.6vw,30px);letter-spacing:-.03em}
+h2{font-size:16px}h3{font-size:14px}
+small,.quiet,footer{color:#5c6e86;font-size:13px}
+.eyebrow{font-size:11px;font-weight:650;color:#235ec3;letter-spacing:.13em}
+.sp{flex:1}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{border:none;background:#edf2f9;cursor:pointer;border-radius:9px;padding:7px 13px;font-weight:500;transition:background .13s}
+button:hover,select:hover{background:#dce9fc}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8eb7ff;outline-offset:2px}
+.primary{background:#2468df;color:white}
+.primary:hover{background:#1554be}
+.top{padding:17px 21px;border-bottom:1px solid #e6ecf4;min-height:68px}
+.panel{background:white;border-radius:19px;box-shadow:0 9px 36px #2b4b7810,0 1px 3px #283f600c;min-width:0;border:1px solid #dee6f0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.pad{padding:21px}.pad>*+*{margin-top:15px}
+.segment{background:#dbe4f0;padding:4px;border-radius:13px;display:flex;gap:2px;flex-wrap:wrap}
+.segment button{background:none;color:#526480;flex:auto;white-space:nowrap}
+.segment [aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #28456316;color:#144fba;font-weight:600}
+.tag{font-size:12px;background:#ecf3ff;color:#1a5dc2;border-radius:7px;padding:3px 8px}
+kbd{display:inline-block;font:600 11px/18px "Segoe UI",sans-serif;color:#405671;border:1px solid #d2deed;background:#f9fbff;border-radius:5px;min-width:21px;text-align:center;padding:0 4px}
+.explain{font-size:13px;padding:13px 15px;color:#3c587b;background:#eff5ff;border-radius:12px;overflow-wrap:anywhere}
+.wide{width:100%}footer{margin:18px 3px} .status{min-height:22px;color:#225db0;overflow-wrap:anywhere}
+@media(max-width:960px){main{padding:0 18px 20px}.grid{grid-template-columns:minmax(0,1fr) 288px;gap:12px}.pad{padding:16px}}
+@media(max-width:810px){.grid{grid-template-columns:1fr}nav{margin-top:18px}.pad{padding:17px}.top{padding:14px 17px;min-height:52px}}
+@media(max-width:480px){main{padding:0 10px 18px}header{padding:12px;gap:7px}.segment{width:100%}.segment button,button,select{font-size:13px;padding:6px 9px}header .tag{display:none}nav{gap:9px;margin-bottom:13px}footer{font-size:12px}}
+
+#formbar{display:flex;align-items:center;background:#f6f9fb;border-bottom:1px solid #e4ebf3;padding:12px 16px;gap:10px}
+#addr{background:white;border:1px solid #dbe3ec;padding:6px 13px;border-radius:6px;color:#23704e;font-weight:600}
+#overlay{flex:1;min-width:0;position:relative;background:white;border:1px solid #dbe3ec;border-radius:6px}
+#formula,#tail{white-space:pre;font:15px/28px Consolas,monospace;letter-spacing:.01em;padding:3px 9px;width:100%;display:block;border:0;background:none}
+#tail{position:absolute;inset:0;pointer-events:none;overflow:hidden;color:#467bd1}
+#formula{border-radius:6px;color:#172b44}
+#formula:focus{outline:2px solid #208d63}
+#tail span{color:transparent}
+.sheet{overflow:auto} table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+th,td{padding:9px 12px;border:1px solid #e4eaf0}th{font-size:12px;background:#f5f8fb;text-align:center;font-weight:500;color:#667991}
+thead tr+tr td{font-weight:600;background:#eaf5f0;color:#176548}td:nth-child(2){text-align:left}
+td input{width:100%;min-width:42px;text-align:right;display:block;border:0;background:transparent;font-variant-numeric:tabular-nums}
+td input:focus{outline:1px solid #319c76;background:white}
+tfoot{background:#f5f9fb;font-weight:600}
+tfoot button{width:100%;min-width:44px;text-align:right;padding:7px;background:none}
+td:has(button){padding:2px}
+td.current{outline:2px solid #16845f;outline-offset:-2px;background:#e4f6ed}
+td.range{background:#e3efff;box-shadow:inset 2px 0 #76a3ed,inset -2px 0 #76a3ed;color:#1952ab}
+tr:first-child td.range{border-top:2px dashed #5188dd}tr:last-child td.range{border-bottom:2px dashed #5188dd}
+#bar{padding:12px 18px;color:#206452;font-size:13px;border-radius:0 0 19px 19px}
+.choice{width:100%;display:flex;gap:12px;align-items:center;padding:10px 12px;background:#f6f8fc;margin-top:8px;border:1px solid transparent;text-align:left}
+.choice[aria-pressed=true]{border-color:#96b9f7;background:#edf4ff;color:#164fbb}
+.choice span{flex:1}.choice small{display:block;font-weight:400}.choice svg{width:84px}
+.deck{padding:23px;background:#e4ebf4}
+.slide{aspect-ratio:16/9;background:white;padding:4% 5%;display:flex;flex-direction:column;position:relative;box-shadow:0 6px 18px #132d5217;container-type:inline-size;overflow:hidden;color:#162843}
+.slide input,.slide h2{width:100%;font-size:5cqw;font-weight:650;margin:2.3cqw 0;background:none;border:none;border-radius:5px;padding:0;line-height:1.4}
+.slide input:focus{outline:2px solid #85a8e2}
+.slide small{font-size:1.9cqw;font-weight:650;letter-spacing:.08em;color:inherit}
+.slide .row{flex-wrap:nowrap;gap:4px}
+.art{min-height:0;display:flex;flex:1;align-items:center;justify-content:center;border:1.5px dashed #789fe5;background:#f2f7ff;border-radius:8px}
+.art svg{width:92%;height:92%;opacity:.58}
+.art span{font-size:3cqw;color:#687e9e}
+.art.solid{background:#fff;border-color:transparent}.art.solid svg{opacity:1}
+.slide+div{margin-top:16px}
+.slide.history{background:#172a4c;color:white;border-color:#296fea}
+.history .art{border:none;background:white}
+.history .art svg{opacity:1}
+#slides{display:flex;gap:12px;padding:12px;overflow:auto}
+#slides button{flex:none;font-size:13px}#slides [aria-pressed=true]{background:#e5efff;color:#1f57bb;box-shadow:inset 0 0 0 1px #80adfa}
+@media(max-width:620px){td,th{padding:8px 5px;font-size:12px}.deck{padding:11px}#formbar{padding:9px 8px;gap:6px}.sheet table{font-size:12px}#overlay{min-width:110px}.choice svg{width:67px}}
+
+</style>
+<body>
+<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="sky" x1=".12" y1="0" x2=".87" y2="1"><stop stop-color="#69b4ff"/><stop offset="1" stop-color="#1d61ed"/></linearGradient></defs><rect x="1" y="1" width="62" height="62" rx="18" fill="url(#sky)"/><path fill="#fff" d="M34 12c1.9-2 5.1-.3 4.3 2.3L34.6 27h13.6c2 0 2.8 2.4 1.4 4L30 52c-1.9 2-5.1.3-4.3-2.3l3.7-12.6H15.8c-2 0-2.8-2.4-1.4-4Z"/></svg><strong>闪记</strong><span class="quiet">/　办公插件</span><span class="sp"></span><span class="tag">离线交互原型</span><button id="reset">重置演示</button></header>
+<main><nav><div><p class="eyebrow">05　/　北辰控制板</p><h1>先看候选，再决定写入</h1></div><span class="sp"></span>
+<select id="host" aria-label="宿主软件"><option>Microsoft Office</option><option>WPS Office</option><option>无插件</option></select>
+<div class="segment"><button id="tabX">表格 · Excel</button><button id="tabP">演示 · PPT</button></div></nav>
+<div class="grid"><section class="panel">
+<div class="top"><h2 id="filename">控制板物料清单.xlsx</h2><span class="sp"></span><span id="mode" class="tag"></span></div>
+<div id="excel">
+<div id="formbar"><span id="addr">E8</span><i>ƒx</i><div id="overlay"><input id="formula" maxlength="30" autocomplete="off" aria-label="公式输入栏" placeholder="输入 SUM"><div id="tail" aria-hidden="true"></div></div><button id="clear">忽略</button></div>
+<div class="sheet"><table id="table"></table></div>
+<div class="row" id="bar"><b>物料明细</b><span class="sp"></span><small>可编辑数量、单价 · 点第 8 行空格切换目标</small></div>
+</div>
+<div id="ppt" hidden><div class="deck" id="stage"></div><div id="slides"></div></div>
+</section>
+<aside class="panel"><div class="top"><h2 style="color:#2360c7">⚡ 闪记候选</h2><span class="sp"></span><small id="badge"></small></div><div class="pad"><div id="description"></div><div id="options"></div><div id="note" class="explain"></div><button id="approve" class="wide primary"></button><div class="row"><button id="undo">撤销写入</button><span class="sp"></span><button id="discard">忽略</button></div><div class="status" role="status" id="state"></div></div></aside></div>
+<footer><span id="guide"></span></footer>
+<footer>仅用模拟数据 · 不连接真实应用或大模型 · 刷新后复原</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id)
+$('reset').onclick=()=>location.reload()
+
+const rows=[['输入保护器件','D1',2,1.24],['电源芯片','U1',1,5.60],['贴片电阻','R1–R6',6,0.08],['滤波电容','C1–C4',4,0.36],['电源端子','J1',1,1.15],['指示灯','LED1',1,0.18]]
+const cols=['物料名称','位号','数量','单价','金额']
+const totals={}, log=[]
+let target='E', selected='E', mode='x', slide=0, overlay=true, pick=0, draft='=SUM(', pages=[{title:'12V 电源输入保护',kind:null}]
+const readOnly=()=>$('host').selectedIndex===2
+const say=s=>$('state').textContent=s
+const cents=x=>Math.round(x*100)
+const money=x=>'¥'+(x/100).toFixed(2)
+const amount=row=>row[2]*cents(row[3])
+function result(c){
+ if(c==='C')return rows.reduce((sum,r)=>sum+r[2],0)+' 件'
+ return money(rows.reduce((sum,r)=>sum+(c==='D'?cents(r[3]):amount(r)),0))
+}
+const expr=c=>'=SUM('+c+'2:'+c+'7)'
+const formula=()=>$('formula').value.toUpperCase().replace(/\s+/g,'')
+function ready(){return /^=?SUM\(?$/.test(formula())||/^=?SUM\(([CDE])2:\1[7]\)$/.test(formula())}
+function table(){
+ let html='<thead><tr><th></th>'+[...'ABCDE'].map(c=>'<th>'+c+'</th>').join('')+'</tr><tr><th>1</th>'+cols.map(s=>'<td>'+s+'</td>').join('')+'</tr></thead><tbody>'
+ rows.forEach(([name,no,n,price],i)=>{
+   html+='<tr><th>'+(i+2)+'</th><td>'+name+'</td><td>'+no+'</td>'
+   for(const [column,val] of [['C',n],['D',price.toFixed(2)]])html+='<td data-zone="'+column+'"><input type="number" min="0" max="99999" step="'+(column==='C'?1:0.01)+'" data-row="'+i+'" data-col="'+column+'" aria-label="'+column+(i+2)+'" value="'+val+'"></td>'
+   html+='<td data-zone="E" id="v'+i+'">'+money(amount(rows[i]))+'</td></tr>'
+ })
+ $('table').innerHTML=html+'</tbody><tfoot><tr><th>8</th><td colspan="2">合计</td>'+[...'CDE'].map(c=>'<td><button data-col="'+c+'" id="save'+c+'" aria-label="'+c+'8"></button></td>').join('')+'</tr></tfoot>'
+}
+function editTotal(c){
+ target=c;selected=totals[c]||c
+ $('formula').value=totals[c]?expr(totals[c]):''
+ updateSheet();$('formula').focus();$('formula').select()
+}
+$('table').onclick=e=>{if(e.target.matches('button')){editTotal(e.target.dataset.col);say('选好目标后，输入 SUM 查看预测。')}}
+$('table').oninput=e=>{
+ const el=e.target
+ if(!el.matches('input'))return
+ if(!el.value||!el.validity.valid){say('数量应为非负整数，单价最多两位小数，暂沿用上次有效值。');$('approve').disabled=true;return}
+ const i=+el.dataset.row
+ rows[i][el.dataset.col==='C'?2:3]=Number(el.value)
+ $('v'+i).textContent=money(amount(rows[i]));updateSheet();say('预览与已确认的合计已更新。')
+}
+$('table').onchange=e=>{
+ const el=e.target
+ if(el.matches('input')){
+    el.value=rows[+el.dataset.row][el.dataset.col==='C'?2:3]
+    updateSheet()
+ }
+}
+$('formula').oninput=()=>{
+ const c=formula().match(/SUM\(([CDE])2:/)?.[1]
+ selected=c||target
+ say('');updateSheet()
+}
+function choose(c){
+ selected=c
+ if(formula().includes(':'))$('formula').value='=SUM('
+ updateSheet();$('formula').focus()
+}
+function updateSheet(){
+ const ok=ready(),rem=/^=?SUM$/.test(formula())?'(':''
+ $('addr').textContent=target+'8'
+ $('tail').replaceChildren()
+ if(ok&&!readOnly()&&!formula().includes(':')){
+    const span=document.createElement('span');span.textContent=$('formula').value
+    $('tail').append(span,rem+selected+'2:'+selected+'7)')
+ }
+ for(const el of document.querySelectorAll('[data-zone]'))el.classList.toggle('range',ok&&!readOnly()&&selected===el.dataset.zone)
+ for(const c of 'CDE'){
+   const b=$('save'+c)
+   b.parentNode.classList.toggle('current',c===target)
+   b.textContent=totals[c]?result(totals[c]):'—'
+   b.title=totals[c]?expr(totals[c]):'点击编辑 '+c+'8'
+ }
+ $('badge').textContent='范围建议'
+ $('description').textContent=ok?'目标 '+target+'8 · '+(selected===target?'优先同列连续数值':'已手动切换范围'):'请在 ƒx 后键入 SUM 或 =SUM('
+ $('options').replaceChildren()
+ const order=[target,...[...'ECD'].filter(c=>c!==target)]
+ if(ok)order.forEach(c=>{
+   const b=document.createElement('button')
+   b.className='choice';b.dataset.choice=c;b.setAttribute('aria-pressed',c===selected)
+   b.innerHTML='<span>'+cols[c.charCodeAt(0)-65]+'<small>'+c+'2:'+c+'7</small></span><strong>'+result(c)+'</strong>'
+   b.onclick=()=>choose(c);$('options').append(b)
+ })
+ $('approve').textContent=ok?'写入 '+expr(selected):'等待输入'
+ $('approve').disabled=!ok||readOnly()
+ $('undo').disabled=!log.length||readOnly()
+ $('note').textContent=!ok?'只模拟第 8 行的 SUM 汇总。选区与公式栏相互独立。':readOnly()?'只读建议 · 请手动在目标单元格输入 '+expr(selected)+'。':selected==='D'?'提醒：单价相加通常不能表示总费用。仍需你确认。':(selected===target?'按表头和当前列推断。':'你选择了另一列。')+'预览结果为 '+result(selected)+'，确认前不改变 '+target+'8。'
+ $('guide').textContent='公式栏内用 ↑ ↓ 换列，Tab 或 Enter 确认，Esc 忽略。示例不计算其他公式。'
+}
+$('formula').onkeydown=e=>{
+ if(e.isComposing||e.keyCode===229||!ready())return
+ const order=[target,...[...'ECD'].filter(c=>c!==target)]
+ if(['ArrowDown','ArrowUp'].includes(e.key)){
+    e.preventDefault();choose(order[(order.indexOf(selected)+(e.key==='ArrowDown'?1:2))%3])
+ }else if((e.key==='Enter'||e.key==='Tab')&&!e.shiftKey&&!readOnly()){
+    e.preventDefault();$('approve').click()
+ }
+}
+const art=[
+ '<svg viewBox="0 0 540 180" aria-label="电源保护示意"><g fill="none" stroke="#2a66bb" stroke-width="3"><path d="M32 67H110M181 67H245M279 67H504M377 67V105M377 117V146M354 146H400M359 151H394M366 156H387M350 105H404M350 117H404"/><rect x="110" y="55" width="71" height="24" rx="3"/><path d="M245 48L278 67 245 86ZM278 48V86" fill="#d8ebff"/><circle cx="377" cy="67" r="4" fill="#2a66bb"/><circle cx="32" cy="67" r="5"/><circle cx="504" cy="67" r="5"/></g><g font-size="17" fill="#234376" text-anchor="middle"><text x="44" y="39">12V IN</text><text x="145" y="39">F1</text><text x="262" y="39">D1</text><text x="432" y="119">C1</text><text x="488" y="39">VOUT</text></g></svg>',
+ '<svg viewBox="0 0 540 180" aria-label="模拟纹波"><defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" fill="none" stroke="#d1e1f0"/></pattern></defs><rect width="540" height="180" fill="url(#grid)"/><polyline fill="none" stroke="#087f79" stroke-width="3" points="'+Array.from({length:270},(_,i)=>[i*2,(90+Math.sin(i/10)*32+Math.cos(i/3)*12+Math.sin(i)*4).toFixed(1)].join(',')).join(' ')+'"/></svg>'
+]
+const assets=['输入保护示意图','纹波测试截图','历史页 · 电源测试']
+function showDeck(){
+ const page=pages[slide]
+ $('stage').innerHTML='<div class="slide '+(page.history?'history':'')+'"><div class="row"><small>北辰控制板　/　评审草案</small><span class="sp"></span><small>0'+(slide+1)+'</small></div><input id="heading" maxlength="22" aria-label="幻灯片标题"><div class="art" id="canvas"></div></div>'
+ $('heading').value=page.title
+ $('heading').oninput=e=>{
+   page.title=e.target.value;showSlides()
+   if(e.isComposing)return
+   const suggested=/纹波|波形|示波/.test(page.title)?1:/历史|复盘|回顾/.test(page.title)?2:/电源|保护|12\s*V/i.test(page.title)?0:-1
+   overlay=suggested>=0
+   if(overlay)pick=suggested
+   drawAsset()
+   say(overlay?'按标题关键词更新候选。':'标题暂无匹配，请手动选择素材。')
+ }
+ $('heading').oncompositionend=()=>$('heading').oninput({target:$('heading')})
+ showSlides();drawAsset()
+}
+function showSlides(){
+ $('slides').replaceChildren()
+ pages.forEach((page,i)=>{
+   const b=document.createElement('button')
+   b.textContent=(i+1)+'　'+(page.title||'无标题').slice(0,10)
+   b.setAttribute('aria-pressed',slide===i)
+   b.onclick=()=>{slide=i;overlay=false;showDeck();say('已切换页面')}
+   $('slides').append(b)
+ })
+}
+function drawAsset(){
+ const preview=overlay&&!readOnly(), page=pages[slide]
+ const canvas=$('canvas')
+ const image=preview&&pick!==2?pick:page.kind
+ canvas.innerHTML=image==null?'<span>图片占位区</span>':art[image]
+ canvas.classList.toggle('solid',!(preview&&pick!==2))
+ $('stage').querySelector('.history-preview')?.remove()
+ if(preview&&pick===2)$('stage').insertAdjacentHTML('beforeend','<div class="slide history history-preview"><small>下一页预览 · 保留源样式</small><h2>电源测试结果</h2><div class="art">'+art[1].replaceAll('grid','historicalGrid')+'</div></div>')
+ $('description').textContent='第 '+(slide+1)+' 页 · 仅展示本项目历史素材'
+ $('badge').textContent='北辰控制板'
+ $('options').replaceChildren()
+ assets.forEach((name,i)=>{
+    const b=document.createElement('button');b.className='choice'
+    b.setAttribute('aria-pressed',overlay&&i===pick)
+    b.innerHTML=art[i===2?1:i].replaceAll('grid','cardGrid'+i)+'<span>'+name+'<small>'+['原理图 · V2.3','测试记录 · V1.2','评审稿 · 第 5 页'][i]+'</small></span>'
+    b.onclick=()=>{pick=i;overlay=true;drawAsset();say('已预览，原稿未变。')}
+    $('options').append(b)
+ })
+ $('approve').disabled=!overlay||readOnly()
+ $('approve').textContent=pick===2?'在当前页后插入历史页':page.kind==null?'插入图片':'替换当前图片'
+ $('note').textContent=readOnly()?'无写入权限，请按上面的出处手动找到原图。':!overlay?'选择素材查看预览。':pick===2?'确认后添加一张模拟幻灯片，当前页保持原样。':'半透明图仅供核对。确认后才替换占位内容。'
+ $('undo').disabled=readOnly()||!log.length
+ $('guide').textContent='可修改标题。选择图片或历史页查看效果，再确认；Esc 隐藏预览。仅为示意素材。'
+}
+function draw(){
+ const sheet=mode==='x'
+ $('excel').hidden=!sheet;$('ppt').hidden=sheet
+ $('tabX').setAttribute('aria-pressed',sheet);$('tabP').setAttribute('aria-pressed',!sheet)
+ $('mode').textContent=readOnly()?'无插件 · 手动处理':'模拟 '+$('host').value+' 加载项'
+ $('filename').textContent=sheet?'控制板物料清单.xlsx':'北辰项目评审.pptx'
+ if(sheet)updateSheet();else showDeck()
+}
+function ignore(){
+ if(mode==='x')$('formula').value=''
+ else overlay=false
+ draw();say('已忽略，未改动原稿。')
+}
+$('approve').onclick=()=>{
+ if(readOnly())return
+ if(mode==='x'){
+   if(!ready())return
+   log.push({mode,target,old:totals[target]});totals[target]=selected
+   $('formula').value='';say(target+'8 已写入 '+expr(selected)+'，结果 '+result(selected))
+ }else{
+   if(!overlay)return
+   log.push({mode,slide,old:pages[slide].kind,extra:pick===2})
+   if(pick===2)pages.splice(++slide,0,{title:'电源测试结果',kind:1,history:true})
+   else pages[slide].kind=pick
+   overlay=false;say(pick===2?'已添加历史页。':'已采纳图片。')
+ }
+ draw()
+}
+$('undo').onclick=()=>{
+ if(readOnly()||!log.length)return
+ const op=log.at(-1)
+ if(op.extra&&pages[op.slide+1].title!=='电源测试结果'&&!confirm('该页标题已编辑，确定要撤销整页吗？'))return
+ log.pop();mode=op.mode
+ if(mode==='x'){target=op.target;totals[target]=op.old;$('formula').value=''}
+ else {slide=op.slide;overlay=false;if(op.extra)pages.splice(slide+1,1);else pages[slide].kind=op.old}
+ draw();say('已撤销最近一次确认。')
+}
+$('tabP').onclick=()=>{mode='p';say('');draw()}
+$('tabX').onclick=()=>{mode='x';say('');draw()}
+$('host').onchange=()=>{say('已切换模拟环境');draw()}
+$('clear').onclick=$('discard').onclick=ignore
+window.onkeydown=e=>{if(!e.isComposing&&e.key==='Escape')ignore()}
+table();$('formula').value=draft;draw()
+$('formula').focus();$('formula').select()
+say('已预填 SUM 示例，可直接键入替换。')
+
+</script>
+</body></html>
