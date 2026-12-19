@@ -1,21 +1,34 @@
-# 闪记 v0.5.0 · 交付目录
+# 闪记 v0.6.0 · 交付目录
 
-先读 [最终验收](07-results.md) 和 [原型逐项对照](07-parity.md)。第一轮测试记录单独保留，便于查阅发现问题的过程。
+先读 [收集指南](09-collection.md) 和 [本版验收与未完成项](14-validation.md)。下载 [单文件体验页](../prototype/stages.html) 后用浏览器打开，切换五个模拟场景。手动收集已在本地软件中实现，其他四部分用于评审。
+
+| 进度 | 文档或原型 | 代码 |
+| --- | --- | --- |
+| 处理空输入 | 修复快捷导入时新建项目无响应 | [d010653](https://github.com/liuyz1996/shanji/commit/d0106530ced0e66ad98e05b09fa20f1affe3eccd) |
+| 手动收集 | [第 1 阶段说明](09-collection.md) · [收集原型](../prototype/collect/index.html) | [b7ff193](https://github.com/liuyz1996/shanji/commit/b7ff1937acecc1f3ceab6d3462e12ac1374e9ac6) |
+| 确认后再总结 | [第 2 阶段说明](10-batch.md) · [批量原型](../prototype/batch/index.html) | [e824642](https://github.com/liuyz1996/shanji/commit/e8246428fa85255414032ad9b377d90a742b7e5e) |
+| 文档写作 | [第 3 阶段说明](11-writing.md) · [插图预览](../prototype/writing/index.html) | [3b4cbd0](https://github.com/liuyz1996/shanji/commit/3b4cbd021a9d6791ff943690a58a9814b7139a16) |
+| 跨应用收集 | [第 4 阶段说明](12-assistant.md) · [桌面助手](../prototype/assistant/index.html) | [9c7eab3](https://github.com/liuyz1996/shanji/commit/9c7eab379836013c77f6be4f7ac42eec7542271b) |
+| 表格与演示 | [第 5 阶段说明](13-addins.md) · [插件原型](../prototype/addins/index.html) | [2ae5910](https://github.com/liuyz1996/shanji/commit/2ae591096565071f863571eeafc6d8bb5a8b5351) |
+| 一页体验 | [离线切换五个阶段](../prototype/stages.html) | [b7265ad](https://github.com/liuyz1996/shanji/commit/b7265aded8a2c0442a5825c3d824856e30eb8088) |
+| Windows 实装 | 仅第 1 阶段接入正式客户端，后续阶段为原型 | [71fee3d](https://github.com/liuyz1996/shanji/commit/71fee3d3a314545648060d16b7397282641423b9) |
+
+原型集合由 `python tools/prototype_hub.py` 生成，运行 `python tools/check_hub.py` 检查宽屏和窄屏入口。
 
 ## 本地打开
 
-下载完整源码并解压。保留原有目录，打开 [项目手册](index.html) 可连续阅读 19 章，使用浏览器的查找功能可在全文中搜索。
+下载完整源码并解压。保留原有目录，打开 [项目手册](index.html) 可连续阅读 25 章，使用浏览器的查找功能可在全文中搜索。
 
 | 入口 | 怎么用 |
 | --- | --- |
-| [单文件 HTML](../prototype/standalone.html) | 这一份可以单独下载后用浏览器打开。材料和项目均为模拟数据。 |
+| [v0.5 原型](../prototype/standalone.html) | 这一份可以单独下载后用浏览器打开。材料和项目均为模拟数据。 |
 | [设计稿](design/index.html) | 核对四个核心组件的外观。 |
 | [原型与桌面对照](compare.html) | 可并排、叠图、拖动分隔线或用左右键调整。窄屏默认叠图。 |
 | [程序说明](../README.md) | 从工程根目录启动、测试或打包 Windows 应用。 |
 
 GitHub 文件页用于查看源码和 Markdown。浏览器交互需要下载对应文件。Windows 运行包独立本地交付，其校验值和复现方法均已记录。
 
-## 按版本追踪
+## v0.5.0 历史提交
 
 | 阶段 | 文档 | 内容 | 提交 |
 | --- | --- | --- | --- |

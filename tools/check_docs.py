@@ -122,21 +122,21 @@ class Reader:
     def handbook(self):
         self.open("index.html")
         assert self.js("""
-          return document.querySelectorAll('article').length===19 &&
+          return document.querySelectorAll('article').length===25 &&
             document.querySelectorAll('.diagram').length===2 &&
             !document.body.textContent.includes('<!-- DOCUMENTS -->');
         """)
         self.view.resize(390, 844)
         QTest.qWait(150)
-        self.js("""click('#contents');click('a[href="#s-07-results"]')""")
+        self.js("""click('#contents');click('a[href="#s-14-validation"]')""")
         QTest.qWait(200)
         assert self.js("""
-          const rect=el('#s-07-results').getBoundingClientRect();
-          return location.hash==='#s-07-results' && el('#contents').getAttribute('aria-expanded')==='false' &&
+          const rect=el('#s-14-validation').getBoundingClientRect();
+          return location.hash==='#s-14-validation' && el('#contents').getAttribute('aria-expanded')==='false' &&
             rect.top>=0 && rect.top<155 &&
-            [...document.querySelectorAll('#s-07-results .table-scroll')].every(n=>n.scrollWidth<=n.clientWidth+1);
+            [...document.querySelectorAll('#s-14-validation .table-scroll')].every(n=>n.scrollWidth<=n.clientWidth+1);
         """)
-        print("19 chapters, 2 diagrams and narrow-screen table of contents passed")
+        print("25 chapters, 2 diagrams and narrow-screen table of contents passed")
 
 
 def main():

@@ -104,8 +104,8 @@ footer{padding:32px 0 56px;justify-content:space-between}
   .diagram{padding:10px}
   th,td{font-size:13px;padding:9px 11px;min-width:118px}
   td:first-child{min-width:90px}
-  #s-07-results table:has(th:nth-child(3)) :is(td,th){min-width:0;padding:8px 7px;font-size:12px}
-  #s-07-results table:has(th:nth-child(3)) td:last-child{white-space:nowrap}
+  :is(#s-07-results,#s-14-validation) table:has(th:nth-child(3)) :is(td,th){min-width:0;padding:8px 7px;font-size:12px}
+  :is(#s-07-results,#s-14-validation) table:has(th:nth-child(3)) td:last-child{white-space:nowrap}
   article{padding:29px 0}article h1{font-size:23px}h2{font-size:19px}
 }
 @media print {

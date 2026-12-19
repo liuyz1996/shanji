@@ -9,7 +9,17 @@ import markdown
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 CHAPTERS = [
-    ("阅读导航", [
+    ("v0.6.0 手动收集", [
+        ("09-collection", "收集与文件关联"),
+        ("14-validation", "当前版本验收"),
+    ]),
+    ("后续阶段 · 设计原型", [
+        ("10-batch", "批量核对与总结"),
+        ("11-writing", "Markdown 与插图"),
+        ("12-assistant", "桌面辅助"),
+        ("13-addins", "表格和演示"),
+    ]),
+    ("v0.5.0 设计记录", [
         ("00-baseline", "原有问题与图标"),
         ("01-product", "产品评审与竞品"),
         ("02-ui", "界面与交互设计"),
@@ -31,7 +41,7 @@ CHAPTERS = [
         ("06-test", "首轮测试结果"),
         ("07-first-pass", "原型首轮审查"),
         ("07-fixes", "对照回补"),
-        ("07-results", "最终验收"),
+        ("07-results", "旧版最终验收"),
         ("07-parity", "原型逐项对照"),
     ]),
 ]

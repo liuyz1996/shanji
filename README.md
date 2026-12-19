@@ -1,6 +1,6 @@
 # 闪记 Windows 开发工程
 
-**[手动收集指南](docs/09-collection.md)　·　[五阶段离线体验](prototype/stages.html)　·　[项目资料目录](docs/README.md)**
+**[手动收集指南](docs/09-collection.md)　·　[本版验证结果](docs/14-validation.md)　·　[五阶段离线体验](prototype/stages.html)　·　[项目资料目录](docs/README.md)**
 
 下载完整源码后，双击 [docs/index.html](docs/index.html) 进入本地项目手册。点 [并排与叠图对照](docs/compare.html) 可查看真实窗口和原型的差异。Windows 运行包、完整源码包和交互原型可单独使用。
 
