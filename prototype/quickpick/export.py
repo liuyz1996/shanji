@@ -16,6 +16,13 @@ def build():
     assert page.count(resource) == 1
     page = page.replace(resource, 'data:font/woff2;base64,' + face)
     page = page.replace("font-src 'self' file: data:", "font-src data:")
+    page = page.replace("script-src 'self' file: 'unsafe-inline'", "script-src 'unsafe-inline'")
+    for filename in ('vendor/pinyin-pro.min.js', 'search.js'):
+        marker = f'<script src="{filename}"></script>'
+        script = (HERE / filename).read_text(encoding='utf-8')
+        if page.count(marker) != 1 or '</script' in script.lower():
+            raise ValueError(f'Cannot inline {filename}')
+        page = page.replace(marker, '<script>\n' + script + '\n</script>')
     return page.replace('</body>', '<template id="font-license">' + license_text + '</template>\n</body>')
 
 

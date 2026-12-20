@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'self' file: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'self' file: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>闪记 · 快速分类</title>
 <style>
 @font-face{font-family:Shanji;src:url("../../ui/fonts/NotoSansSC-UI.woff2") format("woff2");font-weight:100 900;font-display:swap}
@@ -113,8 +113,6 @@ time{font-size:12px;color:#8191a9;font-variant-numeric:tabular-nums;margin-left:
 
 .option:hover .okIcon{visibility:visible}
 .empty{display:flex;align-items:center;justify-content:center;padding:24px 10px 14px;gap:6px;font-size:13px;color:var(--muted);text-align:center}
-#create{background:#e8f1ff;display:flex;text-align:left;color:#0e55bd;padding:13px 12px;gap:9px;min-height:50px}
-#create span:not(.okIcon){font-size:14px;line-height:1.7;font-weight:550;overflow-wrap:anywhere;flex:1}
 .createHint{font-size:12px;color:#677990;line-height:1.65;text-align:center;padding:13px 0 8px}
 .keys{display:flex;align-items:center;padding:12px 19px;gap:15px;color:#75869b;background:#f9fbfe;border-top:1px solid var(--border);font-size:12px}
 .keys .k{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
@@ -189,6 +187,48 @@ body:has(#toast:not([hidden]))>footer{visibility:hidden}
  .picker-out{display:none}
 }
 @media(max-width:370px){.keys{gap:7px;padding:10px}.keys .k{gap:2px}.topline .soft{font-size:12px}.keys kbd{padding:2px 3px}.avatar{display:none}.try>span{display:none}.option{gap:6px}.slash{margin:0 4px}.tabs button{gap:3px}.num{display:none}.option.code .num{display:inline}.topline{gap:4px}.tabs button{font-size:13px}}
+.switchClient{display:flex;margin:0 auto 12px;padding:9px 15px;background:#ebf3ff;color:#1858ba;border-radius:9px}
+.lead{color:#627894;font-weight:400}
+.name{font-weight:550}
+#scope{flex:none;max-width:42%;background:#e7f0ff;color:#1f5dbf;font-size:13px;gap:3px;border-radius:7px;padding:4px 6px 4px 9px}
+#scope span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#scope:hover{background:#dceaff}
+#scope:not([hidden])+#query{padding-inline:0}
+#scope:not([hidden])+#query::placeholder{font-size:13px}
+#results .parentTag{font-size:11px;color:#4569a3;border-radius:6px;background:#eaf1fd;padding:2px 6px;white-space:nowrap}
+#results .option[aria-selected=true] .parentTag{background:#d5e6ff;color:#245fb7}
+.nested{position:relative;padding-left:31px}
+.nested:before{content:"";position:absolute;left:16px;top:12px;width:8px;height:11px;border:solid #c8d6e7;border-width:0 0 1px 1px;border-radius:0 0 0 5px}
+.nested .folder svg{height:18px;width:18px}
+.option .slash{display:inline-block;margin-inline:4px;color:#8ca1bc;font:18px/1 "Segoe UI",sans-serif}
+.option mark{color:#1555b9;background:#e3f0ff;border-radius:2px}
+.option[aria-selected=true] mark{color:#144a9c;background:#cde2ff}
+#results .group.suggestion{color:#966013}
+#results .suggestion~.option mark{color:#774705;background:#ffecbd}
+#results .make{color:#265ab1;text-align:left;padding:12px;gap:10px}
+#results .make:not([aria-selected=true]){color:#526f93}
+#results .make .newLabel{overflow-wrap:anywhere;min-width:0;flex:1;font-size:14px;line-height:1.7}
+#results .make strong{font-weight:550}
+#newInstead{margin-top:6px;border:1px dashed #d9e3f1}
+#newInstead[aria-selected=true]{border-color:#98bcfb}
+.keys{padding-inline:17px;gap:12px;justify-content:flex-start;min-height:47px}
+.keys .k{gap:3px}
+.keys .manage{margin-left:auto}
+.keys .confirm{white-space:nowrap}
+@media(max-width:910px){
+ .keys{gap:8px;padding-inline:12px}
+ .keys kbd{padding-inline:3px}
+ #results .nested{padding-left:22px}
+ .nested:before{left:8px}
+}
+@media(max-width:410px){
+ .keys{font-size:11px;gap:7px}
+ .keys .escape{display:none}
+ #results .option{gap:7px}
+ #scope{max-width:37%}
+ .search{gap:6px}
+}
+@media(max-width:350px){.keys{padding-inline:9px;gap:5px}.keys .manage{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -213,8 +253,8 @@ body:has(#toast:not([hidden]))>footer{visibility:hidden}
 </header>
 <main id="outside">
   <section class="context">
-    <h1>选中内容，回车收下</h1>
-    <p class="intro">直接点选样本，或按住 <kbd>Alt</kbd> 单击。也可以只划选其中几个字。</p>
+    <h1>连打「宏达商务」，回车收下</h1>
+    <p class="intro">选中消息后，输入「宏达」按 <kbd>Tab</kbd> 锁定客户，也可以继续打「商务」。</p>
     <section class="workspace" aria-label="模拟工作来源">
       <nav class="tabs" aria-label="切换来源">
         <button data-tab="chat" aria-pressed="true"><i data-icon="chat"></i>微信</button>
@@ -226,9 +266,9 @@ body:has(#toast:not([hidden]))>footer{visibility:hidden}
     </section>
     <div class="try" aria-label="填入示例关键词">
       <span>试试输入</span>
-      <button data-search="hd">hd</button><button data-search="hd kz">hd kz</button>
-      <button data-search="018">018</button>
-      <button class="new" data-search="海岚储能"><i data-icon="plus"></i>海岚储能</button>
+      <button data-search="宏达">宏达</button><button data-search="宏达商务">宏达商务</button>
+      <button data-search="hdsw">hdsw</button><button data-search="宏达商物">宏达商物</button>
+      <button class="new" data-search="宏达法务"><i data-icon="plus"></i>宏达法务</button>
     </div>
   </section>
   <div class="slot" id="slot">
@@ -245,14 +285,16 @@ body:has(#toast:not([hidden]))>footer{visibility:hidden}
 </svg></span><span id="quote"></span><button id="cancel" class="icon" title="取消 (Esc)" aria-label="取消"><i data-icon="close"></i></button></div>
       <div class="search" id="searchBox">
         <i data-icon="search"></i>
+        <button id="scope" hidden></button>
         <input id="query" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="搜索 50 个分类 · 名称、首字母或编号" role="combobox" aria-label="搜索或新建分类" aria-autocomplete="list" aria-expanded="true" aria-controls="results">
         <button id="clear" class="icon" aria-label="清空搜索" hidden><i data-icon="clear"></i></button>
       </div>
       <div id="results" role="listbox" aria-label="匹配的分类"></div>
       <div class="keys">
-        <span class="k"><kbd>↑</kbd><kbd>↓</kbd>选择</span>
+        <span class="k" id="tabHint"><kbd>Tab</kbd><span id="tabAction">补全</span></span>
+        <span class="k switch"><kbd>↑</kbd><kbd>↓</kbd>选择</span>
         <span class="k confirm"><kbd>↵</kbd><span id="hint">收下</span></span>
-        <span class="k"><kbd>Esc</kbd>取消</span>
+        <span class="k escape"><kbd>Esc</kbd>取消</span>
         <button id="editPins" class="manage">调整置顶</button>
       </div>
     </section>
@@ -282,10 +324,11 @@ body:has(#toast:not([hidden]))>footer{visibility:hidden}
 <dialog id="help" class="dialog">
   <h2>怎么试<button class="icon close" data-close aria-label="关闭"><i data-icon="close"></i></button></h2>
   <ol>
-    <li>模拟在 A 项目写文档时，收到 B 项目的微信。点「文档」写一行，再切到「微信」划选原话或按住 Alt 单击整条消息。</li>
-    <li>直接输入 <b>hd</b> 看多个匹配，再加一个空格和 <b>kz</b> 定位「宏达科技 / 智能控制器」。按回车收下，Esc 放弃。</li>
-    <li>输入 <b>海岚储能</b>，无匹配时回车一次，新建内部分类并收下。输入缩写有匹配时，回车只会选择已有分类。</li>
-    <li>点「收集记录」查看原话、时间与分类。选错可调整归属，也可以撤销。</li>
+    <li>在模拟文档里写一行，再去「微信」划选原话，或按住 Alt 单击整条消息。</li>
+    <li>输入「宏达」可收进大类，连打「宏达商务」会定位到对应子类。可用全拼、首拼 <b>hdsw</b>、混输 <b>宏达sw</b> 或编号 <b>018</b>。</li>
+    <li><b>Tab</b> 锁定大类或补全选中项，不会收下。锁定后按退格返回上一级。用 ↑ ↓ 选择，回车执行高亮项，Esc 取消，Shift + Tab 移出输入框。</li>
+    <li>试试「宏达商物」或 <b>hongdasangwu</b>。可用 Tab 补成「商务」，也可选「按原字新建」。没有匹配时，例「宏达法务」，回车新建并收下。</li>
+    <li>点「收集记录」可以核对归属、改分类和撤销。示例只在当前页面生效。</li>
   </ol>
   <p class="footnote">50 个模拟分类。页面不接管系统快捷键、不读取电脑文件和剪贴板、不写入磁盘，也不调用 AI。输入内容仅在这一页有效。</p>
 </dialog>
@@ -294,6 +337,8 @@ body:has(#toast:not([hidden]))>footer{visibility:hidden}
   <p>清空本页的记录，恢复默认分类、置顶和示例草稿。</p>
   <div class="controls"><button class="soft" data-close>保留当前内容</button><button class="primary" id="doReset">确认重置</button></div>
 </dialog>
+<script src="vendor/pinyin-pro.min.js"></script>
+<script src="search.js"></script>
 <script>
 (() => {
 'use strict';
@@ -318,27 +363,25 @@ for(const n of document.querySelectorAll('[data-icon]')) n.outerHTML=icon(n.data
 
 
 const folders=['#4085ec','#1aae93','#a081e5','#e6a145','#e07185','#6783b7'];
+const {project,search,compact}=ProjectSearch;
+// Fifty selectable destinations, including the customers themselves.
 const base = [
  ['宏达科技','智能控制器',18,0],['青禾电器','智能照明',7,1],['恒大电子','门锁主板',26,2],
  ['北辰科技','电源模块',32,3],['云帆制造','蓝牙音箱',23,4],['新锐电子','温控面板',12,5],
- ['宏达科技','蓝牙音箱',19,0],['宏达科技','智能门锁',21,0],['恒大电子','车载充电器',42,2],
- ['锐芯科技','单片机开发板'],['北辰科技','传感器模组'],['科源电气','开关电源'],
- ['青禾电器','新风面板'],['云帆制造','桌面风扇'],['光谷科技','门禁读卡器'],
- ['鑫达电子','工业仪表'],['博远实业','车载逆变器'],['佳联技术','数据采集卡'],
- ['益丰科技','调光驱动板'],['星河科技','智能水杯'],['星河科技','无线充电座'],
- ['清越电器','智能音箱'],['森源科技','电池保护板'],['海辰电子','门禁电源'],
- ['瑞丰电子','风扇驱动'],['天泽科技','温湿度计'],['新锐电子','风扇主板'],
- ['中科光电','LED 灯带'],['天泽科技','远程控制器'],['鑫达电子','电机控制板'],
- ['北辰科技','智能控制器'],['极星电子','行车记录仪'],['新锐电子','电源适配器'],
- ['朗科智能','家用加湿器'],['佳联技术','测试工装'],['盛世电子','室内照明'],
- ['希光照明','灯具电源'],['华兴电子','投影仪'],['天泽科技','暖风机'],
- ['优越电气','电源模块'],['恒大电子','微型风扇'],['恒信电气','温控开关'],
- ['云帆制造','电池管理系统'],['启明科技','智能音箱'],['凌云光电','LED 控制器'],
- ['海辰电子','通信模块'],['科源电气','变频驱动板'],['思远科技','蓝牙遥控器'],
- ['朗科智能','蓝牙耳机'],['青禾电器','控制器二期']
+ ['宏达科技','门禁'],['宏达科技','商务'],['恒大电子','商务'],
+ ['宏达科技','蓝牙音箱',19],['宏达科技','智能门锁',21],['恒大电子','车载充电器',42],
+ ['北辰科技','传感器模组'],['科源电气','开关电源'],['青禾电器','新风面板'],
+ ['云帆制造','桌面风扇'],['佳联技术','数据采集卡'],['星河科技','智能水杯'],
+ ['星河科技','无线充电座'],['海辰电子','门禁电源'],['天泽科技','温湿度计'],
+ ['新锐电子','风扇主板'],['天泽科技','远程控制器'],['北辰科技','智能控制器'],
+ ['新锐电子','电源适配器'],['朗科智能','家用加湿器'],['佳联技术','测试工装'],
+ ['天泽科技','暖风机'],['恒大电子','微型风扇'],['云帆制造','电池管理系统'],
+ ['海辰电子','通信模块'],['科源电气','变频驱动板'],['朗科智能','蓝牙耳机'],
+ ['青禾电器','控制器二期'],['北辰科技','采购'],['青禾电器','商务'],
+ ['云帆制造','结构设计'],['恒大电子','门禁']
 ];
 const fixture=[
-  ['chat','林工','宏达科技','09:42','电源改成12V，原来的24V方案不要了。','林',0],
+  ['chat','林工','宏达科技','09:42','电源从24V改成12V，请按新方案重新报价。','林',0],
   ['chat','王经理','青禾电器','09:45','照明样板的亮度再调高一点，周五前寄样。','王',1],
   ['chat','周工','恒大电子','09:51','门锁主板尺寸保持不变，接口往左移 2 mm。','周',2],
   ['mail','工程变更确认','宏达科技','10:06','请以本次确认的 12V 供电方案为准，下周二评审。','邮',0],
@@ -353,37 +396,23 @@ const samples=fixture.map(([kind,title,client,time,body,badge,color],id)=>({kind
 const kinds={chat:'微信',file:'文件关联',mail:'邮件',doc:'文档'};
 const avatarTints=[['#2e64a6','#d6e8ff'],['#13775a','#d8f2e7'],['#7d4fb5','#eee4fe'],['#a7641a','#fff0d6'],['#bc485f','#ffe4e9']];
 const initialDraft='本次室内照明方案采用可调光驱动器。\n首轮样机已完成光学测试。\n\n下一步：核对亮度与寄样时间。';
-const collator=new Intl.Collator('zh-CN-u-co-pinyin');
-const syllables=Array.from('阿八嚓搭蛾发噶哈击喀垃妈拿哦啪期然撒塌挖昔压匝');
-const alphabet='abcdefghjklmnopqrstwxyz';
-const clean=s=>s.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ');
-const compact=s=>clean(s).replace(/[\s·/\\_\-]/g,'');
-function initial(c){
-  if(!/[\u4e00-\u9fff]/.test(c)) return c;
-  for(let i=syllables.length-1;i>=0;i--){
-    if(collator.compare(c,syllables[i])>=0)return alphabet[i];
-  }
-  return c;
-}
-function project(id,client,name,number,color){
-  const label=client?client+' / '+name:name;
-  const position=[], letters=[], baseChars=Array.from(label);
-  baseChars.forEach((c,index)=>{
-    for (const l of compact(c)) {letters.push(l);position.push(index);}
-  });
-  return {id,client,name,label,color,number:String(number).padStart(3,'0'),
-          chars:baseChars,pos:position,flat:letters.join(''),abbr:letters.map(initial).join('')};
-}
 function setup(){
   const fixed=new Set(base.map(row=>row[2]).filter(Boolean));
   let next=1;
+  const code=()=>{while(fixed.has(next))next++;return next++;};
+  const customers=new Map();
   const projects=base.map(([client,name,num,color],id)=>{
-    while(fixed.has(next))next++;
-    return project(id,client,name,num||next++,color??id%folders.length);
+    if(!customers.has(client)){
+      const pos=customers.size;
+      customers.set(client,project(base.length+pos,null,client,code(),color??pos%folders.length));
+    }
+    const parent=customers.get(client);
+    return project(id,parent,name,num||code(),parent.color);
   });
-  return {projects,pins:[0,1,2],recent:[3,4,5,6,7,8],records:[],undo:[],serial:1,category:50,
+  projects.push(...customers.values());
+  return {projects,pins:[0,1,2],recent:[3,4,5,6,7,8],records:[],undo:[],serial:1,category:projects.length,
     source:'chat',capture:null,changing:0,draft:initialDraft,caret:[initialDraft.length,initialDraft.length],
-    backToDoc:false,draftScroll:0,all:false,active:0,choices:[],created:'',composing:false};
+    backToDoc:false,draftScroll:0,all:false,active:0,choices:[],scope:null,composing:false};
 }
 let state=setup();
 const picker=$('picker'), query=$('query'), results=$('results');
@@ -402,8 +431,7 @@ function updateCounts(){
   document.body.dataset.saved=state.records.length;
   $('count').textContent=state.records.length;
   const trial=document.querySelector('.try .new');
-  trial.querySelector('svg').style.display=state.projects.some(p=>p.name===trial.dataset.search)?'none':'';
-  query.placeholder='搜索 '+state.projects.length+' 个分类 · 名称、首字母或编号';
+  trial.querySelector('svg').style.display=state.projects.some(p=>p.name==='法务'&&p.parent?.name==='宏达科技')?'none':'';
 }
 function pickSample(entry,fragment){
   const text=fragment || (entry.kind==='file'?entry.title:entry.kind==='doc'?state.draft:entry.body);
@@ -515,41 +543,12 @@ function switchTab(kind){
   }
 }
 document.querySelectorAll('[data-tab]').forEach(tab=>{tab.onclick=()=>switchTab(tab.dataset.tab);});
-function phoneticMatch(p,part){
-  if (!p.client || part.length!==2) return p.abbr.indexOf(part);
-  // A short initial pair may not bridge a company suffix or the project separator.
-  const last=compact(p.client).length;
-  const cut=/(科技|电子|电器|制造|光电|电气|技术|实业|智能|照明)$/.test(p.client)?last-2:last;
-  for (const [a,b] of [[0,cut],[cut,last],[last,p.abbr.length]]){
-    const at=p.abbr.slice(a,b).indexOf(part);
-    if(at>=0)return a+at;
-  }
-  return -1;
+function matchesFor(text){
+  return search(state.projects,text,state.scope,[...state.pins,...state.recent]);
 }
-function rank(p,parts,needle){
-  const hits=new Set();
-  let score=0;
-  let code=false;
-  for (const part of parts){
-    const literal=p.flat.indexOf(part), phones=phoneticMatch(p,part);
-    const number=/^\d+$/.test(part)&&p.number.includes(part);
-    if(literal<0&&phones<0&&!number)return null;
-    if(number) {score+=p.number===part?80:8;code=true;continue;}
-    const i=literal<0?phones:literal;
-    score+=(literal<0?12:25)+(i===0?7:0);
-    for(let at=i;at<i+part.length;at++)hits.add(p.pos[at]);
-  }
-  if(clean(p.label)===clean(needle)||clean(p.name)===clean(needle))score+=500;
-  else if(compact(needle) && p.flat===compact(needle))score+=300;
-  return {p,hits,score,code};
-}
-function getMatches(raw){
-  const parts=clean(raw).split(' ').map(compact).filter(Boolean);
-  if(!parts.length)return [];
-  const recent=[...state.pins,...state.recent];
-  const index=id=>recent.includes(id)?recent.indexOf(id):1000;
-  return state.projects.map(p=>rank(p,parts,raw)).filter(Boolean)
-    .sort((a,b)=>b.score-a.score||index(a.p.id)-index(b.p.id)||a.p.id-b.p.id);
+function children(p){return state.projects.filter(node=>node.parent===p);}
+function pathOrder(parent=null){
+  return children(parent).flatMap(p=>[p,...pathOrder(p)]);
 }
 function group(title,btn){
   const n=createEl('div','group',title);
@@ -558,65 +557,129 @@ function group(title,btn){
 }
 function displayName(hit){
   const n=createEl('span','full');
-  hit.p.chars.forEach((ch,i)=>{
-    if(ch==='/'&&hit.p.client)n.append(createEl('span','slash','/'));
-    else if(hit.hits.has(i)) n.append(createEl('mark','',ch));
-    else n.append(ch);
+  const p=hit.p;
+  const leafStart=p.parent?Array.from(p.parent.label).length+3:0;
+  const lead=createEl('span','lead');
+  const name=createEl('span','name');
+  p.chars.forEach((ch,i)=>{
+    const host=i<leafStart?lead:name;
+    if(i<leafStart && ch==='/')host.append(createEl('span','slash','›'));
+    else if(hit.hits.has(i)) host.append(createEl('mark','',ch));
+    else host.append(ch);
   });
+  n.append(lead,name);
   return n;
 }
-function appendOption(hit){
-  const p=hit.p;
-  const row=createEl('div','option'+(hit.code?' code':''));
-  if(p.chars.length>17) row.classList.add('isLong');
+function addChoice(row,option){
   const idx=state.choices.length;
-  row.dataset.pick=p.id;
-  row.id='choice-'+p.id;
-  row.title=p.label+' · '+p.number;
-  row.setAttribute('role','option');
-  row.setAttribute('aria-label',row.title);
   const enter=createEl('span','okIcon');enter.innerHTML=icon('enter',16);
-  row.append(folderIcon(p),displayName(hit),createEl('span','num',p.number),enter);
+  row.append(enter);
+  row.setAttribute('role','option');
   row.onpointerdown=e=>{if(e.pointerType==='mouse')e.preventDefault();};
   row.onclick=()=>commit(idx);
   results.append(row);
-  state.choices.push({p,row});
+  state.choices.push({...option,row});
+}
+function appendOption(hit,tree=false){
+  const p=hit.p;
+  const row=createEl('div','option'+(hit.code?' code':''));
+  if(p.chars.length>16) row.classList.add('isLong');
+  if(tree && p.parent)row.classList.add('nested');
+  row.dataset.pick=p.id;
+  row.id='choice-'+p.id;
+  row.title=p.label+' · '+p.number;
+  row.setAttribute('aria-label',row.title);
+  row.append(folderIcon(p),displayName(hit));
+  if(p===state.scope)row.append(createEl('span','parentTag','本级'));
+  else if(children(p).length)row.append(createEl('span','parentTag',p.parent?'含子类':'大类'));
+  row.append(createEl('span','num',p.number));
+  addChoice(row,{p});
+}
+function appendCreate(draft,alternative=false){
+  const row=createEl('div','option make');
+  row.id=alternative?'newInstead':'create';
+  row.innerHTML=icon('plus',19);
+  const line=createEl('span','newLabel',alternative?'按原字新建 ':'新建 ');
+  if(draft.parent)line.append(createEl('span','lead',draft.parent.label+' › '));
+  line.append(createEl('strong','','「'+draft.name+'」'));
+  row.append(line);
+  row.setAttribute('aria-label','新建 '+draft.label+' 并'+(state.changing?'移入':'收下'));
+  addChoice(row,{draft});
 }
 function changeActive(index,scroll=false){
   if(!state.choices.length)return;
   state.active=(index+state.choices.length)%state.choices.length;
   for(const [i,o] of state.choices.entries())o.row.setAttribute('aria-selected',String(i===state.active));
-  const active=state.choices[state.active].row;
-  query.setAttribute('aria-activedescendant',active.id);
-  if(scroll)active.scrollIntoView({block:'nearest'});
+  const {p,row,draft}=state.choices[state.active];
+  query.setAttribute('aria-activedescendant',row.id);
+  $('hint').textContent=draft?(state.changing?'新建并移入':'新建并收下'):(state.changing?'移入':'收下');
+  $('tabHint').hidden=!canComplete(p);
+  $('tabAction').textContent=p&&children(p).length?'进入':'补全';
+  if(scroll)row.scrollIntoView({block:'nearest'});
 }
+function canComplete(p){
+  return !!p && p!==state.scope && (children(p).length>0 || state.scope!==p.parent || query.value!==p.name);
+}
+function setScope(scope,value=''){
+  state.scope=scope;query.value=value;
+  state.all=false;
+  focusQuery();draw();
+  query.setSelectionRange(value.length,value.length);
+}
+function complete(p){
+  if(children(p).length)setScope(p);
+  else setScope(p.parent,p.name);
+}
+function leaveScope(){if(state.scope)setScope(state.scope.parent,query.value);}
 function draw(){
-  const raw=query.value.trim();
-  const hasQuery=!!raw;
+  const raw=query.value.trim(), scope=state.scope;
   results.replaceChildren();
-  state.choices=[];state.created='';
+  state.choices=[];state.active=0;state.conflict=null;
   query.removeAttribute('aria-activedescendant');
+  $('scope').hidden=!scope;
+  if(scope){
+    $('scope').replaceChildren(createEl('span','',scope.name));
+    $('scope').insertAdjacentHTML('beforeend',icon('close',13));
+    $('scope').title='返回上一级 · '+scope.label;
+    $('scope').setAttribute('aria-label',$('scope').title);
+  }
+  query.placeholder=scope?'搜索或新建子类':'搜索 '+state.projects.length+' 个分类 · 名称、拼音或编号';
   $('clear').hidden=!query.value;
-  $('hint').textContent=state.changing?'改归属':'收下';
+  $('editPins').hidden=!!raw||!!scope||state.all;
+  $('tabHint').hidden=true;
+  $('hint').textContent=state.changing?'移入':'收下';
   $('searchBox').classList.toggle('focused',document.activeElement===query);
-  if(hasQuery) {
-    const matches=getMatches(raw);
-    if(matches.length){
-      group('匹配分类 · '+matches.length);
-      matches.forEach(appendOption);
-    }else if(compact(raw)){
-      state.created=raw;
+  if(raw) {
+    const {matches,draft,fuzzy,conflict}=matchesFor(raw);
+    if(conflict){
+      state.conflict=conflict;
+      results.append(createEl('div','empty','当前限定在「'+scope.label+'」，输入的是另一个客户。'));
+      results.append(action('改搜「'+conflict.label+'」',()=>setScope(null,raw),'switchClient'));
+      $('tabHint').hidden=false;$('tabAction').textContent='切换';
+      $('hint').textContent='暂不收下';
+    }else if(matches.length){
+      const root=matches[0].p;
+      const tree=matches.length>1 && matches.every(m=>m.p.path.includes(root));
+      const heading=fuzzy?'可能想找 · 请核对原字':tree?'大类及下属分类 · '+matches.length:
+        matches.length>1?'匹配分类 · '+matches.length:'匹配分类';
+      group(heading);
+      if(fuzzy)results.firstChild.classList.add('suggestion');
+      matches.forEach(hit=>appendOption(hit,tree));
+      if(draft){
+        if(fuzzy)group('保留我的输入');
+        appendCreate(draft,true);
+      }
+    }else if(draft){
       results.append(createEl('div','empty','未找到匹配的分类'));
-      const create=createEl('div','option');create.id='create';
-      create.setAttribute('role','option');create.setAttribute('aria-selected','true');
-      create.innerHTML=icon('plus',19);
-      create.append(createEl('span','','新建「'+raw+'」并'+(state.changing?'移入':'收下')));
-      const arrow=createEl('span','okIcon');arrow.innerHTML=icon('enter');create.append(arrow);
-      create.onclick=()=>commit();
-      results.append(create,createEl('div','createHint','仅在闪记内创建，不会新建电脑文件夹'));
-      query.setAttribute('aria-activedescendant','create');
-      $('hint').textContent='确认新建';
+      appendCreate(draft);
+      results.append(createEl('div','createHint','仅在闪记内创建，不会新建电脑文件夹'));
     }else results.append(createEl('div','empty','请输入分类名称'));
+  }else if(scope){
+    const entries=children(scope);
+    group('当前分类',action('返回上一级',leaveScope));
+    appendOption({p:scope,hits:new Set()});
+    group('子分类 · '+entries.length);
+    for(const p of entries)appendOption({p,hits:new Set()});
   }else{
     const toggle=action(state.all?'返回常用':'全部分类 '+state.projects.length,()=>{
       state.all=!state.all;draw();focusQuery();
@@ -624,7 +687,7 @@ function draw(){
     toggle.innerHTML+=(state.all?'':icon('arrow',14));
     if(state.all){
       group('全部分类',toggle);
-      for(const p of state.projects) appendOption({p,hits:new Set()});
+      for(const p of pathOrder())appendOption({p,hits:new Set()},true);
     }else{
       group('置顶',toggle);
       state.pins.forEach(id=>appendOption({p:byId(id),hits:new Set()}));
@@ -636,7 +699,6 @@ function draw(){
   results.scrollTop=0;
   changeActive(0);
 }
-
 
 function focusQuery(){query.focus({preventScroll:true});$('searchBox').classList.add('focused');}
 function hideToast(){
@@ -653,7 +715,7 @@ function notice(text,undo=true){
 function capture(payload,change=0){
   hideToast();
   state.capture={...payload};state.changing=change;state.composing=false;
-  state.all=false;query.value='';
+  state.all=false;state.scope=null;query.value='';
   $('quote').textContent=payload.text;$('quote').title=payload.text;
   $('rest').hidden=true;picker.hidden=false;
   document.body.classList.add('picking');
@@ -691,17 +753,19 @@ function dismiss(resume=true,success=null){
 }
 function commit(index=state.active){
   if(picker.hidden||state.composing||!state.capture||document.querySelector('dialog[open]'))return;
-  let projectId=state.choices[index]?.p.id;
+  const choice=state.choices[index];
+  if(!choice)return;
+  let projectId=choice.p?.id;
   let created=false;
   const previous=state.changing?state.records.find(r=>r.id===state.changing):null;
   if(state.changing&&!previous)return;
-  if(state.created){
-    // Check again at commit time so a stale create option cannot shadow a match.
-    if(!query.value.trim()||state.created!==query.value.trim()||getMatches(state.created).length){
+  if(choice.draft){
+    const {draft}=matchesFor(query.value.trim());
+    if(!draft || draft.name!==choice.draft.name || draft.parent!==choice.draft.parent){
       draw();return;
     }
     const id=state.category++;
-    state.projects.push(project(id,'',state.created,id+1,id%folders.length));
+    state.projects.push(project(id,draft.parent,draft.name,id+1,draft.parent?.color??id%folders.length));
     projectId=id;created=true;
   }
   const dest=byId(projectId);
@@ -724,7 +788,8 @@ function undo(){
   const row=state.records.find(r=>r.id===step.record);
   if(step.oldId!==undefined)row.to=step.oldId;
   else state.records=state.records.filter(r=>r.id!==step.record);
-  if(step.created!==null&&!state.records.some(r=>r.to===step.created)){
+  if(step.created!==null&&!state.records.some(r=>r.to===step.created)&&!children(byId(step.created)).length){
+    if(state.scope?.id===step.created)state.scope=state.scope.parent;
     state.projects=state.projects.filter(p=>p.id!==step.created);
     state.pins=state.pins.filter(id=>id!==step.created);
     for(const p of state.projects)if(state.pins.length<3&&!state.pins.includes(p.id))state.pins.push(p.id);
@@ -740,7 +805,8 @@ $('undo').onclick=undo;
 $('logUndo').onclick=undo;
 $('cancel').onclick=()=>dismiss();
 $('again').onclick=()=>capture(state.capture);
-$('clear').onclick=()=>{query.value='';state.all=false;focusQuery();draw();};
+$('clear').onclick=()=>setScope(state.scope);
+$('scope').onclick=leaveScope;
 query.addEventListener('focus',()=>$('searchBox').classList.add('focused'));
 query.addEventListener('blur',()=>$('searchBox').classList.remove('focused'));
 query.addEventListener('compositionstart',()=>{state.composing=true;});
@@ -749,6 +815,20 @@ query.addEventListener('input',()=>{state.all=false;if(!state.composing)draw();}
 query.addEventListener('keydown',e=>{
   if(e.isComposing||state.composing||e.keyCode===229||picker.hidden||e.ctrlKey||e.metaKey||e.altKey)return;
   switch(e.key){
+    case 'Tab': {
+      const p=state.choices[state.active]?.p;
+      if(!e.shiftKey){
+        e.preventDefault();
+        if(!e.repeat){
+          if(state.conflict)setScope(null,query.value);
+          else if(canComplete(p))complete(p);
+        }
+      }
+      break;
+    }
+    case 'Backspace':
+      if(!query.value && state.scope && !e.repeat){e.preventDefault();leaveScope();}
+      break;
     case 'ArrowDown':case 'ArrowUp':
       e.preventDefault();changeActive(state.active+(e.key==='ArrowUp'?-1:1),true);break;
     case 'Enter':
@@ -764,8 +844,7 @@ document.addEventListener('keydown',e=>{
 for(const b of document.querySelectorAll('[data-search]')){
   b.onclick=()=>{
     if(picker.hidden)capture(state.capture||{text:samples[0].body,sample:0,kind:'chat',from:'林工 · 宏达科技'});
-    query.value=b.dataset.search;state.all=false;focusQuery();draw();
-    query.setSelectionRange(query.value.length,query.value.length);
+    setScope(null,b.dataset.search);
   };
 }
 document.addEventListener('pointerdown',e=>{

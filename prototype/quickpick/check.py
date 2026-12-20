@@ -19,6 +19,9 @@ const tap=s=>$(s).click();
 const visible=n=>!!(n && n.getClientRects().length && getComputedStyle(n).visibility!=='hidden');
 const rows=()=>all('#results [data-pick]').filter(visible);
 const selected=()=>rows().find(r=>r.getAttribute('aria-selected')==='true');
+const pathOf=n=>n?.getAttribute('aria-label') || '';
+const belongs=(n,client,child='')=>pathOf(n).includes(client) && pathOf(n).includes(child);
+const only=(client,child)=>rows().length===1 && belongs(selected(),client,child) && !create();
 const create=()=>visible($('#create'));
 const capture=()=>tap('[data-capture="0"]');
 const open=()=>!$('#picker').hidden && visible($('#picker'));
@@ -92,6 +95,205 @@ class Probe:
         self.check("refocus and clear", """
           return open() && !$('#query').value && document.activeElement===$('#query');
         """)
+
+    def hierarchy(self):
+        self.check("client search includes parent and all its own children", """
+          tap('#results .group button');
+          const ids=rows().filter(n=>belongs(n,'宏达科技')).map(n=>n.dataset.pick);
+          find('宏');find('宏达');
+          return !create() && belongs(selected(),'宏达科技') &&
+            rows().length===ids.length && rows().every(n=>ids.includes(n.dataset.pick)) &&
+            ['商务','门禁','智能控制器'].every(name=>rows().some(n=>belongs(n,'宏达科技',name)));
+        """)
+        parent = self.js("return selected().dataset.pick")
+        self.check("third character narrows, fourth targets the requested customer", """
+          find('宏达商');
+          if(!belongs(selected(),'宏达科技','商务') || create())return false;
+          return ['宏达商务','宏达科技商务','宏达 商务'].every(v=>{
+            find(v);return only('宏达科技','商务');
+          });
+        """)
+        self.check("ambiguous initials offer both paths with Hongda first", """
+          return ['hdsw','hd sw'].every(v=>{
+            find(v);
+            return !create() && belongs(selected(),'宏达科技','商务') &&
+              rows().some(n=>belongs(n,'恒大电子','商务'));
+          });
+        """)
+        self.check("same subcategory stays distinguishable across customers", """
+          find('商务');
+          if(!['宏达科技','恒大电子'].every(c=>rows().some(n=>belongs(n,c,'商务'))))return false;
+          find('恒大商务');if(!only('恒大电子','商务'))return false;
+          find('宏达门禁');return only('宏达科技','门禁');
+        """)
+        self.js("$('#query').focus();$('#query').setSelectionRange(4,4)")
+        for _ in range(2):
+            QTest.keyClick(self.view.focusProxy(), Qt.Key_Backspace)
+        QTest.qWait(120)
+        self.check("backspace restores selectable parent", """
+          return $('#query').value==='宏达' && rows().some(n=>belongs(n,'宏达科技','门禁')) &&
+            selected()?.dataset.pick===%s;
+        """ % json.dumps(parent))
+        self.check("Enter can save to parent directly", """
+          key('Enter');tap('#openLog');
+          const name=text($('#logList .name'));
+          return state(1) && name.includes('宏达科技') && !/商务|门禁|控制器|音箱|门锁/.test(name);
+        """)
+        self.check("two input method commits and held Enter do not file early", """
+          tap('#logClose');capture();
+          for(const value of ['宏达','宏达商务']){
+            $('#query').dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));
+            find(value);key('Enter');
+            if(!state(1)||!open())return false;
+            $('#query').dispatchEvent(new CompositionEvent('compositionend',{bubbles:true}));
+          }
+          key('Enter',{repeat:true});
+          return state(1) && open() && only('宏达科技','商务');
+        """)
+        self.check("one Enter saves the quote to the exact child", """
+          key('Enter');key('Enter',{repeat:true});tap('#openLog');
+          const card=$('#logList [data-record]');
+          const name=text(card.querySelector('.name'));
+          return state(2) && name.includes('宏达科技') && name.includes('商务') &&
+            text(card).includes('12V');
+        """)
+        self.check("unknown suffix creates a child under the known parent", """
+          tap('#logClose');capture();find('宏达法务');
+          if(!create()||!text($('#create')).includes('法务'))return false;
+          key('Enter');key('Enter',{repeat:true});tap('#openLog');
+          const name=text($('#logList .name'));
+          return state(3,51) && name.includes('宏达科技') && name.includes('法务');
+        """)
+        self.check("new child is discoverable from parent and combined query", """
+          tap('#logClose');capture();find('宏达');
+          if(!rows().some(n=>belongs(n,'宏达科技','法务')))return false;
+          find('宏达法务');return only('宏达科技','法务');
+        """)
+        self.check("undo child creation leaves siblings and parent intact", """
+          key('Escape');tap('#openLog');tap('#logUndo');tap('#logClose');capture();
+          find('宏达法务');if(!state(2)||!create())return false;
+          find('宏达');if(selected()?.dataset.pick!==%s)return false;
+          find('宏达商务');return only('宏达科技','商务');
+        """ % json.dumps(parent))
+        self.js("tap('#reset');tap('#doReset')")
+        QTest.qWait(150)
+
+    def completion(self):
+        def press(key):
+            QTest.keyClick(self.view.focusProxy(),key)
+            QTest.qWait(110)
+
+        self.check("romanized, mixed script and initials", """
+          return ['hongdashangwu','HONGDASW','宏达sw','hongda商','HDKJsw','宏达shangw']
+            .every(q=>{find(q);return only('宏达科技','商务') && !$('#results .suggestion')});
+        """)
+        self.check("homophones, fuzzy pronunciation, transposition keep literal spelling", """
+          return ['宏达商物','红达商务','宏大商务','hongdasangwu','hongdashanwu','hongdahsangwu']
+            .every(q=>{find(q);return only('宏达科技','商务') && visible($('#results .suggestion')) &&
+              visible($('#newInstead')) && $('#query').value===q && state(0)});
+        """)
+        self.check("no short arbitrary typo becomes a fuzzy result", """
+          find('宏达法务');return create() && !rows().length && text($('#create')).includes('宏达科技');
+        """)
+        self.check("IME composition owns Tab and Enter", """
+          find('宏达');
+          $('#query').dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));
+          key('Tab');key('Enter');
+          $('#query').dispatchEvent(new CompositionEvent('compositionend',{bubbles:true}));
+          key('Tab',{isComposing:true});key('Tab',{keyCode:229});
+          return state(0) && !visible($('#scope')) && $('#query').value==='宏达';
+        """)
+        press(Qt.Key_Tab)
+        self.check("Tab scopes search without collecting", """
+          return visible($('#scope')) && text($('#scope'))==='宏达科技' &&
+            !$('#query').value && rows().length>1 && rows().every(n=>belongs(n,'宏达科技')) &&
+            document.activeElement===$('#query') && state(0);
+        """)
+        press(Qt.Key_Backspace)
+        self.check("empty backspace exits scope", "return !visible($('#scope')) && state(0)")
+        self.js("find('hdsw')")
+        press(Qt.Key_Down)
+        press(Qt.Key_Tab)
+        self.check("Tab respects the selected ambiguous destination", """
+          return text($('#scope'))==='恒大电子' && $('#query').value==='商务' &&
+            only('恒大电子','商务') && state(0);
+        """)
+        press(Qt.Key_Escape)
+        self.js("capture();find('宏达商物')")
+        press(Qt.Key_Tab)
+        self.check("Tab accepts spelling suggestion and keeps quote pending", """
+          return text($('#scope'))==='宏达科技' && $('#query').value==='商务' &&
+            !$('#newInstead') && only('宏达科技','商务') && state(0);
+        """)
+        press(Qt.Key_Return)
+        self.check("Enter actually commits the corrected destination", """
+          tap('#openLog');
+          return state(1) && text($('#logList .name')).includes('商务');
+        """)
+        self.js("tap('#logClose');capture();find('宏达商物')")
+        press(Qt.Key_Down)
+        self.check("literal new and suggested existing are independent choices", """
+          return $('#newInstead').getAttribute('aria-selected')==='true' &&
+            $('#hint').textContent.includes('新建') && state(1);
+        """)
+        press(Qt.Key_Return)
+        self.check("literal new sibling is preferred on its next exact search", """
+          tap('#openLog');
+          const path=text($('#logList .name'));tap('#logClose');capture();find('宏达商物');
+          return state(2,51) && path.includes('宏达科技') && path.includes('商物') &&
+            only('宏达科技','商物') && !$('#newInstead') && !$('#results .suggestion');
+        """)
+        self.check("undo restores the suggestion, not an orphaned path", """
+          key('Escape');tap('#openLog');tap('#logUndo');tap('#logClose');capture();find('宏达商物');
+          return state(1) && only('宏达科技','商务') && visible($('#newInstead'));
+        """)
+        self.check("scoped creation attaches only to the chosen client", """
+          find('恒大');key('Tab');find('法务');key('Enter');capture();find('法务');
+          return state(2,51) && only('恒大电子','法务');
+        """)
+        self.check("new subcategory supports full pinyin and combined initials", """
+          return ['hengdafawu','hdfw','恒大fw'].every(q=>{find(q);return only('恒大电子','法务')});
+        """)
+        self.js("tap('#reset');tap('#doReset')")
+        QTest.qWait(140)
+
+    def scoped_paths(self):
+        self.check("enter after scoping stays at parent", """
+          find('宏达');key('Tab');
+          if(!selected() || text(selected()).includes('控制器'))return false;
+          key('Enter');tap('#openLog');
+          return text($('#logList .name'))==='宏达科技' && state(1);
+        """)
+        self.check("full paths entered after Tab do not make duplicate children", """
+          tap('#logClose');capture();find('宏达');key('Tab');
+          return ['宏达商务','宏达科技商务','宏达商物','hdsw','hongdashangwu'].every(v=>{
+            find(v);return only('宏达科技','商务');
+          });
+        """)
+        self.check("different customer never silently changes scope or creates", """
+          find('恒大商务');key('Enter');
+          return visible($('.switchClient')) && !rows().length && !create() && state(1) && open();
+        """)
+        self.check("explicit Tab permits changing a conflicting customer", """
+          key('Tab');return state(1) && !visible($('#scope')) && only('恒大电子','商务');
+        """)
+        self.check("explicit third level and short customer plus leaf lookup", """
+          find('宏达商务 合同');key('Enter');capture();
+          return state(2,51) && ['宏达商务合同','宏达合同','宏达 合同'].every(v=>{
+            find(v);return only('宏达科技','合同') && belongs(selected(),'商务');
+          });
+        """)
+        self.check("Tab still confirms the exact intermediate branch before its child", """
+          find('宏达商务');key('Tab');key('Enter');tap('#openLog');
+          const path=text($('#logList .name'));
+          return state(3,51) && path.includes('商务') && !path.includes('合同');
+        """)
+        self.check("no match Tab leaves creation pending", """
+          tap('#logClose');capture();find('新分类不应提前保存');key('Tab');
+          return state(3,51) && create() && open() && document.activeElement===$('#query');
+        """)
+        self.js("tap('#reset');tap('#doReset')")
+        QTest.qWait(120)
 
     def search(self):
         self.check("50 projects and 6 distinct shortcuts", """
@@ -344,6 +546,9 @@ def main():
         parser.add_argument('html', nargs='?', type=Path, default=Path(__file__).with_name("index.html"))
         probe = Probe(parser.parse_args().html)
         try:
+            probe.hierarchy()
+            probe.completion()
+            probe.scoped_paths()
             probe.search()
             probe.create()
             probe.cancel_and_resize()
