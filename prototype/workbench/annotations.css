@@ -1,0 +1,117 @@
+.sjr-layer {
+  --sjr-blue:#155bcb;
+  --sjr-muted:#60718a;
+  --sjr-sheet:0 14px 46px #1d3a671e,0 3px 10px #1d3a670e,0 0 0 1px #acc0de69;
+  position:absolute; inset:0; isolation:isolate; z-index:202; overflow:hidden;
+  font:inherit; font-size:14px; line-height:1.5; color:#162e50;
+  cursor:crosshair; background:#236aff06; box-shadow:inset 0 0 0 2px #5997fa88;
+  user-select:none; touch-action:none; container-type:size;
+}
+.sjr-layer *, .sjr-layer { box-sizing:border-box }
+.sjr-layer[hidden], .sjr-layer [hidden], #annotate [data-count][hidden] { display:none!important }
+#annotate[aria-pressed=true] { background:#e7f1ff; color:#155bcb }
+#annotate .sjr-count {
+  min-width:17px; padding:0 4px; font-size:11px; line-height:17px;
+  border-radius:9px; color:#fff; background:#155bcb;
+}
+.sjr-layer button {
+  appearance:none; border:none; padding:7px 10px; cursor:pointer; border-radius:9px;
+  background:none; color:var(--sjr-blue); font:inherit; font-weight:500;
+  line-height:19px; white-space:nowrap;
+}
+.sjr-layer button:hover { background:#edf4ff }
+.sjr-layer button:disabled { opacity:.42; cursor:default }
+.sjr-layer button:focus-visible { outline:2px solid #78adff; outline-offset:1px }
+.sjr-layer .sjr-primary { background:var(--sjr-blue); color:white; padding-inline:15px }
+.sjr-layer .sjr-primary:hover { background:#0c4fb6 }
+.sjr-marks { position:absolute; inset:0; pointer-events:none }
+.sjr-drawing .sjr-marks { opacity:.45 }
+.sjr-drawing > .sjr-box { box-shadow:0 0 0 1px white,0 0 0 150vmax #12366714 }
+.sjr-box {
+  position:absolute; border:2px solid #176af0; background:#277fff1f; border-radius:6px;
+  box-shadow:0 0 0 1px #ffffffba; pointer-events:none; min-height:3px; min-width:3px;
+}
+.sjr-point {
+  transform:translate(-50%,-50%); min-width:17px; min-height:17px;
+  background:#176af0; border:3px solid white; border-radius:50%; box-shadow:0 2px 8px #28589555;
+}
+.sjr-layer button.sjr-pin {
+  pointer-events:auto; position:absolute; transform:translate(-50%,-50%); z-index:1;
+  min-width:27px; height:27px; padding:0 4px; border-radius:50px 50px 50px 13px;
+  text-align:center; font-size:12px; font-weight:600; background:var(--sjr-blue); color:#fff;
+  border:2px solid #fff; box-shadow:0 2px 6px #14376542;
+}
+.sjr-layer button.sjr-pin:is(:hover,.sjr-current) {
+  z-index:2; background:#0749b0; box-shadow:0 0 0 5px #3881ff35,0 3px 8px #14376533;
+}
+.sjr-bar,.sjr-panel {
+  position:absolute; z-index:4; cursor:default; display:flex; background:#fff;
+  border:1px solid #fff; border-radius:17px; box-shadow:var(--sjr-sheet);
+}
+.sjr-bar {
+  left:50%; transform:translateX(-50%); bottom:16px; align-items:center;
+  gap:4px; padding:6px; white-space:nowrap; max-width:calc(100% - 12px);
+}
+.sjr-bar.sjr-top { bottom:auto; top:16px }
+.sjr-bar .sjr-flip { color:var(--sjr-muted); font-size:19px; padding-inline:8px }
+.sjr-bar .sjr-hint {
+  color:#495f80; font-size:13px; margin-right:4px; padding-right:15px; border-right:1px solid #dde5f2;
+}
+.sjr-bar .sjr-list { font-size:13px }
+.sjr-panel {
+  flex-direction:column; padding:15px 17px; gap:11px; overflow:auto;
+  width:min(370px,100% - 22px); max-height:calc(100% - 22px);
+  overscroll-behavior:contain; touch-action:pan-y; scrollbar-width:thin;
+}
+.sjr-editor {
+  left:clamp(11px,var(--sjr-x) + 21px,100% - 381px);
+  top:clamp(11px,var(--sjr-y) + 16px,100% - var(--sjr-space,266px));
+}
+.sjr-editor.sjr-left { left:clamp(11px,var(--sjr-x) - 391px,100% - 381px) }
+.sjr-editor.sjr-above { top:auto; bottom:clamp(11px,100% - var(--sjr-y) + 16px,100% - var(--sjr-space,266px)) }
+.sjr-head,.sjr-actions,.sjr-line { display:flex; align-items:center; gap:4px; flex-shrink:0 }
+.sjr-title { font-weight:600; font-size:16px; flex:1 }
+.sjr-layer .sjr-close {
+  font:400 20px/24px sans-serif; color:var(--sjr-muted); border-radius:50%;
+  background:#f0f4fa; width:25px; height:25px; padding:0;
+}
+.sjr-sub,.sjr-meta,.sjr-tip,.sjr-status { color:var(--sjr-muted); font-size:12px; overflow-wrap:anywhere }
+.sjr-sub { margin-top:-5px }
+.sjr-panel .sjr-text {
+  display:block; flex:none; width:100%; height:96px; resize:none;
+  padding:10px 12px; font:inherit; line-height:1.6; color:inherit;
+  background:white; border:1px solid #d4dfef; border-radius:11px; user-select:text;
+}
+.sjr-text:focus { outline:0; border-color:#77aafc; box-shadow:0 0 0 3px #4991ff1c }
+.sjr-text::placeholder { color:#8696ad }
+.sjr-actions { justify-content:flex-end; flex-wrap:wrap }
+.sjr-tip,.sjr-panel .sjr-remove { margin-right:auto }
+.sjr-panel .sjr-remove { color:#bf353f; padding-inline:4px }
+.sjr-panel .sjr-remove:hover { background:#fff2f3 }
+.sjr-index { top:17px; right:17px; width:min(420px,100% - 34px); max-height:calc(100% - 34px) }
+.sjr-items { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; flex:1 1 auto }
+.sjr-item { border-top:1px solid #e5ecf4; padding:10px 0 13px }
+.sjr-identity { flex:1; overflow-wrap:anywhere; font-size:13px; font-weight:600 }
+.sjr-panel .sjr-line button { font-size:13px; padding:4px 6px }
+.sjr-opinion { margin-top:6px; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text }
+.sjr-index .sjr-actions { border-top:1px solid #e5ecf4; padding-top:11px; gap:3px }
+.sjr-index .sjr-actions button { font-size:13px; padding-inline:9px }
+.sjr-status,.sjr-empty { border-radius:9px; padding:10px 12px; background:#f0f6ff; color:#24558f }
+.sjr-empty { color:var(--sjr-muted); font-size:13px }
+@container (max-width:410px) {
+  .sjr-bar .sjr-hint { font-size:12px; padding-right:6px; margin-right:0 }
+  .sjr-bar .sjr-primary,.sjr-bar .sjr-list { padding-inline:7px }
+  .sjr-panel { padding:13px; gap:9px }
+  .sjr-index { width:calc(100% - 22px); right:11px; top:11px }
+  .sjr-index .sjr-actions button { font-size:12px; padding-inline:5px }
+}
+@container (max-width:320px) { .sjr-bar .sjr-hint { display:none } }
+@container (max-height:350px) {
+  .sjr-panel .sjr-text { height:61px }
+  .sjr-items { min-height:72px }
+}
+
+@container (max-width:510px) {
+  .sjr-has-notes .sjr-hint { display:none }
+  .sjr-bar .sjr-save-page { padding-inline:7px; font-size:13px }
+}

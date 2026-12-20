@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';font-src data:;img-src data:;connect-src 'none';object-src 'none';base-uri 'none';form-action 'none'">
+<title>闪记 · 三种收集方式</title>
+<style>/*APP_STYLES*/</style>
+</head>
+<body data-variant="A" data-scene="chat" data-pending="1" data-saved="0" data-total="50">
+<header id="chrome">
+  <div class="brand"><i data-symbol="mark"></i><b>闪记</b><span>交互原型</span></div>
+  <nav class="variants" aria-label="切换布局">
+    <button id="variantA" data-variant="A" aria-pressed="true"><i>A</i>就地浮窗</button>
+    <button id="variantB" data-variant="B" aria-pressed="false"><i>B</i>快捷搜索</button>
+    <button id="variantC" data-variant="C" aria-pressed="false"><i>C</i>侧边暂存</button>
+  </nav>
+  <div class="reviewTools">
+    <button id="compare" title="三版对照" aria-label="三版对照"><i data-symbol="compare"></i><span>对比</span></button>
+    <button id="annotate" aria-label="圈选批注" aria-pressed="false" title="点击或拖框标注界面"><i data-symbol="inspect"></i><span>圈选批注</span><span data-count hidden></span></button>
+    <button id="help" class="square" title="试用说明和设计参考" aria-label="试用说明和设计参考"><i data-symbol="help"></i></button>
+  </div>
+</header>
+<main id="stage">
+  <div id="surface">
+    <section id="desk" aria-label="工作场景">
+      <div id="windows">
+        <article id="document" class="window" data-review-label="文档编辑区">
+          <header class="windowHeader">
+            <span class="wordIcon" data-symbol="doc"></span>
+            <strong>青禾电器<span class="joiner"> / </span>照明方案</strong>
+            <span class="badge">模拟文档</span>
+          </header>
+          <div id="paperScroll">
+            <div class="paper">
+              <div class="eyebrow"><i></i>产品设计部 <span>·</span> 样机评审</div>
+              <h1>智能照明设计方案</h1>
+              <div class="byline">青禾电器 <span>版本 1.2</span></div>
+              <h2>01<span>方案概述</span></h2>
+              <textarea id="draft" spellcheck="false" aria-label="编辑青禾项目草稿" placeholder="在这里继续写方案…" rows="4"></textarea>
+              <button id="collectDraft" class="plainText" data-review-label="收下文档选区"><i data-symbol="plus"></i>收下选区</button>
+              <h2>02<span>调光控制</span></h2>
+              <div class="diagram" aria-label="输入信号经调光驱动连接灯组">
+                <span><i data-symbol="tune"></i>输入信号</span><i data-symbol="arrow"></i><span><i data-symbol="bolt"></i>调光驱动</span><i data-symbol="arrow"></i><span><i data-symbol="light"></i>LED 灯组</span>
+              </div>
+              <div class="legend">图 1　调光控制示意</div>
+              <p>下一轮评审将核对样板亮度、色温和寄样时间。</p>
+            </div>
+          </div>
+          <footer><span id="draftState">可编辑草稿</span><span>仅在本页保留</span></footer>
+        </article>
+        <section class="window" id="feed" data-review-label="模拟来源" aria-label="模拟消息、邮件和文件">
+          <nav id="sources" aria-label="模拟来源">
+            <button id="scene-chat" data-scene="chat"><i data-symbol="bubbles"></i>微信</button>
+            <button id="scene-mail" data-scene="mail"><i data-symbol="mail"></i>邮件</button>
+            <button id="scene-files" data-scene="files"><i data-symbol="folder"></i>文件</button>
+            <button id="scene-doc" data-scene="doc"><i data-symbol="doc"></i>文档</button>
+          </nav>
+          <div id="messages"></div>
+          <div class="sourceHelp" id="sourceHelp"></div>
+        </section>
+      </div>
+      <aside id="idleShelf" hidden data-review-label="暂存栏空态"></aside>
+      <button id="resumeBatch" hidden><i data-symbol="tray"></i><span>返回暂存</span></button>
+      <button id="edgeTarget" class="square" hidden aria-label="重新打开闪记" title="重新打开闪记"><span data-symbol="mark"></span></button>
+      <div id="veil" hidden></div>
+      <i id="anchorTip" hidden aria-hidden="true"></i>
+      <section id="picker" class="card" tabindex="-1" aria-label="选择归属与用途" data-review-label="收集窗口">
+        <div id="pickHead" data-review-label="原话预览">
+          <i data-symbol="mark"></i>
+          <div class="pickHeaderText"><strong id="pickTitle"></strong><span id="quote"></span></div>
+          <button id="moreSources" hidden title="收起暂存栏，继续选样本">继续添加</button>
+          <button id="cancel" class="square" title="取消本次收集 (Esc)" aria-label="取消本次收集"><i data-symbol="close"></i></button>
+        </div>
+        <div id="batchTabs" hidden role="group" aria-label="切换客户暂存批次" data-review-label="客户暂存批次"></div>
+        <div id="batch" hidden data-review-label="本批暂存"></div>
+        <div id="searchbox" data-review-label="分类搜索框">
+          <i data-symbol="search"></i>
+          <button id="scope" hidden></button>
+          <input role="combobox" aria-label="搜索分类" aria-expanded="true" aria-controls="results" aria-autocomplete="list" id="query" maxlength="80" type="text" spellcheck="false" autocomplete="off" placeholder="输入客户、子类或首拼">
+          <button id="clear" class="square" aria-label="清空关键词" title="清空关键词" hidden><i data-symbol="close"></i></button>
+        </div>
+        <div id="purposes" role="group" aria-label="收集用途" data-review-label="资料、待办和收藏">
+          <button data-purpose="资料"><i data-symbol="folder"></i>资料</button>
+          <button data-purpose="待办"><i data-symbol="circ"></i>待办</button>
+          <button data-purpose="收藏"><i data-symbol="star"></i>收藏</button>
+        </div>
+        <div id="results" role="listbox" aria-label="目标分类" data-review-label="分类候选列表"></div>
+        <button id="literal" hidden data-review-label="按原字新建"></button>
+        <div id="pickFoot"></div>
+      </section>
+    </section>
+    <footer id="rail">
+      <div id="tryKeys"><span>试试输入</span>
+        <button data-term="宏达">宏达</button><button data-term="hdsw">hdsw</button>
+        <button data-term="宏达商物">宏达商物</button><button data-term="宏达法务">宏达法务</button>
+      </div>
+      <div class="railRight">
+        <button id="held" hidden aria-label="继续暂存批次" title="回到其他暂存批次"></button>
+        <button id="resetDemo" title="重置模拟数据，保留批注" aria-label="重置演示"><i data-symbol="reset"></i><span>重置</span></button>
+        <button id="openRecords" data-review-label="查看收集记录"><i data-symbol="archive"></i><span>收集记录</span><b id="recordCount">0</b></button>
+      </div>
+    </footer>
+    <div id="shade" hidden></div>
+    <section id="records" hidden class="sheet card" role="dialog" aria-label="收集记录" data-review-label="收集记录">
+      <header class="sheetTop"><i data-symbol="mark"></i><h2>收集记录</h2><span id="totalRecords"></span>
+        <button id="recordsClose" class="square" aria-label="关闭记录"><i data-symbol="close"></i></button>
+      </header>
+      <div class="recordTools">
+        <nav id="tabs" aria-label="筛选用途"><button data-filter="全部">全部</button><button data-filter="资料">资料</button><button data-filter="待办">待办</button><button data-filter="收藏">收藏</button></nav>
+        <div class="recordSearch"><i data-symbol="search"></i><input id="searchRecords" placeholder="搜索原话或分类" aria-label="搜索记录" autocomplete="off"></div>
+      </div>
+      <div id="recordItems"></div>
+      <div class="sheetFoot">模拟记录只在当前页保留，移除不影响原件。</div>
+    </section>
+    <section id="comparison" hidden class="sheet card" role="dialog" aria-label="三版对照" data-review-label="方案对照">
+      <header class="sheetTop"><i data-symbol="compare"></i><h2>三版对照</h2><button class="square" data-close aria-label="关闭对比"><i data-symbol="close"></i></button></header>
+      <div id="compareBody"></div>
+    </section>
+    <section id="instructions" class="sheet card" hidden role="dialog" aria-label="试用说明和设计参考" data-review-label="说明与参考">
+      <header class="sheetTop"><h2>试用说明和设计参考</h2><button class="square" data-close aria-label="关闭说明"><i data-symbol="close"></i></button></header>
+      <div id="helpBody"></div>
+    </section>
+    <section id="confirm" class="sheet card" hidden role="alertdialog" aria-label="确认重置">
+      <h2>重置这次演示？</h2><p>恢复示例和 50 个分类，清空临时记录和草稿改动。你的批注会保留。</p>
+      <div><button data-close>取消</button><button id="confirmReset">重置演示</button></div>
+    </section>
+    <div id="toast" hidden role="status" data-review-label="操作反馈">
+      <i data-symbol="circ"></i><span id="toastText"></span><button id="undo">撤销</button>
+    </div>
+  </div>
+</main>
+<script type="application/json" id="reviewPayload">{}</script>
+<script>/*APP_CODE*/</script>
+</body>
+</html>
