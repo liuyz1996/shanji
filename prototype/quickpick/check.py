@@ -223,7 +223,8 @@ class Probe:
         press(Qt.Key_Tab)
         self.check("Tab accepts spelling suggestion and keeps quote pending", """
           return text($('#scope'))==='宏达科技' && $('#query').value==='商务' &&
-            !$('#newInstead') && only('宏达科技','商务') && state(0);
+            !$('#newInstead') && only('宏达科技','商务') && state(0) &&
+            text($('#results .accepted')).includes('已采纳') && text($('#hint'))==='确认收下';
         """)
         press(Qt.Key_Return)
         self.check("Enter actually commits the corrected destination", """
@@ -231,10 +232,10 @@ class Probe:
           return state(1) && text($('#logList .name')).includes('商务');
         """)
         self.js("tap('#logClose');capture();find('宏达商物')")
-        press(Qt.Key_Down)
-        self.check("literal new and suggested existing are independent choices", """
-          return $('#newInstead').getAttribute('aria-selected')==='true' &&
-            $('#hint').textContent.includes('新建') && state(1);
+        self.check("fuzzy suggestion is for Tab, not the direct Enter destination", """
+          return text(selected()).includes('Tab') && text($('#newInstead')).includes('商物') &&
+            text($('#newInstead')).includes('新建') && !$('#newInstead').closest('[role=listbox]') &&
+            $('#query').value==='宏达商物' && state(1);
         """)
         press(Qt.Key_Return)
         self.check("literal new sibling is preferred on its next exact search", """
@@ -256,6 +257,106 @@ class Probe:
         """)
         self.js("tap('#reset');tap('#doReset')")
         QTest.qWait(140)
+
+    def suggestion_actions(self):
+        def press(k):
+            QTest.keyClick(self.view.focusProxy(),k)
+            QTest.qWait(90)
+
+        def reset():
+            self.js("if ($('#log').open)tap('#logClose');tap('#reset');tap('#doReset')")
+            QTest.qWait(110)
+
+        self.check("moving between homophones changes only the Tab target", """
+          find('商物');
+          const raw=text($('#newInstead')), first=selected();
+          key('ArrowDown');
+          return rows().length>=2 && selected()!==first && text($('#newInstead'))===raw &&
+            $('#query').value==='商物' && !visible($('#scope')) && state(0);
+        """)
+        press(Qt.Key_Return)
+        self.check("Enter after arrows keeps the original spelling at the root", """
+          tap('#openLog');
+          return state(1,51) && text($('#logList .name'))==='商物';
+        """)
+        reset()
+        self.js("find('商物')")
+        press(Qt.Key_Down)
+        wanted=self.js("return pathOf(selected()).split(' · ')[0]")
+        press(Qt.Key_Tab)
+        self.check("Tab accepts only the highlighted client, no save", """
+          return state(0) && open() && !visible($('#newInstead')) &&
+            pathOf(selected()).split(' · ')[0]===%s && $('#query').value==='商务';
+        """ % json.dumps(wanted))
+        press(Qt.Key_Return)
+        self.check("Enter after Tab saves the highlighted client's exact path", """
+          tap('#openLog');return state(1) && $('#logList .name').textContent===%s;
+        """ % json.dumps(wanted))
+        reset()
+        self.check("only explicitly accepted fuzzy parent becomes the current scope", """
+          find('红达');key('Tab');
+          if(!state(0)||text($('#scope'))!=='宏达科技'||!open())return false;
+          key('Enter');tap('#openLog');
+          return state(1) && text($('#logList .name'))==='宏达科技';
+        """)
+        reset()
+        self.check("IME and key repeats leave both actions pending", """
+          find('宏达商物');
+          for(const opts of [{isComposing:true},{keyCode:229},{repeat:true}]){
+            key('Tab',opts);key('Enter',opts);
+          }
+          $('#query').dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));
+          key('Tab');key('Enter');
+          $('#query').dispatchEvent(new CompositionEvent('compositionend',{bubbles:true}));
+          return open() && state(0) && $('#query').value==='宏达商物' && visible($('#newInstead'));
+        """)
+        self.tap('#results [data-pick]')
+        self.check("mouse suggestion click accepts only, Escape cancels", """
+          const ok=open() && state(0) && $('#query').value==='商务' && !visible($('#newInstead'));
+          key('Escape');return ok && !open() && state(0);
+        """)
+        self.js("capture();find('宏达商物')")
+        self.tap('#newInstead')
+        self.check("click on the literal row creates the displayed path", """
+          if(!state(1,51) || open())return false;
+          tap('#openLog');return $('#logList .name').textContent==='宏达科技 / 商物';
+        """)
+        reset()
+        self.check("editing after Tab routes by the latest uncorrected input", """
+          find('宏达商物');key('Tab');find('商雾');key('Enter');
+          tap('#openLog');return state(1,51) && $('#logList .name').textContent==='宏达科技 / 商雾';
+        """)
+        reset()
+        self.check("romanized fuzzy input preserves spelling under a locked parent", """
+          find('宏达');key('Tab');find('HongDaSangWu');
+          if(!visible($('#newInstead'))||!text($('#newInstead')).includes('HongDaSangWu'))return false;
+          key('Enter');tap('#openLog');
+          if(!state(1,51)||$('#logList .name').textContent!=='宏达科技 / HongDaSangWu')return false;
+          tap('#logClose');capture();find('宏达');key('Tab');find('HongDaSangWu');
+          key('Enter');return state(2,51);
+        """)
+        reset()
+        self.check("changing a record through fuzzy Enter and undo preserves the source", """
+          find('018');key('Enter');tap('#openLog');tap('.history-actions button');
+          find('宏达商物');
+          if (!text($('#newInstead')).includes('新建并移入'))return false;
+          key('Enter');
+          if(!state(1,51)||!text($('#logList .name')).includes('商物'))return false;
+          tap('#logUndo');
+          return state(1) && text($('#logList .name')).includes('智能控制器') &&
+            text($('#logList')).includes('12V');
+        """)
+        reset()
+        self.check("exact matches and ordinary initials keep fast Enter", """
+          for (const value of ['宏达商务','宏达商','hdsw','hongdashangwu','宏达sw','009']) {
+            if(!open())capture();find(value);
+            if($('#results .suggestion')||!belongs(selected(),'宏达科技','商务'))return false;
+            key('Enter');
+          }
+          tap('#openLog');
+          return state(6) && all('#logList .name').every(n=>n.textContent==='宏达科技 / 商务');
+        """)
+        reset()
 
     def scoped_paths(self):
         self.check("enter after scoping stays at parent", """
@@ -383,9 +484,14 @@ class Probe:
             self.view.resize(width, 800)
             QTest.qWait(135)
             self.check(f"fit {width}px", """
-              for (const value of ['', 'hd', '新建测试分类'.repeat(6)]) {
+              for (const value of ['', 'hd', '宏达商物', '红达', 'hongdasangwu', '新建测试分类'.repeat(6)]) {
                 find(value);
                 const panel=$('#picker'), box=panel.getBoundingClientRect();
+                if ($('#results .suggestion')) {
+                  const action=$('#newInstead').getBoundingClientRect();
+                  if (action.left<box.left || action.right>box.right+1 || action.bottom>box.bottom+1 ||
+                    action.bottom>innerHeight+1 || action.top < $('#results').getBoundingClientRect().bottom-1) return false;
+                }
                 if (document.documentElement.scrollWidth>innerWidth+1 ||
                     panel.clientWidth+1<panel.scrollWidth || box.left < -1 || box.right>innerWidth+1)
                   return false;
@@ -548,6 +654,7 @@ def main():
         try:
             probe.hierarchy()
             probe.completion()
+            probe.suggestion_actions()
             probe.scoped_paths()
             probe.search()
             probe.create()

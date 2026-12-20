@@ -203,7 +203,11 @@ globalThis.ProjectSearch = (() => {
         const whole=search(projects,raw,null,preferred);
         const prefixed=whole.matches.filter(m=>m.hits.has(0) && m.hits.has(1) && m.p.parent);
         const inside=prefixed.filter(m=>m.p.path.includes(scope));
-        if (inside.length) return {...whole,matches:inside,draft:null};
+        if (inside.length) {
+          // A spelling suggestion must leave the exact input available for Enter.
+          const draft=whole.fuzzy ? planCreation(raw,projects,scope) : null;
+          return {...whole,matches:inside,draft};
+        }
         if (prefixed.length && prefixed.every(m=>m.p.path[0]!==scope.path[0]))
           return {matches:[],draft:null,conflict:prefixed[0].p.path[0]};
       }

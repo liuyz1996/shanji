@@ -203,14 +203,13 @@ body:has(#toast:not([hidden]))>footer{visibility:hidden}
 .option .slash{display:inline-block;margin-inline:4px;color:#8ca1bc;font:18px/1 "Segoe UI",sans-serif}
 .option mark{color:#1555b9;background:#e3f0ff;border-radius:2px}
 .option[aria-selected=true] mark{color:#144a9c;background:#cde2ff}
-#results .group.suggestion{color:#966013}
 #results .suggestion~.option mark{color:#774705;background:#ffecbd}
 #results .make{color:#265ab1;text-align:left;padding:12px;gap:10px}
 #results .make:not([aria-selected=true]){color:#526f93}
 #results .make .newLabel{overflow-wrap:anywhere;min-width:0;flex:1;font-size:14px;line-height:1.7}
 #results .make strong{font-weight:550}
-#newInstead{margin-top:6px;border:1px dashed #d9e3f1}
-#newInstead[aria-selected=true]{border-color:#98bcfb}
+#results #newInstead{margin-top:6px;border:1px dashed #d9e3f1}
+#results #newInstead[aria-selected=true]{border-color:#98bcfb}
 .keys{padding-inline:17px;gap:12px;justify-content:flex-start;min-height:47px}
 .keys .k{gap:3px}
 .keys .manage{margin-left:auto}
@@ -229,6 +228,37 @@ body:has(#toast:not([hidden]))>footer{visibility:hidden}
  .search{gap:6px}
 }
 @media(max-width:350px){.keys{padding-inline:9px;gap:5px}.keys .manage{font-size:11px}}
+.srOnly{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#picker.suggesting .keys,#picker.single .keys .switch{display:none}
+#results .group.accepted{color:#14785b}
+#picker.suggesting #results{max-height:301px}
+#picker.suggesting .group.suggestion{color:#61738b}
+.suggestion .browse{margin-left:auto;font-size:12px;font-weight:400;color:#6d7f99}
+.keyAction{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;font-weight:500;line-height:1.4;width:auto;flex:none}
+.keyAction kbd{padding:2px 5px;min-width:0;font:600 11px/1.35 'Segoe UI',sans-serif;background:#ffffffdf;color:inherit;border-color:#c8d9ef}
+#picker.suggesting .option[aria-selected=true]{background:#f2f6fc;color:#1c355a}
+#picker.suggesting .option .okIcon{color:#215fbd}
+#picker.suggesting .option .num{display:none}
+#picker.suggesting .option[aria-selected=false]:hover .okIcon{visibility:visible}
+#picker.suggesting .option .full{white-space:normal;overflow-wrap:anywhere}
+#literalAction{border-top:1px solid var(--border);padding:12px 11px 14px;flex:none}
+#literalAction .literal{width:100%;display:flex;gap:11px;align-items:center;justify-content:flex-start;padding:12px;background:#e7f1ff;border-radius:12px;color:#1656b3;font-size:14px;text-align:left;border:1px solid #ccdef9}
+#literalAction .literal:hover{background:#dcecff;border-color:#a4c6fa}
+#literalAction .literal .lead{color:#45648d}
+#literalAction .rawName{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.55}
+#literalAction .rawName strong{color:#104ba7;font-weight:650}
+@media(max-width:410px){
+ #literalAction{padding:9px 7px 10px}
+ #literalAction .literal{font-size:13px;gap:6px;padding-inline:8px}
+ .keyAction{gap:4px;font-size:11px}
+ .keyAction kbd{font-size:10px;padding-inline:4px}
+}
+@media(max-height:560px){
+ #picker.suggesting #results{max-height:calc(100dvh - 231px)}
+ #literalAction{padding-block:6px}
+ #literalAction .literal{padding-block:8px}
+ #literalAction .rawName{max-height:66px;overflow:auto}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -253,8 +283,8 @@ body:has(#toast:not([hidden]))>footer{visibility:hidden}
 </header>
 <main id="outside">
   <section class="context">
-    <h1>连打「宏达商务」，回车收下</h1>
-    <p class="intro">选中消息后，输入「宏达」按 <kbd>Tab</kbd> 锁定客户，也可以继续打「商务」。</p>
+    <h1>「商务」还是「商物」？</h1>
+    <p class="intro">输入「宏达商物」试试。出现联想时，按 <kbd>Tab</kbd> 采纳再回车，或直接回车按原字新建。</p>
     <section class="workspace" aria-label="模拟工作来源">
       <nav class="tabs" aria-label="切换来源">
         <button data-tab="chat" aria-pressed="true"><i data-icon="chat"></i>微信</button>
@@ -266,8 +296,8 @@ body:has(#toast:not([hidden]))>footer{visibility:hidden}
     </section>
     <div class="try" aria-label="填入示例关键词">
       <span>试试输入</span>
-      <button data-search="宏达">宏达</button><button data-search="宏达商务">宏达商务</button>
-      <button data-search="hdsw">hdsw</button><button data-search="宏达商物">宏达商物</button>
+      <button data-search="宏达商物">宏达商物</button><button data-search="宏达">宏达</button>
+      <button data-search="宏达商务">宏达商务</button><button data-search="hdsw">hdsw</button>
       <button class="new" data-search="宏达法务"><i data-icon="plus"></i>宏达法务</button>
     </div>
   </section>
@@ -290,6 +320,8 @@ body:has(#toast:not([hidden]))>footer{visibility:hidden}
         <button id="clear" class="icon" aria-label="清空搜索" hidden><i data-icon="clear"></i></button>
       </div>
       <div id="results" role="listbox" aria-label="匹配的分类"></div>
+      <div id="literalAction" hidden></div>
+      <span id="fuzzyHint" class="srOnly" role="status"></span>
       <div class="keys">
         <span class="k" id="tabHint"><kbd>Tab</kbd><span id="tabAction">补全</span></span>
         <span class="k switch"><kbd>↑</kbd><kbd>↓</kbd>选择</span>
@@ -326,8 +358,8 @@ body:has(#toast:not([hidden]))>footer{visibility:hidden}
   <ol>
     <li>在模拟文档里写一行，再去「微信」划选原话，或按住 Alt 单击整条消息。</li>
     <li>输入「宏达」可收进大类，连打「宏达商务」会定位到对应子类。可用全拼、首拼 <b>hdsw</b>、混输 <b>宏达sw</b> 或编号 <b>018</b>。</li>
-    <li><b>Tab</b> 锁定大类或补全选中项，不会收下。锁定后按退格返回上一级。用 ↑ ↓ 选择，回车执行高亮项，Esc 取消，Shift + Tab 移出输入框。</li>
-    <li>试试「宏达商物」或 <b>hongdasangwu</b>。可用 Tab 补成「商务」，也可选「按原字新建」。没有匹配时，例「宏达法务」，回车新建并收下。</li>
+    <li>普通搜索时，用 ↑ ↓ 选择，按回车收进高亮分类。<b>Tab</b> 锁定大类或补全。输入框为空时按退格返回上级。Esc 取消，Shift + Tab 移出输入框。</li>
+    <li>看到「你可能想找」时，↑ ↓ 只切换联想。按 <b>Tab</b> 或点击联想可以采纳，再按回车收下。直接回车则按下方显示的原字路径新建并收下。可用「宏达商物」或 <b>hongdasangwu</b> 试一试。</li>
     <li>点「收集记录」可以核对归属、改分类和撤销。示例只在当前页面生效。</li>
   </ol>
   <p class="footnote">50 个模拟分类。页面不接管系统快捷键、不读取电脑文件和剪贴板、不写入磁盘，也不调用 AI。输入内容仅在这一页有效。</p>
@@ -572,11 +604,21 @@ function displayName(hit){
 }
 function addChoice(row,option){
   const idx=state.choices.length;
-  const enter=createEl('span','okIcon');enter.innerHTML=icon('enter',16);
-  row.append(enter);
+  const key=createEl('span','okIcon');
+  if(state.suggesting){
+    key.classList.add('keyAction');
+    key.append(createEl('kbd','','Tab'),'采纳');
+    row.setAttribute('aria-keyshortcuts','Tab');
+    row.title+=' · 采纳后按回车收下';
+  }else key.innerHTML=icon('enter',16);
+  row.append(key);
   row.setAttribute('role','option');
   row.onpointerdown=e=>{if(e.pointerType==='mouse')e.preventDefault();};
-  row.onclick=()=>commit(idx);
+  row.onclick=()=>{
+    if(state.composing || picker.hidden || state.choices[idx]?.row!==row)return;
+    if(state.suggesting)complete(option.p);
+    else commit(idx);
+  };
   results.append(row);
   state.choices.push({...option,row});
 }
@@ -606,13 +648,34 @@ function appendCreate(draft,alternative=false){
   row.setAttribute('aria-label','新建 '+draft.label+' 并'+(state.changing?'移入':'收下'));
   addChoice(row,{draft});
 }
+// Suggestions never share the Enter target. Arrows only move the Tab candidate.
+function showLiteral(draft){
+  const box=$('literalAction');
+  box.hidden=false;
+  const name=createEl('span','rawName');
+  if(draft.parent)name.append(createEl('span','lead',draft.parent.label+' › '));
+  name.append(createEl('strong','',draft.name));
+  const copy=state.changing?'新建并移入':'新建并收下';
+  const key=createEl('span','keyAction');
+  key.append(createEl('kbd','','Enter'),copy);
+  const button=action('',()=>commit(),'literal');
+  button.id='newInstead';
+  button.innerHTML=icon('plus',19);
+  button.append(name,key);
+  button.setAttribute('aria-label',copy+'到 '+draft.label);
+  button.setAttribute('aria-keyshortcuts','Enter');
+  box.append(button);
+  $('fuzzyHint').textContent='Tab 采纳联想，不保存。直接按回车将按原字'+copy+'到 '+draft.label+'。';
+  query.setAttribute('aria-describedby','fuzzyHint');
+}
 function changeActive(index,scroll=false){
   if(!state.choices.length)return;
   state.active=(index+state.choices.length)%state.choices.length;
   for(const [i,o] of state.choices.entries())o.row.setAttribute('aria-selected',String(i===state.active));
   const {p,row,draft}=state.choices[state.active];
   query.setAttribute('aria-activedescendant',row.id);
-  $('hint').textContent=draft?(state.changing?'新建并移入':'新建并收下'):(state.changing?'移入':'收下');
+  const hint=draft?(state.changing?'新建并移入':'新建并收下'):(state.changing?'移入':'收下');
+  $('hint').textContent=state.suggesting?'按原字新建':hint;
   $('tabHint').hidden=!canComplete(p);
   $('tabAction').textContent=p&&children(p).length?'进入':'补全';
   if(scroll)row.scrollIntoView({block:'nearest'});
@@ -627,14 +690,27 @@ function setScope(scope,value=''){
   query.setSelectionRange(value.length,value.length);
 }
 function complete(p){
+  const accepted=state.suggesting;
   if(children(p).length)setScope(p);
   else setScope(p.parent,p.name);
+  if(accepted && state.choices.length===1 && state.choices[0].p===p){
+    const heading=results.querySelector('.group');
+    heading.classList.add('accepted');
+    heading.textContent='已采纳联想';
+    $('hint').textContent=state.changing?'确认移入':'确认收下';
+    $('fuzzyHint').textContent='已采纳 '+p.label+'，按回车确认。';
+  }
 }
 function leaveScope(){if(state.scope)setScope(state.scope.parent,query.value);}
 function draw(){
   const raw=query.value.trim(), scope=state.scope;
   results.replaceChildren();
   state.choices=[];state.active=0;state.conflict=null;
+  state.suggesting=false;state.literal=null;
+  picker.classList.remove('suggesting');
+  $('literalAction').hidden=true;$('literalAction').replaceChildren();
+  $('fuzzyHint').textContent='';
+  query.removeAttribute('aria-describedby');
   query.removeAttribute('aria-activedescendant');
   $('scope').hidden=!scope;
   if(scope){
@@ -660,15 +736,19 @@ function draw(){
     }else if(matches.length){
       const root=matches[0].p;
       const tree=matches.length>1 && matches.every(m=>m.p.path.includes(root));
-      const heading=fuzzy?'可能想找 · 请核对原字':tree?'大类及下属分类 · '+matches.length:
+      const heading=fuzzy?'你可能想找':tree?'大类及下属分类 · '+matches.length:
         matches.length>1?'匹配分类 · '+matches.length:'匹配分类';
       group(heading);
-      if(fuzzy)results.firstChild.classList.add('suggestion');
-      matches.forEach(hit=>appendOption(hit,tree));
-      if(draft){
-        if(fuzzy)group('保留我的输入');
-        appendCreate(draft,true);
+      if(fuzzy){
+        state.suggesting=true;
+        state.literal=draft;
+        picker.classList.add('suggesting');
+        results.firstChild.classList.add('suggestion');
+        if(matches.length>1)results.firstChild.append(createEl('span','browse','↑ ↓ 切换联想'));
+        if(draft)showLiteral(draft);
       }
+      matches.forEach(hit=>appendOption(hit,tree));
+      if(draft && !fuzzy)appendCreate(draft,true);
     }else if(draft){
       results.append(createEl('div','empty','未找到匹配的分类'));
       appendCreate(draft);
@@ -696,6 +776,7 @@ function draw(){
         .forEach(id=>appendOption({p:byId(id),hits:new Set()}));
     }
   }
+  picker.classList.toggle('single',state.choices.length<2);
   results.scrollTop=0;
   changeActive(0);
 }
@@ -753,15 +834,16 @@ function dismiss(resume=true,success=null){
 }
 function commit(index=state.active){
   if(picker.hidden||state.composing||!state.capture||document.querySelector('dialog[open]'))return;
-  const choice=state.choices[index];
+  if(state.suggesting && !state.literal)return;
+  const choice=state.suggesting ? {draft:state.literal} : state.choices[index];
   if(!choice)return;
   let projectId=choice.p?.id;
   let created=false;
   const previous=state.changing?state.records.find(r=>r.id===state.changing):null;
   if(state.changing&&!previous)return;
   if(choice.draft){
-    const {draft}=matchesFor(query.value.trim());
-    if(!draft || draft.name!==choice.draft.name || draft.parent!==choice.draft.parent){
+    const {draft,fuzzy}=matchesFor(query.value.trim());
+    if(Boolean(fuzzy)!==state.suggesting || !draft || draft.name!==choice.draft.name || draft.parent!==choice.draft.parent){
       draw();return;
     }
     const id=state.category++;
