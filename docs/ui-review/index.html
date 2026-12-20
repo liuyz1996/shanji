@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file: 'unsafe-inline'; script-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; font-src 'self' file: data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>闪记 · 视觉样式比选</title>
+<link rel="stylesheet" href="review.css">
+<link rel="stylesheet" href="specimen.css">
+</head>
+<body>
+<header class="mast">
+  <div class="wrap pageBar">
+    <div class="identity"><span id="brand"></span><strong>闪记</strong><span class="pipe"></span>视觉比选</div>
+    <nav aria-label="评审内容">
+      <button data-page="board" aria-pressed="true">配色对照</button>
+      <button data-page="full" aria-pressed="false">完整浮窗</button>
+      <button data-page="guide" aria-pressed="false">样式清单</button>
+      <button data-page="sources" aria-pressed="false">参考设计</button>
+      <button data-page="concepts" aria-pressed="false">概念图</button>
+    </nav>
+    <span class="readOnly">独立设计稿</span>
+  </div>
+</header>
+<main class="wrap">
+  <section id="board" class="page">
+    <div class="pageTitle"><div><h1>同一界面，六种配色</h1><p id="subtitle">切换样张，对照文字、图标和浮层。点任一版可放大调色。</p></div>
+      <div class="backdrop"><span>桌面背景</span><div id="desktops" class="circles" role="group" aria-label="样张的桌面背景"></div></div>
+    </div>
+    <div class="toolbar"><div id="scenes" class="choices" role="group" aria-label="样张"></div><div class="actions"><button class="soft" id="flat" aria-pressed="false">只看颜色</button><button class="soft" id="pair" aria-pressed="false">两版对照</button><button class="soft" id="resetBoard">还原样式</button></div></div>
+    <div id="pickTwo" hidden>
+      <label>左侧<select id="leftVersion" aria-label="左侧配色"></select></label>
+      <label>右侧<select id="rightVersion" aria-label="右侧配色"></select></label>
+      <button id="swap">左右互换</button>
+    </div>
+    <div id="wall"></div>
+    <div class="footnote"><span>所有样张只展示外观，数据均为虚构。调色只在本页生效，刷新后恢复预设。</span><span id="sceneNote"></span></div>
+  </section>
+  <section id="full" class="page" hidden>
+    <div class="pageTitle">
+      <div><h1>完整浮窗</h1><p>按 Windows 桌面版默认比例绘制。相同的文字和图标，分别置于主面板、快捷窗和浮层。</p></div>
+      <div class="backdrop"><span>桌面背景</span><div id="fullWall" class="circles" role="group" aria-label="完整浮窗背景"></div></div>
+    </div>
+    <div class="toolbar">
+      <div id="fullThemes" class="choices" role="group" aria-label="按配色预览"></div>
+      <label class="inputGroup">浮层样式
+        <select id="overlay"><option value="menu">更多菜单</option><option value="remove">移除菜单</option><option value="undo">撤销提示</option></select>
+      </label>
+    </div>
+    <div id="fullGallery"></div>
+    <div class="footnote"><span id="largeCaption"></span><span>标注为逻辑像素，窄屏等比缩小。仅作视觉评审。</span></div>
+  </section>
+  <section id="guide" class="page" hidden>
+    <div class="pageTitle"><div><h1>样式清单</h1><p>先定颜色和材质，再核对每种界面里的字、图标与层次。</p></div>
+      <label class="inputGroup">当前样式<select id="guideVersion" aria-label="样式清单配色"></select></label>
+    </div>
+    <div id="guideDemo"></div>
+    <div class="guideColumns"><section><h2>配色表</h2><div id="guideColors" class="colorRows"></div></section>
+      <section><h2>字体与材质</h2><div id="guideType"></div></section></div>
+    <section class="checks"><h2>界面逐项核对</h2><div id="stateTable"></div></section>
+  </section>
+  <section id="sources" class="page" hidden>
+    <div class="pageTitle"><div><h1>从参考图到闪记</h1><p>下图均为闪记样张。每张附官方参考图链接，色值为闪记自行调配。</p></div></div>
+    <div id="referenceGrid"></div>
+    <div class="footnote">链接指向产品官网或官方图片，点击才会联网。云母与玻璃为网页视觉模拟。</div>
+  </section>
+  <section id="concepts" class="page" hidden>
+    <div class="pageTitle"><div><h1>材质概念图</h1><p>五张生图草稿用来观察质感。精确的字形、颜色和尺寸以配色对照页为准。</p></div></div>
+    <div id="sketchBar" class="choices" role="group" aria-label="选择概念图"></div>
+    <figure id="album"><button id="showImage" title="查看大图"><img id="conceptImage" alt=""></button><figcaption id="caption"></figcaption></figure>
+  </section>
+</main>
+<dialog id="zoom" aria-labelledby="zoomName">
+  <div class="dialogBar"><div id="zoomName"></div><button class="x" data-dismiss aria-label="关闭调色页"></button></div>
+  <div class="inspector">
+    <div class="showcase">
+      <div class="viewerControls"><select id="zoomScene" aria-label="切换放大样张"></select><div class="circles" id="zoomWallpaper" role="group" aria-label="放大样张背景"></div></div>
+      <div id="bigSample" class="sample"></div>
+      <div class="switcher"><button id="prev" aria-label="上一版">上一版</button><div id="zoomDots"></div><button id="next" aria-label="下一版">下一版</button></div>
+      <p id="zoomIdea"></p>
+    </div>
+    <div class="editors">
+      <div class="editHead"><h2>颜色与材质</h2><button id="resetOne">还原本版</button></div>
+      <div id="toneGroups" role="group" aria-label="色值分组"><button data-tone="basic" aria-pressed="true">基础色</button><button data-tone="extra" aria-pressed="false">状态与阴影</button></div>
+      <div id="swatches" class="colorRows"></div>
+      <div id="tune"></div>
+      <div id="legibility" aria-live="polite"></div>
+      <button id="export" class="solid">导出这版色值</button>
+      <p class="quiet">仅下载配色参数，不修改桌面软件。</p>
+    </div>
+  </div>
+</dialog>
+<dialog id="lightbox" aria-label="概念图大图">
+  <div class="dialogBar"><strong id="imageName"></strong><button class="x" data-dismiss aria-label="关闭大图"></button></div>
+  <img id="fullImage" alt="">
+</dialog>
+<noscript>请在启用 JavaScript 的浏览器中打开这份离线设计稿。</noscript>
+<script src="palettes.js"></script>
+<script src="specimen.js"></script>
+<script src="contrast.js"></script>
+<script src="review.js"></script>
+</body>
+</html>
