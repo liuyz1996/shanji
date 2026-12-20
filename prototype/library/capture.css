@@ -1,0 +1,105 @@
+#capture {
+  position:absolute; z-index:72; isolation:isolate; display:flex; flex-direction:column;
+  box-sizing:border-box; padding:12px; gap:7px; border-radius:21px; color:var(--ink,#1b2b45);
+  font:14px/1.4 var(--face,system-ui); text-align:left; overflow:hidden;
+  box-shadow:0 22px 64px #162e5530,0 5px 13px #183a6712,0 0 0 1px #bdcfe5a3;
+  background:#fff; user-select:none; container-type:size;
+  --cap-blue:var(--blue,#155bcb); --cap-gray:var(--dim,#687b94); --cap-line:var(--stroke,#e3eaf4);
+}
+#capture[hidden],#capture [hidden]{display:none!important}
+#capture *{box-sizing:border-box}
+#capture button,#capture input{font:inherit; border:0; padding:0; color:inherit; margin:0; background:none; min-width:0}
+#capture button{display:inline-flex; justify-content:center; align-items:center; gap:5px; border-radius:8px; cursor:pointer}
+#capture button:disabled{cursor:default}
+#capture button:focus-visible{outline:2px solid #81affe; outline-offset:-2px}
+#capture button:not(:disabled):hover{background:#f1f6fe;color:var(--cap-blue)}
+#capture svg,#capture .cap-icon{display:inline-flex;vertical-align:middle;pointer-events:none;flex:none}
+#capture .cap-head,#capture .cap-modes,#capture .cap-input,#capture .cap-bottom,#capture .cap-uses{
+  flex:none; display:flex; align-items:center; gap:6px;
+}
+#capture .cap-head{padding:0 3px; gap:10px}
+#capture .cap-mark{width:30px;height:30px;flex:none;display:grid;place-items:center;color:white;
+  border-radius:10px;background:linear-gradient(145deg,#66adff,#1458d2);box-shadow:0 3px 9px #1e68dd2f}
+#capture .cap-preview{flex:1;min-width:0}
+#capture .cap-preview>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#capture .cap-preview small{font-size:11px;color:var(--cap-gray);margin-bottom:2px}
+#capture #capText{font-weight:500;user-select:text}
+#capture #capCancel,#capture #capClear{flex:none;color:var(--cap-gray);width:26px;height:26px;border-radius:50%;background:#f3f6fb}
+#capture .cap-modes{background:#edf2f8;padding:3px;gap:1px;border-radius:11px}
+#capture .cap-modes button{flex:1;color:#566a85;font-size:13px;min-height:27px}
+#capture .cap-modes button[aria-pressed=true]{background:#fff;color:var(--cap-blue);box-shadow:0 1px 5px #365d8621;font-weight:600}
+#capture .cap-input{border:1px solid var(--cap-line);border-radius:11px;padding:0 7px 0 11px;height:38px;color:var(--cap-gray)}
+#capture .cap-input:focus-within{border-color:#8fb7fb;box-shadow:0 0 0 3px #eaf3ff;color:var(--cap-blue)}
+#capture #capQuery{flex:1;outline:0;color:var(--ink,#162946);height:100%;user-select:text}
+#capture #capQuery::placeholder{color:#788ba4;font-size:13px}
+#capture #capScope{font-size:12px;padding:5px 7px;color:var(--cap-blue);background:#edf5ff;max-width:43%}
+#capture #capScope span,#capture .cap-client span,#capture .cap-back span,#capture .cap-spoke>*,
+#capture .cap-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#capture #capClear{height:21px;width:21px}
+#capture #capChoices,#capture #capColumns,#capture #capWheel{min-height:0;flex:1;position:relative}
+#capture #capChoices,#capture .cap-clientList,#capture .cap-childList{overflow:auto;scrollbar-width:thin;scrollbar-color:#ccdaec transparent;overscroll-behavior:contain}
+#capture .cap-group{display:flex;align-items:center;min-height:25px;font-size:12px;color:var(--cap-gray);padding:2px 10px;justify-content:space-between}
+#capture .cap-group .cap-all,#capture .cap-change{color:var(--cap-blue);padding:1px 4px}
+#capture .cap-option,#capture #capCreate{display:flex;justify-content:flex-start;width:100%;gap:10px;min-height:33px;padding:5px 10px;text-align:left}
+#capture .cap-option[aria-selected=true],#capture .cap-client[aria-pressed=true],#capture #capCreate{color:var(--cap-blue);background:#eaf3ff}
+#capture .cap-option small{font-size:12px;color:var(--cap-gray);flex:none}
+#capture .cap-label{flex:1;overflow-wrap:anywhere;line-height:1.5}
+#capture .cap-label svg{color:#8da2bc;margin:0 2px}
+#capture .cap-label mark{color:#1854a7;background:#deedff;border-radius:3px;font-weight:600}
+#capture .cap-option[aria-selected=true] mark{background:#cfe4ff}
+#capture #capCreate{flex:none;max-height:clamp(46px,100vh - 348px,186px);overflow:auto;align-items:flex-start;padding-block:9px}
+#capture #capCreate .cap-icon{margin-top:2px}
+#capture #capChoices:not(:has(.cap-option)):has(.cap-group){min-height:24px}
+#capture .cap-status{color:var(--cap-gray);font-size:12px;text-align:center;line-height:18px;flex:none;margin-top:auto}
+#capture .cap-bottom{border-top:1px solid var(--cap-line);padding-top:9px;justify-content:space-between}
+#capture .cap-uses{gap:2px}
+#capture .cap-bottom button{font-size:13px;white-space:nowrap;color:#4a607c;min-height:29px;padding:4px 8px}
+#capture .cap-bottom button[aria-pressed=true]{color:var(--cap-blue);background:#ebf3ff;font-weight:600}
+#capture #capUnsorted{color:var(--cap-blue);font-size:12px}
+#capture #capColumns{display:grid;grid-template-columns:41% 59%;border:1px solid var(--cap-line);border-radius:12px;overflow:hidden}
+#capture .cap-clientList,#capture .cap-childList{min-width:0;padding:0 5px 5px}
+#capture .cap-clientList{border-right:1px solid var(--cap-line);background:#f9fbfe}
+#capture .cap-colTitle,#capture .cap-back{height:32px;padding-inline:7px;position:sticky;top:0;z-index:1;display:flex;align-items:center;background:#f9fbfe;font-size:12px;color:var(--cap-gray)}
+#capture .cap-back{width:100%;background:white;justify-content:flex-start}
+#capture .cap-client,#capture .cap-collect{display:flex;width:100%;min-height:35px;font-size:13px;justify-content:space-between;padding:7px;gap:4px}
+#capture .cap-branch{display:flex;align-items:center}
+#capture .cap-collect{justify-content:flex-start;text-align:left;overflow-wrap:anywhere;flex:1}
+#capture .cap-branch:nth-child(2) .cap-collect{color:var(--cap-blue)}
+#capture .cap-dive{width:28px;height:32px;color:var(--cap-blue);background:#f2f7ff}
+#capture #capWheel{touch-action:none;container-type:size}
+#capture .cap-ring{position:absolute;inset:14% 16%;border-radius:50%;border:1px dashed #bfd5f1;background:radial-gradient(ellipse,#fff 0,#f0f6ff 76%);pointer-events:none}
+#capture .cap-spoke,#capture .cap-hub{position:absolute;flex-direction:column;transform:translate(-50%,-50%);gap:1px;touch-action:none}
+#capture .cap-spoke{width:31%;height:min(62px,30%);background:white;border:1px solid #d4e1f3;
+  border-radius:14px;box-shadow:0 3px 9px #2046770f;left:32%;top:17%;padding:3px}
+#capture .cap-spoke:nth-of-type(2){left:68%}
+#capture .cap-spoke:nth-of-type(3){left:84%;top:50%}
+#capture .cap-spoke:nth-of-type(4){left:68%;top:83%}
+#capture .cap-spoke:nth-of-type(5){left:32%;top:83%}
+#capture .cap-spoke:nth-of-type(6){left:16%;top:50%}
+#capture .cap-spoke>*{max-width:100%}
+#capture .cap-spoke small{font-size:11px;color:var(--cap-gray)}
+#capture .cap-spoke small::before{content:"";display:inline-block;vertical-align:2px;width:6px;height:6px;border-radius:50%;background:var(--cap-tint);margin-right:5px}
+#capture .cap-spoke strong{font-size:13px;font-weight:600}
+#capture .cap-spoke:hover,#capture .cap-spoke.cap-over{border-color:#5499fc;background:#eaf3ff;color:var(--cap-blue);box-shadow:0 0 0 3px #4385fe1a}
+#capture #capHub{top:50%;left:50%;width:min(67px,30cqh,25%);aspect-ratio:1;cursor:grab;border-radius:50%;font-size:12px;background:linear-gradient(140deg,#448afa,#155bcb);color:white;box-shadow:0 4px 14px #155bcb38,0 0 0 5px #fff}
+#capture #capHub:active{cursor:grabbing}
+@container (max-width:345px){
+  #capture .cap-bottom button{font-size:12px;gap:3px;padding-inline:5px}
+  #capture #capUnsorted{padding:1px}
+  #capture .cap-client,#capture .cap-collect{font-size:12px;padding-inline:4px}
+  #capture .cap-spoke strong{font-size:12px}
+  #capture #capQuery::placeholder{font-size:12px}
+}
+#capture .cap-back:disabled{opacity:1;color:#536887}
+#capture .cap-option small{white-space:nowrap}
+@media(max-height:536px){
+  #capture .cap-modes button{min-height:23px}
+  #capture .cap-input{height:33px}
+  #capture .cap-group{min-height:20px;padding-block:0}
+  #capture .cap-option{min-height:29px;font-size:13px;padding-block:3px}
+  #capture .cap-bottom{padding-top:5px}
+}
+@container (max-height:170px){
+  #capture #capHub span{display:none}
+  #capture .cap-spoke{line-height:1.1;padding:0}
+}

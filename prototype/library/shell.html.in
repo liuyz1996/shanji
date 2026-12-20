@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>闪记 · 资料管理与悬浮导入</title>
+<style>/*BUNDLE_STYLE*/</style>
+</head>
+<body data-state="shown" data-mode="type" data-view="list">
+<header id="lab">
+  <div class="labTitle"><i data-icon="display"></i><b>双窗试用</b><span>离线原型</span></div>
+  <div class="launchers">
+    <button id="showManager" title="打开资料管理器"><i data-icon="library"></i>资料管理器</button>
+    <button id="workScene" title="隐藏主窗口，试用模拟微信、邮件与文件"><i data-icon="windows"></i>模拟桌面</button>
+    <button id="launchCapture" class="primary" data-keep-capture title="用一条微信样例打开独立导入浮窗"><i data-icon="bolt"></i>试用导入</button>
+  </div>
+  <div class="labTools">
+    <button id="annotate" title="圈选批注" aria-label="圈选批注" data-keep-capture><i data-icon="inspect"></i><span>圈选批注</span><b data-count hidden></b></button>
+    <button class="square" id="help" title="试用说明和参考" aria-label="试用说明和参考"><i data-icon="help"></i></button>
+  </div>
+</header>
+<main id="stage">
+  <div id="surface">
+    <section id="desktop" hidden aria-label="模拟工作桌面">
+      <section id="editor" class="glass" data-review-label="模拟文档">
+        <div class="topline"><i data-icon="doc"></i><strong>青禾电器 ／ 智能照明设计方案</strong><small>模拟文档</small></div>
+        <div class="page">
+          <div class="overline">产品设计部　·　样机评审</div>
+          <h1>智能照明设计方案</h1>
+          <h3>01　方案概述</h3>
+          <textarea id="draft" spellcheck="false" aria-label="模拟文档草稿"></textarea>
+          <button id="grabText" class="quiet"><i data-icon="plus"></i>收下选区</button>
+          <h3>02　调光控制</h3>
+          <div class="diagram"><span><i data-icon="tune"></i>输入信号</span><i data-icon="arrow"></i><span><i data-icon="bolt"></i>调光驱动</span><i data-icon="arrow"></i><span><i data-icon="light"></i>LED 灯组</span></div>
+          <p>下轮评审前核对实测亮度和色温，确认寄样时间。</p>
+        </div>
+      </section>
+      <section id="sourceApp" class="glass" data-review-label="模拟材料">
+        <nav id="sourceTabs" aria-label="模拟来源">
+          <button data-scene="chat"><i data-icon="bubbles"></i>微信</button>
+          <button data-scene="mail"><i data-icon="mail"></i>邮件</button>
+          <button data-scene="files"><i data-icon="folder"></i>文件</button>
+          <button data-scene="doc"><i data-icon="doc"></i>文档</button>
+        </nav>
+        <div id="samples"></div>
+        <footer id="sourceFoot"></footer>
+      </section>
+      <section id="deskHint" data-review-label="导入方式">
+        <div id="entryModes" role="group" aria-label="选择导入方式">
+          <button data-capture-mode="type"><i data-icon="search"></i>打字搜索</button>
+          <button data-capture-mode="wheel"><i data-icon="wheel"></i>方向快投</button>
+          <button data-capture-mode="columns"><i data-icon="compare"></i>分栏点选</button>
+        </div>
+        <span id="deskTip"></span>
+      </section>
+    </section>
+    <section id="manager" aria-label="闪记资料管理器" tabindex="-1" data-review-label="资料管理器">
+      <div id="titlebar" data-review-label="主窗标题栏" title="拖动空白处移动窗口，拖到屏幕边缘自动贴合">
+        <div class="brand"><span data-logo></span><b>闪记</b><button class="square" id="sidebarToggle" aria-label="切换项目栏" title="切换项目栏"><i data-icon="leftPanel"></i></button></div>
+        <div class="pathControls"><button id="back" class="square" title="后退" aria-label="后退"><i data-icon="prev"></i></button><button id="forward" class="square" title="前进" aria-label="前进"><i data-icon="next"></i></button></div>
+        <div id="breadcrumb" data-review-label="当前位置"></div>
+        <div class="grow"></div>
+        <label class="searchBox" data-review-label="资料库搜索"><i data-icon="search"></i><input id="librarySearch" type="text" placeholder="搜索资料" aria-label="搜索资料" autocomplete="off" spellcheck="false"><kbd>Ctrl F</kbd><button id="clearSearch" title="清空搜索" class="square" aria-label="清空搜索" hidden><i data-icon="close"></i></button></label>
+        <div class="winButtons">
+          <button id="pinManager" class="square" aria-label="固定主窗口" title="固定主窗，暂停贴边隐藏" aria-pressed="false"><i data-icon="pin"></i></button>
+          <button id="dockManager" class="square" title="贴边收起，悬停短条展开" aria-label="贴边收起"><i data-icon="dock"></i><span>贴边</span></button>
+          <button id="hideManager" class="square" title="隐藏到模拟桌面" aria-label="隐藏主窗口"><i data-icon="minus"></i></button>
+          <button id="maxManager" class="square" title="最大化或还原" aria-label="最大化或还原"><i data-icon="expand"></i></button>
+        </div>
+      </div>
+      <aside id="side" data-review-label="项目导航">
+        <div id="smart"></div>
+        <div class="sideSection">
+          <span>项目</span>
+          <button class="square" id="findProject" title="搜索 50 个分类" aria-label="搜索分类"><i data-icon="search"></i></button>
+          <button class="square" id="newFolder" title="新建分类" aria-label="新建分类"><i data-icon="plus"></i></button>
+        </div>
+        <div id="tree"></div>
+        <div class="sideFoot"><button id="pinChoices" title="调整三个固定导入目标"><i data-icon="wheel"></i>快投设置</button><button data-nav="trash"><i data-icon="trash"></i>回收站<small></small></button></div>
+      </aside>
+      <div id="railShade" hidden></div>
+      <section id="catalogue" data-review-label="资料列表">
+        <div class="catalogueHead">
+          <div class="catalogueTitle"><h1 id="viewTitle">全部资料</h1><span id="quantity"></span></div>
+          <div class="listingTools">
+            <button id="selectMode" class="square" aria-label="批量选择" title="批量选择"><i data-icon="multi"></i></button>
+            <button id="filter" title="按来源筛选并排序" aria-label="筛选和排序"><i data-icon="filter"></i><span>筛选</span></button>
+            <div class="views" role="group" aria-label="切换管理视图">
+              <button data-view="list" title="列表" aria-label="列表"><i data-icon="list"></i></button>
+              <button data-view="grid" title="卡片" aria-label="卡片"><i data-icon="grid"></i></button>
+              <button data-view="columns" title="分栏" aria-label="分栏"><i data-icon="compare"></i></button>
+            </div>
+            <button id="togglePreview" class="square" title="显示或收起详情" aria-label="切换详情"><i data-icon="sidebar"></i></button>
+          </div>
+        </div>
+        <div id="filterLine" hidden></div>
+        <div id="listing">
+          <div id="columns" hidden data-review-label="分栏浏览"></div>
+          <div id="resultsArea">
+            <div id="headings"></div>
+            <div id="items" tabindex="0" role="listbox" aria-label="资料条目" aria-multiselectable="true"></div>
+          </div>
+        </div>
+        <footer id="statusLine"></footer>
+      </section>
+      <aside id="preview" data-review-label="资料详情"></aside>
+      <div id="managerShade" hidden></div>
+      <section id="formSheet" class="paperSheet" hidden role="dialog" aria-modal="true" data-review-label="管理对话框"></section>
+      <section id="popupMenu" hidden aria-label="资料操作" data-review-label="管理菜单"></section>
+      <span id="resizeCorner" title="拖动调整尺寸"></span>
+    </section>
+    <button id="edgeTab" hidden aria-label="展开闪记资料管理器" title="悬停或点击展开" data-review-label="贴边短条"><i data-icon="bolt"></i><b>闪记</b></button>
+    <div id="dockHint" hidden></div>
+    <section id="capture" hidden aria-label="闪记导入浮窗" data-review-label="资料导入浮窗"></section>
+    <div id="message" role="status" hidden><i data-icon="circ"></i><span id="notice"></span><button id="jump">查看</button><button id="undo">撤销</button></div>
+    <div id="guideShade" hidden></div>
+    <section id="guide" hidden class="paperSheet" role="dialog" aria-label="使用说明" data-review-label="原型说明"></section>
+  </div>
+</main>
+<script type="application/json" id="reviewPayload">{}</script>
+<script>/*BUNDLE_CODE*/</script>
+</body>
+</html>
