@@ -147,6 +147,27 @@ class Feedback(Workbench):
         self.click('.sjr-bar .sjr-primary')
         self.check("review exit preserves pending work", "query.value==='宏达商物' && count(1,51) && one('#draft').value==='DRAFT_PRIVATE_918'")
 
+    def check_browser_cache(self):
+        from PySide6.QtTest import QSignalSpy
+        marker=QSignalSpy(self.stage.view.loadFinished)
+        self.stage.view.reload()
+        if not marker.wait(20000) or not marker.at(0)[0]:
+            raise AssertionError('could not reload the review page')
+        self.stage.ready(1280,800)
+        self.check('review count restored; workspace starts clean', """
+          count(0,50) && !visible(one('.sjr-layer')) &&
+          one('#annotate [data-count]').textContent==='2' &&
+          !/DRAFT_PRIVATE_918|PRIVATE_CATEGORY_214/.test(JSON.stringify(localStorage))
+        """)
+        self.click('#annotate [data-count]')
+        self.check('counter opens the saved feedback without reimporting', """
+          all('.sjr-item').length===2 && one('.sjr-opinion').textContent.includes('紧凑一点')
+        """)
+        self.click('.sjr-item button')
+        self.check('reloaded note goes back to its search field', """
+          visible(one('.sjr-editor')) && visible(one('.sjr-box')) && query.value==='宏达商物'
+        """)
+
     def import_json(self,payload):
         self.js("""const dt=new DataTransfer(),f=one('.sjr-file');
           dt.items.add(new File([JSON.stringify(%s)],'review.json',{type:'application/json'}));
@@ -165,6 +186,7 @@ def main():
         try:
             probe=Feedback(stage,Path(folder))
             probe.download_roundtrip()
+            probe.check_browser_cache()
             stage.assert_clean()
             print(probe.passed,'annotation checks passed')
         finally:

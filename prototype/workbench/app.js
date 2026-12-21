@@ -738,10 +738,10 @@ let beforeMove=null;
       <h3>键盘与分类</h3>
       <p>首拼 hdsw 会出现宏达和恒大两家客户的商务。↑↓ 选择，Tab 进入大类或补全，空输入时按退格返回上级。出现「你可能想找」时，Tab 采纳再回车，直接回车按原字新建。B 版的 Alt 加数字可选择可见编号。输入法选词时不提交。</p>
       <h3>把想改的地方圈出来</h3>
-      <p>点「圈选批注」，单击或拖动框选。保存意见后按「另存评审页」，把这一个文件交给对方即可。也可在批注清单内导出、导入 JSON。请在刷新前另存。</p>
+      <p>点「圈选批注」，单击或拖动框选，回车保存。用同一浏览器重新打开原文件可以恢复批注，点右上角数字查看。清理浏览器数据或更换路径可能无法恢复。要发给对方，请另存评审页或导出 JSON。</p>
       <p>副本只带批注原文、位置和演示场景标识，不带草稿、自建分类或收集记录。复访时用样本定位，复杂临时状态可能与原来不同。请勿在意见中写入敏感内容。</p>
       <h3>离线与演示范围</h3>
-      <p>不会注册全局键，不访问真实微信、剪贴板或磁盘内容。不新建真实文件夹。文件行仅演示关联。重置不清批注，关闭或刷新会丢失未另存的改动。点击以下官网链接才会联网。</p>
+      <p>不会注册全局键，不访问真实微信、剪贴板或磁盘内容。不新建真实文件夹。文件行仅演示关联。刷新会重置演示，已保存的批注单独保留。点击以下官网链接才会联网。</p>
       <div id="designLinks"></div>`;
     const links=[
       ['PopClip 选区工具','https://www.popclip.app/'],
@@ -863,10 +863,11 @@ let beforeMove=null;
   reset();
   try{
     const payload=JSON.parse($('reviewPayload').textContent);
-    if(payload?.notes?.length){
-      if(!annotation.loadNotes(payload))throw Error('Invalid review');
+    annotation.restore(payload);
+    const first=annotation.getNotes().notes[0];
+    if(payload?.notes?.length&&first){
       $('annotate').click();
-      locate(annotation.getNotes().notes[0].context);
+      locate(first.context);
       document.querySelector('.sjr-list').click();
     }
   }catch{toast('未能读取批注，已保留空白演示');}

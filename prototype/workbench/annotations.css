@@ -14,6 +14,17 @@
   min-width:17px; padding:0 4px; font-size:11px; line-height:17px;
   border-radius:9px; color:#fff; background:#155bcb;
 }
+.sjr-storage {
+  position:absolute; z-index:205; top:16px; left:50%; transform:translateX(-50%);
+  max-width:calc(100% - 24px); width:max-content; text-align:center; pointer-events:none;
+  padding:10px 16px; background:#f0faf6; color:#17644c; border:1px solid #c2e8d9;
+  border-radius:13px; font-size:13px; line-height:1.6; box-shadow:0 5px 20px #123b7114;
+}
+.sjr-storage.sjr-bottom { bottom:16px; top:auto }
+.sjr-storage.sjr-warning { background:#fff8e6; color:#8e460f; border-color:#ffdda0 }
+.sjr-panel .sjr-sub.sjr-warning { color:#9e4b09; font-weight:550 }
+#annotate.sjr-unsaved [data-count] { background:#a6500b }
+#annotate [data-count] { cursor:pointer }
 .sjr-layer button {
   appearance:none; border:none; padding:7px 10px; cursor:pointer; border-radius:9px;
   background:none; color:var(--sjr-blue); font:inherit; font-weight:500;

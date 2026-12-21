@@ -1,4 +1,8 @@
-const demoSources=samples.map(s=>({...s,kind:s.scene==='files'?(s.icon==='picture'?'image':'file'):s.scene}));
+  // Mix sources by receipt time. Keep fixture IDs stable for saved annotations and batches.
+  const receivedAt=['10:32','09:47','10:06','10:18','10:11','10:30','09:44','10:24','09:42','09:51','10:13'];
+  const demoSources=samples.map(s=>({...s,time:receivedAt[s.id]||s.time,
+    kind:s.scene==='files'?(s.icon==='picture'?'image':'file'):s.scene}));
+  const feed=demoSources.filter(s=>s.scene!=='doc').sort((a,b)=>b.time.localeCompare(a.time));
   const draft=$('draft');
   const baskets=new Map();
   let chosenSource=demoSources[0], currentBatch=[], restoreFocus=null, heldPointer=false;
@@ -42,8 +46,7 @@ const demoSources=samples.map(s=>({...s,kind:s.scene==='files'?(s.icon==='pictur
     currentBatch=[];document.body.classList.remove('capturing');
     for(const row of all('#samples .picked'))row.classList.remove('picked');
     if(saved)refreshBasket();
-    if(!m.review&&m.editingDocument&&m.state!=='shown'&&restoreFocus?.closest('#sourceApp')){
-      if(!draft.getClientRects().length)showSamples('doc');
+    if(!m.review&&m.editingDocument&&m.state!=='shown'&&draft.getClientRects().length&&restoreFocus?.closest('#sourceApp')){
       restoreFocus=draft;
     }
     if(!m.review && restoreFocus?.isConnected && !restoreFocus.closest('[hidden]')){
@@ -83,15 +86,24 @@ const demoSources=samples.map(s=>({...s,kind:s.scene==='files'?(s.icon==='pictur
     return sel.toString().trim();
   }
   function createSample(s){
-    const row=el('div','sourceItem');row.tabIndex=0;row.dataset.sample=s.id;row.setAttribute('role','button');
-    row.setAttribute('aria-label','导入示例 '+s.client+' '+s.text);
+    const row=el('div','sourceItem');
+    row.setAttribute('role','listitem');row.dataset.sample=s.id;
     labeled(row,'模拟'+sceneNames[s.scene]+'条目 '+(s.id+1));
-    const leading=s.scene==='chat'?el('i','avatar',s.title[0]):ico(s.icon,22,'avatar');
-    leading.style.setProperty('--av',folders[s.color]);
+    const open=el('div','sampleOpen');
+    open.tabIndex=0;open.setAttribute('role','button');
+    open.setAttribute('aria-label','导入'+sceneNames[s.scene]+'示例 '+s.client+' '+s.text);
+    const file=s.scene==='files';
+    const kind=file?(s.kind==='image'?'image':s.icon==='sheet'?'sheet':'pdf'):s.scene;
+    const leading=thumb({kind,asset:kind==='image'?'lamp':''});
+    leading.title=sceneNames[s.scene];
     const middle=el('div','sampleWords'),name=el('div','sender');
-    name.append(el('b','trim',s.scene==='files'?s.text:s.title),el('small','trim',s.client),el('time','',s.time));
-    middle.append(name,el('p','sampleText',s.scene==='files'?s.title:s.text));
-    row.append(leading,middle);
+    const title=file?s.text:s.title;
+    const meta=file?({pdf:'PDF 文档',sheet:'Excel 表格',image:'PNG 图片'})[kind]+' · '+s.title.split(' · ').pop():s.text;
+    const label=el('b','trim',title);
+    label.title=title;
+    name.append(label,el('small','trim',s.client),el('time','',s.time));
+    middle.append(name,el('p','sampleText'+(file?' fileMeta':''),meta));
+    open.append(leading,middle);row.append(open);
     const check=tool('加入或移出本批','plus',e=>{
       e.stopPropagation();
       let group=baskets.get(s.client);
@@ -105,17 +117,17 @@ const demoSources=samples.map(s=>({...s,kind:s.scene==='files'?(s.icon==='pictur
       if(e.button!==0||!e.altKey||e.target.closest('button')||m.review)return;
       e.preventDefault();heldPointer=true;
       const fragment=s.scene==='files'?'':currentSelection(row);
-      launch([fragment?{...s,text:fragment}:s],captureOrigin(row,e),row);
+      launch([fragment?{...s,text:fragment}:s],captureOrigin(row,e),open);
       if(m.mode==='wheel')ui.startGesture(e);
     };
     row.onclick=e=>{
       if(heldPointer||e.altKey||e.target.closest('button')){heldPointer=false;return;}
       const fragment=s.scene==='files'?'':currentSelection(row);
-      launch([fragment?{...s,text:fragment}:s],captureOrigin(row,e),row);
+      launch([fragment?{...s,text:fragment}:s],captureOrigin(row,e),open);
     };
     row.onkeydown=e=>{
-      if(e.target===row&&['Enter',' '].includes(e.key)){
-        e.preventDefault();if(!e.repeat)launch([s],captureOrigin(row),row);
+      if(e.target===open&&['Enter',' '].includes(e.key)){
+        e.preventDefault();if(!e.repeat)launch([s],captureOrigin(row),open);
       }
     };
     return row;
@@ -123,12 +135,14 @@ const demoSources=samples.map(s=>({...s,kind:s.scene==='files'?(s.icon==='pictur
   function refreshBasket(){
     for(const n of all('#samples [data-sample]')){
       const s=demoSources[+n.dataset.sample],on=baskets.get(s.client)?.has(s.id);
-      const b=n.querySelector('.sampleAdd');b.innerHTML=glyph(on?'done':'plus',15);down(b,on);
+      const b=n.querySelector('.sampleAdd');b.innerHTML=glyph(on?'done':'plus',16);down(b,on);
+      b.title=on?'取消暂存':'暂存，稍后一起导入';
+      b.setAttribute('aria-label',(on?'取消暂存':'暂存')+' '+s.client+' '+(s.scene==='files'?s.text:s.title));
     }
     const foot=$('sourceFoot');foot.replaceChildren();
     const active=[...baskets].filter(([,set])=>set.size);
     if(!active.length){
-      foot.append(el('span','',m.scene==='doc'?'划选正文，点「收下选区」':'点消息试用导入 · 右侧 + 可按客户暂存'));
+      foot.append(el('span','','点击内容导入，点 ＋ 暂存多条'));
       return;
     }
     for(const [name,set] of active){
@@ -136,13 +150,17 @@ const demoSources=samples.map(s=>({...s,kind:s.scene==='files'?(s.icon==='pictur
       b.title='一起导入 '+name+' 的 '+set.size+' 项';foot.append(b);
     }
   }
+  function expandDocument(expanded){
+    const toggle=$('toggleDraft');
+    $('desktop').classList.toggle('documentOpen',expanded);
+    toggle.textContent=expanded?'收起文档':'展开文档';
+    toggle.setAttribute('aria-expanded',String(expanded));
+  }
   function showSamples(scene){
-    m.scene=scene;$('desktop').dataset.scene=scene;
-    for(const b of all('#sourceTabs button'))down(b,b.dataset.scene===scene);
-    const group=$('samples');group.replaceChildren();
-    if(scene==='doc'){
-      group.append(el('p','samplePrompt','正在编辑青禾的方案。选一段话，或切到微信、邮件、文件试试临时收集。'));
-    }else demoSources.filter(s=>s.scene===scene).forEach(s=>group.append(createSample(s)));
+    // Keep the entire list mounted so changes of view don't reset keyboard focus.
+    m.scene=scene;
+    expandDocument(scene==='doc');
+    if(!$('samples').childElementCount)$('samples').append(...feed.map(createSample));
     refreshBasket();
   }
   function fromDoc(e){
@@ -158,9 +176,11 @@ const demoSources=samples.map(s=>({...s,kind:s.scene==='files'?(s.icon==='pictur
       if(m.mode==='wheel')ui.startGesture(e);
     }
   };
-  for(const b of all('#sourceTabs button'))b.onclick=()=>{
-    showSamples(b.dataset.scene);
-    if(m.scene==='doc'){draft.focus({preventScroll:true});draft.setSelectionRange(...editorState.slice(0,2));}
+  $('toggleDraft').onclick=()=>{
+    showSamples(m.scene==='doc'?'chat':'doc');
+    if(m.scene==='doc'){
+      draft.focus({preventScroll:true});draft.setSelectionRange(...editorState.slice(0,2));
+    }else m.editingDocument=false;
   };
   for(const b of all('[data-capture-mode]'))b.onclick=()=>{
     synchronizeMode(b.dataset.captureMode);

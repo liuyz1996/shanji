@@ -369,27 +369,28 @@ button.crumb:hover{color:var(--blue);background:var(--wash)}
 .diagram span{display:grid;justify-items:center;gap:9px;padding:15px 4px;flex:1;border-radius:10px;border:1px solid #d2e0f5;color:#3b6299;background:#f6f9fe;font-size:13px;white-space:nowrap}
 .diagram span:nth-child(3){background:#e8f2ff;color:var(--blue)}
 .page p{font-size:14px;line-height:1.8;color:#435875}
-#sourceTabs{display:flex;gap:4px;min-height:60px;border-bottom:1px solid var(--stroke);padding:12px;background:white}
-#sourceTabs button{flex:1;min-height:35px;border-radius:9px;color:#4d607c;font-size:14px;gap:6px;white-space:nowrap}
-#sourceTabs button:hover{background:#f3f7fe}
-#sourceTabs button[aria-pressed=true]{background:#e7efff;color:var(--blue)}
-#sourceTabs [data-scene=chat][aria-pressed=true]{background:#e1f7ec;color:#097750}
-#samples{overflow:auto;scrollbar-width:thin;padding:10px}
-.sourceItem{position:relative;display:flex;align-items:start;gap:10px;padding:14px 9px 14px 11px;border-radius:12px;cursor:pointer;border:1px solid transparent}
-.sourceItem+.sourceItem{margin-top:4px}
+#toggleDraft{display:none}
+#sourceApp{height:min(100%,558px);background:linear-gradient(160deg,#fffffffc,#f8fbfff7)}
+#samples{overflow:auto;overscroll-behavior:contain;flex:1;scrollbar-width:thin;padding:8px 9px}
+.sourceItem{position:relative;display:flex;align-items:center;gap:5px;padding:0 7px 0 12px;border-radius:12px;border:1px solid transparent}
+.sourceItem+.sourceItem:before{content:"";position:absolute;top:-1px;left:58px;right:12px;height:1px;background:#e6ecf4;pointer-events:none}
 .sourceItem:hover{background:#f0f5fb}
 .sourceItem.picked{background:#e7f1ff;border-color:#c7defa}
-.avatar{width:34px;height:34px;background:color-mix(in srgb,var(--av) 16%,white);color:color-mix(in srgb,var(--av) 74%,#11284c);border-radius:11px;font-weight:570;user-select:none}
+.sourceItem:has(.sampleAdd[aria-pressed=true]):not(.picked){background:#edf4ff}
+.sourceItem:is(:hover,.picked,:has(.sampleAdd[aria-pressed=true])):before,
+.sourceItem:is(:hover,.picked,:has(.sampleAdd[aria-pressed=true]))+.sourceItem:before{opacity:0}
+.sampleOpen{display:flex;align-items:flex-start;flex:1;gap:12px;min-width:0;cursor:pointer;padding:16px 0;border-radius:9px}
+.sampleOpen .thumb{margin-top:2px;user-select:none}
 .sampleWords{flex:1;min-width:0}
 .sender{gap:8px;user-select:none}
-.sender small,.sender time{color:#657894;font-size:12px}
-.sender time{margin-left:auto}
-.sampleText{cursor:text;user-select:text;overflow-wrap:anywhere;font-size:14px;line-height:1.72;margin-top:5px}
+.sender small,.sender time{color:#637691;font-size:12px;flex:none}
+.sender time{margin-left:auto;font-variant-numeric:tabular-nums}
+.sampleText{cursor:text;user-select:text;overflow-wrap:anywhere;font-size:14px;line-height:1.65;margin-top:4px;color:#354965}
 .sourceItem.picked .sampleText{color:#154a9d}
-#desktop[data-scene=files] .sampleText{font-size:13px;color:#5b6f8d;user-select:none}
-.sampleAdd{width:24px;height:24px;margin-top:8px}
-#sourceFoot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px 6px;min-height:45px;border-top:1px solid var(--stroke);font-size:12px;color:#637997;text-align:center}
-.samplePrompt{text-align:center;padding:32px 21px;font-size:14px;line-height:1.9;color:#596e8c}
+.sampleText.fileMeta{font-size:13px;color:#5b6f8d;cursor:pointer;user-select:none}
+.sampleAdd{width:29px;height:29px;color:#71829a;border-radius:50%}
+.sampleAdd[aria-pressed=true]{color:#fff;background:var(--blue)}
+#sourceFoot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;padding:8px 6px;min-height:45px;border-top:1px solid var(--stroke);font-size:12px;color:#637997;text-align:center;background:#f8fbffb3}
 #deskHint{grid-column:1/-1;border-radius:16px;border:1px solid white;box-shadow:0 6px 24px #213d640d;background:#ffffffdc;display:flex;align-items:center;justify-self:center;min-width:0;padding:8px 14px 8px 8px;gap:18px}
 #entryModes{display:flex;align-items:center;gap:4px}
 #entryModes button{padding:7px 11px;border-radius:9px;font-size:13px;color:#456185}
@@ -406,10 +407,12 @@ button.crumb:hover{color:var(--blue);background:var(--wash)}
  .labTitle b,#annotate span,.launchers button>i{display:none}
  #desktop{display:flex;flex-direction:column;justify-content:center;gap:16px;padding:14px}
  #sourceApp,#editor{width:min(100%,490px)}
- #desktop:not([data-scene=doc]) #editor{display:none}
- #desktop[data-scene=doc] #editor{order:2;flex:1}
- #desktop[data-scene=doc] #sourceApp{order:1;flex:none}
- #desktop[data-scene=doc] :is(#samples,#sourceFoot){display:none}
+ #editor{height:auto;flex:none}
+ #toggleDraft{display:inline-flex;margin-left:auto;flex:none}
+ #editor .topline{min-height:47px}
+ #desktop:not(.documentOpen) .page,#desktop.documentOpen #sourceApp{display:none}
+ #desktop.documentOpen #editor,#sourceApp{flex:1;min-height:0;max-height:720px}
+ #sourceApp{height:auto}
  #deskHint{order:3;flex-direction:column;gap:5px;padding:7px 10px;max-width:100%}
  #deskTip{padding:0 0 3px;border:0;text-align:center}
  #entryModes button{padding:5px 7px;white-space:nowrap}
@@ -418,16 +421,26 @@ button.crumb:hover{color:var(--blue);background:var(--wash)}
  body{grid-template-rows:51px minmax(0,1fr)}
  .labTitle{display:none}
  #lab{padding:0 8px;gap:3px}
- #sourceTabs{padding:7px;min-height:50px}
- #sourceTabs button{gap:4px;font-size:13px}
  .launchers,.labTools{gap:3px}
  .launchers button{padding:7px 8px;font-size:12px}
  #annotate{padding:6px}
  .labTools{gap:1px}
  #annotate [data-count]{min-width:14px;padding-inline:2px}
- .sourceItem{padding:12px 6px;gap:7px}
- .avatar{width:28px;height:28px}
- .sampleAdd{margin-top:3px}
+ #samples{padding:6px}
+ .sourceItem{padding-inline:6px;gap:4px}
+ .sourceItem+.sourceItem:before{left:43px}
+ .sampleOpen{gap:8px;padding-block:12px}
+ .sampleOpen .thumb{width:29px;height:29px}
+ .sender{gap:6px;flex-wrap:wrap;row-gap:2px}
+ .sender b{font-size:13px}
+ .sender small,.sender time{font-size:11px}
+ .sampleText{font-size:13px}
+ .sampleAdd{width:26px;height:26px}
+ .topline{padding-inline:12px;gap:6px}
+ #toggleDraft{font-size:12px;padding-inline:4px}
+ #deskHint{flex:none}
+ .diagram{gap:4px}
+ .diagram>i{display:none}
  #entryModes{gap:2px}
  #entryModes button{gap:5px;font-size:12px}
  .page{padding:19px}.diagram span{font-size:11px}
@@ -442,7 +455,10 @@ button.crumb:hover{color:var(--blue);background:var(--wash)}
 }
 @media(max-width:375px){
  #manager .brand b{display:none}
- body[data-state=edge] #entryModes i,body[data-state=edge] #sourceTabs i{display:none}
+ body[data-state=edge] #entryModes i{display:none}
+ body[data-state=edge] .sender b{white-space:normal;overflow-wrap:anywhere}
+ body[data-state=edge] .page{padding:14px}
+ body[data-state=edge] .diagram span{padding-inline:1px}
  .launchers button{padding-inline:6px}
  #lab{gap:1px;padding-inline:5px}
  #annotate{padding-inline:3px}
@@ -454,7 +470,30 @@ button.crumb:hover{color:var(--blue);background:var(--wash)}
  #smart button,.sideFoot button{min-height:31px;padding-block:4px}
  .sideSection{margin-top:7px;padding-block:4px}
  #tree{min-height:120px;flex:1 0 120px}
- .sourceItem{padding-block:7px}
+ .sampleOpen{padding-block:9px}
+}
+@supports selector(body:has(*)){
+ /* Use the inactive launcher space during review. Keep the desktop in place. */
+ body:has(.sjr-layer:not([hidden])) #stage{overflow:visible;z-index:106}
+ #stage .sjr-layer{overflow:visible}
+ #stage .sjr-bar{top:-54px;bottom:auto;box-shadow:none;border-color:#e1e8f2;border-radius:13px;background:#fff}
+ #stage .sjr-bar .sjr-flip{display:none}
+ body:has(.sjr-layer:not([hidden])) .launchers{visibility:hidden}
+ @media(max-width:900px){
+  body:has(.sjr-layer:not([hidden])) .labTitle{visibility:hidden}
+  #stage .sjr-bar{left:12px;transform:none}
+ }
+ @media(max-width:630px){
+  #stage .sjr-bar .sjr-hint{display:none}
+  #stage .sjr-bar{left:6px;padding:4px;gap:1px;top:-51px}
+  #stage .sjr-bar button{font-size:12px;padding:6px 7px}
+ }
+ @media(max-width:550px){
+  #stage .sjr-bar{top:-46px;left:5px}
+ }
+ @media(max-width:375px){
+  #stage .sjr-bar button{padding-inline:5px}
+ }
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -593,6 +632,17 @@ button.crumb:hover{color:var(--blue);background:var(--wash)}
   min-width:17px; padding:0 4px; font-size:11px; line-height:17px;
   border-radius:9px; color:#fff; background:#155bcb;
 }
+.sjr-storage {
+  position:absolute; z-index:205; top:16px; left:50%; transform:translateX(-50%);
+  max-width:calc(100% - 24px); width:max-content; text-align:center; pointer-events:none;
+  padding:10px 16px; background:#f0faf6; color:#17644c; border:1px solid #c2e8d9;
+  border-radius:13px; font-size:13px; line-height:1.6; box-shadow:0 5px 20px #123b7114;
+}
+.sjr-storage.sjr-bottom { bottom:16px; top:auto }
+.sjr-storage.sjr-warning { background:#fff8e6; color:#8e460f; border-color:#ffdda0 }
+.sjr-panel .sjr-sub.sjr-warning { color:#9e4b09; font-weight:550 }
+#annotate.sjr-unsaved [data-count] { background:#a6500b }
+#annotate [data-count] { cursor:pointer }
 .sjr-layer button {
   appearance:none; border:none; padding:7px 10px; cursor:pointer; border-radius:9px;
   background:none; color:var(--sjr-blue); font:inherit; font-weight:500;
@@ -713,27 +763,24 @@ button.crumb:hover{color:var(--blue);background:var(--wash)}
   <div id="surface">
     <section id="desktop" hidden aria-label="模拟工作桌面">
       <section id="editor" class="glass" data-review-label="模拟文档">
-        <div class="topline"><i data-icon="doc"></i><strong>青禾电器 ／ 智能照明设计方案</strong><small>模拟文档</small></div>
-        <div class="page">
+        <div class="topline">
+          <i data-icon="doc"></i><strong class="trim">青禾电器 ／ 智能照明设计方案</strong><small>模拟文档</small>
+          <button id="toggleDraft" class="quiet" aria-expanded="false" aria-controls="docPage">展开文档</button>
+        </div>
+        <div class="page" id="docPage" data-review-viewport data-review-label="文档正文">
           <div class="overline">产品设计部　·　样机评审</div>
-          <h1>智能照明设计方案</h1>
+          <h1 data-review-label="方案标题">智能照明设计方案</h1>
           <h3>01　方案概述</h3>
-          <textarea id="draft" spellcheck="false" aria-label="模拟文档草稿"></textarea>
-          <button id="grabText" class="quiet"><i data-icon="plus"></i>收下选区</button>
+          <textarea id="draft" data-review-label="方案概述正文" spellcheck="false" aria-label="模拟文档草稿"></textarea>
+          <button id="grabText" data-review-label="收下文档选区" class="quiet"><i data-icon="plus"></i>收下选区</button>
           <h3>02　调光控制</h3>
-          <div class="diagram"><span><i data-icon="tune"></i>输入信号</span><i data-icon="arrow"></i><span><i data-icon="bolt"></i>调光驱动</span><i data-icon="arrow"></i><span><i data-icon="light"></i>LED 灯组</span></div>
-          <p>下轮评审前核对实测亮度和色温，确认寄样时间。</p>
+          <div class="diagram" data-review-label="调光控制示意图"><span><i data-icon="tune"></i>输入信号</span><i data-icon="arrow"></i><span><i data-icon="bolt"></i>调光驱动</span><i data-icon="arrow"></i><span><i data-icon="light"></i>LED 灯组</span></div>
+          <p data-review-label="方案评审说明">下轮评审前核对实测亮度和色温，确认寄样时间。</p>
         </div>
       </section>
-      <section id="sourceApp" class="glass" data-review-label="模拟材料">
-        <nav id="sourceTabs" aria-label="模拟来源">
-          <button data-scene="chat"><i data-icon="bubbles"></i>微信</button>
-          <button data-scene="mail"><i data-icon="mail"></i>邮件</button>
-          <button data-scene="files"><i data-icon="folder"></i>文件</button>
-          <button data-scene="doc"><i data-icon="doc"></i>文档</button>
-        </nav>
-        <div id="samples"></div>
-        <footer id="sourceFoot"></footer>
+      <section id="sourceApp" class="glass" aria-label="最近收到的内容" data-review-label="模拟材料">
+        <div id="samples" data-review-viewport role="list" aria-label="按时间排列的消息与文件"></div>
+        <footer id="sourceFoot" aria-live="polite"></footer>
       </section>
       <section id="deskHint" data-review-label="导入方式">
         <div id="entryModes" role="group" aria-label="选择导入方式">
@@ -1228,7 +1275,7 @@ function listFor(m,value){
 }
 
 ;
-/* Offline, in-memory review of one simulated desktop. No page text is captured. */
+/* Offline review of one simulated desktop. Only the validated review payload is persisted. */
 window.SJReview = (() => {
   'use strict';
   const format = 'shanji-library-review';
@@ -1299,7 +1346,7 @@ window.SJReview = (() => {
                             (a.sample || '') === (b.sample || '') && (a.preset || '') === (b.preset || '');
   const signature = ({context,target,region,comment}) => JSON.stringify([context,target,region,comment]);
 
-  function mount({stage,button,context,onActive,onRestore,onSaveCopy}) {
+  function mount({stage,button,context,onActive,onRestore,onSaveCopy,onReveal}) {
     const notes = [];
     let active = false, serial = 0, drag, panel, highlighted, top = false;
     const count = button.querySelector('[data-count]') || el('span','count');
@@ -1313,6 +1360,7 @@ window.SJReview = (() => {
     const flip = action('⇅', () => {
       top = !top;
       bar.classList.toggle('sjr-top',top);
+      status.classList.toggle('sjr-bottom',top);
     }, 'flip');
     flip.title = '将工具栏移至上方或下方';
     flip.setAttribute('aria-label',flip.title);
@@ -1328,7 +1376,75 @@ window.SJReview = (() => {
     layer.append(marks,bar,file);
     stage.append(layer);
     button.setAttribute('aria-pressed','false');
-    button.addEventListener('click', () => toggle(!active));
+    count.title='查看全部批注';
+    button.addEventListener('click', e => {
+      if (e.target===count && notes.length) {
+        if (panel) return;
+        toggle(true);
+        showList();
+      } else toggle(!active);
+    });
+    // A review copy can be edited without overwriting the parent page or other copies.
+    // Store only the same limited payload that can be exported as JSON.
+    const status=el('div','storage');
+    status.hidden=true;
+    status.setAttribute('role','status');
+    status.setAttribute('aria-live','polite');
+    stage.append(status);
+    let storeKey, snapshot=null, blocked='', warning='', statusTimer, dirty=false;
+    const guard=e=>{e.preventDefault();e.returnValue='';};
+    function announce(message,error=false) {
+      clearTimeout(statusTimer);
+      status.textContent=message;
+      status.hidden=!message;
+      status.classList.toggle('sjr-warning',error);
+      status.classList.toggle('sjr-bottom',top && !panel);
+      if (!error) statusTimer=setTimeout(()=>{status.hidden=true;},2600);
+    }
+    function feedback(message,error=false) {
+      warning=error?message:'';
+      button.classList.toggle('sjr-unsaved',error);
+      button.title=warning||'圈选批注，点数字查看清单';
+      announce(message,error);
+    }
+    function restore(data) {
+      const embedded=Array.isArray(data?.notes);
+      const stamp=embedded && typeof data.exportedAt==='string'?data.exportedAt.slice(0,32):'';
+      storeKey=[format,version,location.pathname,stamp].join('|');
+      try {
+        snapshot=window.localStorage.getItem(storeKey);
+        if (snapshot!==null) {
+          if (snapshot.length>5*1024*1024 || !loadNotes(JSON.parse(snapshot))) throw Error();
+          if (notes.length) announce('已恢复 '+notes.length+' 条批注，点右上角数字查看');
+          return;
+        }
+      } catch {
+        if (snapshot!==null) blocked='本地批注数据异常，未覆盖原记录。请另存评审页';
+        warning=blocked||'此浏览器无法读取本地批注，请另存评审页';
+        button.title=warning;
+      }
+      if (embedded && !loadNotes(data)) throw Error('Invalid review');
+    }
+    function commit() {
+      if (!dirty) window.addEventListener('beforeunload',guard);
+      dirty=true;
+      if (!storeKey || blocked) return feedback(blocked||'批注无法保存在此页，请另存评审页',true);
+      try {
+        const store=window.localStorage;
+        if (store.getItem(storeKey)!==snapshot)
+          return feedback('另一页更新了批注，本页未保存。请另存评审页或导出 JSON',true);
+        // An empty list is significant for an annotated copy. Do not resurrect removed notes.
+        const value=JSON.stringify(getNotes());
+        store.setItem(storeKey,value);
+        if (store.getItem(storeKey)!==value) throw Error();
+        snapshot=value;
+        dirty=false;
+        window.removeEventListener('beforeunload',guard);
+        feedback(notes.length?'批注已保存在此浏览器，尚未发送':'已移除全部批注');
+      } catch {
+        feedback('无法保存到此浏览器，请在关闭前另存评审页或导出 JSON',true);
+      }
+    }
     const drawings = [];
     let frame=0;
     const watched = new Set();
@@ -1367,12 +1483,21 @@ window.SJReview = (() => {
       return targets;
     }
     function project(note,b,rects) {
-      const a=note.anchor, t=a && rects.get(a.label);
-      if (!t || !t.width || !t.height || !b.width || !b.height) return note.region;
-      const left=(t.left-b.left+a.x*t.width)/b.width, top=(t.top-b.top+a.y*t.height)/b.height;
-      const right=left+a.w*t.width/b.width, bottom=top+a.h*t.height/b.height;
-      if (right<0 || bottom<0 || left>1 || top>1) return note.region;
-      return {x:clamp(left),y:clamp(top),w:clamp(right)-clamp(left),h:clamp(bottom)-clamp(top)};
+      const a=note.anchor, entry=a && rects.get(a.label);
+      if (!entry || !b.width || !b.height) return note.region;
+      const {target:t,clip}=entry;
+      if (!t.width || !t.height) return clip?null:note.region;
+      let x=t.left+a.x*t.width, y=t.top+a.y*t.height;
+      let right=x+a.w*t.width, bottom=y+a.h*t.height;
+      // A scrolled-out item must never leave a mark on its replacement.
+      if (clip) {
+        if (!clip.width || !clip.height || right<clip.left || x>clip.right ||
+            bottom<clip.top || y>clip.bottom) return null;
+        x=Math.max(x,clip.left);right=Math.min(right,clip.right);
+        y=Math.max(y,clip.top);bottom=Math.min(bottom,clip.bottom);
+      } else if (right<b.left || bottom<b.top || x>b.right || y>b.bottom) return note.region;
+      const left=clamp((x-b.left)/b.width),top=clamp((y-b.top)/b.height);
+      return {x:left,y:top,w:clamp((right-b.left)/b.width)-left,h:clamp((bottom-b.top)/b.height)-top};
     }
     function reposition() {
       if (!active) return;
@@ -1383,13 +1508,20 @@ window.SJReview = (() => {
         const label=note.anchor?.label, node=targets.get(label);
         if (!node || rects.has(label)) continue;
         next.add(node);
-        if (getComputedStyle(node).visibility==='visible') rects.set(label,node.getBoundingClientRect());
+        if (getComputedStyle(node).visibility==='visible') {
+          const viewport=node.closest('[data-review-viewport]');
+          if (viewport) next.add(viewport);
+          rects.set(label,{target:node.getBoundingClientRect(),clip:viewport?.getBoundingClientRect()});
+        }
       }
       for (const node of watched) if (!next.has(node)) {resize.unobserve(node);watched.delete(node);}
       for (const node of next) if (!watched.has(node)) {resize.observe(node);watched.add(node);}
       let selection=highlighted?.region;
       for (const {note,box,pin} of drawings) {
         const r=project(note,b,rects);
+        if (box) box.hidden=!r;
+        if (pin) pin.hidden=!r;
+        if (!r) continue;
         if (note===highlighted) selection=r;
         if (box) positionBox(box,r);
         if (!pin) continue;
@@ -1408,6 +1540,8 @@ window.SJReview = (() => {
 
     function toggle(next) {
       if (active === next) return;
+      status.hidden=!next||!warning;
+      status.classList.toggle('sjr-bottom',top && next);
       active = next;
       abortDrag();
       close();
@@ -1423,6 +1557,7 @@ window.SJReview = (() => {
     function close() {
       panel?.remove();
       panel = null;
+      if (warning && active) announce(warning,true);
       bar.hidden = false;
       marks.inert=false;
     }
@@ -1553,6 +1688,7 @@ window.SJReview = (() => {
     };
     function pop(title) {
       close();
+      status.hidden=true;
       bar.hidden = true;
       marks.inert=true;
       panel = el('section','panel');
@@ -1591,6 +1727,7 @@ window.SJReview = (() => {
         if (!field.value.trim()) return;
         n.comment = field.value.trim();
         if (isNew) { n.id=++serial; notes.push(n); }
+        commit();
         finish();
       },'primary');
       field.oninput = () => {save.disabled = !field.value.trim();};
@@ -1607,6 +1744,7 @@ window.SJReview = (() => {
         const remove = action('移除', () => {
           if (!armed) {armed=true;remove.textContent='确认移除';return;}
           notes.splice(notes.indexOf(n),1);
+          commit();
           finish();
         }, 'remove');
         actions.append(remove);
@@ -1626,6 +1764,7 @@ window.SJReview = (() => {
         return;
       }
       close();
+      onReveal?.(n.anchor?.label);
       edit(n);
     }
     function showList(message) {
@@ -1633,7 +1772,8 @@ window.SJReview = (() => {
       refresh();
       pop('全部批注 · '+notes.length);
       panel.classList.add('sjr-index');
-      const info = el('div','sub','另存的 HTML 仅带批注和场景位置，不带草稿、收集记录。也可只导出 JSON。');
+      const info = el('div','sub',warning||'批注只留在此浏览器。要发给对方，请另存评审页或导出 JSON。');
+      info.classList.toggle('sjr-warning',!!warning);
       const body = el('div','items');
       for (const n of notes) {
         const card = el('div','item');
@@ -1705,6 +1845,7 @@ window.SJReview = (() => {
         if (!active || panel!==original) return;
         const start = notes.length;
         if (!loadNotes(data)) throw Error();
+        if (notes.length!==start) commit();
         showList('已合并 '+(notes.length-start)+' 条，自动跳过重复批注。');
       } catch {
         if (active && panel===original) showList('未导入。请使用本原型的 JSON，5 MB 以内，合计不超过 300 条。');
@@ -1720,7 +1861,7 @@ window.SJReview = (() => {
       else toggle(false);
     },true);
     refresh();
-    return {refresh,getNotes,loadNotes,exit:()=>toggle(false),get active(){return active;}};
+    return {refresh,getNotes,loadNotes,restore,exit:()=>toggle(false),get active(){return active;}};
   }
   return {mount};
 })();
@@ -3233,7 +3374,11 @@ function projectButtons(box,selected,allowRoot=true){
   // A narrow viewport may need a different drawer after a drag or resize.
   new ResizeObserver(()=>{if(!win.hidden)layout()}).observe(win);
 
-const demoSources=samples.map(s=>({...s,kind:s.scene==='files'?(s.icon==='picture'?'image':'file'):s.scene}));
+  // Mix sources by receipt time. Keep fixture IDs stable for saved annotations and batches.
+  const receivedAt=['10:32','09:47','10:06','10:18','10:11','10:30','09:44','10:24','09:42','09:51','10:13'];
+  const demoSources=samples.map(s=>({...s,time:receivedAt[s.id]||s.time,
+    kind:s.scene==='files'?(s.icon==='picture'?'image':'file'):s.scene}));
+  const feed=demoSources.filter(s=>s.scene!=='doc').sort((a,b)=>b.time.localeCompare(a.time));
   const draft=$('draft');
   const baskets=new Map();
   let chosenSource=demoSources[0], currentBatch=[], restoreFocus=null, heldPointer=false;
@@ -3277,8 +3422,7 @@ const demoSources=samples.map(s=>({...s,kind:s.scene==='files'?(s.icon==='pictur
     currentBatch=[];document.body.classList.remove('capturing');
     for(const row of all('#samples .picked'))row.classList.remove('picked');
     if(saved)refreshBasket();
-    if(!m.review&&m.editingDocument&&m.state!=='shown'&&restoreFocus?.closest('#sourceApp')){
-      if(!draft.getClientRects().length)showSamples('doc');
+    if(!m.review&&m.editingDocument&&m.state!=='shown'&&draft.getClientRects().length&&restoreFocus?.closest('#sourceApp')){
       restoreFocus=draft;
     }
     if(!m.review && restoreFocus?.isConnected && !restoreFocus.closest('[hidden]')){
@@ -3318,15 +3462,24 @@ const demoSources=samples.map(s=>({...s,kind:s.scene==='files'?(s.icon==='pictur
     return sel.toString().trim();
   }
   function createSample(s){
-    const row=el('div','sourceItem');row.tabIndex=0;row.dataset.sample=s.id;row.setAttribute('role','button');
-    row.setAttribute('aria-label','导入示例 '+s.client+' '+s.text);
+    const row=el('div','sourceItem');
+    row.setAttribute('role','listitem');row.dataset.sample=s.id;
     labeled(row,'模拟'+sceneNames[s.scene]+'条目 '+(s.id+1));
-    const leading=s.scene==='chat'?el('i','avatar',s.title[0]):ico(s.icon,22,'avatar');
-    leading.style.setProperty('--av',folders[s.color]);
+    const open=el('div','sampleOpen');
+    open.tabIndex=0;open.setAttribute('role','button');
+    open.setAttribute('aria-label','导入'+sceneNames[s.scene]+'示例 '+s.client+' '+s.text);
+    const file=s.scene==='files';
+    const kind=file?(s.kind==='image'?'image':s.icon==='sheet'?'sheet':'pdf'):s.scene;
+    const leading=thumb({kind,asset:kind==='image'?'lamp':''});
+    leading.title=sceneNames[s.scene];
     const middle=el('div','sampleWords'),name=el('div','sender');
-    name.append(el('b','trim',s.scene==='files'?s.text:s.title),el('small','trim',s.client),el('time','',s.time));
-    middle.append(name,el('p','sampleText',s.scene==='files'?s.title:s.text));
-    row.append(leading,middle);
+    const title=file?s.text:s.title;
+    const meta=file?({pdf:'PDF 文档',sheet:'Excel 表格',image:'PNG 图片'})[kind]+' · '+s.title.split(' · ').pop():s.text;
+    const label=el('b','trim',title);
+    label.title=title;
+    name.append(label,el('small','trim',s.client),el('time','',s.time));
+    middle.append(name,el('p','sampleText'+(file?' fileMeta':''),meta));
+    open.append(leading,middle);row.append(open);
     const check=tool('加入或移出本批','plus',e=>{
       e.stopPropagation();
       let group=baskets.get(s.client);
@@ -3340,17 +3493,17 @@ const demoSources=samples.map(s=>({...s,kind:s.scene==='files'?(s.icon==='pictur
       if(e.button!==0||!e.altKey||e.target.closest('button')||m.review)return;
       e.preventDefault();heldPointer=true;
       const fragment=s.scene==='files'?'':currentSelection(row);
-      launch([fragment?{...s,text:fragment}:s],captureOrigin(row,e),row);
+      launch([fragment?{...s,text:fragment}:s],captureOrigin(row,e),open);
       if(m.mode==='wheel')ui.startGesture(e);
     };
     row.onclick=e=>{
       if(heldPointer||e.altKey||e.target.closest('button')){heldPointer=false;return;}
       const fragment=s.scene==='files'?'':currentSelection(row);
-      launch([fragment?{...s,text:fragment}:s],captureOrigin(row,e),row);
+      launch([fragment?{...s,text:fragment}:s],captureOrigin(row,e),open);
     };
     row.onkeydown=e=>{
-      if(e.target===row&&['Enter',' '].includes(e.key)){
-        e.preventDefault();if(!e.repeat)launch([s],captureOrigin(row),row);
+      if(e.target===open&&['Enter',' '].includes(e.key)){
+        e.preventDefault();if(!e.repeat)launch([s],captureOrigin(row),open);
       }
     };
     return row;
@@ -3358,12 +3511,14 @@ const demoSources=samples.map(s=>({...s,kind:s.scene==='files'?(s.icon==='pictur
   function refreshBasket(){
     for(const n of all('#samples [data-sample]')){
       const s=demoSources[+n.dataset.sample],on=baskets.get(s.client)?.has(s.id);
-      const b=n.querySelector('.sampleAdd');b.innerHTML=glyph(on?'done':'plus',15);down(b,on);
+      const b=n.querySelector('.sampleAdd');b.innerHTML=glyph(on?'done':'plus',16);down(b,on);
+      b.title=on?'取消暂存':'暂存，稍后一起导入';
+      b.setAttribute('aria-label',(on?'取消暂存':'暂存')+' '+s.client+' '+(s.scene==='files'?s.text:s.title));
     }
     const foot=$('sourceFoot');foot.replaceChildren();
     const active=[...baskets].filter(([,set])=>set.size);
     if(!active.length){
-      foot.append(el('span','',m.scene==='doc'?'划选正文，点「收下选区」':'点消息试用导入 · 右侧 + 可按客户暂存'));
+      foot.append(el('span','','点击内容导入，点 ＋ 暂存多条'));
       return;
     }
     for(const [name,set] of active){
@@ -3371,13 +3526,17 @@ const demoSources=samples.map(s=>({...s,kind:s.scene==='files'?(s.icon==='pictur
       b.title='一起导入 '+name+' 的 '+set.size+' 项';foot.append(b);
     }
   }
+  function expandDocument(expanded){
+    const toggle=$('toggleDraft');
+    $('desktop').classList.toggle('documentOpen',expanded);
+    toggle.textContent=expanded?'收起文档':'展开文档';
+    toggle.setAttribute('aria-expanded',String(expanded));
+  }
   function showSamples(scene){
-    m.scene=scene;$('desktop').dataset.scene=scene;
-    for(const b of all('#sourceTabs button'))down(b,b.dataset.scene===scene);
-    const group=$('samples');group.replaceChildren();
-    if(scene==='doc'){
-      group.append(el('p','samplePrompt','正在编辑青禾的方案。选一段话，或切到微信、邮件、文件试试临时收集。'));
-    }else demoSources.filter(s=>s.scene===scene).forEach(s=>group.append(createSample(s)));
+    // Keep the entire list mounted so changes of view don't reset keyboard focus.
+    m.scene=scene;
+    expandDocument(scene==='doc');
+    if(!$('samples').childElementCount)$('samples').append(...feed.map(createSample));
     refreshBasket();
   }
   function fromDoc(e){
@@ -3393,9 +3552,11 @@ const demoSources=samples.map(s=>({...s,kind:s.scene==='files'?(s.icon==='pictur
       if(m.mode==='wheel')ui.startGesture(e);
     }
   };
-  for(const b of all('#sourceTabs button'))b.onclick=()=>{
-    showSamples(b.dataset.scene);
-    if(m.scene==='doc'){draft.focus({preventScroll:true});draft.setSelectionRange(...editorState.slice(0,2));}
+  $('toggleDraft').onclick=()=>{
+    showSamples(m.scene==='doc'?'chat':'doc');
+    if(m.scene==='doc'){
+      draft.focus({preventScroll:true});draft.setSelectionRange(...editorState.slice(0,2));
+    }else m.editingDocument=false;
   };
   for(const b of all('[data-capture-mode]'))b.onclick=()=>{
     synchronizeMode(b.dataset.captureMode);
@@ -3425,9 +3586,10 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     const body=el('div','formContent guideBody');
     body.innerHTML='<h3>资料管理器</h3><p>点击左侧项目，切换列表、卡片和分栏。单击资料看详情，双击或按空格放大。Ctrl + F 搜索，按住 Ctrl 或 Shift 多选，也可拖到左侧分类。右键条目可移动、编辑或移除；回收站可以恢复。</p>'+
       '<h3>贴边隐藏</h3><p>拖标题栏空白处到屏幕边缘，移开鼠标后收起。也可点靠右的贴边按钮。悬停或点击蓝色短条唤回。图钉会保持展开，拖离边缘解除停靠。双击标题栏最大化，右下角可调大小。</p>'+
-      '<h3>独立导入浮窗</h3><p>点「试用导入」，或者去「模拟桌面」点消息或文件。用打字搜索、方向快投或分栏点选，导入后主窗保持原状。先放未分类的内容可在「待整理」找到。</p>'+
+      '<h3>独立导入浮窗</h3><p>点「试用导入」，或在「模拟桌面」直接点任意消息、邮件或文件。点右侧加号可多选，同一客户的内容能一起导入。文档选区可直接收下，窄窗口点「展开文档」。用打字搜索、方向快投或分栏点选，导入后主窗保持原状。先放未分类的内容可在「待整理」找到。</p>'+
       '<p>打字试「宏达商务」「hdsw」「宏达商物」。出现模糊联想时，Tab 采纳，再回车确认。直接回车按原字新建。方向快投可从中心拖出，也可以按住 Alt 加鼠标左键从样本直接拖向目标。</p>'+
-      '<h3>演示与反馈</h3><p>所有资料均为虚构样例。窗口和文件关联都在本页模拟，不接管全局按键，不读取个人文档。刷新重置演示。可圈选批注并另存带意见的 HTML。批注是明文，副本仅记录意见及界面位置，不携带草稿与资料改动。</p>'+
+      '<h3>演示与反馈</h3><p>所有资料均为虚构样例。窗口和文件关联都在本页模拟，不接管全局按键，不读取个人文档。刷新会重置演示。</p>'+
+      '<h3>保存与分享批注</h3><p>点「圈选批注」，单击或拖框后输入意见，按回车保存。用同一浏览器重开原文件即可恢复，点右上角数字查看。批注以明文保存在本机，不会自动发送。换路径、隐私浏览或清理浏览器数据可能无法恢复。请另存评审页或导出 JSON 备份，副本只带意见和位置，不带草稿和资料改动。</p>'+
       '<h3>设计参考</h3>';
     const links=el('div','sourceLinks');
     const sites=[['访达视图','https://support.apple.com/zh-cn/guide/mac-help/mchldaafb302/27/mac/27'],['Kando 方向手势','https://kando.menu/usage/'],['SimplyFile','https://www.techhit.com/SimplyFile/help/QuickPick-window.html'],['Edge Drop','https://www.edgedrop.app/'],['Eagle','https://en.eagle.cool/blog/post/how-to-quickly-organize-files-in-eagle-app']];
@@ -3464,7 +3626,10 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     const view=[surf,m.view,fixed,m.state].join('/');
     return {variant:({type:'A',wheel:'B',columns:'C'})[m.mode],
       variantName:isCap?actions[m.mode]:m.state==='shown'?'资料管理器':'模拟桌面',
-      scene:m.scene,sceneName:sceneNames[m.scene],view,
+      // Earlier copies could launch a chat example while the file tab was open.
+      // During replay preserve their original scene key for matching and anchoring.
+      scene:isCap&&!savedFrame?chosenSource.scene:m.scene,
+      sceneName:isCap?sceneNames[chosenSource.scene]:m.state==='shown'?'资料库':m.scene==='doc'?'文档':'桌面',view,
       summary:isCap?'导入浮窗 · '+actions[m.mode]:m.state==='shown'?'资料管理器 · '+viewLabels[m.view]:'模拟桌面',
       sample:isCap?String(chosenSource.id):'',preset:isCap&&fixtures.includes(c.query)?c.query:''};
   }
@@ -3477,8 +3642,30 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     link.href=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
     document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
   }
+  // display:none discards writes to scrollTop. Restore each pane when it has a box again.
+  function keepScroll(node){
+    let top=0,pending=false;
+    function remember(){
+      if(!m.review&&!pending&&node.clientHeight)top=node.scrollTop;
+    }
+    function apply(){
+      if(!m.review&&pending&&node.clientHeight){
+        node.scrollTop=top;
+        pending=false;
+      }
+    }
+    node.addEventListener('scroll',remember);
+    new ResizeObserver(apply).observe(node);
+    return {remember,restore(){pending=true;apply();}};
+  }
+  const reviewPanes=[$('samples'),$('docPage')].map(keepScroll);
+  let documentWasExpanded=false;
   function reviewMode(active){
     stopTimers();stopSlide();
+    if(active){
+      documentWasExpanded=$('desktop').classList.contains('documentOpen');
+      reviewPanes.forEach(p=>p.remember());
+    }
     for(const b of all('#lab button:not(#annotate)'))b.disabled=active;
     m.review=active;$('surface').inert=active;
     if(!active&&savedFrame){
@@ -3494,6 +3681,10 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
       if(old.guide)help();
       if(old.cap)restoreCapture(old.cap,old.selected);
       if(!old.cap&&old.modalNodes.length)requestAnimationFrame(()=>{if(m.dialog)$('formSheet').querySelector('textarea,input,select,button')?.focus({preventScroll:true})});
+    }
+    if(!active){
+      expandDocument(documentWasExpanded);
+      reviewPanes.forEach(p=>p.restore());
     }
     if(!active&&floating())requestAnimationFrame(()=>{if(!m.review&&floating())$('capQuery').focus({preventScroll:true})});
   }
@@ -3521,12 +3712,26 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     }
     review.refresh();
   }
-  review=SJReview.mount({stage,button:$('annotate'),context,onActive:reviewMode,onRestore:restoreArea,onSaveCopy:saveReview});
+  function revealDesktopTarget(label){
+    // The saved scene identifies the original context, even when another width
+    // needs a different presentation. Only touch the layout for this review.
+    const target=all('#desktop [data-review-label]').find(node=>node.dataset.reviewLabel===label);
+    if(!target)return;
+    if(target.closest('#editor'))expandDocument(true);
+    else if(target.closest('#sourceApp'))expandDocument(false);
+    else return;
+    target.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  review=SJReview.mount({stage,button:$('annotate'),context,onActive:reviewMode,onRestore:restoreArea,
+    onSaveCopy:saveReview,onReveal:revealDesktopTarget});
   synchronizeMode(m.mode);showSamples(m.scene);syncWindows();render('fresh');
   try{
     const data=JSON.parse($('reviewPayload').textContent);
-    if(data.notes?.length&&review.loadNotes(data)){
-      $('annotate').click();restoreArea(review.getNotes().notes[0].context);
+    review.restore(data);
+    const first=review.getNotes().notes[0];
+    if(data.notes?.length&&first){
+      $('annotate').click();restoreArea(first.context);
+      revealDesktopTarget(first.anchor?.label);
       stage.querySelector('.sjr-list').click();
     }
   }catch{notice('批注无法打开，已保留完整的演示页面');}

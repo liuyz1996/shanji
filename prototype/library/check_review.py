@@ -40,7 +40,7 @@ class Feedback(Interaction):
         self.slide(QPoint(x+1,y+1),QPoint(x+w-2,y+h-2))
         self.input('.sjr-text',comment)
         self.key(Qt.Key_Return)
-        self.check('new pin','shown(".sjr-pin")')
+        self.check('new pin','nodes(".sjr-pin").length>0')
 
     def locate(self,index):
         self.click('.sjr-list')

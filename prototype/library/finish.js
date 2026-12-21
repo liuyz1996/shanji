@@ -8,9 +8,10 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     const body=el('div','formContent guideBody');
     body.innerHTML='<h3>资料管理器</h3><p>点击左侧项目，切换列表、卡片和分栏。单击资料看详情，双击或按空格放大。Ctrl + F 搜索，按住 Ctrl 或 Shift 多选，也可拖到左侧分类。右键条目可移动、编辑或移除；回收站可以恢复。</p>'+
       '<h3>贴边隐藏</h3><p>拖标题栏空白处到屏幕边缘，移开鼠标后收起。也可点靠右的贴边按钮。悬停或点击蓝色短条唤回。图钉会保持展开，拖离边缘解除停靠。双击标题栏最大化，右下角可调大小。</p>'+
-      '<h3>独立导入浮窗</h3><p>点「试用导入」，或者去「模拟桌面」点消息或文件。用打字搜索、方向快投或分栏点选，导入后主窗保持原状。先放未分类的内容可在「待整理」找到。</p>'+
+      '<h3>独立导入浮窗</h3><p>点「试用导入」，或在「模拟桌面」直接点任意消息、邮件或文件。点右侧加号可多选，同一客户的内容能一起导入。文档选区可直接收下，窄窗口点「展开文档」。用打字搜索、方向快投或分栏点选，导入后主窗保持原状。先放未分类的内容可在「待整理」找到。</p>'+
       '<p>打字试「宏达商务」「hdsw」「宏达商物」。出现模糊联想时，Tab 采纳，再回车确认。直接回车按原字新建。方向快投可从中心拖出，也可以按住 Alt 加鼠标左键从样本直接拖向目标。</p>'+
-      '<h3>演示与反馈</h3><p>所有资料均为虚构样例。窗口和文件关联都在本页模拟，不接管全局按键，不读取个人文档。刷新重置演示。可圈选批注并另存带意见的 HTML。批注是明文，副本仅记录意见及界面位置，不携带草稿与资料改动。</p>'+
+      '<h3>演示与反馈</h3><p>所有资料均为虚构样例。窗口和文件关联都在本页模拟，不接管全局按键，不读取个人文档。刷新会重置演示。</p>'+
+      '<h3>保存与分享批注</h3><p>点「圈选批注」，单击或拖框后输入意见，按回车保存。用同一浏览器重开原文件即可恢复，点右上角数字查看。批注以明文保存在本机，不会自动发送。换路径、隐私浏览或清理浏览器数据可能无法恢复。请另存评审页或导出 JSON 备份，副本只带意见和位置，不带草稿和资料改动。</p>'+
       '<h3>设计参考</h3>';
     const links=el('div','sourceLinks');
     const sites=[['访达视图','https://support.apple.com/zh-cn/guide/mac-help/mchldaafb302/27/mac/27'],['Kando 方向手势','https://kando.menu/usage/'],['SimplyFile','https://www.techhit.com/SimplyFile/help/QuickPick-window.html'],['Edge Drop','https://www.edgedrop.app/'],['Eagle','https://en.eagle.cool/blog/post/how-to-quickly-organize-files-in-eagle-app']];
@@ -47,7 +48,10 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     const view=[surf,m.view,fixed,m.state].join('/');
     return {variant:({type:'A',wheel:'B',columns:'C'})[m.mode],
       variantName:isCap?actions[m.mode]:m.state==='shown'?'资料管理器':'模拟桌面',
-      scene:m.scene,sceneName:sceneNames[m.scene],view,
+      // Earlier copies could launch a chat example while the file tab was open.
+      // During replay preserve their original scene key for matching and anchoring.
+      scene:isCap&&!savedFrame?chosenSource.scene:m.scene,
+      sceneName:isCap?sceneNames[chosenSource.scene]:m.state==='shown'?'资料库':m.scene==='doc'?'文档':'桌面',view,
       summary:isCap?'导入浮窗 · '+actions[m.mode]:m.state==='shown'?'资料管理器 · '+viewLabels[m.view]:'模拟桌面',
       sample:isCap?String(chosenSource.id):'',preset:isCap&&fixtures.includes(c.query)?c.query:''};
   }
@@ -60,8 +64,30 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     link.href=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
     document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
   }
+  // display:none discards writes to scrollTop. Restore each pane when it has a box again.
+  function keepScroll(node){
+    let top=0,pending=false;
+    function remember(){
+      if(!m.review&&!pending&&node.clientHeight)top=node.scrollTop;
+    }
+    function apply(){
+      if(!m.review&&pending&&node.clientHeight){
+        node.scrollTop=top;
+        pending=false;
+      }
+    }
+    node.addEventListener('scroll',remember);
+    new ResizeObserver(apply).observe(node);
+    return {remember,restore(){pending=true;apply();}};
+  }
+  const reviewPanes=[$('samples'),$('docPage')].map(keepScroll);
+  let documentWasExpanded=false;
   function reviewMode(active){
     stopTimers();stopSlide();
+    if(active){
+      documentWasExpanded=$('desktop').classList.contains('documentOpen');
+      reviewPanes.forEach(p=>p.remember());
+    }
     for(const b of all('#lab button:not(#annotate)'))b.disabled=active;
     m.review=active;$('surface').inert=active;
     if(!active&&savedFrame){
@@ -77,6 +103,10 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
       if(old.guide)help();
       if(old.cap)restoreCapture(old.cap,old.selected);
       if(!old.cap&&old.modalNodes.length)requestAnimationFrame(()=>{if(m.dialog)$('formSheet').querySelector('textarea,input,select,button')?.focus({preventScroll:true})});
+    }
+    if(!active){
+      expandDocument(documentWasExpanded);
+      reviewPanes.forEach(p=>p.restore());
     }
     if(!active&&floating())requestAnimationFrame(()=>{if(!m.review&&floating())$('capQuery').focus({preventScroll:true})});
   }
@@ -104,12 +134,26 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     }
     review.refresh();
   }
-  review=SJReview.mount({stage,button:$('annotate'),context,onActive:reviewMode,onRestore:restoreArea,onSaveCopy:saveReview});
+  function revealDesktopTarget(label){
+    // The saved scene identifies the original context, even when another width
+    // needs a different presentation. Only touch the layout for this review.
+    const target=all('#desktop [data-review-label]').find(node=>node.dataset.reviewLabel===label);
+    if(!target)return;
+    if(target.closest('#editor'))expandDocument(true);
+    else if(target.closest('#sourceApp'))expandDocument(false);
+    else return;
+    target.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  review=SJReview.mount({stage,button:$('annotate'),context,onActive:reviewMode,onRestore:restoreArea,
+    onSaveCopy:saveReview,onReveal:revealDesktopTarget});
   synchronizeMode(m.mode);showSamples(m.scene);syncWindows();render('fresh');
   try{
     const data=JSON.parse($('reviewPayload').textContent);
-    if(data.notes?.length&&review.loadNotes(data)){
-      $('annotate').click();restoreArea(review.getNotes().notes[0].context);
+    review.restore(data);
+    const first=review.getNotes().notes[0];
+    if(data.notes?.length&&first){
+      $('annotate').click();restoreArea(first.context);
+      revealDesktopTarget(first.anchor?.label);
       stage.querySelector('.sjr-list').click();
     }
   }catch{notice('批注无法打开，已保留完整的演示页面');}

@@ -24,27 +24,24 @@
   <div id="surface">
     <section id="desktop" hidden aria-label="模拟工作桌面">
       <section id="editor" class="glass" data-review-label="模拟文档">
-        <div class="topline"><i data-icon="doc"></i><strong>青禾电器 ／ 智能照明设计方案</strong><small>模拟文档</small></div>
-        <div class="page">
+        <div class="topline">
+          <i data-icon="doc"></i><strong class="trim">青禾电器 ／ 智能照明设计方案</strong><small>模拟文档</small>
+          <button id="toggleDraft" class="quiet" aria-expanded="false" aria-controls="docPage">展开文档</button>
+        </div>
+        <div class="page" id="docPage" data-review-viewport data-review-label="文档正文">
           <div class="overline">产品设计部　·　样机评审</div>
-          <h1>智能照明设计方案</h1>
+          <h1 data-review-label="方案标题">智能照明设计方案</h1>
           <h3>01　方案概述</h3>
-          <textarea id="draft" spellcheck="false" aria-label="模拟文档草稿"></textarea>
-          <button id="grabText" class="quiet"><i data-icon="plus"></i>收下选区</button>
+          <textarea id="draft" data-review-label="方案概述正文" spellcheck="false" aria-label="模拟文档草稿"></textarea>
+          <button id="grabText" data-review-label="收下文档选区" class="quiet"><i data-icon="plus"></i>收下选区</button>
           <h3>02　调光控制</h3>
-          <div class="diagram"><span><i data-icon="tune"></i>输入信号</span><i data-icon="arrow"></i><span><i data-icon="bolt"></i>调光驱动</span><i data-icon="arrow"></i><span><i data-icon="light"></i>LED 灯组</span></div>
-          <p>下轮评审前核对实测亮度和色温，确认寄样时间。</p>
+          <div class="diagram" data-review-label="调光控制示意图"><span><i data-icon="tune"></i>输入信号</span><i data-icon="arrow"></i><span><i data-icon="bolt"></i>调光驱动</span><i data-icon="arrow"></i><span><i data-icon="light"></i>LED 灯组</span></div>
+          <p data-review-label="方案评审说明">下轮评审前核对实测亮度和色温，确认寄样时间。</p>
         </div>
       </section>
-      <section id="sourceApp" class="glass" data-review-label="模拟材料">
-        <nav id="sourceTabs" aria-label="模拟来源">
-          <button data-scene="chat"><i data-icon="bubbles"></i>微信</button>
-          <button data-scene="mail"><i data-icon="mail"></i>邮件</button>
-          <button data-scene="files"><i data-icon="folder"></i>文件</button>
-          <button data-scene="doc"><i data-icon="doc"></i>文档</button>
-        </nav>
-        <div id="samples"></div>
-        <footer id="sourceFoot"></footer>
+      <section id="sourceApp" class="glass" aria-label="最近收到的内容" data-review-label="模拟材料">
+        <div id="samples" data-review-viewport role="list" aria-label="按时间排列的消息与文件"></div>
+        <footer id="sourceFoot" aria-live="polite"></footer>
       </section>
       <section id="deskHint" data-review-label="导入方式">
         <div id="entryModes" role="group" aria-label="选择导入方式">

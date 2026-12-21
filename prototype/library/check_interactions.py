@@ -150,16 +150,75 @@ class Interaction(Library):
         self.check('forward restores child', "one('#viewTitle').textContent==='合同清单'")
         self.click('[data-nav=all]')
 
+    def mixed_sources(self):
+        self.click('#hideManager')
+        self.click('[data-capture-mode=type]')
+        base=self.js('return total')
+        self.js("""
+          const s=getSelection(),n=one('[data-sample="0"] .sampleText').firstChild;
+          const i=n.data.indexOf('12V');
+          s.removeAllRanges();
+          s.setBaseAndExtent(n,i,n,i+3);
+        """)
+        self.alt_sample()
+        self.check('only the selected fragment is offered', """
+          opened && one('#capText').textContent==='12V' && text(one('#capFrom')).includes('宏达')
+        """)
+        self.key(Qt.Key_Escape)
+        self.js("""getSelection().removeAllRanges();one('[data-sample="5"] .sampleOpen').focus()""")
+        self.key(Qt.Key_Return)
+        self.check('keyboard activation opens mail without committing it', f"""
+          opened && total==={base} && text(one('#capFrom')).includes('样板寄送安排') &&
+          text(one('#capText')).includes('测试报告')
+        """)
+        self.key(Qt.Key_Escape)
+        self.check('cancel puts keyboard focus back in the stream', """
+          document.activeElement===one('[data-sample="5"] .sampleOpen')
+        """)
+        for sample, name in ((7,'12V 电源原理图.pdf'),(10,'灯具实测.png'),(8,'报价单.xlsx')):
+            row=f'[data-sample="{sample}"]'
+            self.js("one(%s).scrollIntoView({block:'nearest'})" % json.dumps(row))
+            QTest.qWait(70)
+            QTest.mouseClick(self.stage.view.focusProxy(),Qt.LeftButton,Qt.NoModifier,self.spot(row+' .sampleOpen'))
+            self.check('file preview links the original '+name, f"""
+              opened && text(one('#capFrom')).includes('仅关联原件') &&
+              one('#capText').textContent==={json.dumps(name)}
+            """)
+            self.key(Qt.Key_Escape)
+        self.stage.ready(390,780)
+        self.click('#toggleDraft')
+        self.js("""
+            const d=one('#draft');d.focus();d.setSelectionRange(0,6);d.dispatchEvent(new Event('select'))
+        """)
+        self.click('#grabText')
+        self.check('narrow document selection still imports', """
+          opened && one('#capText').textContent===one('#draft').value.slice(0,6)
+        """)
+        self.key(Qt.Key_Escape)
+        self.click('#toggleDraft')
+        self.js("one('#samples').scrollTop=0")
+        self.click('[data-sample="5"] .sampleOpen')
+        self.key(Qt.Key_Escape)
+        self.check('closing mail leaves a deliberately collapsed document alone',
+                   f"total==={base} && shown('#samples') && !shown('#draft') && !opened")
+        self.stage.ready(1440,900)
+        self.click('#showManager')
+
     def batch_and_draft(self):
         base=self.js('return total')
         self.click('#hideManager')
         self.click('[data-capture-mode=type]')
-        self.click('[data-scene=chat]')
+        self.check('one chronological stream without any source switcher',"""
+          (()=>{const rows=nodes('#samples [data-sample]');
+           const stamps=rows.map(el=>el.querySelector('time').textContent);
+           return !one('#sourceTabs,#sourceApp [data-scene],#sourceApp [role=tab]') &&
+             rows.length===11 && rows.every((r,i)=>!i||stamps[i-1]>stamps[i]) &&
+             ['.t-chat','.t-mail','.t-pdf'].every(kind=>rows.slice(0,3).some(r=>r.querySelector(kind)));
+          })()
+        """)
         self.click('[data-sample="0"] .sampleAdd')
         self.click('[data-sample="2"] .sampleAdd')
-        self.click('[data-scene=mail]')
         self.click('[data-sample="4"] .sampleAdd')
-        self.click('[data-scene=files]')
         self.click('[data-sample="8"] .sampleAdd')
         self.check('batches stay separate',"""
           nodes('#sourceFoot button').length===2 && text(one('#sourceFoot button')).includes('3 项')
@@ -178,7 +237,6 @@ class Interaction(Library):
           d.scrollTop=350;d.dispatchEvent(new Event('scroll'));
           window._before=[d.value,d.selectionStart,d.selectionEnd,d.scrollTop];
         """)
-        self.click('[data-scene=chat]')
         self.alt_sample()
         self.input('#capQuery','宏达商务')
         self.key(Qt.Key_Return)
@@ -254,6 +312,7 @@ def main():
             demo=Interaction(stage)
             demo.wheel()
             demo.manager_actions()
+            demo.mixed_sources()
             demo.batch_and_draft()
             demo.dock()
             demo.paused_transition()

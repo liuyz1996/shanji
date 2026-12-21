@@ -1,4 +1,4 @@
-/* Offline, in-memory review of one simulated desktop. No page text is captured. */
+/* Offline review of one simulated desktop. Only the validated review payload is persisted. */
 window.SJReview = (() => {
   'use strict';
   const format = 'shanji-workbench-review';
@@ -69,7 +69,7 @@ window.SJReview = (() => {
                             (a.sample || '') === (b.sample || '') && (a.preset || '') === (b.preset || '');
   const signature = ({context,target,region,comment}) => JSON.stringify([context,target,region,comment]);
 
-  function mount({stage,button,context,onActive,onRestore,onSaveCopy}) {
+  function mount({stage,button,context,onActive,onRestore,onSaveCopy,onReveal}) {
     const notes = [];
     let active = false, serial = 0, drag, panel, highlighted, top = false;
     const count = button.querySelector('[data-count]') || el('span','count');
@@ -83,6 +83,7 @@ window.SJReview = (() => {
     const flip = action('⇅', () => {
       top = !top;
       bar.classList.toggle('sjr-top',top);
+      status.classList.toggle('sjr-bottom',top);
     }, 'flip');
     flip.title = '将工具栏移至上方或下方';
     flip.setAttribute('aria-label',flip.title);
@@ -98,7 +99,75 @@ window.SJReview = (() => {
     layer.append(marks,bar,file);
     stage.append(layer);
     button.setAttribute('aria-pressed','false');
-    button.addEventListener('click', () => toggle(!active));
+    count.title='查看全部批注';
+    button.addEventListener('click', e => {
+      if (e.target===count && notes.length) {
+        if (panel) return;
+        toggle(true);
+        showList();
+      } else toggle(!active);
+    });
+    // A review copy can be edited without overwriting the parent page or other copies.
+    // Store only the same limited payload that can be exported as JSON.
+    const status=el('div','storage');
+    status.hidden=true;
+    status.setAttribute('role','status');
+    status.setAttribute('aria-live','polite');
+    stage.append(status);
+    let storeKey, snapshot=null, blocked='', warning='', statusTimer, dirty=false;
+    const guard=e=>{e.preventDefault();e.returnValue='';};
+    function announce(message,error=false) {
+      clearTimeout(statusTimer);
+      status.textContent=message;
+      status.hidden=!message;
+      status.classList.toggle('sjr-warning',error);
+      status.classList.toggle('sjr-bottom',top && !panel);
+      if (!error) statusTimer=setTimeout(()=>{status.hidden=true;},2600);
+    }
+    function feedback(message,error=false) {
+      warning=error?message:'';
+      button.classList.toggle('sjr-unsaved',error);
+      button.title=warning||'圈选批注，点数字查看清单';
+      announce(message,error);
+    }
+    function restore(data) {
+      const embedded=Array.isArray(data?.notes);
+      const stamp=embedded && typeof data.exportedAt==='string'?data.exportedAt.slice(0,32):'';
+      storeKey=[format,version,location.pathname,stamp].join('|');
+      try {
+        snapshot=window.localStorage.getItem(storeKey);
+        if (snapshot!==null) {
+          if (snapshot.length>5*1024*1024 || !loadNotes(JSON.parse(snapshot))) throw Error();
+          if (notes.length) announce('已恢复 '+notes.length+' 条批注，点右上角数字查看');
+          return;
+        }
+      } catch {
+        if (snapshot!==null) blocked='本地批注数据异常，未覆盖原记录。请另存评审页';
+        warning=blocked||'此浏览器无法读取本地批注，请另存评审页';
+        button.title=warning;
+      }
+      if (embedded && !loadNotes(data)) throw Error('Invalid review');
+    }
+    function commit() {
+      if (!dirty) window.addEventListener('beforeunload',guard);
+      dirty=true;
+      if (!storeKey || blocked) return feedback(blocked||'批注无法保存在此页，请另存评审页',true);
+      try {
+        const store=window.localStorage;
+        if (store.getItem(storeKey)!==snapshot)
+          return feedback('另一页更新了批注，本页未保存。请另存评审页或导出 JSON',true);
+        // An empty list is significant for an annotated copy. Do not resurrect removed notes.
+        const value=JSON.stringify(getNotes());
+        store.setItem(storeKey,value);
+        if (store.getItem(storeKey)!==value) throw Error();
+        snapshot=value;
+        dirty=false;
+        window.removeEventListener('beforeunload',guard);
+        feedback(notes.length?'批注已保存在此浏览器，尚未发送':'已移除全部批注');
+      } catch {
+        feedback('无法保存到此浏览器，请在关闭前另存评审页或导出 JSON',true);
+      }
+    }
     const drawings = [];
     let frame=0;
     const watched = new Set();
@@ -137,12 +206,21 @@ window.SJReview = (() => {
       return targets;
     }
     function project(note,b,rects) {
-      const a=note.anchor, t=a && rects.get(a.label);
-      if (!t || !t.width || !t.height || !b.width || !b.height) return note.region;
-      const left=(t.left-b.left+a.x*t.width)/b.width, top=(t.top-b.top+a.y*t.height)/b.height;
-      const right=left+a.w*t.width/b.width, bottom=top+a.h*t.height/b.height;
-      if (right<0 || bottom<0 || left>1 || top>1) return note.region;
-      return {x:clamp(left),y:clamp(top),w:clamp(right)-clamp(left),h:clamp(bottom)-clamp(top)};
+      const a=note.anchor, entry=a && rects.get(a.label);
+      if (!entry || !b.width || !b.height) return note.region;
+      const {target:t,clip}=entry;
+      if (!t.width || !t.height) return clip?null:note.region;
+      let x=t.left+a.x*t.width, y=t.top+a.y*t.height;
+      let right=x+a.w*t.width, bottom=y+a.h*t.height;
+      // A scrolled-out item must never leave a mark on its replacement.
+      if (clip) {
+        if (!clip.width || !clip.height || right<clip.left || x>clip.right ||
+            bottom<clip.top || y>clip.bottom) return null;
+        x=Math.max(x,clip.left);right=Math.min(right,clip.right);
+        y=Math.max(y,clip.top);bottom=Math.min(bottom,clip.bottom);
+      } else if (right<b.left || bottom<b.top || x>b.right || y>b.bottom) return note.region;
+      const left=clamp((x-b.left)/b.width),top=clamp((y-b.top)/b.height);
+      return {x:left,y:top,w:clamp((right-b.left)/b.width)-left,h:clamp((bottom-b.top)/b.height)-top};
     }
     function reposition() {
       if (!active) return;
@@ -153,13 +231,20 @@ window.SJReview = (() => {
         const label=note.anchor?.label, node=targets.get(label);
         if (!node || rects.has(label)) continue;
         next.add(node);
-        if (getComputedStyle(node).visibility==='visible') rects.set(label,node.getBoundingClientRect());
+        if (getComputedStyle(node).visibility==='visible') {
+          const viewport=node.closest('[data-review-viewport]');
+          if (viewport) next.add(viewport);
+          rects.set(label,{target:node.getBoundingClientRect(),clip:viewport?.getBoundingClientRect()});
+        }
       }
       for (const node of watched) if (!next.has(node)) {resize.unobserve(node);watched.delete(node);}
       for (const node of next) if (!watched.has(node)) {resize.observe(node);watched.add(node);}
       let selection=highlighted?.region;
       for (const {note,box,pin} of drawings) {
         const r=project(note,b,rects);
+        if (box) box.hidden=!r;
+        if (pin) pin.hidden=!r;
+        if (!r) continue;
         if (note===highlighted) selection=r;
         if (box) positionBox(box,r);
         if (!pin) continue;
@@ -178,6 +263,8 @@ window.SJReview = (() => {
 
     function toggle(next) {
       if (active === next) return;
+      status.hidden=!next||!warning;
+      status.classList.toggle('sjr-bottom',top && next);
       active = next;
       abortDrag();
       close();
@@ -193,6 +280,7 @@ window.SJReview = (() => {
     function close() {
       panel?.remove();
       panel = null;
+      if (warning && active) announce(warning,true);
       bar.hidden = false;
       marks.inert=false;
     }
@@ -323,6 +411,7 @@ window.SJReview = (() => {
     };
     function pop(title) {
       close();
+      status.hidden=true;
       bar.hidden = true;
       marks.inert=true;
       panel = el('section','panel');
@@ -361,6 +450,7 @@ window.SJReview = (() => {
         if (!field.value.trim()) return;
         n.comment = field.value.trim();
         if (isNew) { n.id=++serial; notes.push(n); }
+        commit();
         finish();
       },'primary');
       field.oninput = () => {save.disabled = !field.value.trim();};
@@ -377,6 +467,7 @@ window.SJReview = (() => {
         const remove = action('移除', () => {
           if (!armed) {armed=true;remove.textContent='确认移除';return;}
           notes.splice(notes.indexOf(n),1);
+          commit();
           finish();
         }, 'remove');
         actions.append(remove);
@@ -396,6 +487,7 @@ window.SJReview = (() => {
         return;
       }
       close();
+      onReveal?.(n.anchor?.label);
       edit(n);
     }
     function showList(message) {
@@ -403,7 +495,8 @@ window.SJReview = (() => {
       refresh();
       pop('全部批注 · '+notes.length);
       panel.classList.add('sjr-index');
-      const info = el('div','sub','另存的 HTML 仅带批注和场景位置，不带草稿、收集记录。也可只导出 JSON。');
+      const info = el('div','sub',warning||'批注只留在此浏览器。要发给对方，请另存评审页或导出 JSON。');
+      info.classList.toggle('sjr-warning',!!warning);
       const body = el('div','items');
       for (const n of notes) {
         const card = el('div','item');
@@ -475,6 +568,7 @@ window.SJReview = (() => {
         if (!active || panel!==original) return;
         const start = notes.length;
         if (!loadNotes(data)) throw Error();
+        if (notes.length!==start) commit();
         showList('已合并 '+(notes.length-start)+' 条，自动跳过重复批注。');
       } catch {
         if (active && panel===original) showList('未导入。请使用本原型的 JSON，5 MB 以内，合计不超过 300 条。');
@@ -490,7 +584,7 @@ window.SJReview = (() => {
       else toggle(false);
     },true);
     refresh();
-    return {refresh,getNotes,loadNotes,exit:()=>toggle(false),get active(){return active;}};
+    return {refresh,getNotes,loadNotes,restore,exit:()=>toggle(false),get active(){return active;}};
   }
   return {mount};
 })();

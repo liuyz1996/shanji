@@ -58,7 +58,32 @@ class Layout(Library):
             self.tap('#railShade')
         self.tap('#dockManager')
         QTest.qWait(240)
-        self.bounds(key+' edge','#desktop,#sourceApp,#edgeTab,#edgeTab i,#edgeTab b,#deskHint,#entryModes,#sourceTabs')
+        self.bounds(key+' edge','#desktop,#sourceApp,#edgeTab,#edgeTab i,#edgeTab b,#deskHint,#entryModes,#samples,#editor,#sourceFoot,#toggleDraft')
+        self.check(key+' no source tabs, stream can scroll and fixture text fits', """
+            !one('#sourceTabs,#sourceApp nav,#sourceApp [role=tab]') &&
+            shown('#samples') && one('#samples').clientHeight>115 &&
+            one('#samples').scrollHeight>one('#samples').clientHeight &&
+            nodes('#samples .sourceItem').length===11 &&
+            nodes('#samples .sourceItem,#samples .sampleOpen,#samples .sender,#samples .sampleText')
+              .every(n=>n.scrollWidth<=n.clientWidth+2)
+        """)
+        if w<=785:
+            self.tap('#toggleDraft')
+            self.bounds(key+' narrow document','#editor,#toggleDraft,#docPage')
+            self.check(key+' editable document reachable without a source tab',
+                       "shown('#draft') && shown('#grabText') && !shown('#sourceApp') && one('#toggleDraft').getAttribute('aria-expanded')==='true'")
+            self.tap('#toggleDraft')
+            self.check(key+' back to feed',"shown('#sourceApp') && !shown('#docPage')")
+        self.tap('#annotate')
+        self.check(key+' review toolbar keeps the desktop accessible', """
+          shown('.sjr-bar') && one('.sjr-bar').getBoundingClientRect().bottom<=
+            one('#stage').getBoundingClientRect().top+1 &&
+          nodes('.sjr-bar button,#annotate').every(n=>{
+            const r=n.getBoundingClientRect();
+            return n.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+          })
+        """)
+        self.tap('.sjr-bar .sjr-primary')
         self.tap('#launchCapture')
         for mode in ['type','wheel','columns']:
             self.tap(f'#capture [data-mode="{mode}"]')
