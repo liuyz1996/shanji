@@ -21,7 +21,8 @@ def data(path, mime):
 
 def build():
     shell = load(HERE / 'shell.html.in')
-    sheets = [HERE/'library.css', HERE/'capture.css', EARLIER/'annotations.css']
+    shell = shell.replace('WX_IMAGE_URI', data(HERE / 'relay-sample.svg', 'image/svg+xml'))
+    sheets = [HERE/'library.css', HERE/'capture.css', HERE/'wechat.css', EARLIER/'annotations.css']
     styles = '\n'.join(load(path) for path in sheets)
     styles = styles.replace('FONT_URL',data(FONT/'NotoSansSC-UI.woff2','font/woff2'))
     code = [load(QUICK/'vendor/pinyin-pro.min.js'),load(QUICK/'search.js')]
@@ -32,7 +33,7 @@ def build():
     code.append(load(EARLIER/'annotations.js').replace('shanji-workbench-review','shanji-library-review'))
     code.append("const BOARD_PHOTO='"+data(HERE/'board.png','image/png')+"';")
     code.extend(load(HERE/name) for name in ['records.js','visuals.js','capture.js'])
-    controls = '\n'.join(load(HERE/name) for name in ['start.js','manage.js','window.js','desktop.js','finish.js'])
+    controls = '\n'.join(load(HERE/name) for name in ['start.js','manage.js','window.js','desktop.js','wechat.js','finish.js'])
     code.append("'use strict';\ndocument.addEventListener('DOMContentLoaded',()=>{\n"+controls+"\n});")
     modules = '\n;\n'.join(code)
     if '</script' in modules.lower() or '</style' in styles.lower():

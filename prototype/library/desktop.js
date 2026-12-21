@@ -23,7 +23,7 @@
     if(m.review||!currentBatch.length)return false;
     const result=importRows(m,currentBatch,action);
     if(!result)return false;
-    const group=baskets.get(action.source.client);
+    const group=action.source.shot?null:baskets.get(action.source.client);
     if(group)for(const item of result.items){
       for(const id of group)if(demoSources[id].text===item.raw)group.delete(id);
     }
@@ -42,9 +42,15 @@
     return true;
   }
   function closeCapture({mode,saved}){
-    synchronizeMode(mode);
+    const shot=!!currentBatch[0]?.shot;
+    if(!shot)synchronizeMode(mode);
     currentBatch=[];document.body.classList.remove('capturing');
     for(const row of all('#samples .picked'))row.classList.remove('picked');
+    if(shot){
+      chosenSource=demoSources[0];restoreFocus=null;
+      wechat.end();
+      return;
+    }
     if(saved)refreshBasket();
     if(!m.review&&m.editingDocument&&m.state!=='shown'&&draft.getClientRects().length&&restoreFocus?.closest('#sourceApp')){
       restoreFocus=draft;
@@ -58,9 +64,12 @@
     restoreFocus=null;
   }
   ui=CaptureUI.mount({root:$('capture'),stage,getModel:()=>m,onSubmit:submitImport,onClose:closeCapture});
-  $('capture').addEventListener('capturemodechange',e=>synchronizeMode(e.detail.mode));
+  $('capture').addEventListener('capturemodechange',e=>{
+    if(!currentBatch[0]?.shot)synchronizeMode(e.detail.mode);
+  });
   function launch(list,point=null,returnTo=null,replaying=false){
     if(!list.length || m.review&&!replaying||!$('guide').hidden)return;
+    if(wechat.active()&&!list[0].shot)wechat.end(false);
     if(floating())ui.close();
     stopTimers();quiet();hideMenu();restoreFocus=returnTo;
     currentBatch=list.slice();
@@ -70,7 +79,7 @@
     document.body.classList.add('capturing');
     const targets=new Set(list.map(s=>s.id));
     for(const n of all('#samples [data-sample]'))n.classList.toggle('picked',targets.has(+n.dataset.sample));
-    ui.open({source,mode:m.mode,point});
+    ui.open({source,mode:source.shot?'type':m.mode,point});
   }
   function captureOrigin(row,e){
     const r=row.getBoundingClientRect();

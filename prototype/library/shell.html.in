@@ -11,8 +11,9 @@
 <header id="lab">
   <div class="labTitle"><i data-icon="display"></i><b>双窗试用</b><span>离线原型</span></div>
   <div class="launchers">
-    <button id="showManager" title="打开资料管理器"><i data-icon="library"></i>资料管理器</button>
+    <button id="showManager" aria-label="资料管理器" title="打开资料管理器"><i data-icon="library"></i>资料管理器</button>
     <button id="workScene" title="隐藏主窗口，试用模拟微信、邮件与文件"><i data-icon="windows"></i>模拟桌面</button>
+    <button id="wechatShot" data-keep-capture title="模拟微信截图，完成后闪记会自动询问项目" aria-label="模拟微信截图" aria-pressed="false"><i data-icon="snip"></i><span>微信截图</span></button>
     <button id="launchCapture" class="primary" data-keep-capture title="用一条微信样例打开独立导入浮窗"><i data-icon="bolt"></i>试用导入</button>
   </div>
   <div class="labTools">
@@ -42,6 +43,32 @@
       <section id="sourceApp" class="glass" aria-label="最近收到的内容" data-review-label="模拟材料">
         <div id="samples" data-review-viewport role="list" aria-label="按时间排列的消息与文件"></div>
         <footer id="sourceFoot" aria-live="polite"></footer>
+      </section>
+      <div id="wxShield" hidden></div>
+      <section id="wxStage" hidden data-review-label="模拟微信截图" aria-label="模拟微信截图" role="dialog" aria-modal="true" tabindex="-1">
+        <header class="wxTitle">
+          <i data-icon="bubbles"></i><b>林工</b><span>宏达科技</span><small>模拟微信</small>
+        </header>
+        <div class="wxChat">
+          <div class="wxLine">
+            <div class="wxAvatar">林</div>
+            <div class="wxBubble">电源改成 12V，就按这张图，麻烦更新一下报价。</div>
+          </div>
+          <div id="wxCrop" data-review-label="截图选区" aria-label="12V 电路图，拖动重新框选，双击完成">
+            <img id="wxImage" alt="宏达门禁控制板的 12V 电源输入保护与滤波示意图" src="WX_IMAGE_URI" draggable="false">
+            <div id="wxSelection" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div id="wxFooter">
+          <div id="wxTools" data-review-label="微信截图工具栏">
+            <output id="wxSize"></output>
+            <button id="wxReset" aria-label="恢复整张图片" title="恢复整图"><i data-icon="reset"></i><span>整图</span></button>
+            <button id="wxCancel" title="取消截图 (Esc)" aria-label="取消截图"><i data-icon="close"></i></button>
+            <button id="wxDone" title="完成截图 (Enter)"><i data-icon="done"></i>完成</button>
+          </div>
+          <div class="wxHint" id="wxHint">拖动可重新框选，点「完成」模拟微信截图</div>
+          <div id="wxComplete" role="status"><i data-icon="circ"></i>已完成微信截图</div>
+        </div>
       </section>
       <section id="deskHint" data-review-label="导入方式">
         <div id="entryModes" role="group" aria-label="选择导入方式">

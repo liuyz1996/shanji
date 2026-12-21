@@ -8,6 +8,7 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     const body=el('div','formContent guideBody');
     body.innerHTML='<h3>资料管理器</h3><p>点击左侧项目，切换列表、卡片和分栏。单击资料看详情，双击或按空格放大。Ctrl + F 搜索，按住 Ctrl 或 Shift 多选，也可拖到左侧分类。右键条目可移动、编辑或移除；回收站可以恢复。</p>'+
       '<h3>贴边隐藏</h3><p>拖标题栏空白处到屏幕边缘，移开鼠标后收起。也可点靠右的贴边按钮。悬停或点击蓝色短条唤回。图钉会保持展开，拖离边缘解除停靠。双击标题栏最大化，右下角可调大小。</p>'+
+      '<h3>模拟微信截图</h3><p>点顶栏「微信截图」。示例电路图默认整张选中，想截局部可在图上拖动或调整绿色边框。点「完成」或按回车后，闪记自动打开项目搜索框。输入「宏达商务」并回车，点「查看」核对图片。按 Esc 或点空白处放弃。此过程只裁剪内置示意图，不会监听真实微信或读取剪贴板。</p>'+
       '<h3>独立导入浮窗</h3><p>点「试用导入」，或在「模拟桌面」直接点任意消息、邮件或文件。点右侧加号可多选，同一客户的内容能一起导入。文档选区可直接收下，窄窗口点「展开文档」。用打字搜索、方向快投或分栏点选，导入后主窗保持原状。先放未分类的内容可在「待整理」找到。</p>'+
       '<p>打字试「宏达商务」「hdsw」「宏达商物」。出现模糊联想时，Tab 采纳，再回车确认。直接回车按原字新建。方向快投可从中心拖出，也可以按住 Alt 加鼠标左键从样本直接拖向目标。</p>'+
       '<h3>演示与反馈</h3><p>所有资料均为虚构样例。窗口和文件关联都在本页模拟，不接管全局按键，不读取个人文档。刷新会重置演示。</p>'+
@@ -22,7 +23,7 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
   }
   $('help').onclick=help;$('guideShade').onclick=hideHelp;
   document.addEventListener('keydown',e=>{
-    if(m.review||e.isComposing||e.keyCode===229||floating())return;
+    if(m.review||e.isComposing||e.keyCode===229||floating()||wechat.active())return;
     if(e.key==='Escape'){
       if(slider)endMove(true);
       else if(!$('guide').hidden)hideHelp();
@@ -44,6 +45,12 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
   function context(){
     const c=ui.getContext(),isCap=floating();
     const fixed=typeof m.nav==='number'&&m.nav>=50?'all':m.nav;
+    const wx=wechat.snapshot();
+    if(wx){
+      return {variant:'A',variantName:'微信截图',scene:'chat',sceneName:'微信',
+        view:['wx-'+wx.phase,m.view,fixed,m.state,wx.rect.join(',')].join('/'),
+        summary:isCap?'截图后选择项目':'微信截图选区',sample:'',preset:isCap&&fixtures.includes(c.query)?c.query:''};
+    }
     const surf=isCap?'capture':m.state==='shown'?'library':m.state;
     const view=[surf,m.view,fixed,m.state].join('/');
     return {variant:({type:'A',wheel:'B',columns:'C'})[m.mode],
@@ -92,7 +99,7 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     m.review=active;$('surface').inert=active;
     if(!active&&savedFrame){
       const old=savedFrame;savedFrame=null;
-      ui.close();m=old.model;m.review=false;finder.value=old.query;
+      ui.close();wechat.end(false);m=old.model;m.review=false;finder.value=old.query;
       render();showSamples(m.scene);syncWindows();items.scrollTop=old.top;
       if(old.modalNodes.length){
         $('formSheet').replaceChildren(...old.modalNodes);
@@ -101,25 +108,30 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
         formReturn=old.formReturn;
       }
       if(old.guide)help();
-      if(old.cap)restoreCapture(old.cap,old.selected);
+      if(old.wx)wechat.open({...old.wx,replay:true});
+      if(old.cap)restoreCapture(old.cap,old.selected,old.returnTo);
       if(!old.cap&&old.modalNodes.length)requestAnimationFrame(()=>{if(m.dialog)$('formSheet').querySelector('textarea,input,select,button')?.focus({preventScroll:true})});
     }
     if(!active){
       expandDocument(documentWasExpanded);
       reviewPanes.forEach(p=>p.restore());
     }
+    if(!active&&wechat.selecting())requestAnimationFrame(()=>{
+      if(!m.review&&wechat.selecting())$('wxStage').focus({preventScroll:true});
+    });
     if(!active&&floating())requestAnimationFrame(()=>{if(!m.review&&floating())$('capQuery').focus({preventScroll:true})});
   }
-  function restoreCapture(conf,list){
-    launch(list,conf.point||null,null,true);
+  function restoreCapture(conf,list,target=null){
+    launch(list,conf.point||null,target,true);
     ui.restore(conf);
   }
   function restoreArea(c){
     if(!savedFrame)savedFrame={model:m,query:finder.value,top:items.scrollTop,selected:currentBatch.slice(),
+      wx:wechat.snapshot(),returnTo:restoreFocus,
       cap:floating()?ui.getContext():null,guide:!$('guide').hidden,formReturn,
       modalNodes:m.dialog?[...$('formSheet').childNodes]:[],formTop:$('formSheet').querySelector('.formContent')?.scrollTop||0};
-    ui.close();m=newLibrary();m.review=true;
-    const [surf,view,scope,state]=c.view.split('/');
+    ui.close();wechat.end(false);m=newLibrary();m.review=true;
+    const [surf,view,scope,state,region]=c.view.split('/');
     if(Object.hasOwn(viewLabels,view))m.view=view;
     if(['edge','hidden','shown'].includes(state))m.state=state;
     if(m.state==='edge')m.dock='right';
@@ -128,7 +140,10 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     m.mode=({A:'type',B:'wheel',C:'columns'})[c.variant];
     finder.value='';hideMenu();closeForm(false);hideHelp();
     render();syncWindows();showSamples(c.scene);synchronizeMode(m.mode);
-    if(surf==='capture'){
+    if(surf==='wx-select'||surf==='wx-pick'){
+      wechat.open({replay:true,phase:surf.slice(3),rect:(region||'').split(',').map(Number)});
+      if(surf==='wx-pick')restoreCapture({mode:'type',query:c.preset},[wechat.source()]);
+    }else if(surf==='capture'){
       const s=demoSources[+c.sample]||demoSources[0];
       restoreCapture({mode:m.mode,query:c.preset},[s.scene==='doc'?{...s,text:draftText.split('。')[0]}:s]);
     }
@@ -152,8 +167,15 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     review.restore(data);
     const first=review.getNotes().notes[0];
     if(data.notes?.length&&first){
-      $('annotate').click();restoreArea(first.context);
-      revealDesktopTarget(first.anchor?.label);
-      stage.querySelector('.sjr-list').click();
+      const openReview=()=>{
+        $('annotate').click();restoreArea(first.context);
+        revealDesktopTarget(first.anchor?.label);
+        stage.querySelector('.sjr-list').click();
+      };
+      if(first.context.view.startsWith('wx-pick/')&&!$('wxImage').complete){
+        $('wxImage').addEventListener('load',openReview,{once:true});
+      }else openReview();
+    }else if(location.hash==='#wechat'){
+      hideManager();wechat.open();
     }
   }catch{notice('批注无法打开，已保留完整的演示页面');}

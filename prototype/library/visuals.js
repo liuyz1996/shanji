@@ -1,5 +1,6 @@
 'use strict';
 Object.assign(ICONS,{
+  snip:'<circle cx="6" cy="6" r="3.2"/><circle cx="6" cy="18" r="3.2"/><path d="m8.4 8.2 12.1 11.1M8.4 15.8 20.5 4.7"/>',
   display:'<rect x="2" y="3.5" width="20" height="14" rx="2.5"/><path d="M12 18v3m-5 0h10"/>',
   library:'<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M9 5v14m3-10h6m-6 4h4"/>',
   leftPanel:'<rect x="2.5" y="3.5" width="19" height="17" rx="3"/><path d="M9 4v16"/>',
@@ -38,7 +39,10 @@ function folderArt(p){
 }
 function thumb(r,large=false){
   const k=r.kind,box=el('div','thumb t-'+k+(large?' big':''));
-  if(k==='image'&&r.asset==='board'){
+  if(k==='image'&&r.shot){
+    const pic=el('img');pic.alt=r.title;pic.src=r.shot.png;pic.draggable=false;
+    box.classList.add('wxThumb');box.append(pic);
+  }else if(k==='image'&&r.asset==='board'){
     const pic=el('img');pic.alt='12V 控制板样机示意照片';pic.src=BOARD_PHOTO;pic.draggable=false;box.append(pic);
   }else if(k==='image'&&r.asset==='graph'){
     box.innerHTML='<svg viewBox="0 0 280 160" aria-label="调光曲线样图" role="img"><rect x="0" y="0" width="280" height="160" fill="#eef5ff"/><g stroke="#d8e5f7"><path d="M22 28H258M22 54H258M22 80H258M22 106H258M22 132H258M22 28V132M81 28V132M140 28V132M199 28V132M258 28V132"/></g><path fill="none" stroke="#76cabf" stroke-width="3" d="M22 127C72 115 79 95 108 82S163 69 202 46L258 24"/><path stroke="#417ce9" stroke-width="4" fill="none" d="M22 132Q84 130 107 105T167 72T202 58T258 34"/><g fill="#2166d1"><circle cx="22" cy="132" r="4"/><circle cx="107" cy="105" r="4"/><circle cx="167" cy="72" r="4"/><circle cx="258" cy="34" r="4"/></g></svg>';

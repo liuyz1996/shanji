@@ -114,6 +114,11 @@ function importRows(m,sources,action){
   checkpoint(m);
   const dest=draft?(found||addProject(m,name,parent)).id:projectId;
   const items=sources.map(source=>{
+    if(source.shot){
+      return {id:m.nextId++,title:source.text,raw:source.text,body:'',kind:'image',origin:'截图',
+        from:'微信 · '+source.shot.info,projectId:dest,shot:source.shot,asset:'screenshot',
+        time:Date.now(),file:false,star:purpose==='收藏',task:purpose==='待办',done:false,deleted:false,note:''};
+    }
     const image=source.kind==='image';
     const file=source.scene==='files';
     const kind=image?'image':file?(source.icon==='sheet'?'sheet':'pdf'):source.scene==='doc'?'note':source.scene;

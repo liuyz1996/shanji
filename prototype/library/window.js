@@ -95,9 +95,9 @@
   }
   function scheduleHide(){
     clearTimeout(timer);
-    if(!m.dock || m.pin||m.state!=='shown'||slider||dragRows.length||m.review||m.drawer||modal()||floating())return;
+    if(!m.dock || m.pin||m.state!=='shown'||slider||dragRows.length||m.review||m.drawer||modal()||floating()||wechat.active())return;
     timer=setTimeout(()=>{
-      if(m.dock&&!m.pin&&!slider&&m.state==='shown'&&!m.review&&!dragRows.length&&!m.drawer&&!modal()&&!floating()&&
+      if(m.dock&&!m.pin&&!slider&&m.state==='shown'&&!m.review&&!dragRows.length&&!m.drawer&&!modal()&&!floating()&&!wechat.active()&&
          document.activeElement!==finder&&!win.matches(':hover'))hideManager(true);
     },720);
   }

@@ -26,6 +26,7 @@ window.CaptureUI = (() => {
     root.dataset.reviewLabel ||= '快捷导入窗';
     root.innerHTML=`
       <div class="cap-head" data-review-label="导入来源预览">
+        <img id="capShot" alt="刚完成的微信截图" data-review-label="微信截图缩略图" hidden>
         <span class="cap-mark">${glyph('bolt',19)}</span>
         <div class="cap-preview"><small id="capFrom"></small><div id="capText"></div></div>
         <button type="button" id="capCancel" aria-label="取消导入" title="取消导入 (Esc)">${glyph('close')}</button>
@@ -83,8 +84,16 @@ window.CaptureUI = (() => {
       root.style.width=Math.max(1,Math.min(392,w-gap*2))+'px';
       const fullHeight=Math.max(1,Math.min(492,h-gap*2));
       root.style.height=fullHeight+'px';
-      const x=point?(point.x-rect.left)/sx-stage.clientLeft:w/2;
-      const y=point?(point.y-rect.top)/sy-stage.clientTop:h/2;
+      let x=point?(point.x-rect.left)/sx-stage.clientLeft:w/2;
+      let y=point?(point.y-rect.top)/sy-stage.clientTop:h/2;
+      if(source.shot){
+        const card=stage.querySelector('#wxStage').getBoundingClientRect();
+        const side=(card.left-rect.left)/sx;
+        if(side>=root.offsetWidth+gap+12){
+          x=side-16-root.offsetWidth/2;
+          y=(card.top+card.height/2-rect.top)/sy;
+        }
+      }
       const fit=(v,size,max)=>Math.round(Math.max(gap,Math.min(v,max-size-gap)))+'px';
       root.style.left=fit(x-root.offsetWidth/2,root.offsetWidth,w);
       // Keep the search field stationary when the list shrinks. Only the lower edge moves.
@@ -105,6 +114,13 @@ window.CaptureUI = (() => {
       $('#capFrom').textContent=[source.client,link?'仅关联原件':source.title].filter(Boolean).join(' · ')||'快速收集';
       const fileName=[source.title,source.text].find(v=>/\.[a-z\d]{1,10}$/i.test(v||''));
       $('#capText').textContent=link?(fileName||source.title||source.text):source.text||source.title;
+      root.toggleAttribute('data-shot',!!source.shot);
+      $('#capShot').hidden=!source.shot;
+      if(source.shot){
+        $('#capShot').src=source.shot.png;
+        $('#capFrom').textContent='微信截图 · '+source.shot.info;
+        $('#capText').textContent='收进哪个项目？';
+      }
       $('#capText').title=$('#capText').textContent;
       root.hidden=false;
       searchMemory=null;columnMemory=null;
@@ -121,6 +137,8 @@ window.CaptureUI = (() => {
       q.value='';scope=null;draft=null;data=null;options=[];composing=false;
       results.replaceChildren();wheel.replaceChildren();columns.replaceChildren();
       $('#capFrom').textContent=$('#capText').textContent=$('#capText').title='';
+      $('#capShot').removeAttribute('src');$('#capShot').hidden=true;
+      root.removeAttribute('data-shot');
       onClose({saved,mode});
     }
     function submit(p=null,create=null){
@@ -153,7 +171,7 @@ window.CaptureUI = (() => {
       focus();
     }
     function setMode(value){
-      if(!source||!Object.hasOwn(modes,value))return;
+      if(!source||source.shot||!Object.hasOwn(modes,value))return;
       if(mode===value){focus();return;}
       endGesture();
       if(mode==='type')searchMemory=snapshot();
@@ -169,7 +187,7 @@ window.CaptureUI = (() => {
       chip.hidden=true;make.hidden=true;$('#capClear').hidden=!q.value;
       q.setAttribute('aria-expanded',String(mode==='type'));
       q.removeAttribute('aria-activedescendant');
-      q.placeholder=mode==='type'?'搜索 '+getModel().projects.length+' 个分类 · 名称、首拼或编号':'输入名称，切换到搜索';
+      q.placeholder=source.shot?'搜索项目或文件夹，如 宏达商务':mode==='type'?'搜索 '+getModel().projects.length+' 个分类 · 名称、首拼或编号':'输入名称，切换到搜索';
       syncButtons();
       if(mode==='type')drawSearch(accepted);
       else if(mode==='wheel')drawWheel();

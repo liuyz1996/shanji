@@ -84,6 +84,26 @@ class Layout(Library):
           })
         """)
         self.tap('.sjr-bar .sjr-primary')
+        self.tap('#wechatShot')
+        self.bounds(key+' mock snip','#lab,#wechatShot,#wxStage,#wxTools,#wxSize,#wxDone,#wxCancel')
+        self.check(key+' WeChat selection reachable', """
+          shown('#wxDone') && !opened && one('#wxStage').clientHeight>=one('#wxStage').scrollHeight-1 &&
+          nodes('#wxSelection .wxGrip').length===8 &&
+          nodes('#wxDone,#wxCancel,#wxCrop,.wxGrip').every(n=>{
+            // The handles intentionally straddle the image; verify their hit targets.
+            const r=n.getBoundingClientRect(),panel=one('#wxStage').getBoundingClientRect();
+            return r.left>=panel.left && r.right<=panel.right && r.top>=panel.top && r.bottom<=panel.bottom &&
+              n.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+          })
+        """)
+        self.tap('#wxDone')
+        self.bounds(key+' screenshot handoff','#capture,.cap-head,#capShot,#capQuery,#capChoices,.cap-bottom')
+        self.check(key+' ready picker and no obscured active control', """
+          state.state==='edge' && opened && !manager && query===document.activeElement &&
+          shown('#capShot') && !shown('.cap-modes') && one('#capture').scrollHeight<=one('#capture').clientHeight+1 &&
+          nodes('#capChoices .cap-option').length===6
+        """)
+        self.tap('#capCancel')
         self.tap('#launchCapture')
         for mode in ['type','wheel','columns']:
             self.tap(f'#capture [data-mode="{mode}"]')

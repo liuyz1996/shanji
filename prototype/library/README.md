@@ -6,6 +6,21 @@
 
 打开后先看到资料管理器。它和导入浮窗共用资料，但窗口状态分开。顶上一条工具栏是原型的试用入口。
 
+## 微信截图完成后选项目
+
+[看 17 秒操作演示](screens/wechat.mp4) · [截图选区](screens/wechat-box.png) · [项目归档结果](screens/wechat-project.png)
+
+1. 点顶部绿色「微信截图」。右侧显示宏达林工发来的 12V 电路图，模拟已经进入微信截图。整张图默认选中，也可以拖出局部选区，拖边框上的控制点微调，或点「整图」重置。
+2. 点「完成」或按回车。闪记自动显示截图缩略图、像素尺寸和大小，输入框已获得焦点。这里不用再点「试用导入」。
+3. 直接输入「宏达商务」并按回车，或点置顶、最近使用中的项目。需要跟进报价时，先改为「待办」。点「查看」可放大核对实际截取的区域。
+4. 截图阶段按 Esc 或点取消，不会弹出归档窗口。挑项目时按 Esc 或点空白处，不新增记录。若原先在编辑青禾方案，关闭浮窗后回到原来的选区。已收下的截图可以撤销。
+
+![完成微信截图后，闪记自动询问归属](screens/wechat-choose.png)
+
+浮窗直接进入打字搜索，不改变手动导入所选的快投或分栏方式。窗口还保留上次普通导入的草稿时，会提示先处理。旧版的模糊输入规则保持不变，例如「宏达商物」按 Tab 采纳「商务」，直接回车按原字新建。
+
+本轮仅在页面内裁剪[内置矢量样张](relay-sample.svg)，未连接真实微信、系统截图或剪贴板。画布按原图像素裁剪，确认后保存在本次演示内，刷新会重置资料。圈选批注可恢复演示选区和项目弹窗，不写入额外的截图像素。需要直接进入此场景时，可在本地文件网址末尾加 `#wechat`。
+
 ## 模拟桌面
 
 点顶部「模拟桌面」。左侧可以继续编辑青禾的方案，右侧按时间混排 11 条微信、邮件、文件和截图。每行只用小图标提示来源。点内容直接导入，弹出浮窗后再决定项目归属。按 Esc 取消。窄窗口可以点「展开文档」，收起后回到原来的列表。
@@ -68,7 +83,7 @@
 
 ## 维护
 
-`shell.html.in` 为外壳，`library.css` 为管理器和桌面样式。`records.js` 负责资料与撤销，`visuals.js` 提供预览，`manage.js` 负责资料管理，`window.js` 负责拖动、尺寸与贴边，`desktop.js` 连接模拟来源和浮窗，`capture.*` 管理独立的三种导入方式，`start.js` 和 `finish.js` 管理启动入口及评审。生成文件 `index.html` 不宜手改。
+`shell.html.in` 为外壳，`library.css` 为管理器和桌面样式。`records.js` 负责资料与撤销，`visuals.js` 提供预览，`manage.js` 负责资料管理，`window.js` 负责拖动、尺寸与贴边，`desktop.js` 连接模拟来源和浮窗，`capture.*` 管理独立的三种导入方式，`start.js` 和 `finish.js` 管理启动入口及评审。`wechat.js` 管理模拟截图的框选、完成和回到原工作区，`wechat.css` 提供交互样式。生成文件 `index.html` 不宜手改。
 
 从仓库根目录运行。打包仅依赖 Python 标准库，测试使用 PySide6。生成物保留了字体的 OFL 许可和 pinyin-pro 的 MIT 许可。
 
@@ -76,6 +91,7 @@
 python prototype/library/pack.py
 python prototype/library/check.py
 python prototype/library/check_interactions.py
+python prototype/library/check_wechat.py
 python prototype/library/check_review.py
 python prototype/library/check_saved_notes.py
 python prototype/library/check_layout.py

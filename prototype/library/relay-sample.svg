@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">12V 电源输入保护与滤波</title>
+  <desc id="desc">宏达科技门禁控制板示意图。正输入经保险丝和防反接二极管，通过电容、电感、电容组成的滤波网络接到输出。负端共地。</desc>
+  <defs>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="15" cy="15" r="1.6" fill="#dce8ee"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="#ffffff"/>
+  <rect x="32" y="150" width="1136" height="444" rx="18" fill="#f8fbfd"/>
+  <rect x="32" y="150" width="1136" height="444" rx="18" fill="url(#grid)"/>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif">
+    <rect x="58" y="34" width="8" height="43" rx="4" fill="#009888"/>
+    <text x="87" y="72" fill="#173859" font-size="46" font-weight="700">12V 电源输入保护与滤波</text>
+    <text x="60" y="119" font-size="25" fill="#577187">宏达科技　/　门禁控制板　/　电路示意</text>
+    <rect x="982" y="47" width="161" height="54" rx="12" fill="#e1f6f1"/>
+    <text x="1063" y="84" font-family="Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#05796f" text-anchor="middle">REV 02</text>
+  </g>
+  <!-- The fuse and diode are in series. Both shunt capacitors return to the same rail. -->
+  <g fill="none" stroke="#1a4266" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M102 274H412 M474 274H660 M836 274H1098 M102 459H1098"/>
+    <path d="M578 274V350 M578 382V459 M920 274V350 M920 382V459 M749 459V501"/>
+    <path d="M716 501H782 M727 515H771 M739 529H759"/>
+  </g>
+  <g stroke="#00887d" stroke-width="7" stroke-linejoin="round">
+    <rect x="207" y="254" width="106" height="40" rx="2" fill="none"/>
+    <path d="M412 241L474 274L412 307Z" fill="#d4f2ea"/>
+    <path d="M474 241V307 M660 274a22 22 0 0 1 44 0a22 22 0 0 1 44 0a22 22 0 0 1 44 0a22 22 0 0 1 44 0" fill="none" stroke-linecap="round"/>
+    <path d="M542 350H614 M542 390Q578 374 614 390 M884 350H956 M884 382H956" fill="none" stroke-linecap="round"/>
+    <g fill="#ffffff">
+      <circle cx="102" cy="274" r="12"/><circle cx="102" cy="459" r="12"/>
+      <circle cx="1098" cy="274" r="12"/><circle cx="1098" cy="459" r="12"/>
+    </g>
+  </g>
+  <g fill="#1a4266">
+    <circle cx="578" cy="274" r="9"/><circle cx="578" cy="459" r="9"/>
+    <circle cx="920" cy="274" r="9"/><circle cx="920" cy="459" r="9"/>
+    <circle cx="749" cy="459" r="9"/>
+  </g>
+  <g stroke="#00887d" stroke-width="5" stroke-linecap="round">
+    <path d="M59 274H81 M70 263V285 M59 459H81 M1119 274H1141 M1130 263V285 M1119 459H1141 M536 325H556 M546 315V335"/>
+  </g>
+  <g font-family="Segoe UI, sans-serif" text-anchor="middle" fill="#1a4266" font-size="33" font-weight="600">
+    <text x="260" y="225">F1</text>
+    <text x="443" y="215">D1</text>
+    <text x="748" y="220">L1</text>
+    <text x="490" y="377">C1</text>
+    <text x="1005" y="377">C2</text>
+    <text x="749" y="570" font-size="27">GND</text>
+    <g fill="#00786c">
+      <text x="102" y="226" font-size="29">12V</text>
+      <text x="1098" y="226" font-size="29">OUT</text>
+    </g>
+  </g>
+  <g font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="24" text-anchor="middle" fill="#506d84">
+    <text x="260" y="350">过流保护</text>
+    <text x="407" y="350">防反接</text>
+    <text x="748" y="350">输入滤波</text>
+  </g>
+</svg>

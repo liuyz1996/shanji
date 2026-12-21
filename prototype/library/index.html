@@ -616,6 +616,128 @@ button.crumb:hover{color:var(--blue);background:var(--wash)}
   #capture .cap-spoke{line-height:1.1;padding:0}
 }
 
+/* One offline WeChat chat replaces the mixed feed only for the duration of a snip. */
+#lab #wechatShot{background:#e3f7ec;color:#11784e}
+#lab #wechatShot:is(:hover,[aria-pressed=true]){background:#ccf2dd;color:#076239}
+#lab #wechatShot i svg{width:17px;height:17px}
+#lab #wechatShot span{white-space:nowrap}
+body.wxDemo :is(#manager,#edgeTab,#deskHint){visibility:hidden;pointer-events:none}
+body.wxDemo #sourceApp{display:none}
+body.wxDemo #lab .launchers button[aria-pressed=true]:not(#wechatShot){background:none;color:#495e7a}
+#wxShield{position:fixed;inset:60px 0 0;z-index:4;background:#162d4d2b;cursor:default}
+body.wxPicking #wxShield{background:transparent}
+#wxStage{
+  align-self:center;position:relative;z-index:5;width:100%;min-width:0;
+  max-height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  background:#f3f5f6;box-shadow:var(--raise);border-radius:18px;border:1px solid #ffffffc4;
+  color:#1c2938;outline:none;container:wx / inline-size;user-select:none;
+}
+.wxTitle,.wxLine,#wxTools,#wxComplete{display:flex;align-items:center;gap:10px}
+.wxTitle{background:#fff;padding:15px 20px;font-size:15px;border-bottom:1px solid #dde3e9}
+.wxTitle i{color:#069b60}
+.wxTitle i svg{width:23px;height:23px}
+.wxTitle span,.wxTitle small{font-size:12px;color:#637185}
+.wxTitle small{margin-left:auto}
+.wxChat{padding:19px 20px 15px}
+.wxLine{align-items:start;gap:12px;margin-bottom:20px}
+.wxAvatar{display:grid;place-items:center;background:#d8e6ff;color:#1e589d;width:34px;height:34px;flex:none;border-radius:9px;font-weight:600;font-size:15px}
+.wxBubble{position:relative;border-radius:5px 12px 12px 12px;background:white;padding:10px 13px;font-size:14px;line-height:1.6;box-shadow:0 1px 2px #163f6410}
+.wxBubble:before{content:"";position:absolute;left:-4px;top:13px;width:9px;height:9px;transform:rotate(45deg);background:#fff}
+#wxCrop{width:100%;position:relative;isolation:isolate;touch-action:none;cursor:crosshair;aspect-ratio:1200/630;background:white}
+#wxStage[data-phase=select] #wxCrop:after{content:"";position:absolute;inset:0;pointer-events:none;clip-path:var(--wx-mask);background:#12294861;z-index:1}
+#wxImage{display:block;width:100%;height:100%;user-select:none;pointer-events:none}
+#wxSelection{position:absolute;z-index:2;inset:0 auto auto 0;width:100%;height:100%;outline:2px solid #00af6e;pointer-events:none}
+#wxSelection .wxGrip{position:absolute;width:9px;height:9px;background:#fff;border:2px solid #00ae6e;border-radius:2px;transform:translate(-50%,-50%);pointer-events:auto}
+#wxSelection .wxGrip:after{content:"";position:absolute;inset:-6px}
+#wxFooter{position:relative;padding:1px 20px 14px}
+#wxTools{justify-content:flex-end;padding:5px 6px 5px 14px;gap:5px;
+  background:white;border:1px solid #e2e8ed;border-radius:12px;box-shadow:0 4px 12px #143a5b0b}
+#wxSize{margin-right:auto;font-size:13px;color:#475d73;font-variant-numeric:tabular-nums;white-space:nowrap}
+#wxTools button{color:#45607a;padding:7px 9px;border-radius:8px;gap:5px;font-size:13px;min-height:34px;white-space:nowrap}
+#wxTools button:hover{background:#edf3f8}
+#wxTools #wxDone{background:#079d61;color:#fff;font-weight:580;padding-inline:15px}
+#wxTools #wxDone:hover{background:#028153}
+#wxTools #wxCancel:hover{background:#fff0f1;color:#b54154}
+.wxHint{text-align:center;color:#627082;font-size:12px;margin-top:11px;line-height:1.6}
+#wxComplete{display:none;position:absolute;inset:0 0 15px;justify-content:center;color:#098151;font-size:13px}
+#wxStage[data-phase=pick] :is(#wxSelection,#wxTools,#wxHint){visibility:hidden;pointer-events:none}
+#wxStage[data-phase=pick] #wxComplete{display:flex}
+#wxStage[data-phase=pick] #wxCrop{cursor:default}
+#wxStage[data-phase=pick] #wxSelection .wxGrip{pointer-events:none}
+#capture[data-shot] .cap-head{gap:12px;padding:1px 2px 4px}
+#capture[data-shot] :is(.cap-mark,.cap-modes){display:none}
+#capture[data-shot] #capText{font-size:15px;font-weight:600;letter-spacing:-.01em}
+#capture[data-shot] #capFrom{margin-bottom:4px;color:#516880;font-size:12px}
+#capShot{flex:none;width:90px;height:54px;border-radius:8px;object-fit:contain;background:#f4f8fc;border:1px solid #dae4f2}
+#capture[data-shot] .cap-input{margin-top:1px}
+#capture[data-shot] .cap-status{font-size:12px}
+.thumb.wxThumb{background:#fff;box-shadow:inset 0 0 0 1px #e4ebf3}
+.thumb.wxThumb img{object-fit:contain}
+.thumb.wxThumb:not(.big) img{transform:scale(1.3)}
+#formSheet:has(.wxThumb){width:min(880px,100% - 28px)}
+#formSheet .thumb.wxThumb,#formSheet .thumb.wxThumb img{max-height:55vh;object-fit:contain}
+@media(max-width:1060px){
+ .labTitle span{display:none}
+ .launchers button,#annotate{padding-inline:9px}
+}
+@media(max-width:885px){
+ .labTitle b,#annotate span{display:none}
+}
+@media(max-width:785px){
+ body.wxDemo #desktop{gap:12px;justify-content:center}
+ body.wxDemo #desktop #editor,body.wxDemo #deskHint{display:none}
+ #wxStage{width:min(100%,512px);max-height:100%}
+ body.wxDemo[data-state=edge] #desktop{padding-inline:14px}
+}
+@media(max-width:600px){
+ .labTitle{display:none}
+ #lab{padding-inline:8px;gap:3px}
+ .launchers{gap:3px}
+ .launchers button{padding-inline:7px;font-size:12px}
+}
+@media(max-width:550px){
+ #wxShield{inset-block-start:51px}
+ #capShot{width:74px;height:46px}
+ #capture[data-shot] .cap-head{gap:8px}
+ #capture[data-shot] #capFrom{font-size:11px}
+}
+@media(max-width:405px){
+ .launchers button{padding-inline:5px}
+ #lab #wechatShot{gap:0}
+ #lab #showManager{font-size:0;gap:0;padding-inline:6px}
+ #lab #showManager i{display:inline-grid}
+ #lab #showManager i svg{width:17px;height:17px}
+}
+@media(max-width:344px){
+ .launchers button{padding-inline:4px}
+ #lab{gap:2px;padding-inline:4px}
+ #lab #help{width:22px}
+ #lab #showManager{padding-inline:4px}
+ #annotate{gap:2px;padding-inline:2px}
+}
+@container wx (max-width:390px){
+ .wxTitle{padding:12px 14px;gap:7px}
+ .wxChat{padding:14px 14px 13px}
+ .wxLine{margin-bottom:16px;gap:9px}
+ .wxBubble{padding:8px 10px;font-size:13px}
+ #wxFooter{padding-inline:10px}
+ #wxSize{font-size:12px}
+ #wxTools{padding-left:10px;gap:2px}
+ #wxTools #wxDone{padding-inline:11px}
+ #wxTools button{padding-inline:6px}
+ #wxReset span{display:none}
+ .wxHint{font-size:11px}
+}
+@media(max-height:650px){
+ body.wxDemo #desktop{row-gap:6px}
+ body.wxDemo #deskHint{display:none}
+ .wxChat{padding-block:12px}
+ .wxTitle{padding-block:10px}
+ .wxLine{margin-bottom:12px}
+ #wxFooter{padding-bottom:9px}
+ .wxHint{margin-top:6px}
+}
+
 .sjr-layer {
   --sjr-blue:#155bcb;
   --sjr-muted:#60718a;
@@ -750,8 +872,9 @@ button.crumb:hover{color:var(--blue);background:var(--wash)}
 <header id="lab">
   <div class="labTitle"><i data-icon="display"></i><b>双窗试用</b><span>离线原型</span></div>
   <div class="launchers">
-    <button id="showManager" title="打开资料管理器"><i data-icon="library"></i>资料管理器</button>
+    <button id="showManager" aria-label="资料管理器" title="打开资料管理器"><i data-icon="library"></i>资料管理器</button>
     <button id="workScene" title="隐藏主窗口，试用模拟微信、邮件与文件"><i data-icon="windows"></i>模拟桌面</button>
+    <button id="wechatShot" data-keep-capture title="模拟微信截图，完成后闪记会自动询问项目" aria-label="模拟微信截图" aria-pressed="false"><i data-icon="snip"></i><span>微信截图</span></button>
     <button id="launchCapture" class="primary" data-keep-capture title="用一条微信样例打开独立导入浮窗"><i data-icon="bolt"></i>试用导入</button>
   </div>
   <div class="labTools">
@@ -781,6 +904,32 @@ button.crumb:hover{color:var(--blue);background:var(--wash)}
       <section id="sourceApp" class="glass" aria-label="最近收到的内容" data-review-label="模拟材料">
         <div id="samples" data-review-viewport role="list" aria-label="按时间排列的消息与文件"></div>
         <footer id="sourceFoot" aria-live="polite"></footer>
+      </section>
+      <div id="wxShield" hidden></div>
+      <section id="wxStage" hidden data-review-label="模拟微信截图" aria-label="模拟微信截图" role="dialog" aria-modal="true" tabindex="-1">
+        <header class="wxTitle">
+          <i data-icon="bubbles"></i><b>林工</b><span>宏达科技</span><small>模拟微信</small>
+        </header>
+        <div class="wxChat">
+          <div class="wxLine">
+            <div class="wxAvatar">林</div>
+            <div class="wxBubble">电源改成 12V，就按这张图，麻烦更新一下报价。</div>
+          </div>
+          <div id="wxCrop" data-review-label="截图选区" aria-label="12V 电路图，拖动重新框选，双击完成">
+            <img id="wxImage" alt="宏达门禁控制板的 12V 电源输入保护与滤波示意图" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjAwIiBoZWlnaHQ9IjYzMCIgdmlld0JveD0iMCAwIDEyMDAgNjMwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiAgPHRpdGxlIGlkPSJ0aXRsZSI+MTJWIOeUtea6kOi+k+WFpeS/neaKpOS4jua7pOazojwvdGl0bGU+CiAgPGRlc2MgaWQ9ImRlc2MiPuWuj+i+vuenkeaKgOmXqOemgeaOp+WItuadv+ekuuaEj+WbvuOAguato+i+k+WFpee7j+S/nemZqeS4neWSjOmYsuWPjeaOpeS6jOaegeeuoe+8jOmAmui/h+eUteWuueOAgeeUteaEn+OAgeeUteWuuee7hOaIkOeahOa7pOazoue9kee7nOaOpeWIsOi+k+WHuuOAgui0n+err+WFseWcsOOAgjwvZGVzYz4KICA8ZGVmcz4KICAgIDxwYXR0ZXJuIGlkPSJncmlkIiB3aWR0aD0iMzAiIGhlaWdodD0iMzAiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8Y2lyY2xlIGN4PSIxNSIgY3k9IjE1IiByPSIxLjYiIGZpbGw9IiNkY2U4ZWUiLz4KICAgIDwvcGF0dGVybj4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNjMwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHJlY3QgeD0iMzIiIHk9IjE1MCIgd2lkdGg9IjExMzYiIGhlaWdodD0iNDQ0IiByeD0iMTgiIGZpbGw9IiNmOGZiZmQiLz4KICA8cmVjdCB4PSIzMiIgeT0iMTUwIiB3aWR0aD0iMTEzNiIgaGVpZ2h0PSI0NDQiIHJ4PSIxOCIgZmlsbD0idXJsKCNncmlkKSIvPgogIDxnIGZvbnQtZmFtaWx5PSJNaWNyb3NvZnQgWWFIZWksIFBpbmdGYW5nIFNDLCBzYW5zLXNlcmlmIj4KICAgIDxyZWN0IHg9IjU4IiB5PSIzNCIgd2lkdGg9IjgiIGhlaWdodD0iNDMiIHJ4PSI0IiBmaWxsPSIjMDA5ODg4Ii8+CiAgICA8dGV4dCB4PSI4NyIgeT0iNzIiIGZpbGw9IiMxNzM4NTkiIGZvbnQtc2l6ZT0iNDYiIGZvbnQtd2VpZ2h0PSI3MDAiPjEyViDnlLXmupDovpPlhaXkv53miqTkuI7mu6Tms6I8L3RleHQ+CiAgICA8dGV4dCB4PSI2MCIgeT0iMTE5IiBmb250LXNpemU9IjI1IiBmaWxsPSIjNTc3MTg3Ij7lro/ovr7np5HmioDjgIAv44CA6Zeo56aB5o6n5Yi25p2/44CAL+OAgOeUtei3r+ekuuaEjzwvdGV4dD4KICAgIDxyZWN0IHg9Ijk4MiIgeT0iNDciIHdpZHRoPSIxNjEiIGhlaWdodD0iNTQiIHJ4PSIxMiIgZmlsbD0iI2UxZjZmMSIvPgogICAgPHRleHQgeD0iMTA2MyIgeT0iODQiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyOCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzA1Nzk2ZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UkVWIDAyPC90ZXh0PgogIDwvZz4KICA8IS0tIFRoZSBmdXNlIGFuZCBkaW9kZSBhcmUgaW4gc2VyaWVzLiBCb3RoIHNodW50IGNhcGFjaXRvcnMgcmV0dXJuIHRvIHRoZSBzYW1lIHJhaWwuIC0tPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFhNDI2NiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPHBhdGggZD0iTTEwMiAyNzRINDEyIE00NzQgMjc0SDY2MCBNODM2IDI3NEgxMDk4IE0xMDIgNDU5SDEwOTgiLz4KICAgIDxwYXRoIGQ9Ik01NzggMjc0VjM1MCBNNTc4IDM4MlY0NTkgTTkyMCAyNzRWMzUwIE05MjAgMzgyVjQ1OSBNNzQ5IDQ1OVY1MDEiLz4KICAgIDxwYXRoIGQ9Ik03MTYgNTAxSDc4MiBNNzI3IDUxNUg3NzEgTTczOSA1MjlINzU5Ii8+CiAgPC9nPgogIDxnIHN0cm9rZT0iIzAwODg3ZCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgIDxyZWN0IHg9IjIwNyIgeT0iMjU0IiB3aWR0aD0iMTA2IiBoZWlnaHQ9IjQwIiByeD0iMiIgZmlsbD0ibm9uZSIvPgogICAgPHBhdGggZD0iTTQxMiAyNDFMNDc0IDI3NEw0MTIgMzA3WiIgZmlsbD0iI2Q0ZjJlYSIvPgogICAgPHBhdGggZD0iTTQ3NCAyNDFWMzA3IE02NjAgMjc0YTIyIDIyIDAgMCAxIDQ0IDBhMjIgMjIgMCAwIDEgNDQgMGEyMiAyMiAwIDAgMSA0NCAwYTIyIDIyIDAgMCAxIDQ0IDAiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPHBhdGggZD0iTTU0MiAzNTBINjE0IE01NDIgMzkwUTU3OCAzNzQgNjE0IDM5MCBNODg0IDM1MEg5NTYgTTg4NCAzODJIOTU2IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICAgIDxnIGZpbGw9IiNmZmZmZmYiPgogICAgICA8Y2lyY2xlIGN4PSIxMDIiIGN5PSIyNzQiIHI9IjEyIi8+PGNpcmNsZSBjeD0iMTAyIiBjeT0iNDU5IiByPSIxMiIvPgogICAgICA8Y2lyY2xlIGN4PSIxMDk4IiBjeT0iMjc0IiByPSIxMiIvPjxjaXJjbGUgY3g9IjEwOTgiIGN5PSI0NTkiIHI9IjEyIi8+CiAgICA8L2c+CiAgPC9nPgogIDxnIGZpbGw9IiMxYTQyNjYiPgogICAgPGNpcmNsZSBjeD0iNTc4IiBjeT0iMjc0IiByPSI5Ii8+PGNpcmNsZSBjeD0iNTc4IiBjeT0iNDU5IiByPSI5Ii8+CiAgICA8Y2lyY2xlIGN4PSI5MjAiIGN5PSIyNzQiIHI9IjkiLz48Y2lyY2xlIGN4PSI5MjAiIGN5PSI0NTkiIHI9IjkiLz4KICAgIDxjaXJjbGUgY3g9Ijc0OSIgY3k9IjQ1OSIgcj0iOSIvPgogIDwvZz4KICA8ZyBzdHJva2U9IiMwMDg4N2QiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik01OSAyNzRIODEgTTcwIDI2M1YyODUgTTU5IDQ1OUg4MSBNMTExOSAyNzRIMTE0MSBNMTEzMCAyNjNWMjg1IE0xMTE5IDQ1OUgxMTQxIE01MzYgMzI1SDU1NiBNNTQ2IDMxNVYzMzUiLz4KICA8L2c+CiAgPGcgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBzYW5zLXNlcmlmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMWE0MjY2IiBmb250LXNpemU9IjMzIiBmb250LXdlaWdodD0iNjAwIj4KICAgIDx0ZXh0IHg9IjI2MCIgeT0iMjI1Ij5GMTwvdGV4dD4KICAgIDx0ZXh0IHg9IjQ0MyIgeT0iMjE1Ij5EMTwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc0OCIgeT0iMjIwIj5MMTwvdGV4dD4KICAgIDx0ZXh0IHg9IjQ5MCIgeT0iMzc3Ij5DMTwvdGV4dD4KICAgIDx0ZXh0IHg9IjEwMDUiIHk9IjM3NyI+QzI8L3RleHQ+CiAgICA8dGV4dCB4PSI3NDkiIHk9IjU3MCIgZm9udC1zaXplPSIyNyI+R05EPC90ZXh0PgogICAgPGcgZmlsbD0iIzAwNzg2YyI+CiAgICAgIDx0ZXh0IHg9IjEwMiIgeT0iMjI2IiBmb250LXNpemU9IjI5Ij4xMlY8L3RleHQ+CiAgICAgIDx0ZXh0IHg9IjEwOTgiIHk9IjIyNiIgZm9udC1zaXplPSIyOSI+T1VUPC90ZXh0PgogICAgPC9nPgogIDwvZz4KICA8ZyBmb250LWZhbWlseT0iTWljcm9zb2Z0IFlhSGVpLCBQaW5nRmFuZyBTQywgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzUwNmQ4NCI+CiAgICA8dGV4dCB4PSIyNjAiIHk9IjM1MCI+6L+H5rWB5L+d5oqkPC90ZXh0PgogICAgPHRleHQgeD0iNDA3IiB5PSIzNTAiPumYsuWPjeaOpTwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc0OCIgeT0iMzUwIj7ovpPlhaXmu6Tms6I8L3RleHQ+CiAgPC9nPgo8L3N2Zz4K" draggable="false">
+            <div id="wxSelection" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div id="wxFooter">
+          <div id="wxTools" data-review-label="微信截图工具栏">
+            <output id="wxSize"></output>
+            <button id="wxReset" aria-label="恢复整张图片" title="恢复整图"><i data-icon="reset"></i><span>整图</span></button>
+            <button id="wxCancel" title="取消截图 (Esc)" aria-label="取消截图"><i data-icon="close"></i></button>
+            <button id="wxDone" title="完成截图 (Enter)"><i data-icon="done"></i>完成</button>
+          </div>
+          <div class="wxHint" id="wxHint">拖动可重新框选，点「完成」模拟微信截图</div>
+          <div id="wxComplete" role="status"><i data-icon="circ"></i>已完成微信截图</div>
+        </div>
       </section>
       <section id="deskHint" data-review-label="导入方式">
         <div id="entryModes" role="group" aria-label="选择导入方式">
@@ -1985,6 +2134,11 @@ function importRows(m,sources,action){
   checkpoint(m);
   const dest=draft?(found||addProject(m,name,parent)).id:projectId;
   const items=sources.map(source=>{
+    if(source.shot){
+      return {id:m.nextId++,title:source.text,raw:source.text,body:'',kind:'image',origin:'截图',
+        from:'微信 · '+source.shot.info,projectId:dest,shot:source.shot,asset:'screenshot',
+        time:Date.now(),file:false,star:purpose==='收藏',task:purpose==='待办',done:false,deleted:false,note:''};
+    }
     const image=source.kind==='image';
     const file=source.scene==='files';
     const kind=image?'image':file?(source.icon==='sheet'?'sheet':'pdf'):source.scene==='doc'?'note':source.scene;
@@ -2000,6 +2154,7 @@ function importRows(m,sources,action){
 ;
 'use strict';
 Object.assign(ICONS,{
+  snip:'<circle cx="6" cy="6" r="3.2"/><circle cx="6" cy="18" r="3.2"/><path d="m8.4 8.2 12.1 11.1M8.4 15.8 20.5 4.7"/>',
   display:'<rect x="2" y="3.5" width="20" height="14" rx="2.5"/><path d="M12 18v3m-5 0h10"/>',
   library:'<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M9 5v14m3-10h6m-6 4h4"/>',
   leftPanel:'<rect x="2.5" y="3.5" width="19" height="17" rx="3"/><path d="M9 4v16"/>',
@@ -2038,7 +2193,10 @@ function folderArt(p){
 }
 function thumb(r,large=false){
   const k=r.kind,box=el('div','thumb t-'+k+(large?' big':''));
-  if(k==='image'&&r.asset==='board'){
+  if(k==='image'&&r.shot){
+    const pic=el('img');pic.alt=r.title;pic.src=r.shot.png;pic.draggable=false;
+    box.classList.add('wxThumb');box.append(pic);
+  }else if(k==='image'&&r.asset==='board'){
     const pic=el('img');pic.alt='12V 控制板样机示意照片';pic.src=BOARD_PHOTO;pic.draggable=false;box.append(pic);
   }else if(k==='image'&&r.asset==='graph'){
     box.innerHTML='<svg viewBox="0 0 280 160" aria-label="调光曲线样图" role="img"><rect x="0" y="0" width="280" height="160" fill="#eef5ff"/><g stroke="#d8e5f7"><path d="M22 28H258M22 54H258M22 80H258M22 106H258M22 132H258M22 28V132M81 28V132M140 28V132M199 28V132M258 28V132"/></g><path fill="none" stroke="#76cabf" stroke-width="3" d="M22 127C72 115 79 95 108 82S163 69 202 46L258 24"/><path stroke="#417ce9" stroke-width="4" fill="none" d="M22 132Q84 130 107 105T167 72T202 58T258 34"/><g fill="#2166d1"><circle cx="22" cy="132" r="4"/><circle cx="107" cy="105" r="4"/><circle cx="167" cy="72" r="4"/><circle cx="258" cy="34" r="4"/></g></svg>';
@@ -2090,6 +2248,7 @@ window.CaptureUI = (() => {
     root.dataset.reviewLabel ||= '快捷导入窗';
     root.innerHTML=`
       <div class="cap-head" data-review-label="导入来源预览">
+        <img id="capShot" alt="刚完成的微信截图" data-review-label="微信截图缩略图" hidden>
         <span class="cap-mark">${glyph('bolt',19)}</span>
         <div class="cap-preview"><small id="capFrom"></small><div id="capText"></div></div>
         <button type="button" id="capCancel" aria-label="取消导入" title="取消导入 (Esc)">${glyph('close')}</button>
@@ -2147,8 +2306,16 @@ window.CaptureUI = (() => {
       root.style.width=Math.max(1,Math.min(392,w-gap*2))+'px';
       const fullHeight=Math.max(1,Math.min(492,h-gap*2));
       root.style.height=fullHeight+'px';
-      const x=point?(point.x-rect.left)/sx-stage.clientLeft:w/2;
-      const y=point?(point.y-rect.top)/sy-stage.clientTop:h/2;
+      let x=point?(point.x-rect.left)/sx-stage.clientLeft:w/2;
+      let y=point?(point.y-rect.top)/sy-stage.clientTop:h/2;
+      if(source.shot){
+        const card=stage.querySelector('#wxStage').getBoundingClientRect();
+        const side=(card.left-rect.left)/sx;
+        if(side>=root.offsetWidth+gap+12){
+          x=side-16-root.offsetWidth/2;
+          y=(card.top+card.height/2-rect.top)/sy;
+        }
+      }
       const fit=(v,size,max)=>Math.round(Math.max(gap,Math.min(v,max-size-gap)))+'px';
       root.style.left=fit(x-root.offsetWidth/2,root.offsetWidth,w);
       // Keep the search field stationary when the list shrinks. Only the lower edge moves.
@@ -2169,6 +2336,13 @@ window.CaptureUI = (() => {
       $('#capFrom').textContent=[source.client,link?'仅关联原件':source.title].filter(Boolean).join(' · ')||'快速收集';
       const fileName=[source.title,source.text].find(v=>/\.[a-z\d]{1,10}$/i.test(v||''));
       $('#capText').textContent=link?(fileName||source.title||source.text):source.text||source.title;
+      root.toggleAttribute('data-shot',!!source.shot);
+      $('#capShot').hidden=!source.shot;
+      if(source.shot){
+        $('#capShot').src=source.shot.png;
+        $('#capFrom').textContent='微信截图 · '+source.shot.info;
+        $('#capText').textContent='收进哪个项目？';
+      }
       $('#capText').title=$('#capText').textContent;
       root.hidden=false;
       searchMemory=null;columnMemory=null;
@@ -2185,6 +2359,8 @@ window.CaptureUI = (() => {
       q.value='';scope=null;draft=null;data=null;options=[];composing=false;
       results.replaceChildren();wheel.replaceChildren();columns.replaceChildren();
       $('#capFrom').textContent=$('#capText').textContent=$('#capText').title='';
+      $('#capShot').removeAttribute('src');$('#capShot').hidden=true;
+      root.removeAttribute('data-shot');
       onClose({saved,mode});
     }
     function submit(p=null,create=null){
@@ -2217,7 +2393,7 @@ window.CaptureUI = (() => {
       focus();
     }
     function setMode(value){
-      if(!source||!Object.hasOwn(modes,value))return;
+      if(!source||source.shot||!Object.hasOwn(modes,value))return;
       if(mode===value){focus();return;}
       endGesture();
       if(mode==='type')searchMemory=snapshot();
@@ -2233,7 +2409,7 @@ window.CaptureUI = (() => {
       chip.hidden=true;make.hidden=true;$('#capClear').hidden=!q.value;
       q.setAttribute('aria-expanded',String(mode==='type'));
       q.removeAttribute('aria-activedescendant');
-      q.placeholder=mode==='type'?'搜索 '+getModel().projects.length+' 个分类 · 名称、首拼或编号':'输入名称，切换到搜索';
+      q.placeholder=source.shot?'搜索项目或文件夹，如 宏达商务':mode==='type'?'搜索 '+getModel().projects.length+' 个分类 · 名称、首拼或编号':'输入名称，切换到搜索';
       syncButtons();
       if(mode==='type')drawSearch(accepted);
       else if(mode==='wheel')drawWheel();
@@ -3281,9 +3457,9 @@ function projectButtons(box,selected,allowRoot=true){
   }
   function scheduleHide(){
     clearTimeout(timer);
-    if(!m.dock || m.pin||m.state!=='shown'||slider||dragRows.length||m.review||m.drawer||modal()||floating())return;
+    if(!m.dock || m.pin||m.state!=='shown'||slider||dragRows.length||m.review||m.drawer||modal()||floating()||wechat.active())return;
     timer=setTimeout(()=>{
-      if(m.dock&&!m.pin&&!slider&&m.state==='shown'&&!m.review&&!dragRows.length&&!m.drawer&&!modal()&&!floating()&&
+      if(m.dock&&!m.pin&&!slider&&m.state==='shown'&&!m.review&&!dragRows.length&&!m.drawer&&!modal()&&!floating()&&!wechat.active()&&
          document.activeElement!==finder&&!win.matches(':hover'))hideManager(true);
     },720);
   }
@@ -3399,7 +3575,7 @@ function projectButtons(box,selected,allowRoot=true){
     if(m.review||!currentBatch.length)return false;
     const result=importRows(m,currentBatch,action);
     if(!result)return false;
-    const group=baskets.get(action.source.client);
+    const group=action.source.shot?null:baskets.get(action.source.client);
     if(group)for(const item of result.items){
       for(const id of group)if(demoSources[id].text===item.raw)group.delete(id);
     }
@@ -3418,9 +3594,15 @@ function projectButtons(box,selected,allowRoot=true){
     return true;
   }
   function closeCapture({mode,saved}){
-    synchronizeMode(mode);
+    const shot=!!currentBatch[0]?.shot;
+    if(!shot)synchronizeMode(mode);
     currentBatch=[];document.body.classList.remove('capturing');
     for(const row of all('#samples .picked'))row.classList.remove('picked');
+    if(shot){
+      chosenSource=demoSources[0];restoreFocus=null;
+      wechat.end();
+      return;
+    }
     if(saved)refreshBasket();
     if(!m.review&&m.editingDocument&&m.state!=='shown'&&draft.getClientRects().length&&restoreFocus?.closest('#sourceApp')){
       restoreFocus=draft;
@@ -3434,9 +3616,12 @@ function projectButtons(box,selected,allowRoot=true){
     restoreFocus=null;
   }
   ui=CaptureUI.mount({root:$('capture'),stage,getModel:()=>m,onSubmit:submitImport,onClose:closeCapture});
-  $('capture').addEventListener('capturemodechange',e=>synchronizeMode(e.detail.mode));
+  $('capture').addEventListener('capturemodechange',e=>{
+    if(!currentBatch[0]?.shot)synchronizeMode(e.detail.mode);
+  });
   function launch(list,point=null,returnTo=null,replaying=false){
     if(!list.length || m.review&&!replaying||!$('guide').hidden)return;
+    if(wechat.active()&&!list[0].shot)wechat.end(false);
     if(floating())ui.close();
     stopTimers();quiet();hideMenu();restoreFocus=returnTo;
     currentBatch=list.slice();
@@ -3446,7 +3631,7 @@ function projectButtons(box,selected,allowRoot=true){
     document.body.classList.add('capturing');
     const targets=new Set(list.map(s=>s.id));
     for(const n of all('#samples [data-sample]'))n.classList.toggle('picked',targets.has(+n.dataset.sample));
-    ui.open({source,mode:m.mode,point});
+    ui.open({source,mode:source.shot?'type':m.mode,point});
   }
   function captureOrigin(row,e){
     const r=row.getBoundingClientRect();
@@ -3576,6 +3761,194 @@ function projectButtons(box,selected,allowRoot=true){
     if(!m.review)notice('仅演示页面内的资料，不会读取外部文件');
   });
 
+  // Simulated WeChat is an isolated source. Only this bundled image can reach
+  // the screenshot handoff. No screen, clipboard or file API is requested.
+  const wechat=(()=>{
+    const host=$('wxStage'),area=$('wxCrop'),image=$('wxImage'),outline=$('wxSelection');
+    const trigger=$('wechatShot'),done=$('wxDone'),hint=$('wxHint');
+    const baseHint=hint.textContent,full=[0,0,1200,630];
+    const inactive=[win,$('edgeTab'),$('editor'),$('deskHint'),$('sourceApp')];
+    let rect=full.slice(),drag=null,prior=null,caret=null,before=null,session=0;
+    const active=()=>!host.hidden;
+    const selecting=()=>active()&&host.dataset.phase==='select';
+    const valid=v=>Array.isArray(v)&&v.length===4&&v.every(Number.isSafeInteger)&&
+      v[0]>=0&&v[1]>=0&&v[2]>0&&v[3]>0&&v[0]+v[2]<=full[2]&&v[1]+v[3]<=full[3];
+    function paint(v){
+      rect=valid(v)?v.slice():full.slice();
+      const [x,y,w,h]=rect,pc=(a,m)=>100*a/m+'%';
+      Object.assign(outline.style,{left:pc(x,1200),top:pc(y,630),width:pc(w,1200),height:pc(h,630)});
+      const l=pc(x,1200),t=pc(y,630),r=pc(x+w,1200),b=pc(y+h,630);
+      area.style.setProperty('--wx-mask','polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,'+
+        [l+' '+t,r+' '+t,r+' '+b,l+' '+b,l+' '+t].join(',')+')');
+      $('wxSize').textContent=w+' × '+h;
+      $('wxReset').disabled=w===1200&&h===630;
+      hint.textContent=baseHint;
+    }
+    function locate(e){
+      const b=area.getBoundingClientRect();
+      return [bounds(Math.round((e.clientX-b.left)/b.width*1200),0,1200),
+        bounds(Math.round((e.clientY-b.top)/b.height*630),0,630)];
+    }
+    for(const key of ['nw','n','ne','e','se','s','sw','w']){
+      const knob=el('i','wxGrip');
+      knob.dataset.grip=key;
+      Object.assign(knob.style,{left:key.includes('w')?'0':key.includes('e')?'100%':'50%',
+        top:key.includes('n')?'0':key.includes('s')?'100%':'50%',cursor:key+'-resize'});
+      outline.append(knob);
+    }
+    function move(e){
+      if(!drag||drag.id!==e.pointerId)return;
+      const [x,y]=locate(e),[ox,oy,w,h]=drag.original;
+      const k=drag.grip;
+      if(!drag.moved&&Math.hypot(e.clientX-drag.left,e.clientY-drag.top)<4)return;
+      drag.moved=true;
+      const a=k?(k.includes('w')?ox+w:ox):drag.anchor[0];
+      const b=k?(k.includes('n')?oy+h:oy):drag.anchor[1];
+      const p=k&&!/[we]/.test(k)?ox+w:x;
+      const q=k&&!/[ns]/.test(k)?oy+h:y;
+      if(Math.abs(a-p)<12||Math.abs(b-q)<12)return;
+      paint([Math.min(a,p),Math.min(b,q),Math.abs(a-p),Math.abs(b-q)]);
+    }
+    function release(abort=false){
+      const d=drag;if(!d)return;
+      drag=null;
+      if(area.hasPointerCapture(d.id))area.releasePointerCapture(d.id);
+      if(abort)paint(d.original);
+    }
+    area.onpointerdown=e=>{
+      if(!selecting()||m.review||drag||!e.isPrimary||e.button!==0)return;
+      e.preventDefault();
+      area.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId,grip:e.target.dataset.grip||'',anchor:locate(e),left:e.clientX,top:e.clientY,original:rect.slice()};
+    };
+    area.onpointermove=move;
+    area.onpointerup=e=>{if(drag?.id===e.pointerId){move(e);release();}};
+    area.onlostpointercapture=area.onpointercancel=e=>{if(drag?.id===e.pointerId)release(true);};
+    window.addEventListener('blur',()=>release(true));
+    function picture(v){
+      const [x,y,w,h]=v;
+      const canvas=document.createElement('canvas');
+      canvas.width=w;canvas.height=h;
+      const context=canvas.getContext('2d');
+      context.drawImage(image,x,y,w,h,0,0,w,h);
+      const png=canvas.toDataURL('image/png');
+      const size=(png.length-png.indexOf(',')-1)*3/4-(png.endsWith('==')?2:png.endsWith('=')?1:0);
+      if(!png.startsWith('data:image/png;base64,')||size>1000000)throw Error('Invalid demo crop');
+      return {png,width:w,height:h,bytes:size,info:w+' × '+h+' · '+Math.max(1,Math.ceil(size/1000))+' KB'};
+    }
+    function phase(value){
+      host.dataset.phase=value;
+      host.setAttribute('aria-modal',String(value==='select'));
+      document.body.classList.toggle('wxPicking',value==='pick');
+      $('wxTools').inert=value==='pick';
+    }
+    function open(options={}){
+      if(active()||slider)return;
+      if(!options.replay){
+        if(m.review)return;
+        if(floating()){
+          $('capQuery').focus({preventScroll:true});
+          notice('请先完成当前导入，或按 Esc 取消');
+          return;
+        }
+        hideHelp();hideMenu();quiet();
+      }
+      stopTimers();stopSlide();
+      session++;
+      prior=options.prior||null;
+      caret=options.caret||((prior===draft)?[draft.selectionStart,draft.selectionEnd,draft.scrollTop]:null);
+      for(const n of inactive)n.inert=true;
+      $('desktop').hidden=false;
+      $('wxShield').hidden=false;
+      document.body.classList.add('wxDemo');
+      down(trigger,true);
+      host.hidden=false;
+      host.scrollTop=0;
+      paint(options.rect);
+      phase(options.phase==='pick'?'pick':'select');
+      if(!options.replay)host.focus({preventScroll:true});
+    }
+    function end(refocus=true){
+      if(!active())return;
+      release();session++;
+      const target=prior,saved=caret;
+      prior=null;caret=null;
+      host.hidden=true;host.removeAttribute('data-phase');
+      $('wxShield').hidden=true;
+      for(const n of inactive)n.inert=false;
+      down(trigger,false);
+      document.body.classList.remove('wxDemo','wxPicking');
+      $('desktop').hidden=m.state==='shown'&&!m.dock;
+      if(refocus&&!m.review){
+        const next=target?.isConnected&&target.getClientRects().length?target:trigger;
+        next.focus({preventScroll:true});
+        if(next===draft&&saved){
+          draft.setSelectionRange(saved[0],saved[1]);draft.scrollTop=saved[2];trackCursor();
+        }
+      }
+    }
+    function source(){
+      return {id:-1,scene:'chat',kind:'screenshot',title:'微信截图',client:'宏达科技',
+        text:'微信截图 · 12V 电源输入保护与滤波',shot:picture(rect)};
+    }
+    async function finish(){
+      if(!selecting()||m.review||drag||done.disabled)return;
+      const token=session;
+      try{
+        if(!image.complete)await image.decode();
+        if(token!==session||!selecting()||m.review)return;
+        const item=source();
+        phase('pick');
+        launch([item],null,prior);
+      }catch{
+        if(token===session){phase('select');hint.textContent='无法生成这次截图，请恢复整图后重试';}
+      }
+    }
+    function cancel(){
+      if(m.review)return;
+      if(selecting())end();
+      else if(active())ui.close();
+    }
+    function snapshot(){
+      return active()?{rect:rect.slice(),phase:host.dataset.phase,prior,caret}:null;
+    }
+    function begin(){
+      if(m.review||slider)return;
+      const target=before||document.activeElement;
+      before=null;
+      if(active()){cancel();return;}
+      open({prior:target===document.body?null:target});
+    }
+    // Switch directly to the manager, desktop or help even during selection.
+    $('lab').addEventListener('click',e=>{
+      if(!m.review&&active()&&e.target.closest('#workScene,#showManager,#help,#launchCapture'))cancel();
+    },true);
+    trigger.onpointerdown=()=>{before=document.activeElement;};
+    trigger.onclick=begin;
+    done.onclick=finish;
+    $('wxCancel').onclick=cancel;
+    $('wxReset').onclick=()=>{paint(full);host.focus({preventScroll:true});};
+    $('wxShield').onclick=cancel;
+    area.ondblclick=finish;
+    host.oncontextmenu=e=>{e.preventDefault();cancel();};
+    document.addEventListener('keydown',e=>{
+      if(m.review||e.isComposing||e.keyCode===229)return;
+      if(!active() && !floating() && !modal() && e.altKey&&!e.ctrlKey&&!e.shiftKey&&!e.metaKey&&e.code==='KeyA'){
+        e.preventDefault();e.stopImmediatePropagation();
+        if(!e.repeat){before=null;begin();}
+        return;
+      }
+      if(!selecting())return;
+      if(e.key==='Escape'){
+        e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)cancel();
+      }else if(e.key==='Enter'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&
+        (e.target===host||e.target===done||e.target===trigger||e.target===document.body)){
+        e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)finish();
+      }
+    },true);
+    return {active,open,end,snapshot,source,selecting};
+  })();
+
 function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
   function help(){
     if(m.review)return;
@@ -3586,6 +3959,7 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     const body=el('div','formContent guideBody');
     body.innerHTML='<h3>资料管理器</h3><p>点击左侧项目，切换列表、卡片和分栏。单击资料看详情，双击或按空格放大。Ctrl + F 搜索，按住 Ctrl 或 Shift 多选，也可拖到左侧分类。右键条目可移动、编辑或移除；回收站可以恢复。</p>'+
       '<h3>贴边隐藏</h3><p>拖标题栏空白处到屏幕边缘，移开鼠标后收起。也可点靠右的贴边按钮。悬停或点击蓝色短条唤回。图钉会保持展开，拖离边缘解除停靠。双击标题栏最大化，右下角可调大小。</p>'+
+      '<h3>模拟微信截图</h3><p>点顶栏「微信截图」。示例电路图默认整张选中，想截局部可在图上拖动或调整绿色边框。点「完成」或按回车后，闪记自动打开项目搜索框。输入「宏达商务」并回车，点「查看」核对图片。按 Esc 或点空白处放弃。此过程只裁剪内置示意图，不会监听真实微信或读取剪贴板。</p>'+
       '<h3>独立导入浮窗</h3><p>点「试用导入」，或在「模拟桌面」直接点任意消息、邮件或文件。点右侧加号可多选，同一客户的内容能一起导入。文档选区可直接收下，窄窗口点「展开文档」。用打字搜索、方向快投或分栏点选，导入后主窗保持原状。先放未分类的内容可在「待整理」找到。</p>'+
       '<p>打字试「宏达商务」「hdsw」「宏达商物」。出现模糊联想时，Tab 采纳，再回车确认。直接回车按原字新建。方向快投可从中心拖出，也可以按住 Alt 加鼠标左键从样本直接拖向目标。</p>'+
       '<h3>演示与反馈</h3><p>所有资料均为虚构样例。窗口和文件关联都在本页模拟，不接管全局按键，不读取个人文档。刷新会重置演示。</p>'+
@@ -3600,7 +3974,7 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
   }
   $('help').onclick=help;$('guideShade').onclick=hideHelp;
   document.addEventListener('keydown',e=>{
-    if(m.review||e.isComposing||e.keyCode===229||floating())return;
+    if(m.review||e.isComposing||e.keyCode===229||floating()||wechat.active())return;
     if(e.key==='Escape'){
       if(slider)endMove(true);
       else if(!$('guide').hidden)hideHelp();
@@ -3622,6 +3996,12 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
   function context(){
     const c=ui.getContext(),isCap=floating();
     const fixed=typeof m.nav==='number'&&m.nav>=50?'all':m.nav;
+    const wx=wechat.snapshot();
+    if(wx){
+      return {variant:'A',variantName:'微信截图',scene:'chat',sceneName:'微信',
+        view:['wx-'+wx.phase,m.view,fixed,m.state,wx.rect.join(',')].join('/'),
+        summary:isCap?'截图后选择项目':'微信截图选区',sample:'',preset:isCap&&fixtures.includes(c.query)?c.query:''};
+    }
     const surf=isCap?'capture':m.state==='shown'?'library':m.state;
     const view=[surf,m.view,fixed,m.state].join('/');
     return {variant:({type:'A',wheel:'B',columns:'C'})[m.mode],
@@ -3670,7 +4050,7 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     m.review=active;$('surface').inert=active;
     if(!active&&savedFrame){
       const old=savedFrame;savedFrame=null;
-      ui.close();m=old.model;m.review=false;finder.value=old.query;
+      ui.close();wechat.end(false);m=old.model;m.review=false;finder.value=old.query;
       render();showSamples(m.scene);syncWindows();items.scrollTop=old.top;
       if(old.modalNodes.length){
         $('formSheet').replaceChildren(...old.modalNodes);
@@ -3679,25 +4059,30 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
         formReturn=old.formReturn;
       }
       if(old.guide)help();
-      if(old.cap)restoreCapture(old.cap,old.selected);
+      if(old.wx)wechat.open({...old.wx,replay:true});
+      if(old.cap)restoreCapture(old.cap,old.selected,old.returnTo);
       if(!old.cap&&old.modalNodes.length)requestAnimationFrame(()=>{if(m.dialog)$('formSheet').querySelector('textarea,input,select,button')?.focus({preventScroll:true})});
     }
     if(!active){
       expandDocument(documentWasExpanded);
       reviewPanes.forEach(p=>p.restore());
     }
+    if(!active&&wechat.selecting())requestAnimationFrame(()=>{
+      if(!m.review&&wechat.selecting())$('wxStage').focus({preventScroll:true});
+    });
     if(!active&&floating())requestAnimationFrame(()=>{if(!m.review&&floating())$('capQuery').focus({preventScroll:true})});
   }
-  function restoreCapture(conf,list){
-    launch(list,conf.point||null,null,true);
+  function restoreCapture(conf,list,target=null){
+    launch(list,conf.point||null,target,true);
     ui.restore(conf);
   }
   function restoreArea(c){
     if(!savedFrame)savedFrame={model:m,query:finder.value,top:items.scrollTop,selected:currentBatch.slice(),
+      wx:wechat.snapshot(),returnTo:restoreFocus,
       cap:floating()?ui.getContext():null,guide:!$('guide').hidden,formReturn,
       modalNodes:m.dialog?[...$('formSheet').childNodes]:[],formTop:$('formSheet').querySelector('.formContent')?.scrollTop||0};
-    ui.close();m=newLibrary();m.review=true;
-    const [surf,view,scope,state]=c.view.split('/');
+    ui.close();wechat.end(false);m=newLibrary();m.review=true;
+    const [surf,view,scope,state,region]=c.view.split('/');
     if(Object.hasOwn(viewLabels,view))m.view=view;
     if(['edge','hidden','shown'].includes(state))m.state=state;
     if(m.state==='edge')m.dock='right';
@@ -3706,7 +4091,10 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     m.mode=({A:'type',B:'wheel',C:'columns'})[c.variant];
     finder.value='';hideMenu();closeForm(false);hideHelp();
     render();syncWindows();showSamples(c.scene);synchronizeMode(m.mode);
-    if(surf==='capture'){
+    if(surf==='wx-select'||surf==='wx-pick'){
+      wechat.open({replay:true,phase:surf.slice(3),rect:(region||'').split(',').map(Number)});
+      if(surf==='wx-pick')restoreCapture({mode:'type',query:c.preset},[wechat.source()]);
+    }else if(surf==='capture'){
       const s=demoSources[+c.sample]||demoSources[0];
       restoreCapture({mode:m.mode,query:c.preset},[s.scene==='doc'?{...s,text:draftText.split('。')[0]}:s]);
     }
@@ -3730,9 +4118,16 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     review.restore(data);
     const first=review.getNotes().notes[0];
     if(data.notes?.length&&first){
-      $('annotate').click();restoreArea(first.context);
-      revealDesktopTarget(first.anchor?.label);
-      stage.querySelector('.sjr-list').click();
+      const openReview=()=>{
+        $('annotate').click();restoreArea(first.context);
+        revealDesktopTarget(first.anchor?.label);
+        stage.querySelector('.sjr-list').click();
+      };
+      if(first.context.view.startsWith('wx-pick/')&&!$('wxImage').complete){
+        $('wxImage').addEventListener('load',openReview,{once:true});
+      }else openReview();
+    }else if(location.hash==='#wechat'){
+      hideManager();wechat.open();
     }
   }catch{notice('批注无法打开，已保留完整的演示页面');}
 

@@ -11,6 +11,18 @@
 | [Eagle 文件整理](https://en.eagle.cool/blog/post/how-to-quickly-organize-files-in-eagle-app) | 支持按条件找未分类内容，支持拖向文件夹 | “待整理”跟随资料归属变化。多选拖到目标时只改页面内的分类 |
 | [Edge Drop](https://www.edgedrop.app/) | 桌面边缘可以临时展开收纳面板 | 主窗模拟 QQ 式贴边，保留短条唤回。导入浮窗收下后不强制打开主窗 |
 
+## 微信截图完成后
+
+模拟林工从微信发来宏达项目的 12V 电路图。青禾方案保持打开，只有点下「完成」或按回车后，闪记才显示缩略图和项目搜索。回车确认后收进当前项目，取消后回到原工作区。
+
+| 参考 | 可以借鉴的部分 | 边界 |
+| --- | --- | --- |
+| [Eagle 的截图分类窗口](https://cd-cn.eagle.cool/support/article/enable-ask-where-to-save-when-saving-a-screenshot) | 保存截图时可直接选择去向 | 官方说明对应 Eagle 内置截图 |
+| [PicRope 的图片判断](https://github.com/Renly1994/PicRope/blob/8f91c71ceb29b7b532c51003c99e2e2979677d77/src/Core.cs#L202-L250)及[测试记录](https://github.com/Renly1994/PicRope/blob/8f91c71ceb29b7b532c51003c99e2e2979677d77/tests/ClipboardImageTests.cs#L75-L89) | 微信剪贴板图片可按来源和数据格式筛选 | 聊天图片也可能符合。仅凭图片格式无法确定用户刚截了图 |
+| [Quicker 等待剪贴板变化](https://www.getquicker.net/KC/Help/Doc/waitclipboardchange) | 已知发起截图时可以在短时间内等待结果，取消或超时就结束 | 适用的是能确定开始时刻的操作 |
+
+当前 HTML 使用内置示例的「完成」作为明确信号，只验证选区、浮窗和归档体验。微信真实截图识别、重复事件过滤和前台焦点需要在正式桌面端单独验收。
+
 ## 资料导入浮窗
 
 | 方式 | 参考 | 为什么保留 |
