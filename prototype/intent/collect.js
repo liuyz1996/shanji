@@ -2,9 +2,13 @@
   const receivedAt=['10:32','09:47','10:06','10:18','10:11','10:30','09:44','10:24','09:42','09:51','10:13'];
   const demoSources=samples.map(s=>({...s,time:receivedAt[s.id]||s.time,
     kind:s.scene==='files'?(s.icon==='picture'?'image':'file'):s.scene}));
+  // Reuse the library photo so a photographic preview is easy to try alongside the vector sample.
+  const boardSample={id:demoSources.length,scene:'files',kind:'image',icon:'picture',asset:'board',
+    client:'宏达科技',time:'10:31',title:'样机照片 · 1.8 MB',text:'12V 电源板样机.jpg'};
+  demoSources.push(boardSample);
   const feed=demoSources.filter(s=>s.scene!=='doc').sort((a,b)=>b.time.localeCompare(a.time));
   const draft=$('draft');
-  let chosenSource=null,restoreFocus=null,draftPlace=null,clip=null,lastPointer=null;
+  let chosenSource=null,restoreFocus=null,draftPlace=null,clip=null,inserted=null,lastPointer=null;
   const currentPoint=()=>lastPointer || {x:stage.clientWidth*.54,y:stage.clientHeight*.47};
   const docItem=()=>{
     const text=draft.value.slice(draft.selectionStart,draft.selectionEnd).trim();
@@ -25,11 +29,12 @@
     $('clipClear').hidden=!item;
     $('pasteClip').disabled=!item;
     $('clipTray').classList.toggle('hasClip',!!item);
-    $('clipKind').textContent='模拟剪贴板'+(item?' · '+(item.shot?'微信截图':sceneNames[item.scene]):'');
+    $('clipKind').textContent='模拟剪贴板'+(item?' · '+(item.shot?'微信截图':item.kind==='image'?'图片':sceneNames[item.scene]):'');
     label.textContent=!item?'点上方复制，或完成一次微信截图':item.shot?item.shot.info:item.text;
     label.title=label.textContent;
-    if(item?.shot){
-      const pic=el('img');pic.src=item.shot.png;pic.alt='模拟剪贴板中的截图';art.append(pic);
+    const url=imageUrl(item);
+    if(url){
+      const pic=el('img');pic.src=url;pic.alt=item.shot?'模拟剪贴板中的截图':item.text;art.append(pic);
     }else art.innerHTML=glyph(item?(item.scene==='chat'?'bubbles':item.icon||'doc'):'clipboard',19);
   }
   function receiveSnip(list){
@@ -67,11 +72,11 @@
     labeled(row,'模拟'+sceneNames[s.scene]+'条目 '+(s.id+1));
     const file=s.scene==='files';
     const kind=file?(s.kind==='image'?'image':s.icon==='sheet'?'sheet':'pdf'):s.scene;
-    const leading=thumb({kind,asset:kind==='image'?'lamp':''});
+    const leading=thumb({kind,asset:kind==='image'?s.asset||'lamp':''});
     leading.title=sceneNames[s.scene];
     const middle=el('div','sampleWords'),name=el('div','sender');
     const title=file?s.text:s.title;
-    const meta=file?({pdf:'PDF 文档',sheet:'Excel 表格',image:'PNG 图片'})[kind]+' · '+s.title.split(' · ').pop():s.text;
+    const meta=file?({pdf:'PDF 文档',sheet:'Excel 表格',image:s.asset==='board'?'JPG 图片':'PNG 图片'})[kind]+' · '+s.title.split(' · ').pop():s.text;
     const label=el('b','trim',title);label.title=title;
     name.append(label,el('small','trim',s.client),el('time','',s.time));
     middle.append(name,el('p','sampleText'+(file?' fileMeta':''),meta));
@@ -92,14 +97,21 @@
     const top=anchor?.getBoundingClientRect().top;
     const result=importRows(m,[chosenSource],action);
     if(!result)return false;
+    if(chosenSource.asset)result.items[0].asset=chosenSource.asset;
     render();
     const next=anchor&&$(anchor.id);
     if(next)items.scrollTop+=next.getBoundingClientRect().top-top;
     const status=result.created?'已新建并收下':action.purpose==='待办'?'已加入待办':action.purpose==='收藏'?'已收藏':'已收下';
-    notice(status+' · '+categoryLabel(m,result.dest),true,()=>gotoItem(result.items[0].id));
+    const kind=chosenSource.shot?'截图':chosenSource.kind==='image'?'图片':'';
+    notice(status+(['已收下','已收藏'].includes(status)?kind:'')+' · '+categoryLabel(m,result.dest),true,()=>gotoItem(result.items[0].id));
+    if(kind){
+      const preview=el('img','receiptThumb');preview.src=imageUrl(chosenSource);preview.alt=kind;
+      $('notice').prepend(preview);
+    }
     return true;
   }
   function closeCapture(){
+    media.reset();
     const target=restoreFocus,place=draftPlace;
     chosenSource=restoreFocus=draftPlace=null;
     document.body.classList.remove('capturing');
@@ -112,6 +124,7 @@
     }
   }
   ui=CaptureUI.mount({root:$('capture'),stage,getModel:()=>m,onSubmit:submitImport,onClose:closeCapture});
+  const media=mediaHeader($('capture'));
   function collect(item,point=null,replaying=false,target=null){
     if(!replaying&&(m.review||slider||floating()||wechat.active()||!$('guide').hidden||!$('keyPanel').hidden))return;
     if(!item){notice('模拟剪贴板是空的，请先复制内容或截图');return;}
@@ -123,6 +136,7 @@
     document.body.classList.add('capturing');
     for(const n of all('#samples [data-sample]'))n.classList.toggle('picked',Number(n.dataset.sample)===item.id);
     ui.open({source:item,mode:'type',point});
+    media.show(item);
     if(!item.shot)$('capQuery').placeholder='搜索项目或文件夹，如 宏达商务';
   }
   function targetAt(event){
@@ -134,6 +148,7 @@
     }
     const row=node.closest('#samples [data-sample]');
     if(row)return rowItem(row);
+    if(node.closest('#docInsert'))return inserted;
     if(node.closest('#clipTray')&&!node.closest('#clipClear'))return clip;
     return null;
   }
@@ -146,12 +161,14 @@
       draft.dispatchEvent(new Event('input',{bubbles:true}));return;
     }
     const dest=$('docInsert');
+    inserted=clip;
     let preview;
-    if(clip.shot){
-      preview=el('img');preview.src=clip.shot.png;preview.alt='模拟粘贴的电路图';
-    }else preview=thumb({kind:clip.kind==='image'?'image':clip.icon==='sheet'?'sheet':'pdf',asset:'lamp'});
+    const url=imageUrl(clip);
+    if(url){
+      preview=el('img');preview.src=url;preview.alt=clip.shot?'模拟粘贴的电路图':clip.text;
+    }else preview=thumb({kind:clip.icon==='sheet'?'sheet':'pdf'});
     const remove=tool('移除文档中的模拟粘贴', 'close',()=>{
-      dest.hidden=true;dest.replaceChildren();draft.focus({preventScroll:true});
+      inserted=null;dest.hidden=true;dest.replaceChildren();draft.focus({preventScroll:true});
     });
     dest.replaceChildren(preview,el('span','trim',clip.shot?'微信截图 · '+clip.shot.info:clip.text),remove);
     dest.hidden=false;

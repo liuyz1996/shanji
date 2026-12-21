@@ -153,7 +153,7 @@
       if(!held||e.button!==0||e.isPrimary===false||e.metaKey||
         (e.ctrlKey&&chosen.key!=='Control')||(e.altKey&&chosen.key!=='Alt')||
         (e.shiftKey&&chosen.key!=='Shift'))return;
-      if(!e.target.closest('#samples [data-sample],#draft,#grabText,#clipTray')||e.target.closest('#clipClear'))return;
+      if(!e.target.closest('#samples [data-sample],#draft,#grabText,#clipTray,#docInsert')||e.target.closest('#clipClear,#docInsert button'))return;
       e.preventDefault();e.stopImmediatePropagation();
       skipClick=e.target;
       const item=targetAt(e);

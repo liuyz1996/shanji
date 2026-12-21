@@ -949,6 +949,43 @@ body.wxDemo #lab #workScene[aria-pressed=true]{background:transparent;color:#495
 #capture .cap-head{padding:3px 3px 6px}
 #capture:not([data-shot]) .cap-preview small{font-size:12px}
 #capture:not([data-shot]) .cap-preview #capText{font-size:14px;line-height:1.5}
+/* A fixed preview slot keeps the search field stable while the image decodes. */
+#capture[data-media] .cap-head{gap:12px;padding:2px 2px 5px}
+#capture[data-media] .cap-mark{display:none}
+#capture[data-media] .mediaThumb{position:relative;flex:none;width:112px;height:72px;border:1px solid #d9e4ef;border-radius:11px;overflow:hidden;cursor:zoom-in;background:#f5f8fc}
+#capture[data-media] #capShot{width:100%;height:100%;object-fit:contain;border:0;border-radius:0;background:transparent;pointer-events:none}
+#capture .mediaExpand{position:absolute;right:4px;bottom:4px;width:19px;height:19px;background:#162b46a3;color:white;border-radius:6px}
+#capture .mediaThumb:hover .mediaExpand{background:#175ece}
+#capture[data-media] .cap-preview #capFrom{display:flex;align-items:center;gap:8px;margin-bottom:3px;color:#62748d;font-size:11px;line-height:1.35}
+#capture .mediaType{display:inline-flex;gap:4px;align-items:center;padding:3px 7px;font-size:12px;line-height:1.35;background:#e8f1ff;color:#1859c1;border-radius:7px;font-weight:575}
+#capture[data-media=shot] .mediaType{background:#e1f6ed;color:#057148}
+#capture[data-media] #capText{font-weight:600;font-size:15px;line-height:1.5}
+#capture[data-media] .mediaMeta{font-size:12px;line-height:1.5;color:#61758d;margin-top:2px;font-variant-numeric:tabular-nums}
+#capture[data-media] #capCancel{align-self:flex-start;margin-top:1px}
+#capture .mediaLarge,#capture .mediaLarge:not(:disabled):hover{position:absolute;inset:0;z-index:9;cursor:zoom-out;background:#f7fafe;padding:12px;border-radius:20px;flex-direction:column;color:#506983;font-size:12px;gap:10px}
+#capture .mediaLarge img{width:100%;flex:1;min-height:0;object-fit:contain;border-radius:10px}
+#capture .mediaLarge span{flex:none;padding-bottom:2px}
+#message:has(.receiptThumb)>i{display:none}
+body:not([data-state=shown]) #message:has(.receiptThumb){bottom:calc(3vh + 75px)}
+@media(max-width:785px){
+  body:not([data-state=shown]) #message:has(.receiptThumb){bottom:108px}
+}
+#notice .receiptThumb{width:44px;height:30px;object-fit:contain;background:#f5f8fc;border-radius:6px;margin-right:10px;vertical-align:middle}
+@container (max-width:355px){
+  #capture[data-media] .cap-head{gap:8px;padding-inline:0}
+  #capture[data-media] .mediaThumb{width:85px;height:61px;border-radius:9px}
+  #capture[data-media] .mediaType{font-size:11px;padding:2px 5px}
+  #capture[data-media] #capText{font-size:13px}
+  #capture[data-media] .mediaMeta{font-size:11px;margin-top:1px}
+}
+@media(max-height:560px){
+  #capture[data-media] .mediaThumb{width:91px;height:60px}
+  #capture[data-media] .cap-head{padding-block:0 2px}
+  #capture[data-media] .mediaMeta{margin-top:0}
+}
+@media(max-width:390px){
+  #notice .receiptThumb{width:31px;height:23px;margin-right:6px}
+}
 #lab #annotate{padding-inline:8px}
 @media(max-width:1080px){
  #lab .labTitle span{display:none}
@@ -3813,13 +3850,92 @@ function projectButtons(box,selected,allowRoot=true){
   // A narrow viewport may need a different drawer after a drag or resize.
   new ResizeObserver(()=>{if(!win.hidden)layout()}).observe(win);
 
+  // Resolve only the current selection. No image is taken from the host clipboard.
+  function imageUrl(item){
+    if(item?.shot)return item.shot.png;
+    if(item?.kind!=='image')return '';
+    if(item.asset==='board')return BOARD_PHOTO;
+    const image=thumb({kind:'image',asset:item.asset||'lamp'}).firstElementChild;
+    const svg=new XMLSerializer().serializeToString(image);
+    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  }
+  function mediaHeader(root){
+    const picture=$('capShot'),heading=$('capText'),source=$('capFrom');
+    const meta=el('div','mediaMeta');
+    heading.after(meta);
+    const small=control('',()=>expand(true),'mediaThumb');
+    small.id='mediaThumb';
+    small.hidden=true;
+    picture.removeAttribute('data-review-label');
+    picture.before(small);
+    small.append(picture,ico('expand',12,'mediaExpand'));
+    small.setAttribute('aria-controls','mediaLarge');
+    small.setAttribute('aria-expanded','false');
+    const large=control('',()=>expand(false),'mediaLarge');
+    large.id='mediaLarge';large.hidden=true;
+    large.title='点击缩小或按 Esc';large.setAttribute('aria-label','收起图片，返回项目搜索');
+    const full=el('img');
+    full.draggable=picture.draggable=false;
+    large.append(full,el('span','','点击缩小 · Esc'));
+    root.append(large);
+    function expand(show,refocus=true){
+      if(show&&(small.hidden||m.review||root.hidden))return;
+      if(show){full.src=picture.src;full.alt=picture.alt;}
+      large.hidden=!show;
+      small.setAttribute('aria-expanded',String(show));
+      for(const child of root.children)if(child!==large)child.inert=show;
+      if(!show)full.removeAttribute('src');
+      if(refocus)(show?large:$('capQuery')).focus({preventScroll:true});
+    }
+    // Escape dismisses the enlargement first, leaving the draft and search intact.
+    window.addEventListener('keydown',e=>{
+      if(large.hidden||root.hidden||m.review||e.isComposing)return;
+      if(e.key==='Escape'||e.key==='Tab'){
+        e.preventDefault();e.stopImmediatePropagation();
+        if(!e.repeat)expand(false);
+      }
+    },true);
+    function reset(){
+      if(!large.hidden)expand(false,false);
+      root.removeAttribute('data-media');
+      small.hidden=true;meta.hidden=true;meta.textContent='';
+      picture.hidden=true;picture.removeAttribute('src');picture.alt='';
+    }
+    function show(item){
+      const url=imageUrl(item);
+      if(!url){reset();return;}
+      const shot=!!item.shot,kind=shot?'截图':'图片';
+      root.dataset.media=shot?'shot':'image';
+      picture.alt=shot?'本次微信截图的选区':item.text;
+      small.dataset.reviewLabel=shot?'微信截图缩略图':'图片缩略图';
+      if(picture.getAttribute('src')!==url)picture.src=url;
+      small.hidden=picture.hidden=meta.hidden=false;
+      small.title='点击放大预览';
+      small.setAttribute('aria-label','放大预览'+kind+' · '+picture.alt);
+      const label=el('span','mediaType',shot?'微信截图':kind);
+      label.prepend(ico(shot?'snip':'picture',13));
+      source.replaceChildren(label,el('span','mediaOrigin',shot?'PNG':'仅关联原件'));
+      const size=shot?item.shot.info:item.title.split(' · ').pop();
+      heading.textContent=shot?'收进哪个项目？':item.text;
+      heading.title=heading.textContent;
+      meta.textContent=shot?size:item.client+' · '+size;
+      meta.title=meta.textContent;
+    }
+    reset();
+    return {show,reset,collapse:()=>{if(!large.hidden)expand(false,false);}};
+  }
+
   // Only one virtual clipboard slot, owned by this page. A copy never starts an import.
   const receivedAt=['10:32','09:47','10:06','10:18','10:11','10:30','09:44','10:24','09:42','09:51','10:13'];
   const demoSources=samples.map(s=>({...s,time:receivedAt[s.id]||s.time,
     kind:s.scene==='files'?(s.icon==='picture'?'image':'file'):s.scene}));
+  // Reuse the library photo so a photographic preview is easy to try alongside the vector sample.
+  const boardSample={id:demoSources.length,scene:'files',kind:'image',icon:'picture',asset:'board',
+    client:'宏达科技',time:'10:31',title:'样机照片 · 1.8 MB',text:'12V 电源板样机.jpg'};
+  demoSources.push(boardSample);
   const feed=demoSources.filter(s=>s.scene!=='doc').sort((a,b)=>b.time.localeCompare(a.time));
   const draft=$('draft');
-  let chosenSource=null,restoreFocus=null,draftPlace=null,clip=null,lastPointer=null;
+  let chosenSource=null,restoreFocus=null,draftPlace=null,clip=null,inserted=null,lastPointer=null;
   const currentPoint=()=>lastPointer || {x:stage.clientWidth*.54,y:stage.clientHeight*.47};
   const docItem=()=>{
     const text=draft.value.slice(draft.selectionStart,draft.selectionEnd).trim();
@@ -3840,11 +3956,12 @@ function projectButtons(box,selected,allowRoot=true){
     $('clipClear').hidden=!item;
     $('pasteClip').disabled=!item;
     $('clipTray').classList.toggle('hasClip',!!item);
-    $('clipKind').textContent='模拟剪贴板'+(item?' · '+(item.shot?'微信截图':sceneNames[item.scene]):'');
+    $('clipKind').textContent='模拟剪贴板'+(item?' · '+(item.shot?'微信截图':item.kind==='image'?'图片':sceneNames[item.scene]):'');
     label.textContent=!item?'点上方复制，或完成一次微信截图':item.shot?item.shot.info:item.text;
     label.title=label.textContent;
-    if(item?.shot){
-      const pic=el('img');pic.src=item.shot.png;pic.alt='模拟剪贴板中的截图';art.append(pic);
+    const url=imageUrl(item);
+    if(url){
+      const pic=el('img');pic.src=url;pic.alt=item.shot?'模拟剪贴板中的截图':item.text;art.append(pic);
     }else art.innerHTML=glyph(item?(item.scene==='chat'?'bubbles':item.icon||'doc'):'clipboard',19);
   }
   function receiveSnip(list){
@@ -3882,11 +3999,11 @@ function projectButtons(box,selected,allowRoot=true){
     labeled(row,'模拟'+sceneNames[s.scene]+'条目 '+(s.id+1));
     const file=s.scene==='files';
     const kind=file?(s.kind==='image'?'image':s.icon==='sheet'?'sheet':'pdf'):s.scene;
-    const leading=thumb({kind,asset:kind==='image'?'lamp':''});
+    const leading=thumb({kind,asset:kind==='image'?s.asset||'lamp':''});
     leading.title=sceneNames[s.scene];
     const middle=el('div','sampleWords'),name=el('div','sender');
     const title=file?s.text:s.title;
-    const meta=file?({pdf:'PDF 文档',sheet:'Excel 表格',image:'PNG 图片'})[kind]+' · '+s.title.split(' · ').pop():s.text;
+    const meta=file?({pdf:'PDF 文档',sheet:'Excel 表格',image:s.asset==='board'?'JPG 图片':'PNG 图片'})[kind]+' · '+s.title.split(' · ').pop():s.text;
     const label=el('b','trim',title);label.title=title;
     name.append(label,el('small','trim',s.client),el('time','',s.time));
     middle.append(name,el('p','sampleText'+(file?' fileMeta':''),meta));
@@ -3907,14 +4024,21 @@ function projectButtons(box,selected,allowRoot=true){
     const top=anchor?.getBoundingClientRect().top;
     const result=importRows(m,[chosenSource],action);
     if(!result)return false;
+    if(chosenSource.asset)result.items[0].asset=chosenSource.asset;
     render();
     const next=anchor&&$(anchor.id);
     if(next)items.scrollTop+=next.getBoundingClientRect().top-top;
     const status=result.created?'已新建并收下':action.purpose==='待办'?'已加入待办':action.purpose==='收藏'?'已收藏':'已收下';
-    notice(status+' · '+categoryLabel(m,result.dest),true,()=>gotoItem(result.items[0].id));
+    const kind=chosenSource.shot?'截图':chosenSource.kind==='image'?'图片':'';
+    notice(status+(['已收下','已收藏'].includes(status)?kind:'')+' · '+categoryLabel(m,result.dest),true,()=>gotoItem(result.items[0].id));
+    if(kind){
+      const preview=el('img','receiptThumb');preview.src=imageUrl(chosenSource);preview.alt=kind;
+      $('notice').prepend(preview);
+    }
     return true;
   }
   function closeCapture(){
+    media.reset();
     const target=restoreFocus,place=draftPlace;
     chosenSource=restoreFocus=draftPlace=null;
     document.body.classList.remove('capturing');
@@ -3927,6 +4051,7 @@ function projectButtons(box,selected,allowRoot=true){
     }
   }
   ui=CaptureUI.mount({root:$('capture'),stage,getModel:()=>m,onSubmit:submitImport,onClose:closeCapture});
+  const media=mediaHeader($('capture'));
   function collect(item,point=null,replaying=false,target=null){
     if(!replaying&&(m.review||slider||floating()||wechat.active()||!$('guide').hidden||!$('keyPanel').hidden))return;
     if(!item){notice('模拟剪贴板是空的，请先复制内容或截图');return;}
@@ -3938,6 +4063,7 @@ function projectButtons(box,selected,allowRoot=true){
     document.body.classList.add('capturing');
     for(const n of all('#samples [data-sample]'))n.classList.toggle('picked',Number(n.dataset.sample)===item.id);
     ui.open({source:item,mode:'type',point});
+    media.show(item);
     if(!item.shot)$('capQuery').placeholder='搜索项目或文件夹，如 宏达商务';
   }
   function targetAt(event){
@@ -3949,6 +4075,7 @@ function projectButtons(box,selected,allowRoot=true){
     }
     const row=node.closest('#samples [data-sample]');
     if(row)return rowItem(row);
+    if(node.closest('#docInsert'))return inserted;
     if(node.closest('#clipTray')&&!node.closest('#clipClear'))return clip;
     return null;
   }
@@ -3961,12 +4088,14 @@ function projectButtons(box,selected,allowRoot=true){
       draft.dispatchEvent(new Event('input',{bubbles:true}));return;
     }
     const dest=$('docInsert');
+    inserted=clip;
     let preview;
-    if(clip.shot){
-      preview=el('img');preview.src=clip.shot.png;preview.alt='模拟粘贴的电路图';
-    }else preview=thumb({kind:clip.kind==='image'?'image':clip.icon==='sheet'?'sheet':'pdf',asset:'lamp'});
+    const url=imageUrl(clip);
+    if(url){
+      preview=el('img');preview.src=url;preview.alt=clip.shot?'模拟粘贴的电路图':clip.text;
+    }else preview=thumb({kind:clip.icon==='sheet'?'sheet':'pdf'});
     const remove=tool('移除文档中的模拟粘贴', 'close',()=>{
-      dest.hidden=true;dest.replaceChildren();draft.focus({preventScroll:true});
+      inserted=null;dest.hidden=true;dest.replaceChildren();draft.focus({preventScroll:true});
     });
     dest.replaceChildren(preview,el('span','trim',clip.shot?'微信截图 · '+clip.shot.info:clip.text),remove);
     dest.hidden=false;
@@ -4338,7 +4467,7 @@ return wechat;
       if(!held||e.button!==0||e.isPrimary===false||e.metaKey||
         (e.ctrlKey&&chosen.key!=='Control')||(e.altKey&&chosen.key!=='Alt')||
         (e.shiftKey&&chosen.key!=='Shift'))return;
-      if(!e.target.closest('#samples [data-sample],#draft,#grabText,#clipTray')||e.target.closest('#clipClear'))return;
+      if(!e.target.closest('#samples [data-sample],#draft,#grabText,#clipTray,#docInsert')||e.target.closest('#clipClear,#docInsert button'))return;
       e.preventDefault();e.stopImmediatePropagation();
       skipClick=e.target;
       const item=targetAt(e);
@@ -4394,6 +4523,7 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
       ['直接收下眼前的内容','按住 '+controls.key+'，用鼠标左键点一条消息、邮件或文件。选中一段文字再点，只收选区。此操作不会替换模拟剪贴板。'],
       ['收下刚才复制或截取的内容','点右侧「复制」，或点「微信截图」再完成截图。此时闪记保持安静。'+
         (controls.double?'快速按两下 '+controls.key:'按住 '+controls.key+' 约半秒再松开')+'，即可打开项目搜索。也能在下方的蓝色按键上模拟。文档内 Ctrl+C 和 Ctrl+V 只使用本页模拟剪贴板。'],
+      ['核对图片','图片和截图在收藏框顶部显示缩略图。点图放大，点一下或按 Esc 返回搜索。普通图片只关联原件，截图预览只显示本次框选区域。'],
       ['选择归属','输入「宏达商务」、首拼 hdsw 或编号，按回车收下。输入「宏达商物」时，Tab 采纳「商务」再回车；直接回车按原字新建。Esc 或点击外部即可放弃。'],
       ['切换手感','在「按键设置」里选择一个共用键和一种剪贴板操作。若浏览器占用了 Alt，可换用 Ctrl 或 F8。此页面无法检查系统级冲突。'],
       ['评审与隐私','本页只用模拟材料，未接入微信、系统剪贴板或全局按键。演示资料刷新即重置。按键偏好和你保存的明文批注仅留在此浏览器，要分享意见请另存评审页。']
@@ -4429,8 +4559,9 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
       view:['binding',m.view,fixed,m.state,binding.key,binding.mode].join('/'),
       summary:'按键设置',sample:'',preset:''};
     const wx=wechat.snapshot(),shot=isCap&&!!chosenSource.shot;
-    const pane=wx?'snip':shot?'picture':isCap?'capture':m.state==='shown'?'library':m.state;
-    const sample=isCap&&!shot?String(chosenSource.id):'';
+    const board=isCap&&chosenSource.asset==='board';
+    const pane=wx?'snip':shot?'picture':board?'board':isCap?'capture':m.state==='shown'?'library':m.state;
+    const sample=isCap&&!shot&&!board?String(chosenSource.id):'';
     const summary=wx?'微信截图选区':isCap?'收集到项目':m.state==='shown'?'资料管理器 · '+viewLabels[m.view]:'模拟桌面';
     const rect=wx?.rect||(shot?chosenSource.region:null);
     return {variant:'A',variantName:'同键收藏',scene:m.scene,sceneName:isCap?sceneNames[chosenSource.scene]:summary,
@@ -4468,6 +4599,7 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     controls.reset();
     stopTimers();stopSlide();
     if(active){
+      media.collapse();
       documentWasExpanded=$('desktop').classList.contains('documentOpen');
       reviewPanes.forEach(p=>p.remember());
     }
@@ -4525,6 +4657,8 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
         wechat.end(false);
         restoreCapture({mode:'type',query:c.preset},[sample]);
       }
+    }else if(surf==='board'){
+      restoreCapture({mode:'type',query:c.preset},[boardSample]);
     }else if(surf==='capture'){
       const s=demoSources[+c.sample]||demoSources[0];
       restoreCapture({mode:m.mode,query:c.preset},[s.scene==='doc'?{...s,text:draftText.split('。')[0]}:s]);

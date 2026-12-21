@@ -54,7 +54,7 @@ def build():
                read(LIB/"records.js"), read(LIB/"visuals.js"), read(LIB/"capture.js"),
                read(HERE/"press.js")]
     runtime = [read(HERE/"icons.js"),read(LIB/"start.js"),read(LIB/"manage.js"),
-               read(LIB/"window.js"),read(HERE/"collect.js")]
+               read(LIB/"window.js"),read(HERE/"media.js"),read(HERE/"collect.js")]
     # Bind the previous simulator's completion callback to the demo clipboard only.
     wx_code = read(LIB/"wechat.js")
     # Launch the fixture via its explicit page button. Do not bind the legacy Alt+A here.

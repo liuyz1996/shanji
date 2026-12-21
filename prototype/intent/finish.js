@@ -9,6 +9,7 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
       ['直接收下眼前的内容','按住 '+controls.key+'，用鼠标左键点一条消息、邮件或文件。选中一段文字再点，只收选区。此操作不会替换模拟剪贴板。'],
       ['收下刚才复制或截取的内容','点右侧「复制」，或点「微信截图」再完成截图。此时闪记保持安静。'+
         (controls.double?'快速按两下 '+controls.key:'按住 '+controls.key+' 约半秒再松开')+'，即可打开项目搜索。也能在下方的蓝色按键上模拟。文档内 Ctrl+C 和 Ctrl+V 只使用本页模拟剪贴板。'],
+      ['核对图片','图片和截图在收藏框顶部显示缩略图。点图放大，点一下或按 Esc 返回搜索。普通图片只关联原件，截图预览只显示本次框选区域。'],
       ['选择归属','输入「宏达商务」、首拼 hdsw 或编号，按回车收下。输入「宏达商物」时，Tab 采纳「商务」再回车；直接回车按原字新建。Esc 或点击外部即可放弃。'],
       ['切换手感','在「按键设置」里选择一个共用键和一种剪贴板操作。若浏览器占用了 Alt，可换用 Ctrl 或 F8。此页面无法检查系统级冲突。'],
       ['评审与隐私','本页只用模拟材料，未接入微信、系统剪贴板或全局按键。演示资料刷新即重置。按键偏好和你保存的明文批注仅留在此浏览器，要分享意见请另存评审页。']
@@ -44,8 +45,9 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
       view:['binding',m.view,fixed,m.state,binding.key,binding.mode].join('/'),
       summary:'按键设置',sample:'',preset:''};
     const wx=wechat.snapshot(),shot=isCap&&!!chosenSource.shot;
-    const pane=wx?'snip':shot?'picture':isCap?'capture':m.state==='shown'?'library':m.state;
-    const sample=isCap&&!shot?String(chosenSource.id):'';
+    const board=isCap&&chosenSource.asset==='board';
+    const pane=wx?'snip':shot?'picture':board?'board':isCap?'capture':m.state==='shown'?'library':m.state;
+    const sample=isCap&&!shot&&!board?String(chosenSource.id):'';
     const summary=wx?'微信截图选区':isCap?'收集到项目':m.state==='shown'?'资料管理器 · '+viewLabels[m.view]:'模拟桌面';
     const rect=wx?.rect||(shot?chosenSource.region:null);
     return {variant:'A',variantName:'同键收藏',scene:m.scene,sceneName:isCap?sceneNames[chosenSource.scene]:summary,
@@ -83,6 +85,7 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
     controls.reset();
     stopTimers();stopSlide();
     if(active){
+      media.collapse();
       documentWasExpanded=$('desktop').classList.contains('documentOpen');
       reviewPanes.forEach(p=>p.remember());
     }
@@ -140,6 +143,8 @@ function hideHelp(){$('guide').hidden=true;$('guideShade').hidden=true}
         wechat.end(false);
         restoreCapture({mode:'type',query:c.preset},[sample]);
       }
+    }else if(surf==='board'){
+      restoreCapture({mode:'type',query:c.preset},[boardSample]);
     }else if(surf==='capture'){
       const s=demoSources[+c.sample]||demoSources[0];
       restoreCapture({mode:m.mode,query:c.preset},[s.scene==='doc'?{...s,text:draftText.split('。')[0]}:s]);

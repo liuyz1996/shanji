@@ -1,6 +1,6 @@
 # 闪记 · 同键收藏
 
-[打开单页原型](index.html)　·　[24 秒演示](screens/same-key.mp4)　·　[交互检查](verification.md)　·　[上一版双窗原型](../library/README.md)
+[打开单页原型](index.html)　·　[25 秒演示](screens/same-key.mp4)　·　[交互检查](verification.md)　·　[上一版双窗原型](../library/README.md)
 
 这版从模拟桌面开始。复制、截图和粘贴不触发收藏。用户主动使用同一个收藏键，决定取当前指向的资料，还是取刚刚复制的内容。只在回车或点击目标项目确认后写入演示资料库。
 
@@ -21,6 +21,16 @@
 
 ![先粘贴到模拟文档，未触发闪记浮窗](screens/paste.png)
 
+## 收藏前核对图片
+
+| 图片文件 | 微信截图 |
+| --- | --- |
+| ![收藏文件时显示板卡照片](screens/photo-panel.png) | ![收藏截图时显示选区](screens/shot-panel.png) |
+
+按住 Alt 左击「12V 电源板样机.jpg」，顶部会显示蓝色图片标识、文件名、大小和关联方式。也可点「灯具实测.png」的复制按钮，再连按两下 Alt。完成模拟微信截图后再主动收藏，顶部显示绿色微信截图标识和实际框选的区域、尺寸与大小。
+
+点缩略图可在浮窗里放大。再点一次或按 Esc，返回原来的项目搜索，保留关键词和用途。点选已粘贴在文档里的图片时，预览跟随该图片，即便模拟剪贴板已经换成了别的内容。确认后的提示也会带上这张小图，便于核对和撤销。示例文件名及大小用于模拟，电源板图片沿用[上版的示意照片](../library/image-source.md)。
+
 ## 按键与误触
 
 默认推荐连按两下。每次按住不超过 300 毫秒，两次按键之间从前次松开到再次按下不超过 360 毫秒。可选长按模式在按住至少 520 毫秒后松手触发。两种方式互斥。单次短按、组合操作、失焦、鼠标右键和键盘自动重复均不能单独提交收藏。
@@ -40,7 +50,7 @@
 
 ## 维护
 
-`press.js` 只判断输入序列，`keys.js` 负责页面按键、试按和设置，`collect.js` 负责模拟剪贴板、目标选取及项目交接，`finish.js` 处理帮助和评审定位。打包时复用上一版的资料管理器、截图样张、拼音搜索与批注组件。HTML 内嵌字体和素材，无需服务器。
+`press.js` 只判断输入序列，`keys.js` 负责页面按键、试按和设置，`collect.js` 负责模拟剪贴板、目标选取及项目交接，`media.js` 显示选中图片的预览和放大视图，`finish.js` 处理帮助和评审定位。打包时复用上一版的资料管理器、截图样张、拼音搜索与批注组件。HTML 内嵌字体和素材，无需服务器。
 
 从仓库根目录运行以下命令。打包只用 Python 标准库，验证用 Node.js 与 PySide6。
 
@@ -49,4 +59,5 @@ python prototype/intent/pack.py
 node prototype/intent/check_press.cjs
 python prototype/intent/check_intent.py
 python prototype/intent/check_sequences.py
+python prototype/intent/check_media.py
 ```

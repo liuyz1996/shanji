@@ -80,6 +80,43 @@ body.wxDemo #lab #workScene[aria-pressed=true]{background:transparent;color:#495
 #capture .cap-head{padding:3px 3px 6px}
 #capture:not([data-shot]) .cap-preview small{font-size:12px}
 #capture:not([data-shot]) .cap-preview #capText{font-size:14px;line-height:1.5}
+/* A fixed preview slot keeps the search field stable while the image decodes. */
+#capture[data-media] .cap-head{gap:12px;padding:2px 2px 5px}
+#capture[data-media] .cap-mark{display:none}
+#capture[data-media] .mediaThumb{position:relative;flex:none;width:112px;height:72px;border:1px solid #d9e4ef;border-radius:11px;overflow:hidden;cursor:zoom-in;background:#f5f8fc}
+#capture[data-media] #capShot{width:100%;height:100%;object-fit:contain;border:0;border-radius:0;background:transparent;pointer-events:none}
+#capture .mediaExpand{position:absolute;right:4px;bottom:4px;width:19px;height:19px;background:#162b46a3;color:white;border-radius:6px}
+#capture .mediaThumb:hover .mediaExpand{background:#175ece}
+#capture[data-media] .cap-preview #capFrom{display:flex;align-items:center;gap:8px;margin-bottom:3px;color:#62748d;font-size:11px;line-height:1.35}
+#capture .mediaType{display:inline-flex;gap:4px;align-items:center;padding:3px 7px;font-size:12px;line-height:1.35;background:#e8f1ff;color:#1859c1;border-radius:7px;font-weight:575}
+#capture[data-media=shot] .mediaType{background:#e1f6ed;color:#057148}
+#capture[data-media] #capText{font-weight:600;font-size:15px;line-height:1.5}
+#capture[data-media] .mediaMeta{font-size:12px;line-height:1.5;color:#61758d;margin-top:2px;font-variant-numeric:tabular-nums}
+#capture[data-media] #capCancel{align-self:flex-start;margin-top:1px}
+#capture .mediaLarge,#capture .mediaLarge:not(:disabled):hover{position:absolute;inset:0;z-index:9;cursor:zoom-out;background:#f7fafe;padding:12px;border-radius:20px;flex-direction:column;color:#506983;font-size:12px;gap:10px}
+#capture .mediaLarge img{width:100%;flex:1;min-height:0;object-fit:contain;border-radius:10px}
+#capture .mediaLarge span{flex:none;padding-bottom:2px}
+#message:has(.receiptThumb)>i{display:none}
+body:not([data-state=shown]) #message:has(.receiptThumb){bottom:calc(3vh + 75px)}
+@media(max-width:785px){
+  body:not([data-state=shown]) #message:has(.receiptThumb){bottom:108px}
+}
+#notice .receiptThumb{width:44px;height:30px;object-fit:contain;background:#f5f8fc;border-radius:6px;margin-right:10px;vertical-align:middle}
+@container (max-width:355px){
+  #capture[data-media] .cap-head{gap:8px;padding-inline:0}
+  #capture[data-media] .mediaThumb{width:85px;height:61px;border-radius:9px}
+  #capture[data-media] .mediaType{font-size:11px;padding:2px 5px}
+  #capture[data-media] #capText{font-size:13px}
+  #capture[data-media] .mediaMeta{font-size:11px;margin-top:1px}
+}
+@media(max-height:560px){
+  #capture[data-media] .mediaThumb{width:91px;height:60px}
+  #capture[data-media] .cap-head{padding-block:0 2px}
+  #capture[data-media] .mediaMeta{margin-top:0}
+}
+@media(max-width:390px){
+  #notice .receiptThumb{width:31px;height:23px;margin-right:6px}
+}
 #lab #annotate{padding-inline:8px}
 @media(max-width:1080px){
  #lab .labTitle span{display:none}
