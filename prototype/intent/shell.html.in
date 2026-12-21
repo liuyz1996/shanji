@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>闪记 · 同键收藏</title>
+<style>/*BUNDLE_STYLE*/</style>
+</head>
+<body data-state="hidden" data-mode="type" data-view="list">
+<header id="lab">
+  <div class="labTitle"><i data-icon="bolt"></i><b>闪记</b><span>同键收藏 · 离线试用</span></div>
+  <div class="launchers">
+    <button id="workScene" aria-label="模拟桌面" title="模拟桌面"><i data-icon="windows"></i>模拟桌面</button>
+    <button id="showManager" aria-label="资料管理器" title="资料管理器"><i data-icon="library"></i>资料管理器</button>
+    <button id="wechatShot" data-keep-capture aria-label="模拟微信截图" title="用内置电路图模拟微信截图" aria-pressed="false"><i data-icon="snip"></i><span>微信截图</span></button>
+  </div>
+  <div class="labTools">
+    <button id="keySettings" data-keep-capture aria-label="按键设置" title="设置统一收藏键" aria-haspopup="dialog" aria-expanded="false"><i data-icon="key"></i><span>按键设置</span></button>
+    <button id="annotate" title="圈选批注" aria-label="圈选批注" data-keep-capture><i data-icon="inspect"></i><span>圈选批注</span><b data-count hidden></b></button>
+    <button class="square" id="help" title="试用说明" aria-label="试用说明"><i data-icon="help"></i></button>
+  </div>
+</header>
+<main id="stage">
+  <div id="surface">
+    <section id="desktop" hidden aria-label="模拟工作桌面">
+      <!--DOCUMENT-->
+      <section id="sourceApp" class="glass" aria-label="客户消息、邮件和文件" data-review-label="模拟材料">
+        <div id="samples" data-review-viewport role="list" aria-label="按时间排列的消息与文件"></div>
+        <footer id="clipTray" data-review-label="模拟剪贴板">
+          <i id="clipArt" data-icon="clipboard"></i>
+          <div class="clipWords"><div id="clipKind">模拟剪贴板</div><div id="clipLabel" class="trim">点上方复制，或完成一次微信截图</div></div>
+          <button class="square" id="clipClear" title="清空模拟剪贴板" aria-label="清空模拟剪贴板" hidden><i data-icon="close"></i></button>
+        </footer>
+      </section>
+      <!--WECHAT-->
+      <section id="deskHint" aria-label="同一个收藏键的两种用法" data-review-label="收藏键提示">
+        <div class="gesture"><i data-icon="cursor"></i><span>按住</span><kbd class="boundName">Alt</kbd><span>＋ 左键</span><b>收下指向的内容</b></div>
+        <div class="gesture" id="clipGesture"><i data-icon="clipboard"></i><span id="repeatLabel">连按两下</span>
+          <button id="tryKey" aria-label="模拟收藏键" title="也可在这里模拟按键"><kbd class="boundName">Alt</kbd></button>
+          <b>收下剪贴板</b>
+        </div>
+        <button id="keyEdit" title="比较双击与长按" aria-label="更改收藏键" class="square"><i data-icon="tune"></i></button>
+      </section>
+    </section>
+    <!--LIBRARY-->
+    <div id="keyShade" hidden></div>
+    <section id="keyPanel" hidden role="dialog" aria-modal="true" aria-label="按键设置" data-review-label="按键设置">
+      <header><i data-icon="key"></i><h2>按键设置</h2><button id="keyClose" class="square" aria-label="关闭设置"><i data-icon="close"></i></button></header>
+      <div class="settingsBody">
+        <h3>收藏键</h3>
+        <div class="keySet" role="group" aria-label="选择一个收藏键">
+          <button data-bind-key="Alt">Alt</button><button data-bind-key="Control">Ctrl</button><button data-bind-key="Shift">Shift</button><select id="fnKey" aria-label="其他功能键"><option value="" disabled selected>功能键</option></select>
+        </div>
+        <div id="fixedTip"><i data-icon="cursor"></i><span></span></div>
+        <h3>收下剪贴板</h3>
+        <div class="modeSet" role="group" aria-label="选择一种方式">
+          <button data-bind-mode="double"><span><b>连按两下</b><small>单按不触发，连续两次后打开</small></span><i data-icon="done"></i></button>
+          <button data-bind-mode="hold"><span><b>长按后松开</b><small>按住约半秒，松开时才弹窗</small></span><i data-icon="done"></i></button>
+        </div>
+        <div id="keyTest" data-review-label="按键试用区">
+          <i data-icon="key"></i><span id="keyFeedback" role="status"></span>
+        </div>
+        <div id="keyRisk"></div>
+      </div>
+      <footer><button class="quiet" id="keyCancel">取消</button><button id="keyApply" class="primary">应用</button></footer>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="reviewPayload">{}</script>
+<script>/*BUNDLE_CODE*/</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+/* The work area stays still while the page-only clipboard changes. */
+#lab .labTitle>i{width:30px;height:30px;border-radius:9px;color:white;background:linear-gradient(140deg,#65a8ff,#185ddd);box-shadow:0 3px 9px #175ddb2e}
+#lab .labTitle>i svg{width:18px;height:18px}
+#lab .labTitle b{font-size:17px;letter-spacing:-.03em;color:#1d3354}
+#lab .launchers button{font-weight:540}
+#lab #keySettings{font-size:13px;color:#495e7a;border-radius:9px;padding:8px 9px;font-weight:505}
+#lab #keySettings[aria-expanded=true]{background:#e5efff;color:#185ac4}
+#lab #keySettings i svg{width:19px;height:19px}
+#lab .labTools{gap:4px}
+#lab #showManager[aria-pressed=true],#lab #workScene[aria-pressed=true]{background:#e5efff;color:#185ac4}
+body.wxDemo #lab #workScene[aria-pressed=true]{background:transparent;color:#495e7a}
+#docActions{display:flex;align-items:center;gap:10px;margin-top:8px}
+#docActions #grabText{margin:0}
+#docInsert{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:10px;border:1px solid var(--stroke);border-radius:10px;font-size:12px;color:#486082}
+#docInsert>img{max-width:50%;max-height:110px;object-fit:contain}
+#docInsert .square{margin-left:auto}
+#docInsert .trim{flex:1}
+#sourceApp{height:min(100%,588px)}
+#samples{padding:6px 8px}
+.sourceItem{padding:14px 8px 14px 11px;gap:11px;min-height:84px;align-items:start;scroll-margin:6px}
+.sourceItem .thumb{margin-top:2px;user-select:none}
+.sourceItem .sampleText{cursor:text}
+.sourceItem .fileMeta{cursor:default}
+.sourceItem:focus-visible{outline-offset:-2px}
+.sourceItem+.sourceItem:before{left:56px}
+.sourceItem .sampleCopy{align-self:center;flex:none;font-size:12px;color:#48689a;gap:4px;padding:7px;border-radius:8px;white-space:nowrap}
+.sampleCopy:hover,.sampleCopy:focus-visible{color:var(--blue);background:#e2edfc}
+.sourceItem .sampleWords{margin-right:0}
+.sender .trim{min-width:0}
+#clipTray{flex:none;display:flex;align-items:center;gap:11px;padding:12px 17px;background:#f5f8fc;border-top:1px solid #dce6f3;text-align:left;height:69px}
+#clipArt{border-radius:9px;color:#70819c;width:35px;height:35px;background:#fff;box-shadow:0 0 0 1px #dee7f2;overflow:hidden}
+#clipArt img{width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}
+.clipWords{min-width:0;flex:1}
+#clipKind{color:#63748e;font-size:11px;letter-spacing:.02em;font-weight:535;line-height:1.7}
+#clipLabel{font-size:13px;color:#64738c;line-height:1.65}
+#clipTray.hasClip #clipLabel{color:var(--ink)}
+#clipTray.hasClip #clipArt{color:var(--blue)}
+#clipClear{width:26px;height:26px;border-radius:50%;color:#7a899f}
+#deskHint{padding:9px 11px 9px 18px;gap:17px;background:#ffffffef;min-height:58px}
+#deskHint .gesture{display:flex;align-items:center;gap:6px;color:#435c80;font-size:13px;line-height:1.5;white-space:nowrap;min-width:0}
+#deskHint .gesture b{margin-left:3px;color:#253b5c;font-weight:530}
+.gesture i{color:#4970a8}
+#deskHint .gesture+.gesture{border-left:1px solid #dae4f0;padding-left:18px}
+#deskHint kbd{display:grid;place-items:center;min-width:38px;height:28px;padding:2px 9px;border-radius:7px;box-shadow:0 2px 0 #d7e0ef;color:#254363;background:linear-gradient(#fff,#f4f8fd);font-weight:600;font-size:13px}
+#deskHint #tryKey{border-radius:7px;touch-action:none;user-select:none}
+#deskHint #tryKey kbd{background:#edf4ff;box-shadow:0 2px 0 #9fc0f3;color:#1155b9;border-color:#c6ddff;cursor:pointer}
+#deskHint #tryKey:hover kbd{background:#e2edff}
+#deskHint #tryKey.held kbd{background:#135fcf;color:white;transform:translateY(2px);box-shadow:none}
+#deskHint #keyEdit{color:#526a86}
+#keyShade{position:absolute;inset:0;background:#112a4829;backdrop-filter:blur(5px);z-index:87}
+#keyPanel{position:absolute;z-index:88;left:50%;top:50%;transform:translate(-50%,-50%);width:min(405px,100% - 24px);max-height:calc(100% - 24px);background:white;border-radius:21px;box-shadow:var(--raise);display:flex;flex-direction:column;overflow:hidden}
+#keyPanel header,#keyPanel footer,#fixedTip,.keySet,.modeSet button{display:flex;align-items:center;gap:9px}
+#keyPanel header{padding:19px 20px 14px}
+#keyPanel header>i{color:var(--blue);width:32px;height:32px;border-radius:10px;background:var(--wash)}
+#keyPanel header>i svg{width:21px;height:21px}
+#keyPanel h2{font-size:18px;flex:1}
+#keyPanel h3{font-size:14px;font-weight:590;margin:6px 0 12px}
+#keyPanel .settingsBody{padding:0 23px 16px;overflow-y:auto;scrollbar-width:thin}
+#keyPanel footer{border-top:1px solid var(--stroke);padding:14px 21px;justify-content:flex-end;gap:14px}
+.keySet{background:#f0f3f8;padding:4px;gap:3px;border-radius:11px}
+.keySet button,.keySet select{font-size:14px;font-weight:545;border-radius:8px;flex:1;height:34px;color:#4a5f7d}
+.keySet select{border:0;min-width:0;text-align:center;text-align-last:center;font-size:13px;cursor:pointer;padding:0 2px;background:transparent}
+.keySet button[aria-pressed=true],.keySet select.selected{background:white;color:var(--blue);box-shadow:0 1px 5px #293e6c24}
+.keySet button:hover{color:var(--blue)}
+#fixedTip{font-size:12px;line-height:1.7;color:#4c6687;margin:12px 0 21px;gap:6px}
+#fixedTip i{color:var(--blue)}
+.modeSet{border-radius:13px;border:1px solid #dce5ef;padding:4px}
+.modeSet button{text-align:left;width:100%;border-radius:10px;justify-content:space-between;padding:12px 13px}
+.modeSet button span{display:grid;gap:3px;min-width:0}
+.modeSet small{font-size:12px;color:#64758c;line-height:1.55}
+.modeSet i{color:var(--blue);visibility:hidden}
+.modeSet button:hover{background:#f3f7fb}
+.modeSet button[aria-pressed=true]{background:#eaf3ff;color:#134fae}
+.modeSet button[aria-pressed=true] i{visibility:visible}
+#keyTest{display:flex;align-items:center;gap:8px;color:#496283;background:#f9fbfe;border:1px dashed #c8d7ec;border-radius:11px;margin-top:14px;padding:11px 12px;font-size:12px;min-height:48px;cursor:default;user-select:none}
+#keyTest[data-status=waiting]{background:#eef6ff;border-color:#83adf8;color:#164cb4}
+#keyTest:is([data-status=ready],[data-status=passed]){background:#edf9f3;color:#117249;border-color:#67c7a1}
+#keyRisk{color:#657990;font-size:12px;line-height:1.6;min-height:34px;margin-top:9px}
+#capture .cap-modes{display:none}
+#capture .cap-head{padding:3px 3px 6px}
+#capture:not([data-shot]) .cap-preview small{font-size:12px}
+#capture:not([data-shot]) .cap-preview #capText{font-size:14px;line-height:1.5}
+#lab #annotate{padding-inline:8px}
+@media(max-width:1080px){
+ #lab .labTitle span{display:none}
+ #lab .labTools{gap:1px}
+ #lab #keySettings span{display:none}
+ #lab .launchers button{padding-inline:10px}
+}
+@media(max-width:830px){
+ .sourceItem .sampleCopy{font-size:0;gap:0;padding:7px}
+ .sampleCopy svg{width:16px;height:16px}
+}
+@media(max-width:785px){
+ #lab{padding-inline:10px;gap:5px}
+ #lab #keySettings{padding:7px}
+ #deskHint{min-height:0;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;row-gap:9px;column-gap:13px;padding:10px 14px}
+ #deskHint .gesture{grid-column:1;justify-content:center;font-size:13px}
+ #deskHint .gesture+.gesture{padding-left:0;border-left:0}
+ #keyEdit{grid-area:1/2/3/3}
+ #deskHint .gesture>i{display:none}
+ #deskHint kbd{height:24px;font-size:12px}
+ #sourceApp{max-height:660px}
+ .sourceItem{padding-block:11px;min-height:0}
+}
+@media(max-width:570px){
+ #lab .labTitle{display:none}
+ #lab .launchers{gap:2px}
+ #lab .launchers button{padding:7px 6px}
+ #clipTray{padding:9px 12px;height:60px;gap:9px}
+ #clipArt{width:30px;height:30px}
+ #clipLabel{font-size:12px}
+ .sourceItem{gap:8px;padding-inline:6px}
+ .sourceItem+.sourceItem:before{left:44px}
+ .sourceItem .thumb{width:29px;height:29px}
+ #deskHint .gesture{font-size:12px;gap:5px}
+ #deskHint .gesture b{margin-left:0}
+}
+@media(max-width:405px){
+ #lab{gap:1px;padding-inline:5px}
+ #lab #keySettings,#lab #annotate{padding-inline:5px}
+ #lab .launchers button{padding-inline:5px}
+ #lab #help{width:22px}
+ #lab #showManager{padding-inline:5px}
+ #deskHint{column-gap:5px;padding:9px 10px}
+ #deskHint .gesture{font-size:12px;gap:4px}
+ #deskHint kbd{min-width:32px;padding-inline:5px}
+ #keyEdit{width:26px}
+ body[data-state=edge] #deskHint #keyEdit{display:none}
+ body[data-state=edge] #deskHint{display:flex;gap:8px}
+ #keyPanel .settingsBody{padding:0 16px 14px}
+ #keyPanel header{padding:13px 15px}
+ #keyPanel footer{padding:10px 17px}
+}
+@media(max-height:590px){
+ #desktop{gap:9px}
+ .sourceItem{padding-block:9px}
+ .modeSet button{padding:8px 9px}
+ #fixedTip{margin:8px 0 13px}
+ #keyPanel header{padding-block:10px}
+ #keyPanel footer{padding-block:9px}
+ #keyRisk{margin-top:6px}
+ #keyTest{padding:7px;margin-top:8px;min-height:34px}
+ #keyPanel h3{margin:4px 0 6px}
+ #keyPanel .settingsBody{padding-bottom:8px}
+}
