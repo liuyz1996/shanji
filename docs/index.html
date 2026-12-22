@@ -13,16 +13,19 @@
     <a class="brand" href="#start"><img src="../ui/shanji.svg" alt="">闪记 <span>项目手册</span></a>
     <div><button id="contents" aria-controls="outline" aria-expanded="false">目录</button>
       <a class="compare" href="compare.html">原型对照</a>
-      <a class="try" href="../prototype/stages.html">体验原型 <span aria-hidden="true">↗</span></a>
+      <a class="try" href="../prototype/intent/index.html">体验原型 <span aria-hidden="true">↗</span></a>
     </div>
   </header>
   <div class="layout">
     <aside id="outline">
       <nav aria-label="手册目录">
         <a class="home" href="#start">交付概览</a>
-        <h2>v0.6.0 手动收集</h2>
+        <h2>v0.7.0 同键收藏</h2>
+<a href="#s-15-same-key-images">快捷收取与图片预览</a>
+<a href="#s-16-usability">电脑易用性测试</a>
+<h2>v0.6.0 手动收集</h2>
 <a href="#s-09-collection">收集与文件关联</a>
-<a href="#s-14-validation">当前版本验收</a>
+<a href="#s-14-validation">v0.6.0 验收</a>
 <h2>后续阶段 · 设计原型</h2>
 <a href="#s-10-batch">批量核对与总结</a>
 <a href="#s-11-writing">Markdown 与插图</a>
@@ -54,23 +57,277 @@
     </aside>
     <main>
       <section id="start">
-        <p class="edition">WINDOWS　 /　0.6.0　 ·　 项目手册</p>
-        <h1>把材料放进项目，<br>凭一句话找回来。</h1>
-        <p class="lead">先从一份文件开始。点选、输入目录名、确认，原件留在原处。手动收集已接入 Windows，批量核对、写作、桌面助手和办公插件可在原型里试用。</p>
+        <p class="edition">WINDOWS　 /　0.7.0　 ·　 项目手册</p>
+        <h1>收下眼前的消息，<br>继续手头的工作。</h1>
+        <p class="lead">按住 Alt 左击选区或文件，连按两下 Alt 收刚复制的图片。输入几个字找到项目，确认后保存。临时切到别的项目，正在写的草稿仍留在原处。</p>
         <div class="links">
-          <a href="../prototype/stages.html"><b>看五阶段原型</b><span>单文件切换五个工作场景</span></a>
+          <a href="#s-15-same-key-images"><b>试试同键收藏</b><span>快捷键、缩略图与联想</span></a>
           <a href="#s-09-collection"><b>试一次真实收集</b><span>选定范围、搜索和关联</span></a>
-          <a href="#s-14-validation"><b>查看最终验收</b><span>测试证据与未验证范围</span></a>
+          <a href="#s-16-usability"><b>电脑易用性测试</b><span>测试证据与未验证范围</span></a>
         </div>
-        <a href="../prototype/stages.html" class="poster"><img src="assets/collect-hub.png" alt="模拟文件与手动收集界面"></a>
+        <div class="collection-pair">
+          <a href="#s-15-same-key-images"><img src="media-v0.7/clipboard.png" alt="桌面收取图片时显示六个常用项目"></a>
+          <a href="#s-16-usability"><img src="media-v0.7/suggestion.png" alt="输入近音字后可用 Tab 接受建议"></a>
+        </div>
         <div class="how">
           <h2>第一次使用</h2>
           <p>运行包请完整解压，打开 <code>Shanji.exe</code>。从源码运行请用 <code>run.cmd</code>。若旧版仍在托盘，请先保存并退出。只有浏览器时可以直接打开上方原型。</p>
           <p>按住 Alt 点文件，首次选择一个真实项目的上级目录。输入名称后核对完整路径，回车确认。除明确新建空目录外，闪记不往目标目录写入任何文件。回查备注按 <kbd>Ctrl</kbd> + <kbd>F</kbd> 输入当初那句话。</p>
         </div>
-        <p class="note">目录前六章为本轮交付，其后为 v0.5.0 历史资料。复制规则和产品边界以<a href="#s-14-validation">最终验收</a>为准。正文和图片可离线阅读，外部参考与源码链接需要网络。</p>
+        <p class="note">前两章记录新版的操作方法和验证范围。其他阶段可以在<a href="../prototype/stages.html">五阶段原型</a>中体验。正文和图片可离线阅读，外部参考与源码链接需要网络。</p>
       </section>
-      <article id="s-09-collection">
+      <article id="s-15-same-key-images">
+<h1>同一个键收消息、图片和截图</h1>
+<p>闪记 v0.7.0 · Windows 桌面端</p>
+<p>你正在做青禾的方案，宏达客户临时发来一句「电源改成 12V，请重新报价」。选中这句话，按住 Alt 左击，在「宏达商务」那行点「待办」。如果青禾的记录框还留着草稿，底部会显示宏达的收取回执，光标回到青禾的草稿里。</p>
+<p><img alt="收下宏达待办后，青禾的草稿仍在原位" src="media-v0.7/resume.png" /></p>
+<h2>用一个键表达收取意图</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>手头的材料</th>
+<th>默认操作</th>
+<th>确认前能看到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文件或已选文字</td>
+<td>按住 Alt，左键点目标</td>
+<td>文字摘录，或文件名和关联方式</td>
+</tr>
+<tr>
+<td>刚截的图或刚复制的内容</td>
+<td>快速连按两下同一侧的 Alt</td>
+<td>系统剪贴板当前一项的预览</td>
+</tr>
+<tr>
+<td>其他软件占用了 Alt</td>
+<td>右键闪记托盘图标，点「收下剪贴板」</td>
+<td>相同的选择器</td>
+</tr>
+</tbody>
+</table></div>
+<p>日常复制、截图和粘贴到其他应用都不弹出提示。单独短按一次也不触发。闪记没有接入微信、识别微信窗口或监听剪贴板变化。点选控件时只请求该位置可由系统提供的内容，应用权限或控件类型可能限制结果。无法取词时可手动复制，再主动收取。</p>
+<p>在闪记窗口内直接粘贴一张图片也会进入确认步骤。按 Esc 或点空白处可取消。点缩略图能放大，再点一次或按 Esc 回到搜索框，保留关键词。确认后点回执里的「改用途」或「撤销」可以纠错。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>剪贴板里的电路图</th>
+<th>有路径的样机照片</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="预览当前图片与六个常用项目" src="media-v0.7/clipboard.png" /></td>
+<td><img alt="大图只有原件关联，没有副本选项" src="media-v0.7/photo.png" /></td>
+</tr>
+</tbody>
+</table></div>
+<p>普通复制图片与截图可能提供相同的像素。闪记统一先标「图片」。需要区分时可点「标为截图」，不额外要求确认来源。<a href="media-v0.7/marked.png">查看标记后的样式</a> · <a href="media-v0.7/large.png">放大预览</a> · <a href="media-v0.7/receipt.png">保存回执</a> · <a href="media-v0.7/detail.png">卡片详情</a></p>
+<p>单击资料或收藏中的图片会打开详情，不会触发复制。剪贴板截图转为待办后，列表会显示小图和时间，原文件名保留在任务详情里。自动命名的任务可改成实际要办的事。</p>
+<h2>在 50 个项目里找一个</h2>
+<ul>
+<li>首页只列出 3 个置顶项目和最多 3 个不重复的最近项目。其余项目直接输入名称或首拼搜索，也可以分页浏览。</li>
+<li>名称、首拼命中时按 ↑↓ 切换，Enter 收为资料，Ctrl+Enter 作为待办。点击某行的星标可直接收藏。</li>
+<li>如果常规搜索没有命中，会继续用本地拼音词典查找全拼、混拼和近音字。显示「相似项目」时，Tab 只采纳亮起的名称，再按 Enter 才收下。直接按 Enter 按输入原字创建闪记项目并收下材料。</li>
+<li>中文输入法还在选字时，Enter 先交给输入法。可以直接点已经出现的项目。只想新建时也能点「新建」核对名称和用途。</li>
+<li>「文件夹」搜索使用你选定的本地范围，支持名称、首字母、父目录与子目录连写。按 Enter 确认已有目录。要在磁盘创建新目录时先预览完整路径，再点「确认新建并关联」。</li>
+</ul>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>输入了「宏达商物」</th>
+<th>按一次 Tab 之后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="提示按原字新建或采纳建议" src="media-v0.7/suggestion.png" /></td>
+<td><img alt="宏达商务已填入，等待确认" src="media-v0.7/accepted.png" /></td>
+</tr>
+</tbody>
+</table></div>
+<h2>大小和存放位置</h2>
+<p>文件优先保留原件关联，目标文件夹不接收副本或快捷方式。只有不超过 1,000,000 字节、通过内容校验的文本或图片允许另存小副本。关联原件的缩略图只保留在本次预览的内存里。移动、替换或删除原件可能使关联失效。</p>
+<p>没有原件路径的剪贴板图片需要在确认后保存到闪记本地附件目录。超过大小或像素限制时会提示先另存成文件再关联。闪记不会自动压缩后绕过限制。取消本次导入不会写入该图片。已提交后的撤销和删除沿用工作区历史保留规则。</p>
+<h2>更换收藏键</h2>
+<p>从右上角「…」可以选择 Alt、Ctrl、Shift 或列表里的功能键。收剪贴板可改为「长按松开」。试按区只反馈键盘动作。更换键位时点「检测并应用」，在 12 秒内按住候选键并左击闪记外的空白处。取消、超时或关闭时保留旧键。检测通过表示本次组合键确实送达，其他软件仍可能同时响应。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>首次打开</th>
+<th>「…」设置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="空页面直接展示当前按键" src="media-v0.7/home.png" /></td>
+<td><img alt="收藏键、剪贴板动作、试按区及冲突检测" src="media-v0.7/bindings.png" /></td>
+</tr>
+</tbody>
+</table></div>
+<h2>实现与原型对照</h2>
+<ul>
+<li><a href="../prototype/intent/index.html">同键原型</a> 的按键时序、缩略图、预览返回、模糊选择与回执已接入桌面。真实桌面沿用原资料管理器。没有把模拟微信面板、模拟剪贴板、原型评审注释或模拟的项目树写进真实工作区。</li>
+<li><a href="https://github.com/liuyz1996/shanji/blob/main/shanji/windows/press.py">输入判定</a> 只跟踪收藏键的按下、松开、侧别和时间。两次短按各不超过 300 毫秒，中间间隔不超过 360 毫秒。长按模式需按住至少 520 毫秒并松开。组合键和鼠标动作会取消纯键盘候选。Windows 层使用原始键盘输入事件做判断，不转译或保存输入的正文。托盘可暂停这两种收取方式。</li>
+<li><a href="https://github.com/liuyz1996/shanji/blob/main/shanji/app.py">控制器</a> 在明确触发且未暂停时读取一次当前内容。<a href="https://github.com/liuyz1996/shanji/blob/main/shanji/services/clipboard.py">读取服务</a> 先检查本地路径，再处理图片或文字。用户取消或关闭时，迟到的处理结果会被丢弃。</li>
+<li><a href="https://github.com/liuyz1996/shanji/blob/main/shanji/desktop/preview_bridge.py">预览桥</a> 只接收文件标识。<a href="https://github.com/liuyz1996/shanji/blob/main/shanji/services/image_preview.py">解码服务</a> 验证原件身份并限制大小。原件预览最高 32 MiB、单边 8192 像素、总计 16,777,216 像素。图片按比例缩小，动图显示首帧。超限或损坏时显示「暂无预览」。</li>
+<li><a href="https://github.com/liuyz1996/shanji/blob/main/ui/suggestions.js">桌面搜索</a> 复用 <a href="../prototype/quickpick/search.js">原型匹配器</a> 和本地的 pinyin-pro 3.26.0。打包时只附带这两个依赖及客户端界面资源。菜单和日志能区分主动收取、超限、预览失败和焦点修复，不记录材料内容。</li>
+</ul>
+<p>继续查看 <a href="#s-16-usability">易用性测试与验证范围</a>。</p>
+</article>
+<article id="s-16-usability">
+<h1>易用性测试报告 · Windows v0.7.0</h1>
+<p>2026 年 12 月 22 日 · 电脑操作技能实测、故障复现与桌面回归</p>
+<h2>结论</h2>
+<p>在模拟 50 个项目的 Windows 实例中，常用项目可在浮窗出现后单击一次收为待办。输入两个首字母就能定位这组样例的第 50 个项目，接着点一次即可收下。最重要的改动是保护原来正在写的内容，以及让中文输入法下看到的项目可以直接点击。</p>
+<p>这是一次任务走查。没有招募真实用户，未测量人的用时或满意度。点击数从导入窗口可操作时开始，不计模拟材料的准备、启动窗口和核对结果的动作。</p>
+<h2>实际怎么测</h2>
+<p>在 Windows 上运行 <a href="https://github.com/liuyz1996/shanji/blob/main/qa/interactive_media.py">隔离素材台</a>。使用电脑操作技能在可见的 Qt 客户端里点击、滚动、输入、按 Tab、回车、Esc 和 Ctrl+Enter，核对界面，再通过关闭时的隔离库摘要核对项目编号、用途、有无附件与原件标识。</p>
+<p>测试库有 3 个置顶项目、3 个独立最近项目，另有同首拼客户和第 50 个项目「远航电器」。测试素材是模拟客户原话、一张 12V 示意图和一张 2.48 MB 的样机照片。生成的空目录和资料库都位于独立测试目录。图示单独由同版 Qt 窗口用相同样例渲染，不含其他窗口或个人资料。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>要完成的事</th>
+<th>操作</th>
+<th>复测结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>把宏达需求记成待办</td>
+<td>点置顶行「待办」</td>
+<td>1 次点击，回执写明宏达商务和待办</td>
+</tr>
+<tr>
+<td>继续原项目草稿</td>
+<td>收取前在青禾输入文字，收取后直接按回车</td>
+<td>不用切项目或点输入框，青禾收到资料，宏达收到待办</td>
+</tr>
+<tr>
+<td>找第 50 个项目</td>
+<td>在中文输入状态输入 <code>yh</code>，点远航行</td>
+<td>2 个字母和 1 次点击，不翻页。输入法未上屏也成功</td>
+</tr>
+<tr>
+<td>区分相近客户</td>
+<td>输入 <code>hd</code>，再输入 <code>s</code> 和 <code>w</code></td>
+<td>从多个候选缩到宏达商务，首个输入法回车没有误提交</td>
+</tr>
+<tr>
+<td>处理错字</td>
+<td>输入「宏达商物」，按 Tab，再回车</td>
+<td>Tab 只采纳名称，回车才写入宏达商务。直接回车按原字新建由自动测试另验</td>
+</tr>
+<tr>
+<td>用键盘处理数字项目</td>
+<td>输入 <code>7</code>，按 ↓ 再按 Ctrl+Enter</td>
+<td>命中 5 项，第二项「试制项目 17」收到图片待办</td>
+</tr>
+<tr>
+<td>给待办纠正归属</td>
+<td>点卡片项目名，再选目标，点「撤销」</td>
+<td>两次点击完成移动，一次恢复原归属</td>
+</tr>
+<tr>
+<td>把资料改成收藏</td>
+<td>点回执「改用途」，再点「加入收藏」</td>
+<td>图片被加星，显示在收藏中</td>
+</tr>
+<tr>
+<td>查看并取消截图</td>
+<td>点小图，按 Esc，按 Esc 或点取消</td>
+<td>大图返回搜索，取消轮次退出时记录数为 0</td>
+</tr>
+<tr>
+<td>只关联已有大图</td>
+<td>点合成样机，输入 <code>hd</code>，点实际测试目录</td>
+<td>小图可预览，记录有原件标识，无附件副本</td>
+</tr>
+<tr>
+<td>处理无路径的大图</td>
+<td>主动收取大于 1 MB 的合成 PNG</td>
+<td>提示先另存再关联，未自动落盘</td>
+</tr>
+<tr>
+<td>检查新手入口</td>
+<td>点首页空状态下的快捷键提示</td>
+<td>一次打开使用说明，Esc 返回</td>
+</tr>
+<tr>
+<td>设置后继续工作</td>
+<td>打开「…」，切换长按，直接切到素材台收图</td>
+<td>收取窗正常出现，菜单没有继续阻断真实收取流程</td>
+</tr>
+</tbody>
+</table></div>
+<h2>修复前后的差别</h2>
+<p><strong>高优先级 · 跨项目草稿</strong>　先写「青禾样机亮度待测」，临时把 12V 的通知收进宏达待办。原先再提交，结果两条都是宏达待办。修正后，青禾的光标、文字、项目和原用途得到保留。另补了变更用途、撤销、搜索状态和取消返回的自动回归。</p>
+<p><strong>高优先级 · 中文输入时漏存</strong>　输入法在预编辑阶段把首拼显示为 <code>h'd's'w</code>。最初连候选都找不到。修正分隔符后，仍有直接点候选却关闭浮窗的问题。一次复现中，结束组字比页面收到鼠标按下早约 22 毫秒，按钮已被重绘成空白。现在会短暂保留已显示的候选，鼠标按住期间保护目标，键盘确认时用已上屏的新内容。实际点选远航收藏、远航待办和宏达文件夹均成功。</p>
+<p><strong>高优先级 · 连续唤起偶尔丢首字</strong>　文件夹模式残留时，下一次文字导入在输入框隐藏期间就尝试聚焦。另有 Qt 窗口已激活、网页还没有输入焦点的情况。先恢复项目界面，再在浮窗显示后校验一次。点击外部、退出或在新一次请求到来时，旧的焦点请求失效。最后一次连续执行文件、文字、截图，三个窗口都能直接输入。</p>
+<p><strong>中优先级 · 预览和识别</strong>　首页增加当前键位说明，主列表完整展示宽图。单击图片打开详情，需要复制时再点「复制」。自动命名的截图待办显示小图和时间，长文件名保留在详情。旧交互测试曾触发图片卡片默认的复制动作，不能排除写入过测试图。后续用隔离测试验证点击不再调用复制。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>按首拼找到远航电器</th>
+<th>收下后的截图待办</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="远航的项目选择" src="media-v0.7/remote.png" /></td>
+<td><img alt="短标题、缩略图和去向提示" src="media-v0.7/task.png" /></td>
+</tr>
+</tbody>
+</table></div>
+<h2>自动验证</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>范围</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据、按键、系统接口等单元测试</td>
+<td>94 项通过</td>
+</tr>
+<tr>
+<td>基础界面和风险场景</td>
+<td>22 项通过</td>
+</tr>
+<tr>
+<td>桌面交互与集成</td>
+<td>195 项通过</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>311 项通过</td>
+</tr>
+<tr>
+<td>缩放复核</td>
+<td>100%、150%、200% 三档各重跑 36 项。当前 125% 环境包含在全量用例内，重复结果不计入合计</td>
+</tr>
+<tr>
+<td>代码检查</td>
+<td>Python 与 JavaScript 语法、Ruff、Pylint、ESLint、复杂度、空白和两份基准 HTML 校验均通过</td>
+</tr>
+</tbody>
+</table></div>
+<p>Windows 包随附检查覆盖 UI 文件和拼音依赖、图标、普通启动、文件夹与原件关联、图片预览和重开。图片自检会生成 175 × 91 的图片，核对标签、Tab 采纳、放大、回执、项目和保存后的像素。测试只读取生成的图片和隔离工作区。</p>
+<p>源码环境可用 <code>test.cmd</code> 复跑。运行 <code>python -m qa.interactive_media</code> 打开两个隔离测试窗，再用 <code>python tools/check_bundle.py &lt;运行包目录&gt;</code> 检查构建结果。测试旁路只存在于验收工具，日常客户端没有合成素材台。</p>
+<h2>未验证与仍需留意</h2>
+<ol>
+<li>电脑操作技能使用真实 Qt 窗口及当前中文输入法。快捷入口使用测试信号，剪贴板输入使用进程内模拟数据。没有进入微信、打开个人文档、抓取真实聊天或读取私人剪贴板。不能据此宣称所有应用中的物理双击 Alt、按住 Alt 左击、资源管理器跨程序拖入都已通过。</li>
+<li>按键时序、长按、同侧连按、组合键取消、过期回调以及焦点保护由自动化覆盖。实际 Alt 是否激活第三方菜单、公司电脑权限、其他输入法和混合 DPI 双屏仍要按设备核验。</li>
+<li>名称重叠时两个字母未必唯一。先看客户全名或路径，再点用途。同名的真实文件夹会显示附加目录信息，和普通闪记项目分别管理。</li>
+<li>普通的图像复制与截图没有可靠的来源标记。此版本提供手动标记，并遵循主动收取、确认后保存的约定。</li>
+</ol>
+<p>返回 <a href="#s-15-same-key-images">使用指南与设计说明</a>。</p>
+</article>
+<article id="s-09-collection">
 <h1>09 · 先把手动收集做好</h1>
 <h2>本次交付顺序</h2>
 <div class="table-scroll"><table>

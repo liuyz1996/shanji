@@ -33,8 +33,9 @@ h1{font-size:30px;letter-spacing:-.015em}
 .links a:hover{background:var(--mist);text-decoration:none;border-color:#96bff3}
 .links b{font-size:15px;font-weight:600}
 .links span,.note{font-size:13px;color:var(--quiet)}
-.poster{display:block}
-.poster img{display:block;width:100%;border-radius:18px}
+.collection-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:780px}
+.collection-pair img{display:block;width:100%;border-radius:20px;box-shadow:0 6px 22px #26467315}
+@media(max-width:590px){.collection-pair{grid-template-columns:1fr}.collection-pair a+ a{display:none}}
 h2{font-size:21px;margin-top:30px}
 h3{font-size:17px;margin-top:24px}
 p,ul,ol{margin:12px 0}

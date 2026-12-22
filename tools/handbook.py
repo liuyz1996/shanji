@@ -9,9 +9,13 @@ import markdown
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 CHAPTERS = [
+    ("v0.7.0 同键收藏", [
+        ("15-same-key-images", "快捷收取与图片预览"),
+        ("16-usability", "电脑易用性测试"),
+    ]),
     ("v0.6.0 手动收集", [
         ("09-collection", "收集与文件关联"),
-        ("14-validation", "当前版本验收"),
+        ("14-validation", "v0.6.0 验收"),
     ]),
     ("后续阶段 · 设计原型", [
         ("10-batch", "批量核对与总结"),
