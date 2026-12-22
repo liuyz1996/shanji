@@ -30,21 +30,24 @@ def check_assets(directory):
         if not valid:
             raise RuntimeError(f"Different UI asset: {name}")
         checked += 1
-    print(f"WebEngine present, {checked} UI files match", flush=True)
+    for asset in ("prototype/quickpick/vendor/pinyin-pro.min.js", "prototype/quickpick/search.js"):
+        if (ROOT / asset).read_bytes() != (internal / asset).read_bytes():
+            raise RuntimeError(f"Different search dependency: {asset}")
+    print(f"WebEngine present, {checked} UI files and two search modules match", flush=True)
 
 
-def check_launch(executable, folder, collection=False):
+def check_launch(executable, folder, feature=None):
     env = dict(os.environ, LOCALAPPDATA=str(folder), APPDATA=str(folder))
     env.pop("PYTHONPATH", None)
     result = subprocess.run(
-        [str(executable), "--smoke"] + (["--collection"] if collection else []), cwd=folder, env=env,
+        [str(executable), "--smoke"] + (["--" + feature] if feature else []), cwd=folder, env=env,
         timeout=65, creationflags=subprocess.CREATE_NO_WINDOW, check=False,
     )
     logs = list((folder / "Shanji/logs").glob("smoke_*.log"))
     if result.returncode or len(logs) != 1:
         raise RuntimeError(f"Exit={result.returncode}, isolated logs={len(logs)}")
     text = logs[0].read_text(encoding="utf-8")
-    flag = "collection.smoke" if collection else "smoke.result"
+    flag = feature + ".smoke" if feature else "smoke.result"
     required = ("mode=smoke", "frozen=True", flag + " passed=True", "app.exit code=0")
     forbidden = ("web.exception", " ERROR ", " CRITICAL ", "web.load_failed", "web.terminated")
     if not all(value in text for value in required) or any(value in text for value in forbidden):
@@ -78,8 +81,11 @@ def main():
         check_icon(executable, Path(root))
         check_launch(executable, Path(root))
     with tempfile.TemporaryDirectory() as root:
-        check_launch(executable, Path(root), collection=True)
+        check_launch(executable, Path(root), "collection")
         print("Isolated file link and restart verified")
+    with tempfile.TemporaryDirectory() as root:
+        check_launch(executable, Path(root), "media")
+        print("Isolated image, pinyin suggestion, thumbnail, confirmation and reopen verified")
 
 
 if __name__ == "__main__":

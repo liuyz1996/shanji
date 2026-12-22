@@ -6,6 +6,7 @@ from time import monotonic
 from PySide6.QtCore import QObject, QTimer, Signal, Slot, Qt, QPoint
 
 from ..diagnostics import operation
+from .clipboard import Clip, prepare
 
 log = logging.getLogger(__name__)
 
@@ -26,6 +27,12 @@ class CaptureService(QObject):
         self.completed.connect(self.finish, Qt.QueuedConnection)
 
     def request(self, x, y, point):
+        self._start(point, lambda: self.reader(x, y), False)
+
+    def request_clipboard(self, snapshot, point):
+        self._start(point, lambda: prepare(snapshot), True)
+
+    def _start(self, point, read, clipboard):
         if self.active is not None:
             # Do not replace an in-flight selection with an empty "busy" reply,
             # or read from these coordinates later when another app may be there.
@@ -37,18 +44,21 @@ class CaptureService(QObject):
         ticket = self.sequence
         self.active = (ticket, point, monotonic())
         with operation("capture", ticket):
-            log.info("capture.start id=%d timeout_ms=%d", ticket, self.timeout_ms)
+            timeout = max(5000, self.timeout_ms) if clipboard else self.timeout_ms
+            log.info("capture.start id=%d timeout_ms=%d origin=%s", ticket, timeout,
+                     "clipboard" if clipboard else "point")
+            failure = Clip("error", "busy") if clipboard else ""
             if not self.lock.acquire(False):
-                self.finish(ticket, "", "busy")
+                self.finish(ticket, failure, "busy")
                 return
-            QTimer.singleShot(self.timeout_ms, lambda: self.finish(ticket, "", "timeout"))
+            QTimer.singleShot(timeout, lambda: self.finish(ticket, failure, "timeout"))
             try:
-                threading.Thread(target=self._read, args=(ticket, x, y),
-                                 name="UIAutomation", daemon=True).start()
+                threading.Thread(target=self._read, args=(ticket, read, failure),
+                                 name="ClipPrepare" if clipboard else "UIAutomation", daemon=True).start()
             except RuntimeError:
                 self.lock.release()
                 log.exception("capture.worker_start_failed")
-                self.finish(ticket, "", "error")
+                self.finish(ticket, failure, "error")
 
     def cancel(self):
         # The worker may already be reading. Discard its reply and timeout so
@@ -61,22 +71,26 @@ class CaptureService(QObject):
                 log.info("capture.end id=%d status=cancelled elapsed_ms=%d",
                          ticket, (monotonic() - start) * 1000)
 
-    def _read(self, ticket, x, y):
+    def _read(self, ticket, read, failure):
         with operation("capture", ticket):
             started = monotonic()
             try:
                 log.debug("capture.read_start")
-                text = self.reader(x, y)
+                text = read()
                 status = "ok" if text else "empty"
+                if isinstance(text, Clip):
+                    status = "invalid" if text.kind == "error" else "ok"
             except Exception:
                 log.exception("capture.error id=%d", ticket)
-                text, status = "", "error"
+                text, status = failure, "error"
             finally:
                 self.lock.release()
             elapsed = (monotonic() - started) * 1000
             # Queue the reply before any disk I/O can delay its delivery past
             # the timeout. Logs from the GUI and reader can interleave.
             self.completed.emit(ticket, text, status)
+            if isinstance(text, Clip):
+                log.info("capture.clipboard kind=%s", text.diagnostic_kind())
             log.info("capture.read_end status=%s elapsed_ms=%.2f", status, elapsed)
 
     @Slot(int, object, str)
@@ -89,8 +103,9 @@ class CaptureService(QObject):
             _, point, start = self.active
             self.active = None
             level = logging.INFO if status in ("ok", "empty") else logging.WARNING
-            log.log(level, "capture.end id=%d status=%s elapsed_ms=%d",
-                    ticket, status, (monotonic() - start) * 1000)
+            log.log(level, "capture.end id=%d status=%s elapsed_ms=%d origin=%s",
+                    ticket, status, (monotonic() - start) * 1000,
+                    "clipboard" if isinstance(text, Clip) else "point")
             skipped, self.overlap = self.overlap, False
             self.ready.emit(text, point)
             if skipped:

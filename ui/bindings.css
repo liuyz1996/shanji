@@ -1,0 +1,21 @@
+#shelf #blank .sj-quick-hint {
+  padding:5px 6px;min-height:26px;max-width:100%;line-height:1.45;
+  border:0;background:none;color:#3366a5;font-size:12px;white-space:normal
+}
+#shelf #blank .sj-quick-hint:hover {background:#e5efff;border-radius:7px}
+#panelMenu #captureMode {max-width:106px}
+#panelMenu #checkShortcut {color:#236ee7}
+#bindingPrivacy,#bindingHint,#bindingProbe {
+  margin:3px 8px; font-size:12px; line-height:1.5;
+  color:#556981; overflow-wrap:anywhere;
+}
+#bindingPrivacy {margin:6px 10px 3px}
+#bindingHint {color:#3a5073; margin:2px 10px 9px}
+#bindingProbe {
+  min-height:54px;
+  border:1px dashed #cbd9ed; border-radius:9px; padding:7px 9px;
+  background:#f7faff; cursor:default; user-select:none;
+}
+#bindingProbe[data-state="waiting"] {background:#eff6ff; color:#174db0; border-color:#8db5ef}
+#bindingProbe[data-state="passed"] {background:#eaf9f2; color:#096344; border-color:#74c5a2}
+#bindingProbe:focus-visible {outline:2px solid #83aaf8; outline-offset:1px}

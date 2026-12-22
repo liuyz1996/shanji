@@ -21,7 +21,8 @@ class Tray(QSystemTrayIcon):
         self.menu = QMenu(window)
         self.menu.addAction("打开闪记", window.reopen)
         self.menu.addAction("打开数据目录", window.open_data)
-        self.switch = self.menu.addAction("启用按键点选")
+        self.paste = self.menu.addAction("收下剪贴板")
+        self.switch = self.menu.addAction("启用按键点选与剪贴板收藏")
         self.switch.setCheckable(True)
         self.switch.setChecked(True)
         self.switch.toggled.connect(toggle)
@@ -51,6 +52,10 @@ class Tray(QSystemTrayIcon):
         if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(directory))):
             log.warning("logs.open_failed")
             self.showMessage("闪记日志", str(directory))
+
+    def keyboard_failed(self, code):
+        log.warning("hook.keyboard_failed winerror=%d", code)
+        self.showMessage("闪记", "键盘收藏不可用，可以使用托盘的「收下剪贴板」或按键加左键。")
 
     def failed(self, code):
         log.error("hook.failed winerror=%d", code)

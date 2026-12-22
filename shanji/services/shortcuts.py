@@ -4,6 +4,7 @@ import logging
 from PySide6.QtCore import QObject, Signal, Slot, QTimer, Qt
 
 from ..diagnostics import operation, trace_call
+from ..windows.press import KEYS
 
 log = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ class ShortcutCheck(QObject):
         if not name:
             self.cancel()
             return
-        if name not in ("Alt", "Control", "Shift"):
+        if name not in KEYS:
             return
         self.sequence += 1
         if not self.hook.enabled:
@@ -46,7 +47,7 @@ class ShortcutCheck(QObject):
 
     def report(self, status, name):
         with operation("shortcut", self.sequence):
-            log.info("shortcut.check status=%s modifier=%s", status, name)
+            log.info("shortcut.check status=%s", status)
             self.feedback.emit(status, name)
 
     def finish(self, status):

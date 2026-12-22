@@ -38,16 +38,42 @@ _LABELS = {
     "window.close": "保存后关闭窗口", "app.quit_cancelled": "已取消退出",
     "app.stale_flush": "忽略已取消的退出回调",
     "window.drag_ignored": "已忽略拖动", "window.fit": "调整窗口尺寸", "window.reset": "恢复窗口位置",
+    "picker.focus_repair": "恢复导入窗输入焦点",
     "picker.shown": "显示导入窗口", "picker.open": "启动快捷导入", "picker.deliver": "传递导入内容",
     "picker.deferred": "等待上一次导入结束", "picker.resume": "恢复导入",
     "picker.dismiss": "收起导入窗口", "picker.restore": "回到主面板",
     "picker.outside_press": "在窗口外按下", "picker.outside_click": "在窗口外点击",
     "hook.installed": "快捷键已启用", "hook.removed": "快捷键已解除", "hook.failed": "快捷键启用失败",
     "shortcut.trigger": "触发快捷导入", "shortcut.check": "快捷键检测",
+    "shortcut.clipboard": "主动收取剪贴板", "shortcut.mode_changed": "更改剪贴板收取方式",
+    "clipboard.unavailable": "暂时无法读取剪贴板", "hook.keyboard_failed": "键盘收藏不可用",
+    "preview.failed": "生成图片预览失败", "media.smoke": "图片收藏自检",
     "log.open": "查看本次日志", "logs.cleanup": "清理历史日志", "logs.open_failed": "日志打开失败",
 }
 _CAPTURE = {"ok": "取词成功", "timeout": "取词超时", "cancelled": "已取消取词",
             "empty": "未读取到文字", "busy": "上次取词尚未完成", "error": "取词失败"}
+
+
+_CLIP_TYPES = {
+    "image": "剪贴板图片待确认", "files": "剪贴板文件待确认", "text": "剪贴板文字待确认",
+    "error_large": "图片超出大小或尺寸限制", "error_empty": "剪贴板无可收取内容",
+    "error_files": "没有可关联的本地文件", "error_busy": "剪贴板被占用",
+    "error_textLimit": "文字超出大小限制", "error_invalid": "图片格式无效",
+}
+
+
+def _capture_title(code, detail):
+    if code == "capture.clipboard":
+        return _CLIP_TYPES.get(detail.removeprefix("kind="), "剪贴板内容检查")
+    if code == "capture.start" and "origin=clipboard" in detail:
+        return "开始处理剪贴板"
+    if code == "capture.end":
+        if "origin=clipboard" in detail:
+            return "剪贴板处理完成" if "status=ok" in detail else "剪贴板内容未能导入"
+        status = re.search(r"status=(\w+)", detail)
+        if status and status[1] in _CAPTURE:
+            return _CAPTURE[status[1]]
+    return None
 
 
 def log_title(line):
@@ -65,10 +91,12 @@ def log_title(line):
         return "已固定窗口" if "True" in detail else "已取消固定"
     if code == "hook.enabled":
         return "恢复按键点选" if "True" in detail else "暂停按键点选"
-    if code == "capture.end":
-        status = re.search(r"status=(\w+)", detail)
-        if status and status[1] in _CAPTURE:
-            return _CAPTURE[status[1]]
+    if code == "preview.ready":
+        return "图片预览已生成" if "success=True" in detail else "图片暂无预览"
+    if code.startswith("capture."):
+        title = _capture_title(code, detail)
+        if title:
+            return title
     if code in ("call.enter", "call.exit"):
         label = "进入" if code == "call.enter" else ("异常退出" if "status=raised" in detail else "返回")
         return label + " " + header.rsplit(" ", 1)[-1]

@@ -12,6 +12,7 @@ from time import monotonic
 
 from ..diagnostics import trace_call
 from .references import References
+from ..windows.press import KEYS, MODES
 
 log = logging.getLogger(__name__)
 PART_FILE = ".upload-part"
@@ -70,7 +71,10 @@ def _validate_projects(data, count):
             raise ValueError("Unknown project")
         if len(set(values)) != len(values):
             raise ValueError("Repeated project")
-    if len(data["pinnedIds"]) > 3 or data.get("mod") not in ("Alt", "Control", "Shift"):
+    name = data.get("collectionKey", data.get("mod"))
+    if (len(data["pinnedIds"]) > 3 or data.get("mod") not in ("Alt", "Control", "Shift")
+            or not isinstance(name, str) or name not in KEYS
+            or data.get("captureMode", "double") not in MODES):
         raise ValueError("Invalid settings")
     if data.get("project") not in range(-2, count) or data.get("tab") not in range(4):
         raise ValueError("Invalid view")

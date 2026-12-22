@@ -174,9 +174,11 @@ window.mountFloating = function(host, panel) {
   }
   // The picker and editor share #popup. Move the existing form out of the way
   // so a new-project dialog cannot overwrite its controls and save handlers.
-  let resumeEditor = null;
+  let resumeEditor = null, resumeField = null;
   function pauseEditor() {
-    if (quickActive || popup.hidden || !popup.querySelector('#titleTask,#edit,#projectForm,#localNote')) return;
+    if (quickActive) return;
+    resumeField = [q,search].includes(document.activeElement) ? document.activeElement : null;
+    if (popup.hidden || !popup.querySelector('#titleTask,#edit,#projectForm,#localNote')) return;
     const controls = [...popup.childNodes], focused = document.activeElement, scroll = popup.scrollTop;
     popup.hidden = true;
     popup.replaceChildren();
@@ -187,15 +189,47 @@ window.mountFloating = function(host, panel) {
       if (popup.contains(focused)) focused.focus({preventScroll:true});
     };
   }
+  // The reference picker opens the destination on save. An interrupted draft
+  // must retain the original quick-entry project, purpose, search and caret.
+  function keepDraft(action) {
+    return (...args) => {
+      const form = document.querySelector('#search');
+      const writing = !!q.value.trim();
+      if (!writing && !resumeEditor && !(quickActive && !form.hidden)) return action(...args);
+      const view = {project, tab, origin, query:search.value, hidden:form.hidden,
+        top:list.scrollTop, start:q.selectionStart, end:q.selectionEnd};
+      const result = action(...args);
+      if (project !== view.project || tab !== view.tab || origin !== view.origin ||
+          search.value !== view.query || form.hidden !== view.hidden) {
+        project = view.project;
+        tab = view.tab;
+        origin = view.origin;
+        search.value = view.query;
+        form.hidden = view.hidden;
+        render();
+      }
+      list.scrollTop = view.top;
+      if (writing && popup.hidden && drop.hidden && !quickActive) {
+        q.focus({preventScroll:true});
+        q.setSelectionRange(view.start, view.end);
+      }
+      return result;
+    };
+  }
+  putMany = keepDraft(putMany);
+  changeUse = keepDraft(changeUse);
   // A shortcut ends the temporary picker only. Keep the same main panel alive.
   const hidePanel = close;
-  close = () => {
+  close = (restoreFocus = true) => {
     finishGesture();
     if (!quickActive) return hidePanel();
     endQuick(); stop(); menu.hidden=true; popup.hidden=true;
     document.activeElement.blur(); open();
+    if (restoreFocus && !resumeEditor && resumeField && !resumeField.closest('[hidden]')) {
+      resumeField.focus({preventScroll:true});
+    }
     resumeEditor?.();
-    resumeEditor = null;
+    resumeField = resumeEditor = null;
   };
   document.querySelector('#hide').onclick = close;
   function measure() {

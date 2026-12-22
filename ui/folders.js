@@ -156,12 +156,13 @@
   }
 
   function matchFolders(s) {
-    const q = norm(s.input.value);
+    const q = norm(window.sjSuggestions.composingQuery(s.input.value, s.composing));
     const rank = row => {
       if (!q) {return row.recent;}
       if (norm(row.path) === q || norm(row.name) === q) {return EXACT;}
       if (norm(row.name).startsWith(q)) {return PREFIX;}
       if (norm(row.name).includes(q) || row.initials.startsWith(q)) {return BY_NAME;}
+      if (q && (row.joined.startsWith(q) || row.abbreviation.startsWith(q))) {return BY_NAME;}
       return norm(row.path).includes(q) ? -1 : Infinity;
     };
     return s.rows.map(row => ({row, score:rank(row)})).filter(v => Number.isFinite(v.score))
@@ -195,6 +196,8 @@
       const choose = action('选择搜索目录', () => browse(s), 'folderScope');
       choose.classList.add('primary');
       s.list.append(choose);
+    } else if (s.composing) {
+      s.state.textContent = '正在输入 · 选字后确认';
     } else {
       s.state.textContent = '没有匹配项 · 回车可预览新建位置';
       s.list.append(action('新建「' + s.input.value.trim().slice(0,MAX_LABEL) + '」…', () => create(s)));
@@ -230,14 +233,17 @@
     s.partial = data.partial;
     s.rows = data.rows.map(row => {
       const order = ids.indexOf(Number(indexFor(row)));
-      return {...row, recent:order < 0 ? ids.length : order, initials:initials(row.name)};
+      const parent = row.path.split('\\').at(PARENT_SEGMENT) || '';
+      const joined = norm(parent + row.name);
+      return {...row, recent:order < 0 ? ids.length : order, initials:initials(row.name),
+        joined, abbreviation:initials(joined)};
     });
     s.loading = false;
     draw(s);
   }
 
   function navigate(s, e) {
-    if (e.isComposing || e.keyCode === IME_KEY || s.loading) {return;}
+    if (s.composing || e.isComposing || e.keyCode === IME_KEY || s.loading) {return;}
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       const step = e.key === 'ArrowDown' ? 1 : -1;
@@ -308,7 +314,8 @@
     drop.classList.add('folder-mode');
     const toggle = drop.querySelector('#switchFolders');
     toggle.textContent = '项目';
-    input.oninput = () => { if (!s.loading) {draw(s);} };
+    window.sjSuggestions.retainImeTarget(input, list, '.folder-choice', value => {s.composing = value;});
+    input.oninput = () => { if (!s.loading && !s.busy && current(s) && !s.input.hidden) {draw(s);} };
     input.onkeydown = e => navigate(s,e);
     if (cache) {fill(s,cache);}
     else {load(s);}

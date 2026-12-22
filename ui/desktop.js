@@ -70,9 +70,11 @@
     if (!faces.length) console.warn('TypographyFontError');
   });
   document.head.append(style, typography);
-  const styles = Promise.all([typeReady, loadStyle('menu.css'), loadStyle('icons.css'), loadStyle('flows.css')]);
-  new QWebChannel(qt.webChannelTransport, async ({objects: {host, workspace, controls, fileIcons, collection}}) => {
+  const styles = Promise.all([typeReady, loadStyle('menu.css'), loadStyle('icons.css'), loadStyle('flows.css'),
+    loadStyle('media.css'), loadStyle('bindings.css')]);
+  new QWebChannel(qt.webChannelTransport, async ({objects: {host, workspace, controls, fileIcons, collection, previews}}) => {
     const artwork = window.mountIcons(fileIcons);
+    window.sjMedia = window.mountMedia(previews);
     if (workspace) {
       try { await window.connectWorkspace(workspace, error => report('workspace', error), artwork); }
       catch (error) { report('workspace', error); host.loadFailed(); return; }
@@ -92,7 +94,7 @@
     }
     const releaseObserver = new MutationObserver(releaseDrafts);
     for (const node of [drop, popup]) releaseObserver.observe(node, {attributeFilter:['hidden']});
-    const {appendSelection, deliver, fileHover, tagSource} = window.mountImporting(artwork, folderPicker);
+    const {appendSelection, deliver, fileHover, tagSource, deliverImage} = window.mountImporting(artwork, folderPicker);
     window.mountNavigation();
     window.mountDates();
     // Enrich results only after the reference list and workspace decorators
@@ -102,6 +104,8 @@
     function decorateList() {
       refreshDiscovery();
       artwork.decorateList();
+      window.sjMedia.decorateTasks();
+      window.sjShortcutHint();
     }
     render = () => {
       draw();
@@ -123,14 +127,8 @@
     },true);
     document.addEventListener('submit', e => host.activity(e.target.id || 'save'),true);
     for (const name of ['paste','drop','copy']) document.addEventListener(name,()=>host.activity(name),true);
-    // Keep the browser's normal copy action, but do not pass private draft
-    // input to the reference demo's page-level copy-to-card listener.
-    document.addEventListener('copy', event => {
-      if (!popup.hidden || !drop.hidden ||
-          event.target.closest?.('input,textarea,select,[contenteditable=true]')) {
-        event.stopPropagation();
-      }
-    }, true);
+    // Never let the reference demo convert an ordinary copy into a record.
+    document.addEventListener('copy', event => event.stopPropagation(), true);
     // The system owns desktop coordinates. Send only visible bounds, in CSS pixels.
     let previous = '';
     function sync(force = false, passive = false) {
@@ -151,7 +149,7 @@
     }
     function dismissPicker() {
       if (!quickActive) return;
-      close();
+      close(false);
       sync(true, true);
     }
     // The desktop hook handles other applications. Inside this transparent
@@ -186,9 +184,50 @@
         host.flushed(request, success);
       },
       finishGesture,
+      checkPickerFocus() {
+        if (!quickActive) return false;
+        const owner = popup.hidden ? drop : popup;
+        if (document.activeElement === document.body) {
+          const fields = owner.querySelectorAll('input:not(:disabled),textarea:not(:disabled)');
+          const editable = [...fields].find(f => f.getClientRects().length && f.type !== 'checkbox');
+          editable?.focus({preventScroll:true});
+        }
+        return owner.contains(document.activeElement) && !document.hasFocus();
+      },
       dismissPicker,
       showPanel() { finishGesture(); open(); sync(true); },
       fileHover,
+      importClipboard(packet) {
+        finishGesture();
+        appMenu.closeLogs();
+        if (packet.kind === 'image') {
+          const photo = packet.value;
+          const bytes = Uint8Array.from(atob(photo.data), c => c.charCodeAt(0));
+          const file = new File([bytes], photo.name, {type:photo.mime});
+          deliverImage(file, value => {
+            pauseEditor();
+            popup.hidden = true;
+            document.querySelector('#toast').hidden = true;
+            quickImport(value,660,410);
+          });
+          sync(true);
+          return;
+        }
+        this.importText('');
+        const warnings = {
+          large:'图片超过 1 MB 或尺寸上限，请先另存成文件，再点「选文件」关联原件。',
+          textLimit:'文字超过 1 MB，请另存成文本文件后关联。',
+          invalid:'图片格式不受支持或损坏，请尝试另存后关联。',
+          busy:'暂时无法读取剪贴板，请重试。',
+          files:'未找到可关联的本地文件，请点「选文件」。'
+        };
+        const hint = document.createElement('div');
+        hint.className = 'clipboard-tip';
+        hint.id = 'importHint';
+        hint.setAttribute('role','status');
+        hint.textContent = warnings[packet.value] || '剪贴板里没有可收下的内容，请先复制或截图。';
+        drop.querySelector('.lead')?.after(hint);
+      },
       importFiles(packet) {
         if (!packet.shortcut && !popup.hidden && popup.querySelector('#logManager')) {
           for (const file of packet.files) workspace.releaseOffer(file.ref);
@@ -240,57 +279,7 @@
         sync(true);
       }
     };
-    const choice = document.querySelector('#mod');
-    const check = document.createElement('button');
-    const tip = document.createElement('div');
-    check.id = 'checkShortcut';
-    check.textContent = '检测快捷键冲突';
-    check.style.color = '#236ee7';
-    tip.setAttribute('role','status');
-    tip.style.cssText = 'font-size:12px;line-height:1.5;color:#525a67;padding:2px 10px 8px';
-    tip.hidden = true;
-    choice.closest('label').after(check, tip);
-    const warnings = {
-      Alt: '部分软件用 Alt + 左键执行其他操作。',
-      Control: 'Ctrl + 左键常用于多选或打开链接，启用后会拦截这些操作。',
-      Shift: 'Shift + 左键常用于连续选择，启用后会拦截这些操作。'
-    };
-    let testing = false;
-    function status(text) { tip.textContent = text; tip.hidden = !text; }
-    choice.addEventListener('change', e => {
-      e.stopImmediatePropagation();
-      status(warnings[choice.value] + ' 测试通过后生效。');
-      check.textContent = '检测并应用';
-    }, true);
-    check.onclick = () => host.testShortcut(testing ? '' : choice.value);
-    window.sjDesktop.shortcutResult = (state, name) => {
-      testing = state === 'waiting';
-      choice.disabled = testing;
-      check.textContent = testing ? '取消检测' : '检测快捷键冲突';
-      if (testing) {
-        status('12 秒内按住 ' + (name === 'Control' ? 'Ctrl' : name) +
-               '，左键点击闪记外的空白处。本次不导入内容。');
-        return;
-      }
-      if (state === 'passed') {
-        choice.value = name;
-        choice.onchange({target: choice});
-        window.flushWorkspace?.();
-        status('已收到组合键，当前生效。' + warnings[name]);
-      } else {
-        choice.value = mod;
-        status(state === 'timeout' ? '未收到按键，可能被拦截或未按下。已保留原设置。' :
-               state === 'disabled' ? '请先在托盘启用按键点选。' : '已取消，保留原设置。');
-      }
-    };
-    new MutationObserver(() => {
-      if (menu.hidden) {
-        if (testing) host.testShortcut('');
-        choice.value = mod;
-        check.textContent = '检测快捷键冲突';
-        status('');
-      }
-    }).observe(menu, {attributes:true,attributeFilter:['hidden']});
+    window.mountBindings(host);
     const appMenu = window.mountAppMenu(controls);
     window.sjDesktop.showPanel();
     requestAnimationFrame(() => requestAnimationFrame(() => host.ready()));

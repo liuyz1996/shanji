@@ -62,6 +62,25 @@ class FileCollection(SurfaceHarness):
         self.wait_for("drop.hidden && !quickActive")
         self.assertTrue(self.flush())
 
+    def test_ime_initials_match_parent_and_child_without_writing(self):
+        self.capture()
+        values = self.js("""
+          const field=el('#folderSearch');
+          field.dispatchEvent(new CompositionEvent('compositionstart'));
+          input('#folderSearch',"q'h'm'd'b'j");
+          field.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',isComposing:true,bubbles:true}));
+          const rows=[...document.querySelectorAll('.folder-choice')].map(v=>v.title);
+          field.value='青禾门店报价';
+          field.dispatchEvent(new CompositionEvent('compositionend'));
+          const after=el('.folder-choice')?.title;
+          click('#drop .cancel');
+          return [rows,after];
+        """)
+        self.assertEqual(values, [[str(self.first)],str(self.first)])
+        self.assertTrue(self.flush())
+        self.assertFalse(self.store.data['items'])
+        self.assertFalse(list(self.first.iterdir()))
+
     def test_trigger_through_controller_with_two_same_named_directories(self):
         self.refs.add_root(self.scope)
         picker = CaptureService(lambda x, y: LocalFile.inspect(self.original), timeout_ms=1500)

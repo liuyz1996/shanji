@@ -153,7 +153,9 @@ fail()
             for _ in range(100):
                 QTest.qWait(10)
                 text = path.read_text("utf-8")
-                if "capture.late_result" in text:
+                # The worker posts its reply before writing the completion log.
+                # Either line can reach the log first under parallel test load.
+                if "capture.late_result" in text and "capture.read_end" in text:
                     break
         self.assertEqual(spy.count(), 0)
         for event in ("capture.start", "capture.read_end", "status=cancelled", "capture.late_result"):

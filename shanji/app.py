@@ -19,6 +19,7 @@ from .desktop.web import URL
 from .desktop.window import Desktop
 from .diagnostics import current_number, operation, trace_call
 from .services.capture import CaptureService
+from .services.clipboard import Clip, read_clipboard
 from .services.shortcuts import ShortcutCheck
 from .storage.workspace import Workspace
 
@@ -26,15 +27,22 @@ log = logging.getLogger(__name__)
 
 
 class Controller(QObject):
-    def __init__(self, window, hook, capture, log_dir):
+    def __init__(self, window, hook, capture, log_dir, clipboard_reader=read_clipboard):
         super().__init__(window)
         self.hook = hook
         self.capture = capture
+        self._read_clip = clipboard_reader
+        self._settings = False
         self._dismissing = False
         self._deferred = []
         self._focus_on_ready = True
         self.tray = Tray(window, log_dir, self.toggle)
         self.hook.failed.connect(self.tray.failed)
+        self.hook.keyboard_failed.connect(self.tray.keyboard_failed)
+        self.hook.clipboard_requested.connect(self.collect_clipboard, Qt.QueuedConnection)
+        self.tray.paste.triggered.connect(self.collect_clipboard)
+        window.settings_visible.connect(self.settings_visible)
+        window.mode_requested.connect(self.set_mode)
         self.hook.clicked.connect(self.clicked, Qt.QueuedConnection)
         self.hook.outside_pressed.connect(self.outside_pressed, Qt.QueuedConnection)
         self.hook.outside_clicked.connect(self.dismiss_picker, Qt.QueuedConnection)
@@ -57,10 +65,25 @@ class Controller(QObject):
             self.hook.start()
             log.info("app.ready tray=%s hook=requested", self.tray.isVisible())
 
+    @Slot(bool)
+    def settings_visible(self, visible):
+        self._settings = bool(visible)
+        self.hook.settings_visible(visible)
+
+    @Slot(str)
+    def set_mode(self, mode):
+        self.hook.mode = mode
+        log.info("shortcut.mode_changed")
+
     def toggle(self, enabled):
         self.hook.enabled = enabled and self.parent().exit_started is None
+        self.tray.paste.setEnabled(self.hook.enabled)
         if not enabled:
             self.check.cancel()
+            self.capture.cancel()
+            self._deferred.clear()
+            if not self.parent().importing:
+                self.hook.watch_picker(False)
         log.info("hook.enabled value=%s", enabled)
 
     @Slot(bool)
@@ -77,11 +100,29 @@ class Controller(QObject):
         import json
         self.parent().js(f"sjDesktop.shortcutResult({json.dumps(status)}, {json.dumps(name)})")
 
+    @Slot()
+    @trace_call
+    def collect_clipboard(self):
+        window = self.parent()
+        if (not self.hook.enabled or self.hook.probe or self._settings or self._dismissing
+                or window.importing or window.exit_started is not None or self.capture.active):
+            return
+        log.info("shortcut.clipboard explicit=True")
+        self._focus_on_ready = True
+        self.hook.watch_picker(True)
+        point = QCursor.pos()
+        try:
+            payload = self._read_clip()
+        except Exception:
+            log.warning("clipboard.unavailable")
+            payload = Clip("error", "busy")
+        self.capture.request_clipboard(payload, point)
+
     @Slot(int, int)
     @trace_call
     def clicked(self, x, y):
         # This slot runs on the GUI thread. The mouse hook only posts a signal.
-        if self.parent().exit_started is not None:
+        if self.parent().exit_started is not None or not self.hook.enabled or self._settings:
             return
         log.info("shortcut.trigger picker=%s closing=%s", self.parent().importing, self._dismissing)
         self._focus_on_ready = True
@@ -191,14 +232,21 @@ def _listen_for_commands(app, window, server_name):
     return server
 
 
+def _feature_check(app):
+    if "--media" in sys.argv:
+        from .smoke_media import check
+    else:
+        from .smoke_collection import check
+    return check(app)
+
+
 def run(mode, log_dir):
     app = QApplication(sys.argv[:1])
     log.info("runtime.ready platform=%s qt=%s pyside=%s screens=%d scale=%.2f",
              sys.platform, qVersion(), pyside_version, len(app.screens()),
              app.primaryScreen().devicePixelRatio() if app.primaryScreen() else 0)
-    if mode == "smoke" and "--collection" in sys.argv:
-        from .smoke_collection import check as check_links
-        return check_links(app)
+    if mode == "smoke" and {"--media", "--collection"}.intersection(sys.argv):
+        return _feature_check(app)
     if mode == "desktop":
         folder = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "Shanji"
         folder.mkdir(parents=True, exist_ok=True)
@@ -237,7 +285,8 @@ def run(mode, log_dir):
             from .windows.selection import read_point
             hook = HotClick()
             if store.data:
-                hook.modifier = store.data["mod"]
+                hook.modifier = store.data.get("collectionKey", store.data["mod"])
+                hook.mode = store.data.get("captureMode", "double")
             window.controller = Controller(window, hook, CaptureService(read_point, timeout_ms=1200), log_dir)
             window.command_server = _listen_for_commands(app, window, server_name)
             watchdog = UiWatchdog(app)

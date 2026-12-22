@@ -1,0 +1,80 @@
+/* Keep the image slot fixed while the background decoder is running. */
+#shelf #list .sj-task-thumb {
+  object-fit:contain;width:60px;height:44px;flex:0 0 60px;
+  align-self:center;border:1px solid #d7e2f0;border-radius:8px;background:#f3f6fb
+}
+#shelf #list .photo{object-fit:contain;background:#f3f6fb;cursor:zoom-in}
+#shelf #drop.folder-mode .sj-media-origin {font-size:0}
+#shelf #drop.folder-mode .sj-media-origin::after{content:attr(data-extension);font-size:11px}
+#shelf #drop .lead.sj-media-lead {
+  display:grid;grid-template-columns:98px minmax(0,1fr) auto;
+  grid-template-rows:auto auto;column-gap:10px;row-gap:0;flex:none;align-items:center;
+  min-height:73px;margin:0 0 3px;padding:2px 3px 4px;
+}
+/* Keep three pinned and three recent projects in the 372 × 436 picker. */
+body.importing #shelf #drop:has(.sj-media-lead) .finder .frow{min-height:34px;padding-block:0}
+body.importing #shelf #drop:has(.sj-media-lead) .finder .fgtitle{min-height:24px}
+#shelf #drop .sj-media-lead .sp {display:none}
+#shelf #drop .sj-media-lead .cancel {grid-area:1/3;justify-self:end;white-space:nowrap}
+#shelf #drop .sj-media-lead #switchFolders {grid-area:2/3;justify-self:end}
+#shelf #drop .sj-media-lead .sj-preview-words {
+  grid-area:1/2/3/3;overflow:hidden;min-width:0;display:grid;gap:3px;line-height:1.35;
+}
+#shelf #drop .sj-preview-words b {
+  display:block;min-width:0;max-width:100%;font-size:14px;line-height:1.55;
+  font-weight:600;color:#162a46;white-space:nowrap;text-overflow:ellipsis;overflow:hidden
+}
+.sj-dimensions,.sj-kind{font-size:11px;color:#526989;font-variant-numeric:tabular-nums}
+.sj-dimensions{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sj-kind{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sj-media-type{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:6px;color:#165ac1;background:#e1efff;font-size:12px;font-weight:550}
+.sj-kind .is-shot{color:#087b52;background:#dff7eb}
+#shelf #drop button.sj-shot-switch {
+  flex:none;border:none;background:none;font-size:11px;color:#1b5cc0;padding:3px;
+  min-height:21px;min-width:0;white-space:nowrap;font-weight:500;border-radius:5px
+}
+#shelf #drop button.sj-shot-switch:hover{background:#eef5ff;transform:none}
+#shelf #drop button.sj-thumbnail,#popup button.sj-thumbnail {
+  grid-area:1/1/3/2;display:grid;place-items:center;padding:0;
+  position:relative;overflow:hidden;min-height:0;width:98px;height:65px;background:#f4f8fd;
+  color:#687a91;font-size:11px;font-weight:500;border-radius:10px;
+  border:1px solid #d8e4f2;cursor:zoom-in;gap:0;transform:none;flex:none;
+}
+#shelf #drop button.sj-thumbnail:disabled,#popup button.sj-thumbnail:disabled {cursor:default;opacity:1}
+#shelf #drop button.sj-thumbnail:hover,#popup button.sj-thumbnail:hover {border-color:#8fb5ee}
+#shelf #drop .sj-thumbnail img,#popup .sj-thumbnail img {
+  position:absolute;inset:0;width:100%;height:100%;max-height:none;
+  border:none;object-fit:contain;pointer-events:none;border-radius:0;
+}
+#shelf .sj-thumbnail .sj-expand,#popup .sj-thumbnail .sj-expand {
+  display:grid;place-items:center;position:absolute;color:white;background:#192a46b3;
+  width:17px;height:17px;right:3px;bottom:3px;border-radius:5px;font:15px/1 "Segoe UI Symbol",sans-serif
+}
+#shelf #drop button.sj-zoom,#popup button.sj-zoom {
+  position:absolute;inset:0;z-index:40;cursor:zoom-out;border:none;
+  display:flex;justify-content:center;align-items:center;flex-direction:column;gap:9px;
+  background:#f5f9ff;color:#476381;font-size:12px;font-weight:500;padding:10px;
+  transform:none;border-radius:14px;overflow:hidden;width:100%;height:100%
+}
+#shelf #drop button.sj-zoom img,#popup button.sj-zoom img{
+  flex:1;min-height:0;max-height:none;object-fit:contain;width:100%;margin:0;pointer-events:none
+}
+#shelf #drop button.sj-zoom span,#popup button.sj-zoom span{flex:none}
+#popup .sj-detail-picture button.sj-thumbnail{width:100%;height:clamp(130px,27vh,260px);margin:8px auto}
+#popup .srcbox button.sj-thumbnail{display:inline-flex;vertical-align:middle;margin-right:9px;width:70px;height:45px}
+#shelf #drop .sj-entry button.sj-thumbnail,#popup .sj-entry button.sj-thumbnail{width:28px;height:28px;border-radius:6px}
+.sj-entry .sj-thumbnail .sj-expand{visibility:hidden}
+#toast .sj-receipt-photo{width:40px;height:29px;object-fit:contain;background:white;border-radius:5px;margin-right:8px;vertical-align:middle}
+#toast:has(.sj-receipt-photo){font-size:12px;padding:9px 12px}
+#toast:has(.sj-receipt-photo) button{margin-left:8px}
+#drop .clipboard-tip{font-size:12px;line-height:1.5;color:#90400f;background:#fff3d9;padding:7px 10px;border-radius:10px}
+@container import-sheet (max-width:350px){
+  #shelf #drop .lead.sj-media-lead{grid-template-columns:80px minmax(0,1fr) auto;column-gap:7px;min-height:64px}
+  #shelf #drop .sj-media-lead button.sj-thumbnail{width:80px;height:57px}
+  #shelf #drop .sj-preview-words b{font-size:13px}
+}
+@container import-sheet (max-height:340px){
+  #shelf #drop .lead.sj-media-lead {min-height:51px;grid-template-columns:74px minmax(0,1fr) auto;column-gap:6px;margin:0;padding:0}
+  #shelf #drop .sj-media-lead button.sj-thumbnail{width:74px;height:48px}
+  #drop .sj-dimensions {display:none}
+}

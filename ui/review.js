@@ -9,7 +9,7 @@
 
     const file = value.k === 'file' || value.k === 'img';
     if (file) {
-      row.append(artwork.mark(value));
+      row.append(window.sjMedia?.isImage(value) ? window.sjMedia.thumbnail(value) : artwork.mark(value));
     }
     const title = document.createElement('span');
     title.className = 'sj-label';

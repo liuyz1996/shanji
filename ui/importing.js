@@ -56,6 +56,7 @@ window.mountImporting = function (artwork, folderPicker) {
       lead.after(review);
     }
     updateSelection();
+    if (values.length === 1) window.sjMedia.header(lead, values[0]);
     if (folderField) folderPicker.openFolders(folderField.value, folderPicker.previous());
     if (query) {
       const input = drop.querySelector('.fsearch input');
@@ -130,7 +131,8 @@ window.mountImporting = function (artwork, folderPicker) {
         const title = document.createElement('div');
         title.className = 'srcbox';
         title.textContent = values[0].t;
-        if (isFile(values[0])) title.prepend(artwork.mark(values[0]));
+        if (window.sjMedia.isImage(values[0])) title.prepend(window.sjMedia.thumbnail(values[0]));
+        else if (isFile(values[0])) title.prepend(artwork.mark(values[0]));
         preview.append(title);
       }
       updateCaption();
@@ -183,6 +185,9 @@ window.mountImporting = function (artwork, folderPicker) {
       }
       choose(p, mode);
     };
+    // A previous file picker may still hide the project finder. Make it
+    // visible before the reference renderer calls input.focus().
+    if (importing) drop.classList.remove('folder-mode');
     originalChooser(root, importing, select, allowAll, current);
     if (importing) folderPicker?.setup();
     const finder = root.querySelector('.finder');
@@ -206,6 +211,22 @@ window.mountImporting = function (artwork, folderPicker) {
         }, choose);
       }
     }
+    function createTyped(mode) {
+      const title = input.value.trim();
+      // Only a submitted material can create a virtual project in a single Enter.
+      // Creating a real disk directory still requires a path preview and confirmation.
+      if (!importing || !title || (!selected && !queued?.length)) {
+        create(mode);
+        return;
+      }
+      let id = projects.findIndex(name => norm(name) === norm(title));
+      if (id < 0) {
+        id = projects.length;
+        projects.push(title);
+      }
+      select(id, mode);
+    }
+    window.sjSuggestions.install(finder, importing, select, createTyped);
     finder.addEventListener('click', event => {
       const command = event.target.closest('[data-cmd]')?.dataset.cmd;
       if (command !== 'new' && !(importing && command === 'create')) return;
@@ -218,7 +239,7 @@ window.mountImporting = function (artwork, folderPicker) {
           !finder.querySelector('[data-cmd="create"]') || finder.querySelector('.frow')) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      create(event.ctrlKey ? 1 : 0);
+      if (!event.repeat) createTyped(event.ctrlKey ? 1 : 0);
     }, true);
   };
 
@@ -314,9 +335,30 @@ window.mountImporting = function (artwork, folderPicker) {
   }
 
   const activeDraft = () => !popup.hidden && projectDrafts.get(popup.querySelector('#projectForm'));
+  function deliverImage(file, start) {
+    const [image] = readDrop({files:[file]});
+    if (!image || image.k !== 'img') return;
+    image.src = '剪贴板图片';
+    image.origin = '图片';
+    image.fromClipboard = true;
+    window.sjMedia.labelTask(image);
+    const append = activeDraft();
+    if (append) { append([image]); return; }
+    const already = !drop.hidden && (quickActive || selected || queued);
+    const batch = already ? mergeDraft([image]) : [image];
+    if (!already && start) start(image);
+    stage(batch);
+  }
+
   const originalPaste = document.onpaste;
   document.onpaste = event => {
     const append = activeDraft();
+    const files = event.clipboardData?.files;
+    if (popup.hidden && files?.length === 1 && /^image\//i.test(files[0].type)) {
+      event.preventDefault();
+      deliverImage(files[0]);
+      return;
+    }
     if (!append && (!popup.hidden || drop.hidden)) return originalPaste(event);
     if (!event.clipboardData?.files.length && event.target.closest('textarea,input')) return;
     event.preventDefault();
@@ -390,6 +432,7 @@ window.mountImporting = function (artwork, folderPicker) {
     if (value.k === 'file') {
       popup.querySelector('.row strong')?.prepend(artwork.mark(value));
     }
+    window.sjMedia.detailImage(value);
     if (value.captureNote) popup.append(notePreview(value.captureNote));
     if (value.sourceRef) folderPicker?.sourceDetail(value);
     if (isFile(value) && !value.todo) {
@@ -509,5 +552,6 @@ window.mountImporting = function (artwork, folderPicker) {
     }
     from.addEventListener('change', () => { from.dataset.touched = '1'; });
   }
-  return {appendSelection, deliver, fileHover, tagSource};
+  if (!filter.querySelector('[value="图片"]')) filter.add(new Option('图片','图片'));
+  return {appendSelection, deliver, fileHover, tagSource, deliverImage};
 };

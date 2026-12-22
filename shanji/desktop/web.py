@@ -8,13 +8,19 @@ from PySide6.QtCore import QMargins, QObject, QPoint, QRect, QSize, QUrl, Slot
 from PySide6.QtWebEngineCore import QWebEnginePage
 
 from ..diagnostics import operation
+from ..windows.press import KEYS, MODES
 
 log = logging.getLogger(__name__)
 UI = Path(__file__).resolve().parents[2] / "ui"
 URL = QUrl.fromLocalFile(str(UI / "reference.html"))
 SCRIPT_PREFIX = "shanji:///"
-DESKTOP_SCRIPTS = ("floating.js", "icons.js", "workspace.js", "review.js", "discovery.js",
-                   "folders.js", "importing.js", "navigation.js", "dates.js", "logs.js", "menu.js", "desktop.js")
+SHARED_SEARCH = {
+    "pinyin.js": UI.parent / "prototype/quickpick/vendor/pinyin-pro.min.js",
+    "matcher.js": UI.parent / "prototype/quickpick/search.js",
+}
+DESKTOP_SCRIPTS = (*SHARED_SEARCH, "suggestions.js", "floating.js", "icons.js", "workspace.js", "review.js", "discovery.js",
+                   "folders.js", "importing.js", "navigation.js", "dates.js", "logs.js", "menu.js",
+                   "bindings.js", "media.js", "desktop.js")
 SCRIPTS = {"qwebchannel.js", "config.js", *DESKTOP_SCRIPTS}
 ERROR_TYPES = {"Error", "ReferenceError", "SyntaxError", "TypeError", "RangeError",
                "URIError", "EvalError", "AggregateError", "DOMException"}
@@ -111,8 +117,17 @@ class Bridge(QObject):
 
     @Slot(str)
     def testShortcut(self, name):
-        if name in ("Alt", "Control", "Shift", ""):
+        if name in KEYS or not name:
             self.parent().test_requested.emit(name)
+
+    @Slot(str)
+    def setCaptureMode(self, mode):
+        if mode in MODES:
+            self.parent().mode_requested.emit(mode)
+
+    @Slot(bool)
+    def shortcutSettings(self, visible):
+        self.parent().settings_visible.emit(visible)
 
     @Slot(bool)
     def pinPanel(self, pinned):
@@ -168,6 +183,7 @@ EVENTS = dict(open="展开面板", hide="收起面板", cancel="取消导入", s
               undo="撤销", retry="重试保存", edit="编辑", projectForm="创建项目并导入", select="选择项目",
               detail="查看卡片", notes="打开随手写", collectNote="收进闪记", write="放入随手写",
               save="提交更改", options="更多操作",
+              checkShortcut="检测快捷键", previewImage="放大图片", collapseImage="收起图片",
               switchKey="检测快捷键", locate="定位附件", shortcut="按键导入",
               openLogs="打开日志管理", quitApp="请求退出闪记", resetTransparency="恢复默认透明度",
               undoMove="撤销上次移动", saveAndQuit="保存并退出", keepEditing="继续编辑",

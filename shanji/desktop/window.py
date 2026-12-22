@@ -14,11 +14,13 @@ from ..diagnostics import current_number, operation, trace_call
 from ..storage.references import LocalFile
 from .collection_bridge import CollectionBridge
 from .file_view import FileView
+from .preview_bridge import PreviewBridge
+from ..services.clipboard import Clip
 from .docking import Dock, EDGES, nearest, place
 from .icon_bridge import IconBridge
 from .menu_bridge import MenuBridge
 from .storage_bridge import StorageBridge
-from .web import (DESKTOP_SCRIPTS, MAX_PANEL, MIN_PANEL, PANEL_ORIGIN, SHADOW, UI,
+from .web import (DESKTOP_SCRIPTS, MAX_PANEL, MIN_PANEL, PANEL_ORIGIN, SHADOW, SHARED_SEARCH, UI,
                   URL, VIEWPORT, Bridge, LocalPage)
 
 log = logging.getLogger(__name__)
@@ -27,6 +29,8 @@ log = logging.getLogger(__name__)
 class Desktop(QWidget):
     loaded = Signal()
     test_requested = Signal(str)
+    mode_requested = Signal(str)
+    settings_visible = Signal(bool)
     picker_watch = Signal(bool)
     exit_pending = Signal(bool)
 
@@ -52,8 +56,12 @@ class Desktop(QWidget):
         self.exit_sequence = 0
         self.exit_guard = QTimer(self, singleShot=True, interval=60000)
         self.exit_guard.timeout.connect(self.exit_timed_out)
-        self.focus_timer = QTimer(self, singleShot=True, interval=75)
+        self.focus_epoch = 0
+        self.focus_requested = False
+        self.focus_timer = QTimer(self, singleShot=True, interval=30)
         self.focus_timer.timeout.connect(lambda: self.focus_import())
+        self.focus_probe = QTimer(self, singleShot=True, interval=35)
+        self.focus_probe.timeout.connect(self._check_picker_focus)
         self.frame_guard = QTimer(self, singleShot=True, interval=200)
         self.frame_guard.timeout.connect(lambda: self.hold_frame(False))
         self.compact_timer = QTimer(self, singleShot=True, interval=80)
@@ -77,6 +85,8 @@ class Desktop(QWidget):
             self.channel.registerObject("collection", self.collection)
             self.icons = IconBridge(store, self.channel)
             self.channel.registerObject("fileIcons", self.icons)
+            self.previews = PreviewBridge(self, store.references)
+            self.channel.registerObject("previews", self.previews)
         self.page.setWebChannel(self.channel)
         self.page.loadFinished.connect(self.inject)
         self.page.renderProcessTerminated.connect(self.render_terminated)
@@ -114,7 +124,7 @@ class Desktop(QWidget):
                    ("config.js", "window.sjWindowConfig=" + json.dumps(config))]
         for name in DESKTOP_SCRIPTS:
             try:
-                scripts.append((name, (UI / name).read_text("utf-8")))
+                scripts.append((name, SHARED_SEARCH.get(name, UI / name).read_text("utf-8")))
             except (OSError, UnicodeError):
                 log.exception("web.script_load_failed file=%s", name)
                 QApplication.exit(3)
@@ -200,7 +210,9 @@ class Desktop(QWidget):
         self.stop_picker_focus()
         self.closed_to_tray = True
         self.picker_watch.emit(False)
-        self.js("window.sjDesktop?.finishGesture()")
+        self.settings_visible.emit(False)
+        self.test_requested.emit("")
+        self.js("window.sjDesktop?.finishGesture(); document.querySelector('#panelMenu').hidden=true;")
         self.hide()
 
     def js(self, script):
@@ -250,22 +262,47 @@ class Desktop(QWidget):
         if self.picker_return is None or not self.isVisible():
             self.picker_return = ("edge" if self.dock.tab.isVisible() else
                                   "panel" if self.isVisible() else "tray")
+        kind = text.kind if isinstance(text, Clip) else self._input_kind(text)
         log.info("picker.open mode=%s from=%s append=%s focus=%s scale=%.2f",
-                 "file" if isinstance(text, LocalFile) else "preview" if text else "manual",
+                 kind,
                  self.picker_return, self.importing, focus,
                  screen.devicePixelRatio())
         self.wake()
         self.picker_pos = QPoint(x, y)
-        if isinstance(text, LocalFile):
-            offer = self.storage.store.references.offer(text)
-            self.js("sjDesktop.importFiles(" + json.dumps({"files": [offer], "shortcut": True}) + ")")
-        else:
-            self.js("sjDesktop.importText(" + json.dumps(text) + ")")
-        if focus and not self.smoke:
+        self.stop_picker_focus()
+        self.focus_requested = bool(focus and not self.smoke)
+        self._deliver(text)
+        # A second capture can append without changing the WebChannel bounds.
+        if self.importing and self.focus_requested:
             self.focus_timer.start()
 
+    @staticmethod
+    def _input_kind(text):
+        return "file" if isinstance(text, LocalFile) else "preview" if text else "manual"
+
+    def _deliver(self, value):
+        if isinstance(value, LocalFile):
+            value = Clip("files", (value,))
+        if isinstance(value, Clip):
+            if value.kind == "files":
+                refs = self.storage.store.references
+                packet = {"files": [refs.offer(f) for f in value.value],
+                          "shortcut": True, "skipped": value.skipped}
+                self.js("sjDesktop.importFiles(" + json.dumps(packet) + ")")
+                return
+            if value.kind in ("image", "error"):
+                self.js("sjDesktop.importClipboard(" + json.dumps({
+                    "kind": value.kind, "value": value.value
+                }) + ")")
+                return
+            value = value.value if value.kind == "text" else ""
+        self.js("sjDesktop.importText(" + json.dumps(value) + ")")
+
     def stop_picker_focus(self):
+        self.focus_epoch += 1
+        self.focus_requested = False
         self.focus_timer.stop()
+        self.focus_probe.stop()
 
     def selection_skipped(self):
         self.js("if (quickActive) msg('取词时又收到点选，请重新点选遗漏的内容')")
@@ -280,10 +317,33 @@ class Desktop(QWidget):
 
     @trace_call
     def focus_import(self):
-        if self.isVisible() and self.importing:
+        if self.focus_requested and self.isVisible() and self.importing and self.exit_started is None:
+            self.focus_requested = False
             self.raise_()
             self.activateWindow()
-            self.view.setFocus()
+            self.view.setFocus(Qt.ShortcutFocusReason)
+            self.focus_probe.start()
+
+    def _picker_has_window(self):
+        return (self.isVisible() and self.importing and self.isActiveWindow()
+                and not self.closed_to_tray and self.exit_started is None)
+
+    def _check_picker_focus(self):
+        if not self._picker_has_window():
+            return
+        epoch = self.focus_epoch
+        self.page.runJavaScript(
+            "window.sjDesktop?.checkPickerFocus()",
+            0, lambda stale: self._repair_picker_focus(epoch, stale))
+
+    def _repair_picker_focus(self, epoch, stale):
+        # On Windows the focus proxy can already own Qt focus while Chromium
+        # still treats the document as inactive. Re-focus just this web view.
+        if not stale or epoch != self.focus_epoch or not self._picker_has_window():
+            return
+        log.info("picker.focus_repair")
+        self.view.clearFocus()
+        self.view.setFocus(Qt.ShortcutFocusReason)
 
     def picker_context(self):
         # A manual picker may be opened entirely by the page, with no capture.
@@ -481,6 +541,8 @@ class Desktop(QWidget):
             del self.resume_opacity
 
     def _report_picker_shown(self):
+        if self.focus_requested:
+            self.focus_timer.start()
         with self.picker_context():
             start = self.picker_started
             elapsed = (monotonic() - start) * 1000 if start is not None else 0
