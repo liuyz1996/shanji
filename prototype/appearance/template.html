@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>闪记 · 界面选稿</title>
+<style>/* GALLERY_CSS */</style>
+</head>
+<body>
+<div id="art" aria-hidden="true">
+<svg viewBox="0 0 1600 920" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="wash" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#fff" stop-opacity=".64"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+    <linearGradient id="roll" x1=".7" x2=".7" y1="0" y2="1"><stop stop-color="#adc7ec" stop-opacity=".3"/><stop offset="1" stop-color="#d1dcfa" stop-opacity=".1"/></linearGradient>
+  </defs>
+  <path d="M-180 940C490 890 740 300 1760 535V1100H-180Z" fill="url(#wash)"/>
+  <path d="M-120 580C414 470 811 1055 1700 668V1000H-120Z" fill="url(#roll)"/>
+  <path d="M-100 932C560 940 918 402 1690 498" fill="none" stroke="#ffffff" stroke-opacity=".54"/>
+</svg></div>
+<header id="appHead">
+  <div class="brand"><span class="brandmark" data-icon="bolt"></span><b>闪记</b><i></i><span class="subname">界面选稿</span></div>
+  <div id="modes" class="seg" role="group" aria-label="展示方式">
+    <button data-mode="all"><span data-icon="compare"></span>三版并排</button>
+    <button data-mode="pair"><span data-icon="split"></span>对照原版</button>
+    <button data-mode="one"><span data-icon="frame"></span>单独试用</button>
+  </div>
+  <div class="tools">
+    <button id="pen" title="在窗口上框选一处，写下修改意见" aria-pressed="false"><span data-icon="select"></span><span>圈选批注</span></button>
+    <button id="review" title="查看批注，导出带批注的 HTML" aria-label="查看批注" aria-controls="drawer" aria-expanded="false"><span data-icon="chat"></span><b id="counter">0</b></button>
+    <button id="guide" class="square" aria-label="试用说明" title="试用说明"><span data-icon="help"></span></button>
+  </div>
+</header>
+<div id="ribbon">
+  <nav id="topScenes" aria-label="界面场景"></nav>
+  <button id="moreScenes" aria-haspopup="dialog" aria-expanded="false"><span class="t" id="sceneTitle">全部场景</span><span data-icon="chevron"></span></button>
+  <div class="ribbonEnd">
+    <button id="backdrop" class="square" aria-label="切换深色桌面" title="切换桌面明暗"><span data-icon="moon"></span></button>
+    <button id="reset" title="重置本页样例，保留批注"><span data-icon="reset"></span><span>复位</span></button>
+  </div>
+</div>
+<main id="stage">
+  <div id="choices" role="group" aria-label="选择样式"></div>
+  <div id="board"></div>
+  <div id="markHint" role="status" hidden>在窗口上拖出一个框，写下你的意见。按 Esc 取消。</div>
+</main>
+<footer id="pageFoot">
+  <div class="status"><span></span>离线样例<span class="foot-sep">·</span><span id="realSize">356 × 572</span></div>
+  <span id="hint">可直接点击窗口里的控件</span>
+  <div id="pager"><button id="prev" class="square" title="上一场景" aria-label="上一场景"><span data-icon="prev"></span></button><span id="number"></span><button id="next" class="square" title="下一场景" aria-label="下一场景"><span data-icon="next"></span></button></div>
+</footer>
+<div id="sceneMenu" role="dialog" aria-label="选择场景" hidden></div>
+<aside id="drawer" aria-label="外观批注" hidden>
+  <div class="headTitle"><h2>外观批注</h2><button data-close="drawer" aria-label="关闭批注" class="square"><span data-icon="close"></span></button></div>
+  <p id="saveState"></p><div id="notesList"></div>
+  <div id="exports">
+    <button class="primary" id="exportHtml"><span data-icon="download"></span>导出带批注的 HTML</button>
+    <button id="exportJson">导出批注数据</button>
+  </div>
+</aside>
+<dialog id="noteDialog">
+  <form id="noteForm">
+    <div class="headTitle"><h2 id="noteTarget"></h2><button type="button" class="square" data-close="noteDialog" aria-label="取消批注"><span data-icon="close"></span></button></div>
+    <textarea id="comment" maxlength="750" placeholder="如「这个标题再深一点，时间缩小一级」" required aria-label="批注意见"></textarea>
+    <div class="actions"><button type="button" data-close="noteDialog">取消</button><button class="primary" type="submit">保存批注</button></div>
+  </form>
+</dialog>
+<dialog id="info">
+  <div class="headTitle"><h2>怎样比较三版界面</h2><button class="square" data-close="info" aria-label="关闭试用说明"><span data-icon="close"></span></button></div>
+  <p>先切换上方的场景，再点窗口里的真实控件。三版使用相同样例，可以分别操作。切换场景或复位会重置样例。</p>
+  <p><b>试试收图。</b>选「截图导入」，点小图放大，再按 Esc 返回。输入「宏达商物」，按 Tab 接受「宏达商务」，再按回车。</p>
+  <p><b>看看改动。</b>选择「对照原版」，再选 A、B 或 C。原版取自 v0.7.0。设计稿只更换样式，三种方案均不替换桌面软件。</p>
+  <p><b>圈选反馈。</b>选择要评审的场景，点「圈选批注」。批注按场景和版本定位。建议在预设画面上圈选。导出副本会带上批注，不包含试填的资料。</p>
+  <p>这是本地浏览器演示。系统快捷键、剪贴板、真实文件夹、窗口停靠及托盘操作由样例代替。无需在此输入私人资料。</p>
+  <div class="actions"><button class="primary" data-close="info">开始对比</button></div>
+</dialog>
+<div id="snack" role="status" hidden></div>
+<script id="embeddedFeedback" type="application/json">[]</script>
+<script id="frameSource" type="application/json">__PAYLOAD__</script>
+<script>/* GALLERY_JS */</script>
+</body></html>

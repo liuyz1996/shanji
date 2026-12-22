@@ -1,0 +1,410 @@
+/* Visual proposals for the v0.7.0 DOM. This sheet never installs a handler. */
+:root[data-skin="mist"] {
+  --paper:245 247 251; --paper2:239 243 249; --card:#fff; --surface:#fff;
+  --text:#182337; --support:#45546b; --muted:#62738b; --quiet:#758298;
+  --line:#dfe6ef; --rule:#edf0f5; --well:#e6ebf2; --field:#f4f6fa; --hover:#eaf1fc;
+  --accent:#185ed4; --solid:#236bed; --on:#fff; --tint:#e6efff;
+  --mark:#236bf2; --mark2:#72aaff; --mark-ink:#fff; --mark-r:9px;
+  --ok:#158662; --warm:#ae6313; --urgent:#c14537; --star:#ec9c18;
+  --frame-r:23px; --card-r:15px; --button-r:9px; --field-r:12px;
+  --edge:#ffffffc9; --frame-edge:#ffffffdf; --handle:#c3cddc;
+  --tab-bg:#e5eaf2; --tab-active:#fff; --tab-ink:#172337;
+  --hover-row:#fafdff; --select:#e8f0ff; --dim:#102b5320;
+  --notice:#1a2b46; --feedback:#adccff; --outline:#d1dded;
+  color-scheme:light;
+}
+:root[data-skin="linen"] {
+  --paper:255 253 248; --paper2:252 250 244; --card:#fffdf8; --surface:#fffefa;
+  --text:#242e29; --support:#46554e; --muted:#66726a; --quiet:#767b70;
+  --line:#dbddd1; --rule:#e7e6db; --well:#eceee6; --field:#f5f4ec; --hover:#f0f3e9;
+  --accent:#11694f; --solid:#157456; --on:#fff; --tint:#dff0e5;
+  --mark:#1c6952; --mark2:#398865; --mark-ink:#fff; --mark-r:7px;
+  --ok:#16704f; --warm:#985b18; --urgent:#bb4b29; --star:#ce8420;
+  --frame-r:14px; --card-r:9px; --button-r:6px; --field-r:8px;
+  --edge:#fefcf8; --frame-edge:#f8f6f2; --handle:#cbcfc4;
+  --tab-bg:transparent; --tab-active:transparent; --tab-ink:#136349;
+  --hover-row:#f5f6ee; --select:#e2eee5; --dim:#34382b20;
+  --notice:#203f34; --feedback:#b9ead0; --outline:#c1d3c7;
+  color-scheme:light;
+}
+:root[data-skin="night"] {
+  --paper:30 34 45; --paper2:25 29 38; --card:#272c39; --surface:#252a36;
+  --text:#f1f4fb; --support:#d2d9e8; --muted:#a6b2c9; --quiet:#97a5bf;
+  --line:#3b4456; --rule:#333c4f; --well:#171b25; --field:#1d2230; --hover:#384052;
+  --accent:#b3bcff; --solid:#abb6ff; --on:#1b2143; --tint:#384061;
+  --mark:#a0aeff; --mark2:#ced4ff; --mark-ink:#252949; --mark-r:9px;
+  --ok:#7cd9b3; --warm:#edba85; --urgent:#ff958e; --star:#ffca66;
+  --frame-r:20px; --card-r:12px; --button-r:8px; --field-r:12px;
+  --edge:#343c4c; --frame-edge:#373d4d; --handle:#4b566a;
+  --tab-bg:#151923; --tab-active:#394161; --tab-ink:#ebeeff;
+  --hover-row:#2c3343; --select:#37405f; --dim:#070a1580;
+  --notice:#363f53; --feedback:#c2caff; --outline:#45516a;
+  color-scheme:dark;
+}
+
+/* Typography, contrast and fixed title bar. */
+:root:not([data-skin="base"]) {
+  --sj-ink:var(--text); --sj-secondary:var(--muted); --sj-action:var(--accent);
+  --sj-fill:var(--tint); --sj-line:var(--line); --sj-fog:var(--field);
+  --sj-warn:var(--urgent); --sj-danger:var(--urgent);
+  & body { color:var(--text);font-size:14px;line-height:1.45; }
+  & body :is(button,input,textarea,select) {font-family:inherit;color:inherit;letter-spacing:0}
+  & :is(button,input,textarea,select,summary):focus-visible {outline:2px solid color-mix(in srgb,var(--accent) 62%,transparent);outline-offset:-2px}
+  & :is(input,textarea)::placeholder, & #shelf input::placeholder {color:var(--quiet);opacity:1}
+  & :is(input,textarea){caret-color:var(--accent)}
+  & :is(button,select) {border-radius:var(--button-r)}
+  & button {transition:background-color .12s,color .12s,box-shadow .12s}
+  & button:active {transform:none}
+  & svg {stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  & ::selection {background:var(--tint);color:var(--text)}
+  & :is(#shelf,#popup,#toast){-webkit-font-smoothing:antialiased;color:var(--text)}
+  & body #shelf, & body.open #shelf {
+    border-radius:var(--frame-r);color:var(--text);--pad:15px;
+    border:1px solid var(--frame-edge);padding:0 var(--pad) 13px;
+    background:linear-gradient(157deg,rgb(var(--paper) / var(--panel-alpha,.96)),rgb(var(--paper2) / var(--panel-alpha,.96)));
+    box-shadow:none;max-height:none;isolation:isolate;
+  }
+  & #shelf header {min-height:61px;padding:8px 0 0;gap:4px}
+  & #shelf header:before {top:6px;left:calc(50% - 15px);height:3px;width:30px;background:var(--handle)}
+  & #shelf header:hover:before {background:var(--quiet)}
+  & #shelf #logo {display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;
+    border-radius:var(--mark-r);box-shadow:inset 0 1px 1px #fff3,0 2px 4px var(--dim);
+    background:linear-gradient(146deg,var(--mark2),var(--mark) 80%)}
+  & #shelf #logo svg {display:block;width:16px;height:16px;fill:var(--mark-ink);color:var(--mark-ink);stroke-width:1.7}
+  & #shelf #bar #pickP {font-size:17px;line-height:23px;letter-spacing:.01em;font-weight:650;color:var(--text);gap:6px;padding:4px 5px}
+  & #shelf #pickP span{min-width:0}
+  & #shelf #pickP svg {color:var(--muted);width:14px;height:14px;flex:none}
+  & #shelf .dot, & #popup .dot {width:7px;height:7px}
+  & #shelf header .ic, & #popup .ic {color:var(--support);border-radius:8px}
+  & #shelf header .ic, & #shelf #pin {width:29px;height:30px;padding:0}
+  & #shelf header .ic svg{height:17px;width:17px;stroke-width:1.75}
+  & #shelf #bar #pickP:hover, & #shelf header .ic:hover, & #popup .ic:hover, & #shelf #pin:hover,
+  & #shelf header #pin:has(+ #panelMenu:not([hidden])) {color:var(--accent);background:var(--hover)}
+  & #shelf #windowPin[aria-pressed=true],& #shelf #inboxEntry, & #shelf #filterChip{background:var(--tint);color:var(--accent)}
+  & #shelf nav {border-radius:12px;background:var(--tab-bg);padding:3px;gap:1px;flex:none}
+  & #shelf nav button {position:relative;gap:4px;border-radius:9px;line-height:22px;font-size:13.5px;
+    font-weight:480;height:30px;color:var(--muted);letter-spacing:0;padding:2px 4px}
+  & #shelf nav button:not(.sel):hover {background:color-mix(in srgb,var(--card) 60%,transparent);color:var(--text)}
+  & #shelf nav button.sel {background:var(--tab-active);color:var(--tab-ink);font-weight:650;box-shadow:0 1px 3px #14243f12,0 0 0 .5px #10213807}
+  & #shelf nav small {color:var(--muted);font-size:11.5px;font-weight:500;font-variant-numeric:tabular-nums}
+  & #shelf nav .sel small {color:var(--accent);font-weight:650}
+  & #shelf .resize-grip[data-edge=se]::after {height:8px;width:8px;bottom:6px;right:6px;opacity:.7}
+  & #shelf #list {padding:2px 0 2px;overflow-x:hidden;scrollbar-width:none}
+  & :is(#shelf,#popup,.finder,#logManager) *{scrollbar-color:var(--handle) transparent}
+  & #shelf #list .head {
+    margin:0;min-height:29px;align-items:center;gap:5px;font-size:12px;line-height:19px;
+    color:var(--muted);font-weight:560;padding:4px 5px 3px;background:transparent;backdrop-filter:none;
+  }
+  & #shelf #list > .head {min-height:33px;padding-top:8px}
+  & #shelf #list .group {padding:0 0 1px;min-height:0;background:none}
+  & #shelf #list .group .head {color:var(--support);margin:0;min-height:26px;padding-block:3px 2px}
+  & #shelf #list .head>svg {height:14px;width:14px;color:var(--muted)}
+  & #shelf .group[data-group="0"] .head>svg{color:var(--warm)}
+  & #shelf .group[data-group="2"] .head>svg{color:var(--ok)}
+  & #shelf #list .head strong {font-size:11.5px;line-height:16px;font-weight:500;color:var(--muted);padding:0 2px}
+  & #shelf #list .head button {font-size:12px;line-height:18px;font-weight:500;color:var(--accent);gap:3px;padding:1px 4px}
+  & #shelf #list .head button:hover {background:var(--tint)}
+  & #shelf .group.over {outline-color:var(--accent);background:var(--tint)}
+  & #shelf #list .group>.sub {margin:0;color:var(--muted);font-size:12px}
+  & #shelf #list .item {border:0;border-radius:var(--card-r);background:var(--card);padding:9px 12px 11px;margin:0 0 7px;
+    box-shadow:0 .5px 1px var(--dim);transition:background-color .13s;overflow:visible}
+  & #shelf #list .item:hover {background:var(--hover-row);box-shadow:0 0 0 1px var(--outline)}
+  & #shelf #list .item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  & #shelf #list .item .row {gap:9px;min-width:0;align-items:center}
+  & #shelf #list .item p,& #shelf #list .item .bodytext b {font-size:14.5px;letter-spacing:0;font-weight:540;line-height:1.46;color:var(--text)}
+  & #shelf #list .item p {line-height:1.62;font-weight:475}
+  & #shelf #list .item .meta {font-size:11.5px;color:var(--muted);margin:0 0 4px;line-height:18px;
+    font-weight:430;font-variant-numeric:tabular-nums;gap:5px;height:20px}
+  & #shelf #list .item .meta button {color:var(--quiet);border-radius:6px;width:24px;height:23px}
+  & #shelf #list .item .meta button.labelP {width:auto;max-width:112px;color:var(--muted)}
+  & #shelf #list .item .meta button svg {height:14.5px;width:14.5px}
+  & #shelf #list .item .meta button.starred {color:var(--star)}
+  & #shelf #list .item .meta button.starred svg {fill:var(--star);stroke-width:1.45}
+  & #shelf #list .item .meta button:hover {background:var(--hover);color:var(--accent)}
+  & #shelf #list .item .sub,& #shelf #list .item .filename {font-size:12px;color:var(--muted);font-weight:420;line-height:17px;margin-top:2px}
+  & .item[data-channel="微信"] {--source:var(--ok);--glyph:url('@@chat@@')}
+  & .item[data-channel="截图"],& .item[data-channel="图片"] {--source:var(--accent);--glyph:url('@@photo@@')}
+  & .item[data-channel="邮件"] {--source:var(--accent);--glyph:url('@@mail@@')}
+  & .item[data-channel="手动"] {--source:var(--muted);--glyph:url('@@pen@@')}
+  & .item[data-channel="文件"] {--source:var(--muted);--glyph:url('@@page@@')}
+  & .item[data-channel="网页"] {--source:var(--muted);--glyph:url('@@globe@@')}
+  & #shelf #list .item[data-channel]:not([data-channel="记忆"]) .meta:before {
+    display:inline-block;content:"";width:13px;height:13px;
+    mask:var(--glyph,url('@@page@@')) center/contain no-repeat;background:var(--source,var(--quiet));flex:none;
+  }
+  & #shelf #list .item .photo {height:116px;object-fit:contain;background:#fff;
+    border-radius:calc(var(--card-r) - 4px);box-shadow:0 0 0 1px var(--line)}
+  & #shelf #list .item .sj-task-thumb {width:54px;height:39px;flex-basis:54px;border-radius:7px;background:#ecf1f7;border:1px solid var(--line);object-fit:contain}
+  & #shelf #list .item .type {background:var(--tint);color:var(--accent);border-radius:9px}
+  & #shelf #list .group .item {padding:6px 12px;margin:0 0 4px}
+  & #shelf #list .group .item .meta {height:18px;margin-bottom:2px}
+  & #shelf #list .group .item .row {gap:9px}
+  & #shelf #list .group .item .bodytext b {font-size:14px;font-weight:570;line-height:20px}
+  & #shelf #list .group .item .check {height:18px;width:18px;border:1.5px solid var(--handle);color:var(--on);background:transparent;box-shadow:none}
+  & #shelf #list .group .item .check:hover {border-color:var(--accent);background:var(--tint)}
+  & #shelf #list .item.done .check {background:var(--ok);border-color:var(--ok)}
+  & #shelf #list .item.done .bodytext b {color:var(--muted);text-decoration-thickness:1px}
+  & #shelf #list .group .item.done{opacity:1}
+  & #shelf .item .tag {gap:9px;margin:3px 0 0 27px;min-height:17px}
+  & #shelf .item .tag button {font-size:11.5px;font-weight:420;line-height:17px;padding:0;gap:4px;color:var(--muted);background:none;white-space:nowrap;max-width:100%}
+  & #shelf .item .tag .dot {height:6px;width:6px}
+  & #shelf .item .tag svg{width:10px;height:10px}
+  & #shelf .item .tag .late,& #shelf .item .tag .due {background:color-mix(in srgb,currentColor 9%,transparent);font-weight:500;font-size:11px;padding:0 6px;border-radius:5px}
+  & #shelf .item .tag .late{color:var(--urgent)}
+  & #shelf .item .tag .due{color:var(--warm)}
+  & #shelf .item .tag button:hover {color:var(--accent);text-decoration:underline}
+  & #shelf .fileact button, & #shelf #list .sj-hit {background:var(--tint);color:var(--accent)}
+  & #shelf #list .item .attachmentIcon {--size:35px}
+  & #shelf #list .item .attachmentIcon.taskIcon {--size:30px}
+  & #shelf footer {padding:9px 0 0;flex:none;margin:0}
+  & #shelf #quick {height:43px;padding:5px 7px 5px 12px;background:var(--card);
+    box-shadow:0 1px 3px var(--dim);border:1px solid var(--line);border-radius:15px;gap:6px}
+  & #shelf #quick:focus-within {border-color:color-mix(in srgb,var(--accent) 52%,var(--line));box-shadow:0 0 0 3px var(--tint)}
+  & #shelf #quick input {font-weight:430;font-size:13.5px;color:var(--text)}
+  & #shelf #quick button {color:var(--on);width:28px;height:28px;border-radius:50%;background:var(--solid)}
+  & #shelf #quick:has(input:placeholder-shown) button {color:var(--muted);background:var(--well)}
+  & #shelf #quick button svg {width:16px;height:16px;stroke-width:2}
+  & #shelf #search {border-radius:var(--field-r);background:var(--card);border:1px solid var(--line);color:var(--text);box-shadow:none;margin-top:9px}
+  & #shelf #search input {color:var(--text)}
+  & #shelf #search button {color:var(--accent);background:transparent}
+  & #shelf #search:focus-within {border-color:var(--accent)}
+  & #shelf #blank {color:var(--muted)}
+  & #shelf #blank b {font-weight:600;color:var(--support);font-size:15px}
+  & #shelf #blank svg{color:var(--quiet)}
+  & #shelf #blank .sj-quick-hint{color:var(--accent)}
+  & #shelf #blank .sj-quick-hint:hover{background:var(--tint)}
+}
+
+/* Picker, contextual sheets, menu, toast, logs. */
+:root:not([data-skin="base"]) {
+  & body.importing #shelf {background:rgb(var(--paper));border-radius:calc(var(--frame-r) - 2px)}
+  & #shelf #drop,& body.importing #shelf #drop {color:var(--text);background:rgb(var(--paper));padding:0 5px;gap:4px}
+  & body.importing #shelf #drop {background:transparent}
+  & #shelf #drop .lead {color:var(--support);gap:5px}
+  & #shelf #drop .lead b, & body.importing #shelf #drop .lead b {color:var(--text);font-size:13.5px;font-weight:570}
+  & #shelf #drop .lead :is(button,svg), & #shelf #drop button.sj-shot-switch {color:var(--accent)}
+  & #shelf #drop .lead button:hover:not(.sj-thumbnail) {background:var(--tint)}
+  & #shelf #drop .lead.sj-media-lead {grid-template-columns:82px minmax(0,1fr) auto;gap:0 10px;min-height:66px;padding:2px 2px 4px}
+  & #shelf #drop .sj-media-lead .sj-preview-words {gap:2px}
+  & #shelf #drop .sj-media-lead .sj-preview-words b {font-size:13.5px;line-height:19px}
+  & #shelf #drop .sj-media-lead .sj-kind {gap:6px}
+  & #shelf #drop .sj-media-lead .sj-thumbnail {width:82px;height:58px}
+  & #shelf #drop .sj-media-lead .sj-media-origin,& #shelf #drop .sj-media-lead .sj-dimensions {font-size:11.5px;color:var(--muted)}
+  & #shelf #drop.folder-mode .sj-media-lead .sj-media-origin {font-size:0}
+  & #shelf #drop .sj-media-type {font-size:11.5px;line-height:17px;background:var(--tint);color:var(--accent);border-radius:5px;padding:1px 6px;font-weight:560}
+  & #shelf #drop .sj-media-type.is-shot {color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+  & #shelf #drop button.sj-thumbnail,& #popup button.sj-thumbnail{border-color:var(--line);background:#f5f7fa;color:#5b687c;border-radius:var(--button-r)}
+  & #shelf #drop button.sj-thumbnail:hover,& #popup button.sj-thumbnail:hover{border-color:var(--accent)}
+  & #shelf #drop .sj-thumbnail .sj-expand svg {color:white}
+  & #shelf #drop button.sj-zoom,& #popup button.sj-zoom {background:var(--surface);color:var(--muted)}
+  & #shelf #drop .lead #captureSource {background:var(--tint);color:var(--accent)}
+  & :is(#popup,#drop) .finder{color:var(--text);gap:5px}
+  & :is(#popup,#drop) .finder .fsearch {height:36px;gap:7px;background:var(--well);border-radius:var(--field-r);color:var(--muted)}
+  & :is(#popup,#drop) .finder .fsearch:focus-within {background:var(--card);box-shadow:inset 0 0 0 1.25px color-mix(in srgb, var(--accent) 58%, transparent);color:var(--accent)}
+  & :is(#popup,#drop) .finder .fsearch input {color:var(--text);font-size:13.5px;padding:0;outline:none}
+  & :is(#popup,#drop) .finder .fgtitle {font-size:11.5px;font-weight:560;color:var(--muted);line-height:18px;padding:0 5px;letter-spacing:.015em}
+  & :is(#popup,#drop) .finder .fgtitle span {color:var(--muted)}
+  & :is(#popup,#drop) .finder .frow {border-radius:var(--button-r);padding-inline:1px}
+  & :is(#popup,#drop) .finder .frow.current:not(.focus) {background:color-mix(in srgb,var(--card) 64%,transparent)}
+  & :is(#popup,#drop) .finder .frow:is(.focus,:hover) {background:var(--select)}
+  & :is(#popup,#drop) .finder .frow button {color:var(--muted)}
+  & :is(#popup,#drop) .finder .frow .fpin {color:var(--quiet)}
+  & :is(#popup,#drop) .finder .frow .fpin.filled {color:var(--accent)}
+  & :is(#popup,#drop) .finder .filled svg {fill:var(--tint)}
+  & :is(#popup,#drop) .finder .frow button[data-mode] {font-size:12px;color:var(--muted);border-radius:var(--button-r)}
+  & :is(#popup,#drop) .finder .frow button[data-mode="0"] {font-size:13.5px;color:var(--text);font-weight:500;gap:7px}
+  & :is(#popup,#drop) .finder button[data-mode] small {color:var(--muted);font-size:11.5px}
+  & :is(#popup,#drop) .finder .frow button[data-mode]:is(:hover,.over) {color:var(--on);background:var(--solid)}
+  & :is(#popup,#drop) .finder .frow button[data-mode]:is(:hover,.over) small {color:var(--on)}
+  & :is(#popup,#drop) .finder .ffoot {border-color:var(--line)}
+  & :is(#popup,#drop) .finder .ffoot button {color:var(--accent);font-size:12.5px}
+  & :is(#popup,#drop) .finder .ffoot button:last-child {color:var(--muted)}
+  & :is(#popup,#drop) .finder .ffoot button:hover {background:var(--tint)}
+  & :is(#popup,#drop) .finder :is(.fcreate,.swap) {color:var(--accent);background:var(--tint)}
+  & :is(#popup,#drop) .finder :is(.fnothing,.fprompt,.fprompt strong,.pager button){color:var(--muted)}
+  & #shelf #drop .folder-panel {color:var(--text)}
+  & #shelf #drop :is(.folder-input,.folder-parent){border-color:var(--line);background:var(--card);border-radius:var(--field-r);color:var(--text);font-size:13.5px}
+  & #shelf #drop :is(.folder-input,.folder-parent):focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--tint)}
+  & #shelf #drop :is(.folder-status,.folder-copy,.folder-intro,.folder-path,.folder-results .folder-desc small,.scope-line){color:var(--muted);border-color:var(--line)}
+  & #shelf #drop .folder-results button.folder-choice {color:var(--text)}
+  & #shelf #drop button.folder-button,& #shelf #drop .folder-enter,& #shelf #drop .folder-glyph {color:var(--accent)}
+  & #shelf #drop .folder-results button.folder-choice:is(.focused,:hover){background:var(--select);color:var(--accent)}
+  & #shelf #drop .folder-modes {background:var(--well)}
+  & #shelf #drop .folder-modes button[aria-pressed=false]{color:var(--muted)}
+  & #shelf #drop .folder-modes button[aria-pressed=true] {background:var(--card);color:var(--accent)}
+  & #shelf #drop :is(.folder-button.primary,#confirmChild){color:var(--on);background:var(--solid)}
+  & #shelf #drop button.folder-button:hover {background:var(--tint);color:var(--accent)}
+  & #shelf #drop :is(.sj-review,.capture-note),& #popup :is(.sj-review,.capture-note){background:var(--card);border-color:var(--line);color:var(--support)}
+  & :is(#popup,#drop) .sj-review :is(.sj-label,summary){color:var(--text)}
+  & :is(#popup,#drop) .sj-review :is(.sj-size,.sj-remove,.sj-status){color:var(--muted)}
+  & :is(#popup,#drop) .sj-review .sj-remove:hover {color:var(--urgent)}
+  & #shelf #captureSource option, & select option {background:var(--surface);color:var(--text)}
+  & #shelf #panelMenu, & #popup {
+    background:var(--surface);color:var(--text);border:1px solid var(--edge);
+    border-radius:calc(var(--frame-r) - 3px);box-shadow:0 16px 45px var(--dim),0 2px 12px var(--dim),0 0 1px var(--line);
+    scrollbar-color:var(--handle) transparent;
+  }
+  & #shelf #panelMenu {border-radius:calc(var(--frame-r) - 5px);top:52px;max-height:calc(100% - 61px)}
+  & #shelf #panelMenu :is(label,button) {color:var(--text);font-size:13px}
+  & #shelf #panelMenu button:hover {background:var(--hover)}
+  & #shelf #panelMenu :is(button[aria-checked=true],select,output,#checkShortcut,#saveAndQuit,#resetTransparency){color:var(--accent)}
+  & #shelf #panelMenu #saveAndQuit {color:var(--on);background:var(--solid)}
+  & #shelf #panelMenu #quitApp,& #shelf #panelMenu #discardAndQuit{color:var(--urgent)}
+  & #shelf #panelMenu hr {border-color:var(--line);margin:2px 7px}
+  & #shelf #panelMenu > label {padding-block:4px;min-height:34px}
+  & #shelf #panelMenu > button {min-height:31px;padding-block:5px}
+  & #shelf #panelMenu button svg {color:var(--muted)}
+  & #shelf #panelMenu .keySymbol {margin-top:5px}
+  & #shelf #panelMenu .alphaControl {padding-block:3px}
+  & #popup :is(input,textarea)::placeholder {color:var(--muted)}
+  & #popup .finder .fsearch input, & #popup #logManager #logSearch {border:0;background:transparent;outline:0;box-shadow:none}
+  & #shelf #drop .folder-foot {border-color:var(--line)}
+  & #popup .folder-origin {color:var(--muted);border-color:var(--line)}
+  & #shelf #panelMenu .keySymbol svg {color:var(--accent)}
+  & #shelf #panelMenu #quitApp svg {color:var(--urgent)}
+  & #popup #logManager .logTools button:last-child {color:var(--urgent)}
+  & #shelf #panelMenu :is(.keySymbol,#bindingHint,#bindingPrivacy,#quitHint) {color:var(--muted);line-height:1.5}
+  & #shelf #panelMenu #bindingProbe {min-height:46px;padding:4px 8px;background:var(--field);border:1px dashed var(--outline);color:var(--support);border-radius:var(--button-r)}
+  & #shelf #panelMenu #bindingProbe[data-state=waiting]{color:var(--accent);background:var(--tint)}
+  & #shelf #panelMenu #bindingProbe[data-state=passed]{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+  & #shelf #panelMenu #transparency {accent-color:var(--solid)}
+  & #shelf #panelMenu #transparency:focus-visible {outline-color:var(--accent)}
+  & body:has(#popup:not([hidden])) #shelf:after {
+    content:"";position:absolute;inset:0;background:var(--dim);pointer-events:none;z-index:8;
+  }
+  & #popup {padding:17px 18px}
+  & #popup>.row:first-child>strong {font-weight:650;letter-spacing:0;font-size:16px}
+  & #popup :is(.sub,label,.folder-origin,.intentname,.filename,.sj-queue small,.sj-edit-hint) {color:var(--muted)}
+  & #popup :is(input:not(#logSearch,.fsearch input),textarea,select,#epPick,.pj) {background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:var(--button-r)}
+  & #popup :is(input:not(#logSearch,.fsearch input),textarea,select,#epPick):focus {border-color:var(--accent);outline:none}
+  & #popup :is(.act,.sj-file-actions button,.sj-dates button,.actionlist button:hover,.sj-type) {background:var(--tint);color:var(--accent);border-radius:var(--button-r)}
+  & #popup .sj-dates button {background:var(--field);color:var(--support)}
+  & #popup #projectForm .row button#backPick {background:var(--tint);color:var(--accent)}
+  & #popup #projectForm .row button#backPick:hover {background:var(--hover)}
+  & #shelf #drop.folder-mode .capture-note {max-height:44px;line-height:18px;padding:4px 8px;flex-shrink:0;font-size:12px;margin:2px 0}
+  & #popup .sj-file-secondary .act {color:var(--muted);background:transparent}
+  & #popup :is(.sj-dates button:hover,.sj-file-secondary .act:hover,.sj-route:hover,.sj-dates button[aria-pressed=true]){color:var(--accent);background:var(--tint)}
+  & #popup :is(#okProject,#update,#saveT,#taskAttachment,#projectForm [type=submit]) {background:var(--solid);color:var(--on);font-weight:550;border-radius:var(--button-r)}
+  & #popup :is(#saveT,#taskAttachment,#update) {padding:8px 13px}
+  & #popup :is(#epPick,#titleTask,#edit){line-height:1.48}
+  & #popup :is(#taskChooser,.srcbox,.intentrow button,.sj-file-actions button#moveAttachment:hover){background:var(--field);color:var(--support);border-color:var(--line)}
+  & #popup .intentrow button :is(strong,b){color:var(--text)}
+  & #popup .intentrow button:hover {background:var(--tint);border-color:var(--outline)}
+  & #popup :is(.sj-action,.intentrow svg,.intentrow button .flag,#backPick){color:var(--accent)}
+  & #popup :is(.intentrow button small,.intentrow button span small){color:var(--muted)}
+  & #popup :is(button#remove,button#delT):hover {color:var(--urgent);background:color-mix(in srgb,var(--urgent) 9%,transparent)}
+  & #popup #logManager {color:var(--text)}
+  & #popup:has(#logManager) {background:var(--surface);padding:14px 14px 8px}
+  & #popup :is(#logDetail,#logSession,#logSize,#logHint,#logStatus,.logsEmpty,.logWhen,.logTime,.logEntry time) {color:var(--muted)}
+  & #popup #logSession {background:var(--field);border-color:var(--line)}
+  & #popup :is(.logSearchBox,.logLevels,.logEntry pre,.logEntry summary:hover) {background:var(--field);color:var(--support)}
+  & #popup .logSearchBox input {background:none!important;color:var(--text)!important}
+  & #popup :is(.logEntry,.logTools){border-color:var(--line)}
+  & #popup .logLevels button{color:var(--muted)}
+  & #popup .logLevels button[aria-pressed=true]{background:var(--card);color:var(--text)}
+  & #popup :is(.logTools button,.logsMore,#refreshLogs,#backToLogs,.logEntry button){color:var(--accent)}
+  & #popup .logTools button:last-child{color:var(--urgent)}
+  & #toast {border-radius:13px;background:var(--notice);color:#fff;border:1px solid #ffffff0f;box-shadow:0 8px 25px #0c192622;
+    line-height:1.45;font-size:13px;padding:10px 14px}
+  & #toast button {color:var(--feedback);margin-left:9px}
+  & #toast button.doit {background:color-mix(in srgb,var(--feedback) 14%,transparent);color:var(--feedback);border-radius:7px}
+  & #toast:has(.sj-receipt-photo) {padding:8px 11px;font-size:12px}
+  & #toast .sj-receipt-photo {border-radius:5px}
+}
+
+/* A. Inset groups on a cool, very light background. */
+:root[data-skin="mist"] {
+  & #shelf #list .group .item {margin-bottom:0;border-radius:0;box-shadow:none;padding-block:7px}
+  & #shelf #list .group .item:first-of-type {border-radius:var(--card-r) var(--card-r) 0 0}
+  & #shelf #list .group .item:last-of-type {border-bottom-left-radius:var(--card-r);border-bottom-right-radius:var(--card-r)}
+  & #shelf #list .group .item+.item:before{content:"";position:absolute;top:0;left:12px;right:12px;height:1px;background:var(--rule)}
+  & #shelf #list .group .item:hover{background:#fafdff;box-shadow:inset 0 0 0 1px #dfe9fa}
+  & #shelf #list .group .item .check {border-color:#a9b8cb}
+  & #shelf #list .group .item.done .check{border-color:var(--accent);background:var(--accent)}
+  & #shelf .group[data-group="2"] .head>svg{color:var(--accent)}
+  & #shelf nav .sel small {border-radius:6px;line-height:16px;padding:0 4px;background:var(--tint)}
+  & #shelf #drop .finder .frow{background:#fff;border-radius:0}
+  & #shelf #drop .finder .fgtitle+.frow{border-top-left-radius:12px;border-top-right-radius:12px}
+  & #shelf #drop .finder .frow:not(:has(+.frow)){border-bottom-left-radius:12px;border-bottom-right-radius:12px}
+  & #shelf #drop .finder .frow:is(:hover,.focus){background:var(--select)}
+  & #shelf #drop .finder .fgtitle{min-height:26px;padding-inline:7px;color:var(--muted);font-weight:570}
+}
+/* B. Flat paper, fine ruling and a quiet ink-green underline. */
+:root[data-skin="linen"] {
+  & #shelf #logo {background:var(--mark);box-shadow:none;width:26px;height:26px}
+  & #shelf #bar #pickP {font-weight:650;font-size:17px}
+  & #shelf nav {padding:0;height:36px;border-bottom:1px solid var(--line);border-radius:0}
+  & #shelf nav button {height:35px;border-radius:6px 6px 0 0;gap:5px;font-weight:460}
+  & #shelf nav button.sel {box-shadow:none;font-weight:680}
+  & #shelf nav button.sel:before {content:"";position:absolute;bottom:-1px;width:45%;height:2.5px;border-radius:3px;background:var(--solid)}
+  & #shelf nav button:not(.sel):hover {background:var(--hover)}
+  & #shelf #list {padding:2px 1px}
+  & #shelf #list .head {font-size:12px;text-transform:none;color:var(--support);padding-inline:2px}
+  & #shelf #list .group>.head {letter-spacing:.06em;min-height:26px;font-weight:650}
+  & #shelf #list .group+.group{margin-top:0;border-top:1px solid var(--line);border-radius:0}
+  & #shelf #list .item, & #shelf #list .group .item {background:none;box-shadow:none;margin:0;padding:10px 4px 12px;border-radius:0;border-bottom:1px solid var(--rule)}
+  & #shelf #list .group .item {padding:6px 4px}
+  & #shelf #list .item:last-child {border-bottom:0}
+  & #shelf #list .item:hover,& #shelf #list .group .item:hover{background:var(--hover-row);box-shadow:none;border-radius:8px}
+  & #shelf #list .group .item .check {border-radius:5px;height:17px;width:17px;border-color:#9fab9e}
+  & #shelf #list .group .item.done .check{border-color:var(--ok);background:var(--ok)}
+  & #shelf #list .group .item .bodytext b {font-size:14.5px;font-weight:530}
+  & #shelf #list .item .meta {gap:6px;letter-spacing:.02em}
+  & #shelf #list .group .item .meta {margin-left:26px;height:19px}
+  & #shelf #list .item[data-channel]:not([data-channel="记忆"]) .meta:before {display:none}
+  & #shelf #list .item .photo{border-radius:7px}
+  & #shelf .item .tag {gap:10px}
+  & #shelf .item .tag .late,& #shelf .item .tag .due {background:none;font-weight:570;padding:0}
+  & #shelf #quick {background:var(--field);border:1px solid var(--line);border-radius:10px;box-shadow:none}
+  & #shelf #quick button{border-radius:7px}
+  & :is(#popup,#drop) .finder .fsearch{background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
+  & #shelf #drop .finder .frow:has(+.frow),& #popup .finder .frow:has(+.frow) {border-radius:0;box-shadow:0 1px 0 var(--rule)}
+  & #shelf #drop .finder .fgtitle, & #popup .finder .fgtitle {font-weight:610;letter-spacing:.046em;color:var(--accent)}
+  & #shelf #drop .finder .frow button[data-mode="0"] {font-weight:510}
+  & #shelf #drop .finder .frow button[data-mode]:not([data-mode="0"]):not(:hover) svg {opacity:.93}
+  & #popup button.sj-thumbnail {background:#fff}
+  & #shelf #panelMenu,& #popup{border:1px solid var(--line);border-radius:13px}
+}
+/* C. Soft charcoal and periwinkle with a continuous edge on each row. */
+:root[data-skin="night"] {
+  & #shelf nav {border-radius:10px}
+  & #shelf nav button {border-radius:8px}
+  & #shelf nav button.sel {box-shadow:inset 0 0 0 1px #afbaff29}
+  & #shelf #quick {border-radius:12px;background:#1a1f2a;border-color:var(--line);box-shadow:none}
+  & #shelf #quick:has(input:placeholder-shown) button{background:var(--line);color:var(--support)}
+  & #shelf #list .item,& #shelf #list .group .item {box-shadow:inset 0 0 0 1px #ffffff09}
+  & #shelf #list .group .item {margin-bottom:3px}
+  & #shelf #list .item[data-state="priority"]{box-shadow:inset 0 0 0 1px #e9ebff0d;background:linear-gradient(111deg,#2d3241,var(--card))}
+  & #shelf #list .group .item .check {border-color:#7989a4}
+  & #shelf #list .group .item.done .check {background:var(--ok);border-color:var(--ok);color:#152823}
+  & #shelf #list .group .item.done .check svg{color:#172536}
+  & #shelf #list .item:hover {box-shadow:inset 0 0 0 1px var(--outline)}
+  & #shelf #list .item .meta {letter-spacing:.01em}
+  & #shelf #list .item .tag .dot, & #shelf #pickP .dot {box-shadow:0 0 0 2px #ffffff10}
+  & #shelf #list .item .photo {outline:1px solid var(--line);outline-offset:2px}
+  & :is(#shelf,#popup) .finder .frow button[data-mode="1"]:not(:hover) {color:var(--support)}
+  & :is(#shelf,#popup) .finder .filled svg {fill:#59668c}
+  & #shelf #drop .finder .frow .fpin:not(.filled) {color:#8995af}
+  & #shelf #drop .finder .fgtitle {font-size:12px;color:var(--muted)}
+  & #shelf #panelMenu,& #popup {border-color:var(--line)}
+  & #shelf #drop button.sj-thumbnail,& #popup button.sj-thumbnail{background:#fff}
+  & #shelf .group .item.done .bodytext b {color:#aab6ce}
+  & #shelf #panelMenu #quitApp {color:var(--urgent)}
+  & .sj-review .sj-list, & .sj-review .sj-entry, & .sj-review summary, & #drop .capture-note{background:transparent;color:var(--support)}
+  & #shelf #drop .sj-review .sj-entry {border-color:var(--line)}
+  & :is(#popup,#shelf) button:disabled{opacity:.58}
+  & #shelf .sj-inbox .sj-badge {background:var(--solid);color:var(--on);box-shadow:0 0 0 1.5px rgb(var(--paper))}
+  & #shelf button#windowPin[aria-pressed=true] svg {fill:var(--tint)}
+  & #popup #logManager .logEntry summary * {color:var(--support)}
+  & #popup #logManager .logEntry .logLevel {color:var(--accent);background:var(--tint)}
+  & #popup #logManager .logEntry :is(.ERROR,.CRITICAL) {color:var(--urgent);background:color-mix(in srgb,var(--urgent) 16%,transparent)}
+  & #popup #logManager .logEntry .WARNING {color:var(--warm);background:color-mix(in srgb,var(--warm) 14%,transparent)}
+  & #shelf button.sj-quick-hint {color:var(--accent)}
+  & #popup #projectForm .row button#backPick {background:var(--tint);color:var(--accent)}
+  & #popup button.sj-action {color:var(--accent)}
+  & #popup .srcbox img {background:#fff}
+  & #shelf #drop .sj-media-lead .sj-quick-hint {color:var(--accent)}
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-skin="base"]) *{transition:none!important;animation:none!important}
+}
