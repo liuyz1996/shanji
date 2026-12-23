@@ -1,0 +1,120 @@
+/* The desktop is continuous. Only the active tool has a material surface. */
+:root{--jade:#007e73;--ink:#162e35;--soft:#647c82;--rule:#203e4d13;--light:#e8f4f0;--blue:var(--jade);--dock-h:78px;--navheight:78px;
+  --float:0 28px 70px -26px #0d374566,0 6px 17px -7px #1a474622,0 0 0 .7px #33606215;
+  --lift:0 7px 23px -10px #17364b42,0 1px 5px #395a570f;
+  font-family:"Segoe UI","Shanji SC","PingFang SC","Microsoft YaHei UI",sans-serif}
+html,body{background:#d9ede9;color:var(--ink)}
+body{grid-template-rows:minmax(0,1fr) var(--dock-h);background:transparent}
+body #wall{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:-1;object-fit:fill}
+#stage{background:none;z-index:1}
+#stage::before{display:none}
+button{font-weight:480}
+button:focus-visible,[tabindex]:focus-visible{outline-color:#10958c}
+::selection{background:#9fe3d3;color:#113537}
+input,select,textarea{caret-color:var(--jade)}
+.eyebrow{color:#587978}
+#stage #sourceApp{background:none;border:0;box-shadow:none;backdrop-filter:none;overflow:visible;height:min(var(--desk-sourceH) + 16px,calc(100% - 44px));border-radius:0;color:#1b383f}
+#sourceApp .feed-header{background:none;border:0;height:60px;padding:0 11px 4px 12px}
+#sourceApp .feed-header>div{gap:10px}
+#sourceApp .feed-header>div>svg{display:none}
+#sourceApp .feed-header b{font-size:23px;letter-spacing:-.03em;font-weight:650;color:#1a3b44}
+#sourceApp #remaining{display:block;font-size:15px;color:#526f74;min-width:0;font-weight:490;padding:0;background:none}
+.feed-tools>button:not(#multi){width:32px;height:32px;border-radius:50%}
+#sourceApp .feed-header .feed-tools button>svg,#stage #multi{color:#34565e!important}
+#sourceApp .feed-header .feed-tools button:hover{background:#ffffff95}
+#sourceApp .feed-header button[aria-pressed=true]{background:#fff9;color:var(--jade)}
+#samples{padding:0 5px 10px 0;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:transparent transparent;
+  mask-image:linear-gradient(transparent 0,#000 7px,#000 calc(100% - 17px),transparent)}
+#samples:hover{scrollbar-color:#325b6124 transparent}
+.source-row{padding:12px 9px 12px 10px;min-height:clamp(72px,calc((var(--desk-sourceH) - 93px)/6),98px);
+ grid-template-columns:42px minmax(0,1fr) 27px;gap:13px;color:#1d3d43;--line:1.8}
+.source-row:after,.source-row:not(:last-child):after{display:none}
+.source-row::before{border-radius:25px;background:transparent;inset:2px 0}
+.source-row:is(:hover,:focus-within,.demo-hot,.collecting):before{background:#ffffff65}
+.source-row.chosen-source:before{background:#ffffff85;box-shadow:inset 0 0 0 1px #008a7d33}
+.src-grip,.src-art,.src-photo{width:41px;height:41px}
+.src-art{border-radius:50%;box-shadow:0 4px 12px -7px #2d5e6175,inset 0 1px #fff5;background:#eef8f7;color:var(--jade)}
+.src-wechat{background:linear-gradient(147deg,#29cd83,#00a15e);color:#fff}
+.src-mail{background:linear-gradient(147deg,#66b3f8,#2d70df);color:#fff}
+.src-snap{background:linear-gradient(150deg,#c59af0,#856ad9);color:#fff}
+.src-word{background:linear-gradient(140deg,#75b9ef,#336ccc);color:white}
+.src-photo img{border-radius:11px;box-shadow:var(--lift)}
+.src-grip>span:not(.file-art){background:#fcfffd;color:#168174;border-radius:50%}
+.src-grip .file-art,.file-art{filter:drop-shadow(0 3px 4px #1c57441f)}
+.src-heading b{font-size:15px;color:#1b363d;letter-spacing:-.01em;font-weight:600}
+.src-heading small,.src-heading time{color:#507079}
+.src-heading small{font-size:12px}.src-heading time{font-size:12px}
+.src-sub,.sample-text.can-select{font-size:13.5px;line-height:1.6;color:#36565f}
+.take-source{background:transparent;color:#497279;width:27px;height:27px;border:0}
+:is(.source-row:hover,.source-row.demo-hot,.source-row:focus-within) .take-source,.source-row.chosen-source .take-source{background:var(--jade);color:white;box-shadow:0 4px 16px #00685925}
+.source-row.was-saved .saved-where{color:#056955}
+#sourceFoot{border:0;background:transparent;font-size:12px;color:#34565e;justify-content:flex-start;height:37px;padding:0 12px}
+.feed-guide{gap:6px}.feed-guide strong{color:inherit;background:transparent;padding:0}
+#takeMany{background:var(--jade)}
+#stage #sourceApp::before{content:"";position:absolute;z-index:-1;inset:-20px -12px;background:#f4fffb44;filter:blur(37px);border-radius:34%;pointer-events:none}
+#stage.picking #sourceApp{opacity:.8;filter:none}
+#stage #curtain{background:#1029350b}
+#stage .desktop-paper{border-radius:26px;box-shadow:0 15px 46px -21px #28505c4f;background:#fffefb}
+#stage.compact-manager.open-folder .desktop-paper{border-radius:24px;height:min(90%,670px)}
+.desktop-paper>header{background:#f6f8f5;border-bottom:1px solid #e6ede9;color:#52686e}
+.desktop-paper #draft{color:#3a5059}
+.desktop-paper #draft:focus{background:#f3faf5;box-shadow:0 0 0 5px #f3faf5}
+.doc-wrap .light-flow>div{background:none;box-shadow:none;border:0;color:#265e61}
+#stage .doc-wrap .light-flow>div:nth-child(3){background:none;color:var(--jade)}
+.doc-wrap .light-flow>div svg{width:32px;height:32px}
+#stage .doc-wrap{color:#1a343d}
+#stage .doc-wrap h1{letter-spacing:-.035em}
+#toast{background:#112e34f2;border-radius:30px;box-shadow:var(--float);bottom:8px}
+#toast button{color:#97eddb}
+#toast svg{color:#8deddd}
+#toast img{border-radius:11px}
+#toast span{font-weight:480}
+#modalLayer{background:#14333716;backdrop-filter:blur(4px)}
+#sheet{border-radius:30px;border:0;box-shadow:var(--float);background:#fcfefdf5}
+#sheet .sheet-head{border-color:var(--rule)}
+#sheet .hover-settings,#sheet .settings-form{background:none}
+#sheet label{color:#254950}
+#sheet :is(.pick-new,.pick-row.current,.pick-row:hover,.file-mode button[aria-pressed=true]){background:#e3f4ee;color:var(--jade)}
+#sheet .pick-row.current .pick-name{color:var(--jade)}
+#sheet .pick-field:focus-within{box-shadow:inset 0 0 0 1px #15877a60;background:#e6f3f0}
+#sheet .pick-results{box-shadow:none;border:none;background:none}
+#sheet .pick-foot{background:none;box-shadow:none}
+#sheet .blue-btn,.blue-btn{background:var(--jade);border-radius:22px}
+#sheet .blue-btn:hover{background:#01685f}
+#sheet .hover-settings select{color:var(--jade)}
+#peekMain{border:0;border-radius:30px;background:linear-gradient(127deg,#fff,#fcfffe);box-shadow:var(--float)}
+.peek-image{border-radius:20px}.peek-head{padding-inline:11px 6px}
+.peek-caption{padding-inline:13px}.peek-caption>strong{font-size:14px}
+#peekActions{background:#143137f5}
+#peek .peek-caption span,#peek .peek-origin,.peek-caption small{color:#486567}
+#peek .preview-text{border-radius:18px;background:#f3f8f7;color:#15383e}
+#peek .preview-text.type-wechat{background:#e5f5ed}
+#peek .preview-text.type-manual{background:#fff6df}
+#peek .preview-row:hover{background:#e2f2ed}
+#edge .etag{border-radius:22px 0 0 22px;box-shadow:0 9px 25px #17312e35;color:white}
+#edge .etag.tag0{background:#0b8c80}
+#edge .etag.tag1{background:#8172c3}
+#edge .etag.tag2{background:#d8874c}
+/* Prototype controls sit on the desktop, separate from the app. */
+footer.taskbar{display:flex;align-items:center;justify-content:center;background:transparent;box-shadow:none;border:0;gap:18px;padding:0 21px 14px;z-index:80;height:var(--dock-h);color:white}
+.taskbar .dock-left{flex:none}
+.taskbar #scenes,.taskbar #play,.taskbar .review-buttons{display:flex;align-items:center;border-radius:36px;padding:5px;background:#f7fffcdd;backdrop-filter:blur(24px);
+box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;border:0}
+.taskbar #play{height:47px;padding:0 17px 0 14px;color:#006b60;gap:7px;font-size:13px}
+.taskbar #play:hover{background:white}
+.taskbar .desktop-time{display:none}
+.taskbar #scenes{gap:2px}
+.taskbar #scenes>button{border-radius:24px;min-height:37px;padding:0 16px;font-size:13px;gap:7px;color:#315157}
+.taskbar #scenes>button svg,.taskbar #scenes>button:nth-child(3)>svg{color:currentColor}
+.taskbar #scenes>button:hover,.taskbar .review-buttons button:hover{background:#ffffffbc}
+.taskbar #scenes button[aria-pressed=true]{background:#113940;color:#fff;box-shadow:0 2px 5px #082c392a}
+.taskbar .review-buttons{padding-inline:8px}
+.taskbar .review-buttons button{height:37px;width:31px;border-radius:22px;font-size:12px;color:#315157}
+.taskbar #annotate,.taskbar #notes{width:auto;padding-inline:9px;gap:5px}
+.taskbar #scenes button>kbd{background:none;border:0;color:inherit;opacity:.76;font-size:11.5px;padding:0;margin-left:3px}
+.taskbar #scenes button[aria-pressed=true]::after{display:none}
+#playTitle{color:white;text-shadow:0 1px 3px #002c3688}
+#playLine{background:#ffffff50}#playLine i{background:#a9ffdd}
+#stopPlay{color:#124c4c}#stopPlay kbd{border:0;color:#13685c;background:#ecf7f2}
+#stage .just-in{animation:fresh-teal 1.8s both}
+@keyframes fresh-teal{0%,45%{background:#c4efe6}100%{background:transparent}}

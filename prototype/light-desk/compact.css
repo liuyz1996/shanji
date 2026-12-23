@@ -1,0 +1,124 @@
+@media(max-width:1300px){
+ .light-library .project-tree{padding-inline:10px}
+ .identity{height:74px}
+ .source-row{grid-template-columns:36px minmax(0,1fr) 25px;gap:9px;padding-inline:6px}
+ .src-heading b{font-size:14px}.src-heading small{font-size:11px}.src-heading time{font-size:11px}
+ .sample-text.can-select{font-size:13px}
+ .src-grip,.src-art{height:35px;width:35px}
+ .record-name b{font-size:14px}
+ .reading-row,.reading-row.material,.reading-row.task-line{min-height:55px;padding-block:7px;gap:10px}
+ #manager.light-library .tools .ico{height:27px;width:27px}
+ .project-tree .file-tab{height:49px}
+ .side-title{margin-top:18px}
+}
+@media(max-width:1110px){
+ #manager.light-library{--rail:151px;--pad:17px}
+ #manager .window-bar .tools .find-field{position:relative;display:grid;place-items:center;width:29px;padding:0}
+ #manager .window-bar .tools .find-field input{position:absolute;inset:0;opacity:0;cursor:pointer}
+ #manager .window-bar .tools .find-field:is(:focus-within,:has(input:not(:placeholder-shown))){position:absolute;inset:10px 0;display:flex;z-index:7;width:100%;height:34px;background:#f5faf8;padding-inline:10px}
+ #manager .window-bar .tools .find-field:is(:focus-within,:has(input:not(:placeholder-shown))) input{position:static;opacity:1;cursor:text}
+ .project-tree .category button,.project-tree .file-tab,.project-tree .all-projects,.project-tree .side-menu{gap:8px;padding-inline:9px}
+ .light-library .list-title h1{font-size:24px}
+ .source-row{gap:7px;padding-inline:4px}
+ .src-heading small{display:none}.src-sub,.sample-text.can-select{font-size:12.5px}
+ .taskbar #scenes button>kbd{display:none}
+ .taskbar #scenes>button{padding-inline:12px}
+ .taskbar #play{font-size:12px}
+}
+@media(max-height:760px){
+ .identity{height:61px}.identity b{font-size:19px}
+ .project-tree .category button{height:36px}
+ .side-title{margin:14px 0 4px}.project-tree .file-tab{height:46px}
+ .side-space{min-height:9px}
+ #manager.light-library .window-bar{min-height:52px}
+ .light-library .list-title{min-height:41px}
+ .light-library .list-title h1{font-size:23px}
+ .time-heading:not(:first-child){margin-top:8px}
+ .reading-row.material,.reading-row.task-line{padding-block:6px;min-height:48px}
+ .light-library #compose{min-height:39px;padding-top:5px}
+ #sourceApp .feed-header{height:46px}.source-row{padding-block:10px}
+ #manager.light-library .sheet-paper{height:min(var(--sheet-height,600px),calc(100dvh - var(--dock-h) - 32px))}
+ .light-library .project-tree{max-height:calc(100dvh - var(--dock-h) - 32px)}
+}
+@media(max-width:929px){
+ #manager.light-library{--rail:65px;--pad:15px}
+ .project-tree .category button>span,.project-tree .file-tab span,.project-tree .all-projects span,.project-tree .side-menu span,.identity b,.project-tree small,.side-title span,.current-dot{display:none}
+ .project-tree .category button,.project-tree .file-tab,.project-tree .all-projects,.project-tree .side-menu,.project-tree .side-title,.identity{padding-inline:0;justify-content:center;gap:0}
+ .project-tree .file-tab{height:39px}
+ .project-tree .file-tab.chosen{background:#fff8}
+ .project-tree .all-projects{margin:0;font-size:0}
+ .light-library .project-name small{font-size:12px}
+ #manager .window-bar .tools .toggle-peek{display:none}
+ .taskbar .review-buttons .wide{display:none}
+ .taskbar #scenes>button{gap:4px;font-size:12px;padding-inline:11px}
+ .taskbar .review-buttons button,.taskbar #annotate,.taskbar #notes{padding-inline:4px;width:auto}
+}
+@media(max-width:759px){
+ :root{--dock-h:63px}
+ .taskbar #scenes>button{flex-direction:column;padding:2px 8px;gap:2px;font-size:11px;min-width:36px}
+ .taskbar #scenes>button .mode-long{display:none}
+ .taskbar #scenes>button .mode-short{display:inline}
+ footer.taskbar{gap:7px;padding:0 6px 7px}
+ .taskbar #play{width:42px;height:42px;padding:0}
+ .taskbar .review-buttons{padding-inline:5px}
+ .taskbar #scenes,.taskbar .review-buttons{padding-block:3px}
+ .taskbar .review-buttons button{min-width:23px;height:35px;min-height:30px}
+ #stage #sourceApp{height:var(--desk-sourceH)}
+ #sourceApp .feed-header{height:39px;padding-inline:6px}
+ #sourceApp .feed-header b{font-size:17px}
+ .source-row{min-height:56px;padding-block:6px}
+ #sourceFoot{height:26px;font-size:11px}
+ #manager.light-library .sheet-paper,.light-library .project-tree{height:var(--desk-topH);max-height:var(--desk-topH)}
+ #manager.light-library{--rail:53px;--pad:11px}
+ .identity{height:43px}.identity svg{width:28px;height:28px}
+ .project-tree .file-tab,.project-tree .category button,.project-tree .all-projects,.project-tree .side-menu{height:33px}
+ .side-title{margin-top:4px}
+ .light-library .project-tree{padding-inline:7px}
+ #stage #manager .window-bar{min-height:43px}
+ #stage #manager .island-core{min-height:56px}
+ .light-library .list-title{min-height:32px;gap:5px;margin:0}
+ .light-library .list-title h1{font-size:19px}
+ .light-library .list-title em{font-size:13px}
+ .source-choose{margin-top:0;font-size:11px}
+ .reading-row>time{display:none}
+ #manager .reading-row .record-art{width:34px}
+ .record-art img{width:35px;height:30px}
+ .record-name b{font-size:13px}
+ .record-name small{font-size:11px}
+ .reading-row.material,.reading-row.task-line{gap:7px}
+ .light-library .sheet-paper{padding-bottom:8px}
+ #manager.light-library #compose{height:38px;min-height:38px;padding:4px 0 0;margin-top:2px}
+ #manager .window-bar .project-name{gap:3px}
+ .project-name small{font-size:11px}
+ #manager .island-core{gap:5px}
+ #stage.compact-manager #sourceApp{height:calc(100% - 134px)}
+}
+
+.island-head .clear-origin{display:inline-flex;gap:2px;align-items:center;color:#08766b;font-size:11.5px}
+.island-head .clear-origin:hover{color:#0e473f}
+#stage #manager .project-tree .category button svg{display:block}
+@media(max-height:730px) and (max-width:759px){
+  #manager .project-tree{padding:0 5px;justify-content:flex-start;scrollbar-width:thin}
+  .project-tree .project-tabs,.project-tree .category{gap:0}
+  #manager .project-tree .identity{height:34px;padding:0}
+  #manager .project-tree .identity svg{width:23px;height:23px}
+  #manager.light-library{--rail:46px}
+  #manager .project-tree .all-projects,#manager .project-tree .side-menu,
+  #manager .project-tree .file-tab,#manager .project-tree .category button{height:clamp(23px,4.15vh,31px);min-height:0;margin:0}
+  .project-tree .side-title,.project-tree .side-space{display:none}
+  .project-tree .file-tab svg{width:19px;height:19px}
+  #manager .source-choose>span{display:none}
+  #stage #sourceApp:before{background:#effcf9b3;filter:blur(19px)}
+  #stage .src-heading,.src-sub .sample-text{font-size:12px}
+  #stage .source-row{padding-block:3px}
+}
+@media(max-width:389px){
+  #stage .light-library .project-name small,#stage .light-library .project-name svg:first-of-type{display:none}
+  #manager .reading-row .item-tools{margin-left:9px}
+  #manager.light-island .island-head .tools .ico{width:24px}
+  .taskbar #scenes>button{padding-inline:5px}
+  #stage #sourceApp .feed-header b{font-size:15px}
+}
+@media(max-width:1020px){
+  #manager.light-library .project-tree .file-tab[aria-pressed=true]{background:#fff8;color:var(--jade)}
+}

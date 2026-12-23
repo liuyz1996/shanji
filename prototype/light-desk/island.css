@@ -1,0 +1,78 @@
+#stage #manager.light-island{
+ width:var(--compact-width);height:56px;overflow:visible;z-index:27;max-width:calc(100% - 12px);--pc:var(--jade)}
+#manager.light-island .manager-shell{height:100%;width:100%;position:relative;display:block;overflow:visible}
+#manager.light-island .island-core{
+  width:100%;height:56px;min-height:56px;display:flex;align-items:center;gap:6px;padding:6px 10px 6px 8px;
+  border-radius:100px;background:linear-gradient(114deg,rgb(19 59 64 / var(--alpha)),rgb(16 38 46 / var(--alpha)));
+  color:#fff;box-shadow:0 15px 42px -8px #062c4361,inset 0 1px 0 #ffffff3d,0 0 0 .8px #ffffff4d;
+  backdrop-filter:blur(22px);touch-action:none;cursor:grab;isolation:isolate}
+#manager.light-island .island-core:active{cursor:grabbing}
+.orb-logo{border-radius:50%;height:39px;width:39px;flex:none}
+.orb-logo:hover{transform:scale(1.04)}
+#islandToggle{display:flex;align-items:center;justify-content:flex-start;gap:4px;flex:1;min-width:0;height:36px;padding-left:1px}
+#islandToggle b{font-size:13.5px;font-weight:550;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;letter-spacing:.01em}
+#islandToggle svg{color:#a8ceca;transition:transform .18s}
+#islandToggle[aria-expanded=true] svg{transform:rotate(-180deg)}
+.orb-spacer{width:16px;display:grid;place-items:center;align-self:stretch;color:#b7c9c978;flex:none}
+.orb-tasks{height:29px;min-width:31px;gap:4px;color:#a2edcf;font-size:12px}
+#manager .island-core .tools{display:flex;gap:0;margin:0}
+#manager .island-core .tools .ico{color:#ddf1f2;width:27px;height:28px;border-radius:50%}
+#manager .island-core .tools .ico:hover{background:#ffffff29;color:white}
+#manager .island-core .tools .toggle-peek{display:none}
+#manager.light-island .island-shelf{
+ display:flex;flex-direction:column;position:absolute;top:100%;left:var(--shelf-left,0px);z-index:5;
+ width:var(--shelf-width);height:var(--shelf-height);gap:9px;padding-top:10px}
+#manager.light-island.above .island-shelf{flex-direction:column-reverse;top:auto;bottom:100%;padding:0 0 10px}
+#manager .island-shelf .category{order:0;display:flex;align-items:center;justify-content:center;flex-direction:row;background:none;backdrop-filter:none;box-shadow:none;gap:10px;margin:0;padding:0;border-radius:0;height:48px;flex:none}
+#manager .orbit-actions button{
+  --nudge:0px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;height:47px;width:47px;
+  padding:0;border-radius:50%;background:linear-gradient(#fffffffa,#f0fcf8ed);color:#245359;backdrop-filter:blur(19px);
+  box-shadow:0 7px 19px -5px #113a4c49,0 1px 0 #ffffffbf inset;
+  transition:background-color .12s,scale .17s;animation:bud .24s cubic-bezier(.18,.75,.28,1.1) both}
+#manager .orbit-actions button:nth-child(2){animation-delay:24ms}
+#manager .orbit-actions button:nth-child(3){animation-delay:45ms}
+#manager .orbit-actions button:nth-child(4){animation-delay:65ms}
+#manager .orbit-actions button:before{display:none}
+#manager .orbit-actions button span{font-size:10px;font-weight:500}
+#manager .orbit-actions button svg{height:17px;width:17px}
+#manager .orbit-actions button[aria-pressed=true]{color:white;background:#057b71}
+#manager .orbit-actions button:hover{scale:1.08}
+#manager .orbit-actions button small{position:absolute;top:-1px;right:1px;border-radius:15px;background:#113e41;color:white;box-shadow:0 0 0 1.3px #fff;min-width:15px;line-height:15px;font-size:10px;padding-inline:2px}
+#manager.light-island .sheet-paper{width:100%;display:flex;flex:1;min-height:0;height:auto;background:#fbfffdf5;
+ backdrop-filter:blur(32px);border-radius:29px;padding:9px 16px 10px;box-shadow:var(--float);
+ animation:shelf-drop .24s .04s cubic-bezier(.16,.7,.28,1) both;transform-origin:top center}
+#manager.light-island.above .sheet-paper{transform-origin:bottom center}
+.island-head{display:flex;justify-content:start;align-items:center;gap:6px;min-height:31px;position:relative;margin-bottom:4px}
+.island-head>b{font-weight:610;font-size:13.5px}
+.island-head em{font-size:13px}
+.island-head .tools{display:flex;align-items:center;margin-left:auto;gap:0}
+#manager .island-head .tools .ico{width:26px;height:26px}
+#manager .island-head .find-field{width:27px;height:27px;padding:0;display:grid;place-items:center;position:relative}
+#manager .island-head .find-field input{opacity:0;position:absolute;inset:0;cursor:pointer}
+#manager .island-head .find-field:is(:focus-within,:has(input:not(:placeholder-shown))){display:flex;position:absolute;inset:0;z-index:2;width:100%;padding-inline:7px}
+#manager .island-head .find-field:is(:focus-within,:has(input:not(:placeholder-shown))) input{position:static;opacity:1;cursor:text}
+#manager.light-island #library{margin:0 -7px 0 -1px;padding:0 3px 4px 1px}
+.light-island .time-heading{display:none}
+#manager.light-island .reading-row{padding:5px 2px;min-height:45px;gap:8px}
+#manager.light-island .reading-row .record-art{width:33px;height:33px}
+#manager.light-island .record-art img{height:29px;width:33px;border-radius:7px}
+#manager.light-island .record-art .file-art{width:21px;height:27px}
+#manager.light-island .record-art .src-art{width:30px;height:30px}
+#manager.light-island .reading-row time{display:none}
+.light-island .record-name{gap:1px}.light-island .record-name b{font-size:13px}.light-island .record-name small{font-size:10.5px}
+#manager.light-island .reading-row .item-tools{width:19px}
+#manager.light-island .reading-row .item-tools .ico{width:24px;height:24px}
+#manager.light-island .reading-row .item-tools .alt-eye{display:none}
+#manager.light-island .reading-row:is(:hover,:focus-within) .record-name{margin-right:23px}
+#manager.light-island #compose{min-height:34px;height:34px;padding:5px 0 0;margin-top:2px}
+#manager.light-island #compose .send{height:26px;width:26px}
+#manager.light-island #compose input{font-size:12px}
+#manager.light-island.short-shelf .island-shelf{gap:6px;padding-top:6px}
+#manager.light-island.short-shelf .island-head{min-height:25px}
+#manager.short-shelf .orbit-actions button{height:37px;width:41px}
+#manager.short-shelf .orbit-actions button span{display:none}
+#manager.short-shelf .category{height:40px}
+#manager.short-shelf .sheet-paper{padding-block:4px 6px}
+@keyframes bud{from{opacity:0;transform:scale(.7) translateY(-11px)}to{opacity:1;transform:none}}
+@keyframes shelf-drop{from{opacity:0;transform:scale(.955)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.orbit-actions button,.island-shelf .sheet-paper{animation:none!important;transition:none!important}}

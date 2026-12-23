@@ -1,0 +1,161 @@
+// The folded state is genuinely 252 × 56. All transient content is outside
+// that hit rectangle, and removed from hit testing when closed.
+let shelfOpen=false,shelfHeld=false,warmIsland=0,coolIsland=0;
+const mayFloat=()=>state.compact&&folderIsOpen();
+function islandHTML(){
+  const path=activeText();
+  const remain=countOf(state.active,'todo');
+  return `<div class="manager-shell">
+    <header class="window-bar island-core" data-drag="window">
+      <button class="orb-logo" type="button" data-act="switch" aria-label="切换项目" title="切换项目">${lightSymbol(37)}</button>
+      <button id="islandToggle" data-drag="window" data-act="island-toggle" aria-expanded="${shelfOpen}" aria-label="查看项目内容" title="${escapeHTML(path)}"><b>${escapeHTML(conciseProject(state.active))}</b>${icon('littleArrow',13)}</button>
+      <span class="orb-spacer" title="拖动悬浮条">${icon('dots',13)}</span>
+      <button class="orb-tasks" title="待办" data-act="island-section" data-id="todo">${icon('circ',16)}<span>${remain}</span></button>
+      <div class="tools">${act('manager-big','maximize','展开管理窗','',16)}</div>
+    </header>
+    <div class="island-shelf" hidden>
+      ${lightNavigation(true)}
+      <section class="sheet-paper">
+        <div class="island-head"><b>${state.section==='data'?'最近收下':sectionLabel()}</b><em id="counter"></em>
+          ${state.origin!=='all'?`<button class="clear-origin" data-act="clear-origin" title="清除来源筛选">${escapeHTML(sources[state.origin])} ${icon('x',11)}</button>`:''}
+          <div class="tools">${queryBar()}${act('pin-window','pin',state.lock?'取消固定':'固定展开','',16,state.lock?'fixed':'')}
+            ${act('menu','dotMore','更多设置','',16)}${act('min','minus','收至屏幕边缘','',17)}</div></div>
+        ${surfaceContents()}
+      </section>
+    </div></div>`;
+}
+function dockShelf(){
+  if(!state.compact||!deskManager.querySelector('.island-shelf'))return;
+  const b=boxFor(deskManager),w=stage.clientWidth,h=stage.clientHeight;
+  const top=b.top,bottom=h-b.bottom;
+  const above=bottom<303&&top>bottom;
+  const width=Math.min(335,w-18);
+  const room=Math.max(0,(above?top:bottom)-11);
+  const height=Math.round(Math.min(297,room));
+  const x=clamp(b.cx-width/2,9,w-width-9)-b.left;
+  deskManager.style.setProperty('--shelf-left',x+'px');
+  deskManager.style.setProperty('--shelf-height',height+'px');
+  deskManager.style.setProperty('--shelf-width',width+'px');
+  deskManager.classList.toggle('above',above);
+  deskManager.classList.toggle('short-shelf',height<257);
+}
+function refreshIsland(){
+  const shelf=$('.island-shelf');
+  if(!shelf)return;
+  const visible=mayFloat()&&shelfOpen&&!capture;
+  shelf.hidden=!visible;
+  $('#islandToggle').setAttribute('aria-expanded',String(visible));
+  deskManager.classList.toggle('expanded-island',visible);
+  deskManager.classList.toggle('fixed-island',shelfHeld);
+  if(visible)dockShelf();
+}
+function expandIsland(sticky=true){
+  clearTimeout(warmIsland);clearTimeout(coolIsland);coolIsland=0;
+  if(!mayFloat()||capture||modal)return;
+  shelfOpen=true;shelfHeld=!!sticky||shelfHeld;refreshIsland();
+}
+function closeIsland(force=false){
+  clearTimeout(warmIsland);clearTimeout(coolIsland);coolIsland=0;
+  if(!force&&(shelfHeld||activePeek||dragging||modal||capture||reviewing()))return;
+  if(shelfOpen&&state.compact&&activePeek)disposePreview();
+  shelfOpen=false;shelfHeld=false;refreshIsland();
+}
+function flipIsland(){
+  if(shelfHeld)closeIsland(true);
+  else expandIsland();
+}
+function deferFold(){
+  clearTimeout(warmIsland);clearTimeout(coolIsland);coolIsland=0;
+  coolIsland=setTimeout(()=>{
+    coolIsland=0;
+    if(!mayFloat()||!shelfOpen||shelfHeld||modal||playing||reviewing())return;
+    if(activePeek){if(!activePeek.locked)deferFold();return}
+    closeIsland();
+  },330);
+}
+function hookIsland(){
+  const inSystem=e=>e.target instanceof Element&&e.target.closest('#manager,#peek');
+  deskManager.addEventListener('pointerenter',e=>{
+    if(!mayFloat()||e.pointerType==='touch'||e.buttons||playing||reviewing()||notReady())return;
+    clearTimeout(coolIsland);
+    if(!shelfOpen){
+      clearTimeout(warmIsland);
+      warmIsland=setTimeout(()=>{if(!playing&&!reviewing()&&!notReady())expandIsland(false)},165);
+    }
+  });
+  deskManager.addEventListener('pointerleave',()=>{if(mayFloat()&&!playing)deferFold()});
+  peek.addEventListener('pointerenter',()=>clearTimeout(coolIsland));
+  peek.addEventListener('pointerleave',()=>{if(mayFloat()&&!playing)deferFold()});
+  window.addEventListener('pointerdown',e=>{
+    if(!mayFloat()||capture||playing||reviewing()||modal)return;
+    if(e.target.closest('.island-shelf')){shelfHeld=true;return}
+    if(inSystem(e)||e.target.closest('[data-form-review],#annotate,#notes,#play,#toast,#scenes'))return;
+    if(e.target.closest('#sourceApp,[data-source]')&&(shelfHeld||document.activeElement?.id==='quick')){
+      shelfHeld=true;return;
+    }
+    closeIsland(true);
+  },true);
+  window.addEventListener('keydown',e=>{
+    if(!mayFloat()||capture||modal||playing||reviewing()||e.isComposing||!$('#loupe').hidden)return;
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f')expandIsland();
+    if(e.key==='Escape'&&!activePeek&&shelfOpen&&!state.searching){
+      e.stopImmediatePropagation();e.preventDefault();closeIsland(true);
+      $('#islandToggle')?.focus({preventScroll:true});
+    }
+  },true);
+  window.addEventListener('blur',()=>{if(!playing&&!reviewing())closeIsland()});
+  window.addEventListener('pointermove',e=>{
+    if(!mayFloat()||!shelfOpen||playing||reviewing())return;
+    if(dragging){dockShelf();return}
+    if(!inSystem(e)&&!shelfHeld&&!activePeek&&!coolIsland)deferFold();
+  });
+}
+measureFloating=function(L){
+  stage.classList.toggle('compact-manager',!!state.compact);
+  const width=Math.min(252,L.w-28);
+  const reserve=L.folderWidth>=637?335:width;
+  const space=Math.min(680,L.folderWidth-reserve-Math.max(20,L.gap));
+  L.hasDocument=!!(state.compact&&!L.stack&&space>=288);
+  const style=stage.style;
+  style.setProperty('--compact-width',width+'px');
+  style.setProperty('--doc-width',space+'px');
+  style.setProperty('--doc-start',(L.inset+L.side+L.gap)+'px');
+  if($('#draftPage'))$('#draftPage').hidden=folderIsOpen()&&!L.hasDocument;
+};
+const plainFit=placeFolder;
+placeFolder=function(x,y){
+  let pos=plainFit(x,y);
+  if(state.compact){
+    if(!userPlaced||layout.stack){
+      const px=layout.stack?Math.max(0,layout.w/2-deskManager.offsetWidth/2-16):Math.max(0,pos[0]-(layout.folderWidth>=637?41.5:0));
+      const py=layout.stack?layout.h/2-deskManager.offsetHeight/2-27:Math.round(-layout.h*.095);
+      deskManager.style.setProperty('--move-x',px+'px');deskManager.style.setProperty('--move-y',py+'px');
+      pos=[px,py];
+    }
+    if(shelfOpen)dockShelf();
+  }
+  return pos;
+};
+const readBaseFeed=readFeedView,restoreBaseFeed=restoreFeedView;
+readFeedView=function(view){readBaseFeed(view);view.shelf=!!(state.compact&&shelfOpen)};
+restoreFeedView=function(view){
+  restoreBaseFeed(view);
+  if(view.shelf&&mayFloat()&&!capture)expandIsland();
+};
+
+// A long row often loses pointer focus vertically while the pointer is still
+// far from its left edge. Use actual progress toward the detached sheet.
+travelling=function(s,last,p){
+  if(!last||!s?.box)return false;
+  const b=s.box;
+  const distance=q=>Math.hypot(q.x-clamp(q.x,b.x,b.x+b.w),q.y-clamp(q.y,b.y,b.y+b.h));
+  const from=s.pointer||{x:b.rect.cx,y:b.rect.cy};
+  const approach=distance(last)-distance(p);
+  if(approach<.35)return false;
+  if(b.place==='right'||b.place==='left'){
+    const to=b.place==='right'?b.x:b.x+b.w;
+    const f=clamp((p.x-from.x)/(to-from.x||1),0,1);
+    return p.y>=from.y*(1-f)+b.y*f-60&&p.y<=from.y*(1-f)+(b.y+b.h)*f+60;
+  }
+  return p.x>=Math.min(from.x,b.x)-42&&p.x<=Math.max(from.x,b.x+b.w)+42;
+};
