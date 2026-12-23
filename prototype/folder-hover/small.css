@@ -1,0 +1,140 @@
+@media(max-width:1149px){
+ #manager.folder-mode{width:min(var(--folder-width,949px),calc(100% - 46px))}
+ .taskbar{padding-inline:16px}.desktop-time {display:none}
+}
+@media(min-width:1150px) and (max-width:1379px){
+ #manager .tile-columns{grid-template-columns:1fr 1.25fr .92fr;gap:12px}
+ .material .item-tools{gap:0}
+ .material.is-document{padding-inline:12px;gap:1px 9px}
+ .material.is-quote{padding-inline:13px}
+ .material.is-quote>p{font-size:14px}
+ .material>.item-head{gap:5px}
+ .file-tab {flex-basis:151px}
+ .window-bar .find-field{width:155px}
+}
+@media(min-width:761px) and (max-width:1060px){
+ .taskbar{padding-inline:11px;gap:6px}
+ .tray-app b,.taskbar .wide{display:none}.dock-left{gap:9px}
+ #scenes{gap:2px}#scenes button{padding:0 8px;font-size:12px;gap:4px}#scenes button svg{width:16px;height:16px}
+ .taskbar #annotate,.taskbar #notes{padding:0 5px}
+ .folder-mode .manager-shell{gap:12px}
+ #manager .window-bar .find-field{width:125px}#manager .find-field kbd{display:none}
+}
+@media(max-height:755px) and (min-width:761px){
+ .window-bar{min-height:57px}.file-tab,.project-tabs{height:46px}
+ #manager.folder-mode .sheet-paper{height:min(var(--sheet-height,clamp(340px,100dvh - 205px,494px)),calc(100dvh - 200px))}
+ .material.is-document{min-height:90px;padding-top:25px}.material.is-board .thumb{height:138px}
+ .material.is-quote{padding-block:10px}.material.is-quote p{font-size:14px}.tile-columns>div{gap:10px}
+}
+@media(max-width:760px) {
+ :root{--dock-h:59px;--navheight:59px}
+ #manager.folder-mode{width:calc(100% - 22px);max-width:615px}
+ .project-tabs,.file-tab{height:41px}
+ .folder-mode .sheet-paper{height:clamp(186px,calc(100dvh - 200px),606px)}
+ .folder-mode .manager-shell{gap:11px}
+ .folder-body{padding:5px}
+ .folder-mode .category{padding:5px;border-radius:30px}.window-bar{min-height:53px}
+ .folder-mode .window-bar .find-field{width:102px;margin-right:0}
+ .window-bar .tools{gap:1px}
+ .taskbar{padding-inline:9px;gap:0}
+ .tray-app,.taskbar .review-buttons button[data-act=reset],.taskbar .review-buttons .wide{display:none}
+ #scenes{display:flex;gap:3px}#scenes button{flex-direction:column;min-width:41px;gap:2px;padding:2px 4px;border-radius:10px;min-height:44px;font-size:11px}
+ #scenes button svg{width:17px;height:17px}
+ #scenes button[aria-current=true]:after{display:none}
+ .taskbar #annotate,.taskbar #notes,.taskbar [data-act=help]{min-width:26px;padding:0 4px;gap:2px}
+ .taskbar #notes #noteCount{display:none}
+ #play{padding:7px;min-height:33px;min-width:33px}#play span{display:none}
+ .playback{gap:6px;padding:6px 10px}#playLine,#stopPlay kbd{display:none}#playTitle{flex:1;font-size:12px}
+ #stopPlay{font-size:12px;padding:6px 10px}
+ #stage[data-scene=desk] #desk{padding:13px 43px 20px 13px}
+ .capture-pick{--limit:clamp(128px,calc(100dvh - 328px),342px)}
+ #manager .item-tools>.alt-eye{display:flex}
+ .peek-motion{gap:9px}.peek-cmd{font-size:12px;padding:0 10px}
+ .peek-caption small{font-size:10.5px}
+ .preview-text p{font-size:15px}
+ .folder-mode .toggle-peek{display:none}
+}
+@media(max-width:375px){
+ .taskbar [data-act=help]{display:none}
+ .taskbar #scenes button{min-width:37px;padding-inline:2px}
+}
+@media(hover:none),(pointer:coarse){
+ .material .item-tools .alt-eye,.task-line .item-tools .alt-eye{display:flex}
+}
+
+.taskbar #scenes{grid-area:auto;align-self:center}
+@media(min-width:761px){
+  body:not(.touch-mode) #manager .item-tools .alt-eye{display:none}
+  body:not(.touch-mode) #manager :is(.material,.task-line):is(:hover,:focus-within,.floating-from) .item-tools .alt-eye{display:flex}
+  body:not(.touch-mode) #manager .item-tools{position:relative}
+  body:not(.touch-mode) #manager .material.is-board>.item-tools,body:not(.touch-mode) #manager .is-document .file-top .item-tools{position:absolute}
+  body:not(.touch-mode) #manager .item-tools .alt-eye{position:absolute;right:100%;background:var(--paper,#fff);margin-right:2px}
+  body:not(.touch-mode) #manager .is-board>.item-tools .alt-eye{border-radius:100%;background:#fff}
+  body:not(.touch-mode) #manager .item-head .alt-eye{position:static;background:transparent;margin:0;display:flex;visibility:hidden}
+  body:not(.touch-mode) #manager .material:is(:hover,:focus-within,.floating-from) .item-head .alt-eye{visibility:visible}
+  #manager .material .item-head{gap:4px}
+  #manager .item-head .channel{min-width:0;overflow:hidden;white-space:nowrap}
+  #manager .item-head .channel svg{flex:none}
+  #manager .item-head .item-tools{gap:0}
+}
+@media(max-width:760px){
+  .taskbar{display:flex;justify-content:space-between;gap:4px}
+  .taskbar #scenes{min-width:0;justify-content:center;flex:1}
+  .taskbar .review-buttons{flex:none}
+  .taskbar #play{min-width:32px}
+  #stage #manager .item-tools .alt-eye{display:flex}
+}
+@media(min-width:1150px){
+  #desktopSamples{grid-template-columns:repeat(3,90px);width:max-content;right:clamp(20px,3.4vw,65px);top:22px;gap:8px;transition:opacity .15s}
+  .has-preview:not(:has(.shortcut.floating-from)) #desktopSamples{opacity:0;pointer-events:none}
+}
+
+@media(max-width:520px){
+  .folder-mode .window-bar .find-field{width:30px}
+  .folder-mode .window-bar .find-field:focus-within{width:auto;inset-inline:0}
+  .folder-mode .project-name b{max-width:119px}
+}
+@media(max-width:365px){
+  .folder-mode .section-title>span{display:none}
+  .folder-mode .category button{padding-inline:10px}
+}
+
+/* Keep the first two piles beside one another on small landscape windows.
+   At phone width documents can share a row while messages need the full line. */
+@media(min-width:570px) and (max-width:950px){
+  #manager .tile-columns{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:11px}
+  #manager .tile-columns>div{display:grid;align-content:start;gap:11px}
+  #manager .tile-columns>div:last-child{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #manager .tile-columns>div:last-child .material{grid-column:auto}
+  #manager .tile-columns>div:last-child .is-document{padding-inline:10px}
+  #manager .tile-columns>div:last-child .footline{font-size:10.5px}
+  #manager .tile-columns>div:last-child .is-memo{padding-inline:11px}
+  #manager .is-board .thumb img{object-fit:cover}
+}
+@media(max-width:569px){
+  #manager .tile-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  #manager .tile-columns>div{display:contents}
+  #manager .tile-columns .is-quote,#manager .tile-columns .is-diagram,
+  #manager .tile-columns .is-memo,#manager .tile-columns .is-board{grid-column:1/-1}
+}
+@media(max-width:760px){
+  #manager .item-head{gap:4px}
+  #manager .item-head .channel{min-width:0;white-space:nowrap;overflow:hidden}
+  #manager .item-head .item-tools{gap:0}
+  #manager .item-head .item-tools .ico{width:23px}
+}
+@media(max-width:649px){
+  #manager .tile-columns>div:last-child .is-document{grid-template-columns:minmax(0,1fr);gap:5px;align-content:start;padding:11px}
+  #manager .tile-columns>div:last-child .is-document>.file-top{grid-row:auto}
+  #manager .tile-columns>div:last-child .is-document>.file-top .file-art{width:27px;height:34px}
+  #manager .tile-columns>div:last-child .is-document .footline{font-size:10px}
+}
+
+/* Keep the sender legible when a short window leaves a narrow first pile. */
+#manager .is-memo{container-type:inline-size}
+@container (max-width:186px){
+  #manager .is-memo .item-head{gap:2px}
+  #manager .is-memo .item-head .channel{gap:3px}
+  #manager .is-memo .item-head .item-tools .ico{width:21px}
+  #manager .is-memo p{text-wrap:pretty}
+}

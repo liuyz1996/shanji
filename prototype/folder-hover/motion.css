@@ -1,0 +1,53 @@
+/* The only changing geometry is the preview and a lightweight visual lift.
+   Layout, tab hit areas and pointer targets are never scaled or displaced. */
+.peek-motion.follows{transition:transform .14s cubic-bezier(.24,.75,.25,1)}
+#manager .material,#manager .task-line{transition:box-shadow .17s ease,background-color .15s ease}
+#manager .material.floating-from,#manager .task-line.floating-from{
+  box-shadow:0 0 0 2px var(--pc),0 7px 17px -5px color-mix(in srgb,var(--pc) 31%,transparent);
+  z-index:3;transform:none
+}
+#manager .material.floating-from .thumb>img{transform:scale(calc(1 + .015 * var(--lift-step,1)))}
+#manager .material .thumb>img{transition:transform .27s}
+#manager .material.floating-from .on-image{opacity:1}
+#manager .file-tab.floating-from span{translate:0 -3px}
+#manager .file-tab span,#manager .folder-tab-shape{transition:translate .18s,fill .18s,top .2s ease-out,height .2s ease-out}
+#manager .file-tab.floating-from .folder-tab-shape{height:calc(100% + 6px);top:-5px}
+#manager .file-tab.floating-from .folder-tab-shape path{stroke:var(--pc);stroke-width:1}
+#stage .shortcut.floating-from{background:#f6fcff7a;box-shadow:0 0 0 1px #ffffff85}
+#demoPointer{z-index:67;position:absolute;top:0;left:0;pointer-events:none;filter:drop-shadow(0 2px 2px #102b4840)}
+#demoPointer svg{width:25px;height:32px}
+#demoPointer div{position:absolute;top:-14px;left:-14px;width:35px;height:35px;border:1px solid #fcffffaa;border-radius:50%;background:#5098fa30}
+.tour #manager,.tour #edge,.tour #desktopSamples,.tour #peek,.tour #peek *{pointer-events:none!important}
+.tour *{animation:none!important;transition:none!important}
+body.presenting .taskbar>:not(.playback){visibility:hidden}
+.playback{position:absolute;inset:0;display:flex;align-items:center;gap:20px;padding-inline:clamp(22px,4.7vw,75px)}
+#playTitle{width:270px;font-size:14px;font-weight:550;color:#253f64}
+#playLine{flex:1;height:3px;border-radius:5px;background:#d3deed;overflow:hidden}
+#playLine i{display:block;width:100%;height:100%;transform-origin:left center;background:#2768e3}
+#stopPlay{color:#1d5ac4;padding:7px 14px;background:white;box-shadow:0 1px 3px #25365315;border-radius:20px;font-weight:520}
+#stopPlay kbd{font-size:11px;font-weight:450}
+@media(prefers-reduced-motion:reduce){#stage *{transition:none!important;animation:none!important}}
+
+#demoPointer.down div{background:#2669f866;border:2px solid #fff;transform:scale(1.3)}
+#demoPointer.down svg{transform:scale(.9);transform-origin:3px 3px}
+
+/* Only the visible capsule moves. The underlying rail keeps the original
+   four click targets, even when the pointer lands at the very left edge. */
+@media(min-width:761px) and (prefers-reduced-motion:no-preference){
+  .folder-mode .category button{
+    --nudge:0px;isolation:isolate;background:none;box-shadow:none;
+    transition:color .15s
+  }
+  .folder-mode .category button::before{
+    content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+    transform:translateX(var(--nudge));
+    transition:transform .22s cubic-bezier(.21,.78,.24,1.12),box-shadow .18s,background-color .17s
+  }
+  .folder-mode .category button[aria-pressed=true]::before{background-color:white;box-shadow:0 3px 6px #061b3924}
+  .folder-mode .category button>*{translate:var(--nudge) 0;transition:translate .22s cubic-bezier(.21,.78,.24,1.12)}
+  .folder-mode .category button:is(:hover,:focus-visible){--nudge:12px}
+  .folder-mode .category button:is(:hover,:focus-visible)::before{
+    background-color:#425a7e;box-shadow:0 6px 14px #1224404d,inset 0 0 0 1px #ffffff46
+  }
+  .folder-mode .category button[aria-pressed=true]:is(:hover,:focus-visible)::before{background-color:white}
+}

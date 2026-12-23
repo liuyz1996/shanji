@@ -1,0 +1,26 @@
+  <div id="desktopSamples" aria-label="模拟桌面图标"></div>
+  <aside id="peek" role="region" aria-label="分离预览" hidden>
+    <div class="peek-motion">
+      <div id="peekMain"></div>
+      <div id="peekActions"></div>
+    </div>
+  </aside>
+  <div id="demoPointer" hidden aria-hidden="true">
+    <div></div><svg viewBox="0 0 32 40" width="28" height="35"><path d="M4 3.4V30l6.8-6.2 5.8 12 6.3-3-6-11.6h9.6z" stroke="white" stroke-width="2.3" stroke-linejoin="round" fill="#101d2d"/></svg>
+  </div>
+<!-- DOCK -->
+<footer class="taskbar">
+  <div class="dock-left">
+    <span class="tray-app"><i class="bolt" data-i="bolt"></i><b>闪记</b></span>
+    <button type="button" id="play" title="播放分离悬浮演示" aria-label="播放分离悬浮演示"><svg width="15" height="15" viewBox="0 0 20 20"><path d="M5 3v14l12-7z" fill="currentColor"/></svg><span>看动效</span></button>
+  </div>
+  <nav id="scenes" aria-label="模拟桌面与收取入口"></nav>
+  <div class="review-buttons">
+    <button type="button" id="annotate" aria-label="圈选批注" title="圈选批注"><span data-i="lasso"></span><span class="wide">批注</span></button>
+    <button type="button" id="notes" title="批注列表与导出" aria-label="批注列表"><span data-i="comment"></span><span id="noteCount">0</span></button>
+    <button type="button" data-act="reset" aria-label="复位演示" title="复位演示"><span data-i="reset"></span></button>
+    <button type="button" data-act="help" title="操作说明" aria-label="操作说明"><span data-i="help"></span></button>
+    <span class="desktop-time"><time id="barTime"></time><small id="barDate"></small></span>
+  </div>
+  <div class="playback" hidden><div id="playTitle">悬浮预览</div><span id="playLine"><i></i></span><button id="stopPlay" type="button">结束演示 <kbd>Esc</kbd></button></div>
+</footer>
