@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+<title>闪记 · 从收取到整理</title>
+<style>/*STYLE*/</style></head>
+<body>
+<header class="demo-bar">
+  <div class="brand"><span class="bolt" data-i="bolt"></span><strong>闪记</strong><i></i><span class="edition">形态原型</span></div>
+  <nav id="scenes" aria-label="试用场景"></nav>
+  <div class="review-buttons">
+    <button id="annotate" title="圈选批注"><span data-i="lasso"></span><span class="wide">圈选批注</span></button>
+    <button id="notes" title="查看或导出批注" aria-label="查看或导出批注"><span data-i="comment"></span><span id="noteCount">0</span></button>
+    <button data-act="reset" title="复位样例" aria-label="复位样例"><span data-i="reset"></span></button>
+    <button data-act="help" title="试用说明" aria-label="试用说明"><span data-i="help"></span></button>
+  </div>
+</header>
+<main id="stage">
+  <canvas id="wall" aria-hidden="true"></canvas>
+  <div id="desk"></div>
+  <section id="manager" hidden aria-label="项目资料管理器"></section>
+  <section id="edge" hidden aria-label="屏幕边签"></section>
+  <div id="curtain" hidden></div>
+  <section id="drop" hidden aria-label="快捷收取"></section>
+  <div id="hintbar"></div>
+  <aside id="toast" role="status" hidden></aside>
+  <div id="modalLayer" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetHeading"></section></div>
+  <div id="loupe" hidden role="dialog" aria-label="放大预览"></div>
+</main>
+<script id="reviewData" type="application/json">[]</script>
+<script>/*CODE*/</script>
+</body></html>

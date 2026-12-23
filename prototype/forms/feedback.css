@@ -1,0 +1,57 @@
+/* Review controls sit outside the sample screens. */
+.fr-ui {font:14px/1.5 "Segoe UI","Shanji SC","Microsoft YaHei UI",sans-serif;color:#17243b;text-align:left;letter-spacing:normal}
+.fr-ui * {box-sizing:border-box}
+.fr-ui [hidden]{display:none!important}
+.fr-ui button {display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;
+  background:none;border:0;border-radius:9px;min-height:32px;padding:5px 10px;color:#48617f;
+  font:inherit;line-height:1.5;letter-spacing:0;transition:background-color .15s}
+.fr-ui button:hover {background:#ecf2fd;color:#195ad6}
+.fr-ui :is(button,textarea):focus-visible {outline:2px solid #6699fa;outline-offset:1px}
+.fr-ui button:disabled {opacity:.48;cursor:default}
+.fr-ui .fr-blue {background:#2467ed;color:white;font-weight:550;min-height:36px;padding:7px 15px}
+.fr-ui .fr-blue:hover {background:#1656d4;color:white}
+.fr-ui .fr-canvas {position:fixed;overflow:hidden;pointer-events:none;z-index:10000;touch-action:none}
+.fr-ui .fr-canvas.fr-picking {pointer-events:auto;cursor:crosshair;user-select:none;
+  box-shadow:inset 0 0 0 2px #5385dfcc;background:#649aff07}
+.fr-ui .fr-box {position:absolute;border:2px solid #f05a25;border-radius:8px;
+  background:#ff76370d;box-shadow:0 0 0 1px #fffe;pointer-events:none}
+.fr-ui .fr-num {position:absolute;left:0;top:0;display:grid;place-items:center;border-radius:50%;
+  height:20px;width:20px;box-shadow:0 1px 4px #57240e44;border:1px solid white;
+  background:#da4410;color:#fff;font:650 12px/1 "Segoe UI",sans-serif}
+.fr-ui .fr-tip {position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:10004;
+  max-width:min(520px,92vw);width:max-content;overflow:hidden;display:-webkit-box;
+  -webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere;white-space:pre-wrap;
+  font-size:13px;pointer-events:none;color:white;background:#172942ee;padding:9px 17px;
+  border:1px solid #ffffff28;border-radius:15px;box-shadow:0 4px 16px #13315924}
+.fr-ui .fr-panel, .fr-ui .fr-dialog {
+  color:#17243b;background:#fbfdfffa;backdrop-filter:blur(20px);border:1px solid #dce5f2;
+  border-radius:21px;box-shadow:0 18px 60px #1b36532b,0 3px 12px #1b36530c;
+  line-height:1.55;max-width:calc(100vw - 24px);padding:18px;
+}
+.fr-ui .fr-panel {position:fixed;z-index:10003;display:flex;flex-direction:column;gap:14px;
+  width:335px;right:14px;top:66px;max-height:calc(100dvh - 82px)}
+.fr-ui .fr-head,.fr-ui .fr-actions {display:flex;align-items:center;justify-content:space-between;gap:7px}
+.fr-ui .fr-head strong {font-size:16px;font-weight:630;overflow-wrap:anywhere}
+.fr-ui .fr-head button {width:30px;height:30px;min-height:30px;padding:0;font-size:21px;color:#52657f}
+.fr-ui .fr-storage {font-size:12px;color:#627692;line-height:1.6}
+.fr-ui .fr-rows {display:grid;gap:10px;overflow:auto;overscroll-behavior:contain;
+  min-height:45px;scrollbar-width:thin;scrollbar-color:#c7d6ea transparent}
+.fr-ui .fr-empty {background:#ebf2ff;color:#1858c5;font-size:13.5px;min-height:55px}
+.fr-ui .fr-entry {min-width:0;background:#fff;border:1px solid #dfe7f4;border-radius:13px;padding:5px}
+.fr-ui .fr-jump {display:block;text-align:left;width:100%;padding:7px 9px;font-size:13px;color:#263955;
+  overflow-wrap:anywhere;white-space:normal}
+.fr-ui .fr-jump b {display:block;color:#2462c5;font-weight:600;font-size:12px}
+.fr-ui .fr-jump span {display:block;padding-top:6px;white-space:pre-wrap}
+.fr-ui .fr-actions {justify-content:flex-end;gap:5px}
+.fr-ui .fr-entry .fr-actions button {font-size:12px;min-height:27px}
+.fr-ui .fr-entry .fr-actions .fr-remove {color:#b64931}
+.fr-ui .fr-confirm {margin-right:auto;padding-left:7px;font-size:13px;color:#8d482e}
+.fr-ui .fr-export {display:grid;gap:5px;padding-top:10px;border-top:1px solid #e6edf7}
+.fr-ui .fr-export .fr-json {font-size:12px;min-height:29px}
+.fr-ui .fr-dialog {position:fixed;width:380px;max-height:calc(100dvh - 24px);margin:auto}
+.fr-ui .fr-dialog:not([open]){display:none}
+.fr-ui .fr-dialog::backdrop {background:#12243f50;backdrop-filter:blur(1.5px)}
+.fr-ui form {display:grid;gap:13px;margin:0;padding:0;background:none;box-shadow:none;border:0}
+.fr-ui textarea {display:block;background:#fff;color:#17243b;font:inherit;letter-spacing:0;
+  width:100%;padding:10px;min-height:108px;max-height:42dvh;resize:vertical;border:1px solid #cedaea;border-radius:11px}
+@media(max-width:520px){.fr-ui .fr-panel{top:56px;right:12px;max-height:calc(100dvh - 69px)}}
