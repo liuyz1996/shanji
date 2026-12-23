@@ -1,0 +1,125 @@
+@media(max-width:1380px){
+ #stage #manager .sheet-paper{padding-inline:15px}
+ #stage #manager .tile-columns{grid-template-columns:1fr 1.19fr .97fr;gap:11px}
+ #stage #manager .tile-columns>div{gap:11px}
+ #stage #manager .is-document{grid-template-columns:31px minmax(0,1fr);gap:4px 9px;padding-inline:10px}
+ #stage #manager .is-document .file-art{width:29px;height:37px}
+ #stage #manager .is-document .footline{font-size:11px}
+ #stage #manager .window-bar{gap:6px}
+ #stage #manager .manager-shell{gap:13px}
+ #stage #manager .material.is-memo,#stage #manager .material.is-quote{padding-inline:12px}
+ #stage #manager .item-head{gap:3px}
+ #stage #manager .material p{font-size:13.5px}
+ .source-row{gap:9px;padding-inline:6px;grid-template-columns:36px minmax(0,1fr) 28px}
+ .src-heading{gap:6px}.src-heading small{font-size:11px}.sample-text.can-select{font-size:13px}
+ .src-grip,.src-art{width:35px;height:35px}
+ #sourceApp .feed-header{height:52px;padding-inline:16px}
+ #sourceFoot{height:42px}
+}
+@media(max-width:1255px){
+ #stage #manager .tile-columns{grid-template-columns:1fr 1.21fr .96fr}
+ #stage #manager .folder-body{padding:6px}
+ #stage #manager .category{padding:6px}
+ #stage #manager .category button{width:45px;height:58px}
+ #stage #manager .window-bar .tools .ico{width:29px;height:31px}
+ #stage #manager .window-bar .tools{gap:0}
+ #stage #manager .window-bar kbd{display:none}
+ #stage #manager .file-tab{flex-basis:131px}
+ #stage #manager .is-memo .item-head time{display:none}
+ #stage #manager .item-head .item-tools .ico{width:21px}
+ #stage #manager .material.is-document b{font-size:12.5px}
+ .src-heading{font-size:13.5px}.src-heading small{font-size:11px}
+ #samples{padding-inline:8px}.dest-group{padding:10px}.dest-group strong{font-size:13px}
+}
+#stage.slim-desk #manager .tile-columns{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
+#stage.slim-desk #manager .tile-columns>div:last-child{display:grid;grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
+#stage.slim-desk #manager .file-tab{min-width:0;flex:1}
+#stage.slim-desk #manager .file-tab span{padding-inline:11px 0;gap:4px}
+#stage.slim-desk #manager .file-tab b{font-size:13px}
+#stage.slim-desk #manager .all-projects{position:relative;z-index:11;margin-left:14px;font-size:0;gap:3px;padding-inline:8px}
+#stage.slim-desk #manager .all-projects span{font-size:12px}
+#stage.slim-desk #manager .window-bar .find-field{width:104px;margin-right:2px}
+#stage.slim-desk #manager .section-title{gap:6px}
+#stage.slim-desk #manager .project-name b{font-size:17px;max-width:106px}
+#stage.slim-desk #manager .section-title>span{font-size:11.5px;padding-left:5px}
+#stage.slim-desk .dest-grid{gap:7px}
+#stage.slim-desk .dest-group{padding:8px}
+#stage.slim-desk .dest-group>div:first-child{padding-inline:0;gap:3px}
+#stage.slim-desk .dest-group>div:first-child svg{display:none}
+@media(max-width:1000px){
+ .src-heading{gap:5px}.src-heading time{font-size:10.5px}
+ #samples{padding-inline:6px}.source-row{grid-template-columns:34px minmax(0,1fr) 25px;gap:8px}
+ .take-source{width:25px;height:25px}
+ .src-grip,.src-art,.src-photo{width:32px;height:32px}
+ .src-photo img{width:32px;height:30px}
+ .src-heading small{font-size:10.5px}
+ #stage #manager .file-tab span svg:first-child{display:none}
+ #stage #manager .manager-shell{flex-direction:column;gap:10px}
+ #stage #manager .manager-shell .case{width:100%;order:1}
+ #stage #manager .category{order:2;flex-direction:row;margin:0;gap:2px;padding:5px}
+ #stage #manager .category button{width:auto;height:36px;padding-inline:11px;flex-direction:row;font-size:12px;gap:6px;--nudge:0px}
+ #stage #manager .category button svg{width:16px;height:16px}
+ #stage #manager .category button small{position:static}
+ #stage #manager .find-field{width:94px}
+ #stage #manager .window-bar{min-height:52px}
+ #stage #manager .project-tabs,#stage #manager .file-tab{height:43px}
+ #stage #manager .sheet-paper{height:min(509px,100dvh - 212px);min-height:0}
+ #stage #manager .sheet-paper{padding-inline:12px}
+ #stage #manager .all-projects span{font-size:11px}
+ #stage #manager .material.is-document{grid-template-columns:minmax(0,1fr);padding:11px;align-content:start}
+ #stage #manager .material.is-document>.file-top{grid-row:auto}
+ #stage #manager .item-head time{display:none}
+}
+@media(max-height:720px){
+ #sourceApp .feed-header{height:48px}
+ #sourceFoot{height:38px}
+ .source-row{padding-block:8px;min-height:68px}
+ #stage .incoming-summary{padding:10px 13px}
+ #stage #drop{gap:9px}
+ #stage #drop .pick-row{min-height:35px}#stage #drop .pick-row button{min-height:31px;height:31px}
+ #stage #drop .pick-heading{min-height:25px}
+}
+@media(max-width:759px){
+ #stage #manager.folder-mode{width:var(--desk-folderWidth)}
+ #stage #manager .sheet-paper{height:calc(var(--desk-topH) - 111px);padding:0 10px 7px}
+ #stage #manager .category button{padding-inline:9px;height:33px}
+ #stage #manager .window-bar{min-height:44px}
+ #stage #manager .window-bar .tools .ico{width:26px;height:28px}
+ #stage #manager .window-bar .find-field{width:30px;position:relative;box-shadow:none;background:none}
+ #stage #manager .window-bar .find-field input{position:absolute;inset:0;opacity:0;width:100%}
+ #stage #manager .window-bar .find-field:focus-within{position:absolute;left:0;right:0;width:auto;background:white;z-index:6}
+ #stage #manager .window-bar .find-field:focus-within input{opacity:1;position:static}
+ #stage #manager .window-bar .section-title>span{font-size:11px}
+ #stage #manager .window-bar .project-name b{font-size:15px}
+ #stage #manager .window-bar .tools .toggle-peek{display:none}
+ #stage #manager .file-tab span{padding-inline:10px 0;gap:2px}
+ #stage #manager .file-tab b{font-size:12px}
+ #stage #manager .file-tab,#stage #manager .project-tabs{height:36px}
+ #stage #manager #compose{height:35px;min-height:35px}
+ #stage #manager .tile-columns>div{display:contents}
+ #stage #manager .tile-columns{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #stage #manager .tile-columns .material:not(.is-document){grid-column:1/-1}
+ #stage #manager .is-board .thumb{height:117px}
+ #stage #sourceApp{top:10px;bottom:auto;transform:none;max-height:var(--desk-sourceH);border-radius:21px}
+ #stage #sourceApp .feed-header{height:39px;padding-inline:15px}
+ #stage #sourceApp .feed-header b{font-size:14px}
+ #stage #sourceApp .source-row{min-height:62px;padding-block:9px}
+ #stage #sourceApp #sourceFoot{height:34px;font-size:11px}
+ #stage .desktop-paper{bottom:10px;top:auto;transform:translateX(-50%);height:var(--desk-topH);width:var(--desk-folderWidth)}
+ #stage #drop{width:min(425px,calc(100% - 20px))}
+ #stage #drop .pick-row button{padding-inline:5px}
+ #stage #drop .pick-row .pick-name{font-size:13px}
+ #stage #drop .incoming-summary{padding:12px}
+ .incoming-summary .polaroid,.incoming-summary .polaroid img{height:44px}
+ .incoming-summary .polaroid{width:63px}
+ #stage #transferTargets{padding:7px;gap:6px}
+ .dest-group{gap:4px;padding:4px;border-radius:10px}
+ .dest-group>div:first-child{padding:0}
+ .dest-group>div:first-child svg,.drop-lead{display:none}
+ .dest-grid{gap:5px}
+ .dest-group strong{font-size:10.5px}
+ .dest-zone,.dest-search{min-height:26px;font-size:12px}
+ .dest-zone svg{width:13px;height:13px}
+ #scenes button span{white-space:nowrap}
+ .taskbar #scenes button{font-size:10.5px}
+}
