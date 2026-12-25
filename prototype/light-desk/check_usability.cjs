@@ -143,7 +143,7 @@ async function exercises(tools){
      const visibleNow=async(s)=>{const r=await rect(s),b=await rect('#stage');assert.ok(r&&r.x>=-1&&r.y>=-1&&r.x+r.width<=b.width+1&&r.y+r.height<=b.height+1,'Outside '+s+': '+JSON.stringify([r,b]));};
      const toggle='#islandToggle';
      await fold();await hover();
-     const fixed=await asRect('#manager');assert.deepEqual(fixed.slice(2),[252,56]);
+     const fixed=await asRect('#manager');assert.deepEqual(fixed.slice(2),[288,56]);
      assert.ok(await is(shelf));await park();assert.equal(await is(shelf),false);await hover();
      await pin();
      const h=await at('.peek-head',.4,.6);await drag(h,{x:h.x-515,y:h.y-72});
@@ -157,7 +157,7 @@ async function exercises(tools){
      await restart();await fold();await click(toggle);await sleep(420);
      const start=await at(toggle);const initial=await rect('#manager');
      await move(start);await page.mouse.down();
-     const ys=[];
+     const ys=[[Math.round((await rect(shelf)).y),(await l('#manager').getAttribute('class')).includes('above')]];
      for(const top of [462,464,462,464,462,475,500,502,500,502,541,711,476,461,462,463,302,258,260,260,258,84,17]){
        await move({x:start.x,y:start.y+(top-initial.y)});await sleep(40);
        const now=await rect(shelf);
@@ -166,10 +166,11 @@ async function exercises(tools){
        await visibleNow(shelf);await visibleNow('#manager');
      }
      await page.mouse.up();await sleep(300);
-     assert.deepEqual(ys.slice(0,5).map(v=>v[0]),[518,520,518,520,518]);
+     // Taller fonts can place the shelf above the strip. Check travel, not fixed coordinates.
+     assert.deepEqual(ys.slice(1,6).map(v=>v[0]-ys[1][0]),[0,2,0,2,0]);
      const flipsOnly=ys.slice(1).filter((v,i)=>ys[i][1]!==v[1]).length;
      assert.equal(flipsOnly,2);
-     console.log('OK: 2px drag varying by 2px. Full down+up changes sides only twice.',JSON.stringify(ys.slice(0,5)));
+     console.log('OK: 2px drag varying by 2px. Full down+up changes sides only twice.',JSON.stringify(ys.slice(1,6)));
      await restart();await fold();await hover();
      for(let i=0;i<6;i++){await page.keyboard.press('Shift+Tab');if(await l('#quick').evaluate(n=>n===document.activeElement))break}
      assert.ok(await l('#quick').evaluate(n=>n===document.activeElement));
@@ -200,7 +201,8 @@ async function exercises(tools){
     await l('#capturePick input').fill('宏达商务');await page.keyboard.press('Enter');
     await click('#toast [data-act=view-saved]');await sleep(180);
     const grip=await at('.size-grip');
-    await drag(grip,{x:grip.x,y:grip.y-347});
+    const boardHeight=(await rect('#manager')).height;
+    await drag(grip,{x:grip.x,y:grip.y-boardHeight+318});
     assert.ok((await rect('#manager')).height<330);
     for(const [width,height] of [[1440,900],[900,700],[740,550],[680,620],[640,480],[390,844],[320,510]]){
       await page.setViewportSize({width,height});await sleep(145);
@@ -208,22 +210,32 @@ async function exercises(tools){
         await click('#scenes [data-act=manager-'+mode+']');await sleep(240);
         const start=await at('.source-row[data-source=message] .src-grip');
         await move(start);await page.mouse.down();
-        await move({x:start.x+66,y:start.y},5);await l('#transferTargets').waitFor();await sleep(195);
-        const valid=await page.evaluate(()=>{
-          const panel=document.querySelector('#transferTargets').getBoundingClientRect();
-          const zones=[...document.querySelectorAll('#transferTargets .dest-zone')];
-          const search=document.querySelector('#transferTargets .dest-search');
-          return zones.length===12&&[...zones,search].every(n=>{
-            const r=n.getBoundingClientRect(),target=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-            return n.contains(target)&&r.top>=panel.top-1&&r.bottom<=panel.bottom+1&&
-              (n===search||r.width>=43.9&&r.height>=43.9&&n.querySelector('svg').clientWidth>=20);
-          });
-        });
-        assert.ok(valid,'Clipped drop targets at '+width+' in '+mode);
+        await move({x:start.x+66,y:start.y},5);await l('#stage.transferring').waitFor();await sleep(140);
+        assert.equal(await is('#transferTargets'),false);
+        if(mode==='big'){
+          const list=await rect('#library'),tree=await rect('.project-tree');
+          const rows=await page.locator('.project-tree .file-tab').all();
+          assert.equal(rows.length,4);
+          // In a manually shortened manager the navigation list can scroll.
+          for(const n of rows){
+            await n.evaluate(el=>el.scrollIntoView({block:'nearest',behavior:'instant'}));
+            const b=await n.boundingBox(),y=b.y+b.height/2;
+            assert.ok(y>=tree.y&&y<=tree.y+tree.height);
+            await move({x:b.x+b.width/2,y},5);
+            assert.ok(await n.evaluate(el=>el.classList.contains('over-dest')),'Missed project at '+width);
+            assert.deepEqual(await rect('#library'),list);
+          }
+        }else{
+          await move(await at('.orb-receive'),6);
+          assert.ok(await is('.island-core.over-dest'));
+          assert.equal(await is('#drop'),false);
+        }
         await esc();await page.mouse.up();
+        assert.equal(await is('#stage.transferring'),false);
+        assert.equal(await is('#drop'),false);
       }
     }
-    console.log('12 drop targets and project search remained accessible at all four-project sizes.');
+    console.log('Existing folders and floating strip remained usable at seven dimensions, with no drag panel.');
   }
   await restart();
   // Check pointer targets and input stability at thirteen viewport sizes.

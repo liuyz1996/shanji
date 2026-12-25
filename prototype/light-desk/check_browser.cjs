@@ -54,7 +54,7 @@ async function main(extraChecks){
     async function restart(){
       await page.goto('about:blank');
       await page.setViewportSize({width:1440,height:900});
-      await page.goto(html);
+      await page.goto(html+'#manage');
       await page.waitForFunction(()=>document.querySelector('.is-board img')?.naturalWidth>10);
       await page.evaluate(()=>document.fonts.ready.then(()=>true));await sleep(420);
     }
@@ -122,14 +122,14 @@ async function main(extraChecks){
     {
       const row=k=>'.source-row[data-source="'+k+'"]';
       const handle=k=>row(k)+' .src-grip';
-      const zone=(id,how)=>'.dest-zone[data-destination="'+id+'"][data-use="'+how+'"]';
       const count=()=>l('#remaining').innerText();
       const ctrl=async(s,k)=>l(s).press(k);
       async function grab(k){
         await move(await at(handle(k)));
         await page.mouse.down();const p=await at(handle(k));
         await move({x:p.x+64,y:p.y-3},6);
-        await l('#transferTargets').waitFor();
+        await l('#stage.transferring').waitFor();
+        assert.equal(await is('#transferTargets'),false);
         await sleep(90);
       }
       async function sendTo(sel){
@@ -139,7 +139,8 @@ async function main(extraChecks){
       await l('#quick').fill('正在编辑宏达门禁');
       await l('#quick').evaluate(e=>e.setSelectionRange(2,4));
       await grab('message');
-      await move(await at(zone(6,'data')),10);
+      await move(await at(project(6)),10);
+      assert.ok(await is(project(6)+'.over-dest'));
       await sleep(250);await snap('dragLight');
       await page.mouse.up();await sleep(330);
       assert.equal(await count(),'11');
@@ -151,7 +152,9 @@ async function main(extraChecks){
       assert.deepEqual(await l('#quick').evaluate(n=>[n.value,n.selectionStart,n.selectionEnd,document.activeElement===n]),['正在编辑宏达门禁',2,4,true]);
       await click('#toast [data-act=undo]');await sleep(210);
       assert.equal(await count(),'12');assert.equal(await is(tile(30)),false);
-      await grab('mail');await sendTo(zone(1,'todo'));
+      await click(row('mail')+' .take-source');await l('#capturePick input').waitFor();
+      await click('.light-use [data-purpose=todo]');
+      await l('#capturePick input').fill('青禾照明');await ctrl('#capturePick input','Enter');await sleep(180);
       assert.match(await l('#toast').innerText(),/青禾.*待办/);
       assert.equal(await l('.project-name b').innerText(),'门禁');
       await click('#toast [data-act=view-saved]');await sleep(200);
@@ -165,7 +168,7 @@ async function main(extraChecks){
       assert.match(await l('#library').innerText(),/12V 电源原理图/);
       assert.match(await l('#library').innerText(),/关联原件/);
       await click(project(6));await sleep(210);
-      await grab('lock');await sendTo('.dest-search');
+      await click(row('lock')+' .take-source');
       await l('#capturePick input').waitFor();
       const y0=(await rect('#capturePick input')).y;
       await l('#capturePick input').fill('宏达商物');await sleep(200);
@@ -190,7 +193,7 @@ async function main(extraChecks){
       await click(command('pin'));await park();
       assert.ok(await is('#peek.locked'));await esc();
       await click('.window-bar [data-act=min]');await sleep(340);
-      const init=await rect('#manager');assert.equal(init.height,56);assert.equal(init.width,252);
+      const init=await rect('#manager');assert.equal(init.height,56);assert.equal(init.width,288);
       assert.equal(await is(shelf),false);
       await move(await at(toggle));await sleep(650);
       const stable=await rect('#manager');
@@ -348,8 +351,12 @@ async function main(extraChecks){
              $('#capturePick input')?.value==='hdmj'&&
              !!$('#capturePick .ambiguous')&&!$('#capturePick .pick-row.current')&&
              !!$('#capturePick .pick-row[data-id="6"]')&&!!$('#capturePick .pick-row[data-id="37"]');
-           if(frame===473)confirmed=!!$('#library [data-record="30"] .starred')&&$('#library [data-record="30"]')?.innerText?.includes('12V');
-           if(frame===638)project=$('#peekMain')?.innerText?.includes('照明样板需要两套');
+           if(frame===536&&!$('.island-core.over-dest'))throw Error('Missing floating strip highlight');
+           if(frame===601&&!$('#capturePick [data-purpose=todo][aria-pressed=true]'))throw Error('Wrong task choice');
+           if(frame===687)confirmed=!!$('#library [data-record="30"] .starred')&&$('#library [data-record="30"]')?.innerText?.includes('12V');
+           if(frame===732)project=$('#peekMain')?.innerText?.includes('照明样板需要两套');
+           if(frame===843&&(!$('.file-tab.over-dest')||$('.demo-snippet')||$('#transferTargets')||!$('#library')?.offsetWidth))throw Error('Management list was replaced');
+           if(frame===877&&(!$('#toast')?.innerText.includes('已收为资料')||!$('#library [data-record="32"]')?.innerText.includes('重新报价')))throw Error('Folder did not save a material');
            last=p;
          }
          return [Math.round(jump),at,out,missing,widths,pre,confirmed,project];

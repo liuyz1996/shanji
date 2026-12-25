@@ -1,0 +1,58 @@
+/* Keep the launch action tied to the current selection. */
+.taskbar #scenes .batch-ready kbd{display:none}
+.taskbar #scenes .batch-ready:not(:disabled){color:var(--jade)}
+#sourceApp .retake-source{
+  flex:none;min-height:27px;padding:0 4px;font-size:var(--ui-meta,14px);
+  color:#046e63;letter-spacing:0
+}
+#sourceApp .retake-source:hover,#drop.inline-palette .batch-only:hover{
+  text-decoration:underline;text-underline-offset:3px
+}
+#sourceApp:not(.choosing) .source-row.was-saved .src-sub{align-items:center}
+#sourceApp .source-row.was-saved .saved-where{flex:1}
+#sourceApp:not(.choosing) .source-row.was-saved{cursor:pointer}
+
+#drop.inline-palette .light-excerpt:has(.batch-toggle){gap:7px}
+#drop.inline-palette .batch-toggle{
+  min-height:32px;flex:0 1 auto;min-width:0;padding:0;gap:5px;
+  font-size:var(--ui-meta,14px);font-weight:570;color:var(--ink-color)
+}
+#drop.inline-palette .batch-toggle>span,.batch-names{
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+#drop.inline-palette .batch-toggle strong{font-size:var(--ui-meta,14px);font-weight:560;color:var(--jade-color)}
+#drop.inline-palette .batch-toggle svg{color:var(--jade-color);transition:transform .16s}
+#drop.inline-palette .batch-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#drop.inline-palette .batch-toggle.is-mixed>span{color:#88501a}
+#drop.inline-palette .batch-names{
+  flex:1 4 40px;min-width:0;font-size:var(--ui-meta,14px);color:var(--muted)
+}
+#drop.inline-palette .bundle-review{
+  margin:4px 4px 9px;max-height:clamp(98px,24dvh,222px);overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:#acc5bf transparent;overscroll-behavior:contain;
+  font-size:var(--ui-meta,14px);color:var(--ink-color);
+  border-block:1px solid var(--spot);padding:6px 2px 8px
+}
+.bundle-review>p{color:var(--muted);margin:0;line-height:1.6}
+.batch-client>div{display:flex;align-items:center;gap:8px;min-height:32px}
+.batch-client+.batch-client{margin-top:6px;padding-top:6px;border-top:1px solid var(--spot)}
+.batch-client>div:first-child>span{color:var(--muted)}
+#drop.inline-palette .batch-only,#drop.inline-palette .batch-omit{
+  margin-left:auto;min-height:32px;min-width:32px;flex:none;color:var(--jade-color);
+  font-size:var(--ui-meta,14px);padding-inline:5px
+}
+#drop.inline-palette .batch-omit{border-radius:50%;color:#5b7379}
+#drop.inline-palette .batch-omit:hover{background:#dff0eb;color:#05695d}
+.batch-item>span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.batch-item>svg{color:#597472}
+@container palette (max-width:390px){
+  #drop.inline-palette .batch-names{flex-basis:0}
+  #drop.inline-palette .batch-toggle{font-size:14px}
+  #drop.inline-palette .batch-toggle strong{font-size:13px}
+}
+@container palette (max-width:330px){
+  #drop.inline-palette .light-excerpt:has(.batch-toggle){padding-left:0;gap:3px}
+  #drop.inline-palette .light-excerpt:has(.batch-toggle) .batch-names{visibility:hidden}
+  #drop.inline-palette .batch-toggle{font-size:13px;gap:2px}
+  #drop.inline-palette .batch-toggle+.batch-names+.light-link svg{display:none}
+}

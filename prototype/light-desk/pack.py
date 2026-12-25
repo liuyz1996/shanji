@@ -63,13 +63,70 @@ def build():
     once("state.projects.map(p=>option(p.id,p.id,p.label,state.active)).join('')", "taskDestinations()")
     block('  const kind=modeName[how]', 'finishCollect=function(', '  showIntake({rows,how});\n}')
     once("  const displayed=listFor();", "  stage.dataset.part=state.section;\n  const displayed=listFor();")
+    # Keep the value copied at that instant, even if its record changes later.
+    once("state.clip='local';state.copied=v;", "state.clip='local';state.copied={...v};")
+    # Isolated template adapters do not change the earlier studies.
+    for module in ('batch', 'editor'):
+        adapter = HERE / (module + '_build.py')
+        runpy.run_path(str(adapter))['install'](once, block)
+    # The management surface is already a folder tree and a list. Remove
+    # the older prototype's dedicated drop screen, including its event code.
+    block('#transferTargets{position:absolute;', '#stage .just-in{', '')
+    block('@media(max-height:655px){\n #transferTargets', '@media(max-width:1380px){', '')
+    block(' #stage #transferTargets{', ' #scenes button span{', '')
+    block('#stage.compact-manager #transferTargets{', '@media(max-width:1150px){.taskbar', '')
+    once(' #stage.compact-manager #manager .dest-zone{min-height:24px}', '')
+    block('function startTransfer(values){', 'function clearTransfer(){', read('carry.js'))
+    block('function dropHere(){\n  const current=carrying;\n  clearTransfer();if',
+          'function wireDesktop(){', '')
+    block('  document.addEventListener(\'dragstart\',e=>{\n    if(reviewing())return;',
+          '// Only known demo terms', """  // Real desktop files and clipboard data are out of scope.
+  document.addEventListener('dragover',e=>e.preventDefault());
+  document.addEventListener('drop',e=>e.preventDefault());
+}""")
+    block('    <div class="src-grip" title="拖到指定项目">', '    <div class="src-main">',
+          '    <div class="src-grip">${sampleArt(v)}</div>')
+    block('    `<span class="feed-guide">${icon(\'move\',15)}', 'function feedSnapshot(){',
+          '''    `<span class="feed-guide">选中文字后点 <strong>＋</strong>，只收取选中部分</span>`;
+}''')
+    block('helpHTML=()=>`<div class="help-content">\n  <h3>三个界面',
+          '// Three presentations share', '')
+    once('    const node=forRow(e);\n    if(!node||e.button!==0)return;', """    const item=e.target.closest('.light-library .reading-row .record-art,.light-library .record-name b');
+    if(item&&e.button===0&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+      const node=item.closest('.reading-row');
+      if(!node||e.pointerType==='touch'&&!item.matches('.record-art'))return;
+      const record=getItem(node.dataset.record);
+      if(record)pendingDrag={node,id:e.pointerId,start:viewPoint(e),record};
+      return;
+    }
+    const node=forRow(e);
+    if(!node||e.button!==0)return;""")
+    block("      if(choosing&&!selectedSources.has(p.key))", "      if(!values[0])",
+          """      const values=p.record?[p.record]:
+        choosing&&selectedSources.has(p.key)?batchValues():[pickedValue(p.key,p.node)];""")
+    once("  $('#transferTargets')?.remove();ghost.hidden=true;", "  ghost.hidden=true;")
+    once('      startTransfer(values);', '      startTransfer(values,p.record);')
+    once("if(e.target.closest?.('#samples'))", "if(e.target.closest?.('#samples,#library .reading-row'))")
     once('register();paintBackdrop();renderDesk();',
          '\n;\n'.join(read(file) for file in (
-             'frame.js','island.js','carry.js','routing.js','palette.js','intake.js'
+             'frame.js','island.js','routing.js','palette.js','intake.js',
+             'batch.js','editor.js','comfort.js'
          )) + '\n;\nregister();paintBackdrop();renderDesk();')
-    once('wireDesktop();wireManagers();', 'wireDesktop();wireManagers();startLightDesk();')
+    once("if(modal?.type==='menu'&&e.key===state.key)", "if(modal?.type==='preferences'&&e.key===state.key)")
+    once("!modal||['menu','detail','new-task','scratch'].includes(modal.type)",
+         "!modal||['menu','preferences','detail','new-task','scratch'].includes(modal.type)")
+    once("if(reviewing()||capture||(modal&&!['menu','detail','new-task','scratch'].includes(modal.type)))",
+         "if(reviewing()||capture||(modal&&!['menu','preferences','detail','new-task','scratch'].includes(modal.type)))")
+    once('wireDesktop();wireManagers();', 'wireDesktop();wireManagers();startLightDesk();initComfort();')
     once("const extent=desktop?rect:boxFor($('#manager'));",
-         "const extent=desktop?rect:boxFor(s.anchor.closest('.island-shelf')||$('#manager'));")
+         "const extent=previewExtent(s,rect,desktop);")
+    once("  const height=peek.offsetHeight;\n  x=clamp(Math.round(x),margin,w-width-margin);", """  ({x,y,place,width}=avoidWorkArea(s,{x,y,width,place},rect));
+  const height=peek.offsetHeight;
+  x=clamp(Math.round(x),margin,w-width-margin);""")
+    block("    case 'exit':", "    default:closeSheet();", """    case 'preferences':title='偏好设置';body=preferencesPage();break;
+    case 'exit':title='退出闪记？';body=exitPrompt();break;""")
+    once("case 'menu':title='更多设置';body=settingsHTML();", "case 'menu':title='更多操作';body=actionMenu();")
+    once("'menu','help','logs','scratch','switch'", "'menu','preferences','help','logs','scratch','switch'")
     once("e.target.closest('button,input,textarea,select'))return;",
          "(e.target.closest('button,input,textarea,select')&&!e.target.closest('#islandToggle')))return;")
     once("  view.feed=feedSnapshot();savedDemo=view;",
@@ -80,7 +137,8 @@ def build():
          "  putPreviewBack(view);if(view.intake)showIntake(view.intake);\n  if(view.caret){")
     once('<style>', '<style>\n@layer legacy {\n')
     once('</style>', '\n}\n' + '\n'.join(read(file) for file in (
-        'surface.css','frame.css','island.css','carry.css','compact.css','palette.css','clarity.css'
+        'surface.css','frame.css','island.css','carry.css','compact.css','palette.css','clarity.css',
+        'batch.css','editor.css','comfort.css','preferences.css'
     )) + '\n</style>')
     if page.lower().count('</script>') != 2 or page.lower().count('</style>') != 1:
         raise ValueError('Unsafe bundle boundary')

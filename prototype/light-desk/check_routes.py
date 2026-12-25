@@ -22,7 +22,9 @@ class Routes(LightDesktop):
 
     def fresh(self):
         self.load(self.page_path)
-        self.until("shown('#manager') && shown('#samples')")
+        self.until("shown('#islandToggle') && shown('#samples')")
+        self.js("click('.island-core [data-act=manager-big]')")
+        self.until("shown('#manager.light-library') && shown('#quick')")
 
     def edit(self, text):
         self.js(f"fill(field,{json.dumps(text)})")

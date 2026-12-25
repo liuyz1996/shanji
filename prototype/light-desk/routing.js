@@ -237,8 +237,10 @@ importOffset=function(L){
   const result=priorImportOffset(L);
   const expanded=$('.pick-results.show-all,.pick-results.needs-room',collector);
   if((L.stack||!capture?.anchor)&&expanded){
-    const rowHeight=parseFloat(getComputedStyle(collector).getPropertyValue('--strip'));
-    result.y+=Math.max(0,expanded.offsetHeight-2*rowHeight)/2;
+    const style=getComputedStyle(expanded);
+    const rowHeight=parseFloat(style.getPropertyValue('--strip'));
+    const lines=parseInt(style.getPropertyValue('--rest-lines'),10)||2;
+    result.y+=Math.max(0,expanded.offsetHeight-lines*rowHeight)/2;
   }
   return result;
 };

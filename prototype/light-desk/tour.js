@@ -1,11 +1,15 @@
 // The tour and the video share the real desktop. All operations are local
 // to a temporary copy of the state. Seeking is deterministic, even backwards.
-const duration=22800;
-const demoStops=[920,1250,2940,3350,4200,5350,7250,8090,9320,10700,12800,13600,15100,16000,16900,17900,19700,20500,22020];
+const duration=30000;
+const demoStops=[920,1250,2940,3350,4200,5350,7250,8090,9320,10700,12800,13600,15100,
+  16400,18200,19500,21000,22500,23300,25300,26500,28500];
 function initTour(){previousScroll=0;closeIsland(true);restoreFeed(null)}
-function resetTour(){
+function clearDemoSnippet(){
   const mark=$('#samples mark.demo-snippet');
   if(mark){const parent=mark.parentNode;mark.replaceWith(document.createTextNode(mark.textContent));parent.normalize()}
+}
+function resetTour(){
+  clearDemoSnippet();
   clearTransfer();disposePreview();closeIsland(true);disposePickers();hideToast();trigger.reset();
   $$('.demo-hot,.demo-choice,.demo-highlight',stage).forEach(el=>el.classList.remove('demo-hot','demo-choice','demo-highlight'));
   $('#demoPointer').classList.remove('alt-demo');
@@ -52,7 +56,7 @@ function demoNext(i){
     case 6:break;
     case 7:closeIsland(true);r.source.classList.add('demo-hot');break;
     case 8:
-      r.source.classList.remove('demo-hot');
+      r.source.classList.remove('demo-hot');clearDemoSnippet();
       originHint={...r.message,time:performance.now()};
       collect({...dataSamples.message,name:'12V',excerpt:true},'message');
       r.starButton=$('#capturePick [data-purpose=star]');r.star=centerAt(r.starButton);
@@ -70,24 +74,50 @@ function demoNext(i){
       if(!$('#capturePick .pick-row.current[data-id="6"]'))throw Error('No confirmed demo route');
       finishCollect(6,capture.mode);break;
     case 12:
-      hideToast();tourLayout(false);
-      r.fresh=$('#library [data-record="30"]');
-      r.fresh.classList.add('demo-highlight');
-      r.arrived=centerAt(r.fresh,.35,.52);
-      r.mail=$('.source-row[data-source="mail"]');r.hand=centerAt($('.src-grip',r.mail));break;
-    case 13:r.fresh.classList.remove('demo-highlight');r.mail.classList.add('demo-hot');break;
-    case 14:break;
-    case 15:
-      startTransfer([{...dataSamples.mail}]);
-      r.drop=$('.dest-zone[data-destination="1"][data-use="todo"]');
-      r.target=centerAt(r.drop);break;
-    case 16:
-      r.mail.classList.remove('demo-hot');
-      trackTransfer(r.target,r.drop);dropHere();
-      r.client=$('.file-tab[data-id="1"]');r.project=centerAt(r.client,.47,.5);
+      hideToast();
+      r.mail=$('.source-row[data-source="mail"]');
+      r.hand=centerAt($('.src-grip',r.mail));
+      r.receive=centerAt($('.orb-receive'));
       break;
-    case 17:hideToast();showPreview(r.client,r.project,false,true);break;
-    case 18:disposePreview();break;
+    case 13:
+      r.mail.classList.add('demo-hot');
+      startTransfer([{...dataSamples.mail}]);break;
+    case 14:
+      r.mail.classList.remove('demo-hot');
+      trackTransfer(r.receive);
+      if(!carrying.target?.choose)throw Error('The strip did not receive the email');
+      dropHere();
+      r.todoButton=$('#capturePick [data-purpose=todo]');
+      r.todo=centerAt(r.todoButton,.75,.5);
+      r.clientButton=$('#capturePick .pick-row[data-id="1"] .pick-name');
+      r.confirm=centerAt(r.clientButton);
+      break;
+    case 15:
+      r.todoButton.click();
+      r.clientButton=$('#capturePick .pick-row[data-id="1"] .pick-name');
+      r.confirm=centerAt(r.clientButton);
+      break;
+    case 16:
+      if(capture?.mode!=='todo')throw Error('The email should be a task');
+      r.clientButton.click();
+      r.expand=centerAt($('.island-core [data-act=manager-big]'));
+      break;
+    case 17:
+      hideToast();tourLayout(false);
+      r.client=$('.file-tab[data-id="1"]');r.project=centerAt(r.client,.47,.5);
+      r.firstMessage=$('.source-row[data-source="message"]');
+      r.firstGrip=centerAt($('.src-grip',r.firstMessage));
+      r.folder=centerAt($('.file-tab[data-id="6"]'),.8,.5);
+      break;
+    case 18:showPreview(r.client,r.project,false,true);break;
+    case 19:disposePreview();break;
+    case 20:
+      r.firstMessage.classList.add('demo-hot');startTransfer([{...dataSamples.message}]);break;
+    case 21:
+      r.firstMessage.classList.remove('demo-hot');
+      trackTransfer(r.folder);
+      if(carrying.target?.id!==6)throw Error('The folder did not receive the message');
+      dropHere();break;
   }
 }
 function bloom(t){
@@ -131,26 +161,40 @@ function demoState(t){
     else if(t<12800)point=glide(r.star,r.typing,(t-10950)/660);
     else point=glide(r.typing,r.commit,(t-12800)/560);
   }else if(t<15100){
-    label='如需调整，可直接点「改归属」';
-    point=glide(r.commit,r.pill,(t-13850)/1040);
-    point=glide(point,r.expand,(t-14890)/180);
-  }else if(t<17900){
-    label=t<16000?'回到管理窗，刚收的消息排在最上方':'再从左边拖一封邮件';
-    point=t<16000?glide(r.expand,r.arrived,(t-15100)/700):glide(r.arrived,r.hand,(t-16000)/1020);
-  }else if(t<19700){
-    label='松手，把这封邮件记为青禾的待办';
-    point=glide(r.hand,r.target,(t-17900)/1400);trackTransfer(point,t>19000?r.drop:r.mail);
-  }else if(t<22020){
-    label='悬停另一个项目，先看它的待办';
-    point=glide(r.target,r.project,(t-19700)/590);
-    if(activePeek)paintMotion(activePeek,t>21700?(22020-t)/320:(t-20500)/330,point,t>21700);
+    label='收下选段，继续写原来的文档';
+    point=glide(r.commit,r.pill,(t-13850)/1060);
+  }else if(t<16400){
+    label='青禾有一封邮件需要跟进';
+    point=glide(r.pill,r.hand,(t-15100)/1050);
+  }else if(t<18200){
+    label='拖到悬浮条，松手后选去向';
+    point=glide(r.hand,r.receive,(t-16400)/1410);
+    trackTransfer(point);
+  }else if(t<21000){
+    label=t<19500?'收为「待办」':'选择「青禾 · 智能照明」';
+    point=t<19500?glide(r.receive,r.todo,(t-18350)/920):glide(r.todo,r.confirm,(t-19500)/870);
+  }else if(t<22500){
+    label='需要整理时，再打开资料管理';
+    point=glide(r.confirm,r.expand,(t-21200)/1060);
+  }else if(t<25300){
+    label='悬停青禾，查看新收下的待办';
+    point=glide(r.expand,r.project,(t-22500)/600);
+    if(activePeek)paintMotion(activePeek,t>24980?(25300-t)/320:(t-23300)/330,point,t>24980);
+  }else if(t<26500){
+    label='原消息还在，可以保留全文';
+    point=glide(r.project,r.firstGrip,(t-25300)/950);
+  }else if(t<28500){
+    label='直接拖到现有的「宏达科技」文件夹';
+    point=glide(r.firstGrip,r.folder,(t-26500)/1360);
+    trackTransfer(point);
   }else{
-    label='移开收回，当前项目保持不变';
-    point=glide(r.project,r.origin,(t-22020)/750);
+    label='已收进宏达，仍停留在资料列表';
+    point=glide(r.folder,r.origin,(t-28800)/990);
   }
   const pointer=$('#demoPointer');
   pointer.classList.toggle('alt-demo',t>8540&&t<9520);
-  pointer.classList.toggle('down',(t>4070&&t<4250)||(t>9150&&t<9410)||(t>10580&&t<10820)||(t>14990&&t<15150)||(t>17620&&t<19700));
+  pointer.classList.toggle('down',(t>4070&&t<4250)||(t>9150&&t<9410)||(t>10580&&t<10820)||(t>16300&&t<18200)||
+    (t>19390&&t<19610)||(t>20880&&t<21140)||(t>22370&&t<22680)||(t>26400&&t<28500));
   pointer.style.transform=`translate3d(${Math.round(point.x)-4}px,${Math.round(point.y)-3}px,0)`;
   if($('#playTitle').textContent!==label)$('#playTitle').textContent=label;
   $('#playLine i').style.transform='scaleX('+clamp(t/duration,0,1)+')';

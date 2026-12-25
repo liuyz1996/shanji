@@ -1,0 +1,134 @@
+/* Typography and window controls use the same scale in overlays. */
+#manager .tools button.type-button{font:600 20px/1.1 "Segoe UI",sans-serif;gap:0;letter-spacing:-.025em;color:#355862;display:inline-flex;align-items:baseline;padding-top:5px}
+#manager .tools .type-button span{font-size:16px}
+#manager .tools .type-button[aria-expanded=true]{color:var(--jade);background:#ddf4ee}
+#manager .light-library .window-bar,.light-library .window-bar{position:relative}
+.size-pop{position:absolute;right:2px;top:calc(100% - 2px);padding:17px 19px;width:min(332px,100%);border-radius:22px;
+  background:#fcfffe;box-shadow:var(--float);z-index:22;cursor:default}
+.size-pop>b{display:block;color:#244147;font-weight:600;margin:0 0 10px 5px;font-size:var(--ui-action)}
+.text-size{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:3px;background:#e6f1ef;border-radius:31px}
+.text-size button{font-size:var(--ui-action);border-radius:23px;min-width:0;min-height:42px;gap:5px;line-height:1.2;color:#335854}
+.text-size button small{font-family:"Segoe UI",sans-serif;font-size:var(--ui-meta);opacity:.84}
+.text-size button[aria-pressed=true]{color:#fff;background:#00786d;box-shadow:0 2px 5px #00685f2e}
+.text-size button:not([aria-pressed=true]):hover{background:#f6fffc}
+#sheet{width:min(calc(100vw - 28px),502px);font-size:var(--ui-body);padding:21px 24px 24px;scrollbar-color:#acd1c8 transparent}
+#sheet :is(h2,#sheetHeading){font-size:calc(var(--ui-body) + 5px);line-height:1.4;font-weight:630}
+#sheet>header{margin-bottom:16px;position:sticky;top:-21px;z-index:10;background:#fdfffe;padding:5px 0;border-radius:8px}
+#sheet>header>button,#sheet .detail-meta .ico{width:var(--ui-control);height:var(--ui-control);color:#406365;background:#eef6f3}
+#sheet>header>button:hover{color:#0c7166;background:#dfefea}
+#sheet.dialog-menu{width:min(calc(100vw - 28px),355px);padding:17px 17px 18px}
+#sheet.dialog-menu>header{top:-17px;margin-bottom:8px;padding:4px 5px}
+#sheet .operation-menu section{display:grid;padding-block:5px}
+#sheet .operation-menu section+section{border-top:1px solid var(--rule)}
+#sheet .operation-menu section:last-child{padding-bottom:0}
+#sheet .action-row{min-height:42px;line-height:1.45;display:flex;justify-content:flex-start;align-items:center;width:100%;font-size:var(--ui-action);gap:13px;padding:7px 10px;color:#294750}
+#sheet .action-row svg{margin:0;width:19px;height:19px}
+#sheet .action-row:is(:hover,:focus-visible){background:#e1f3ed;color:#046c61;border-radius:15px}
+#sheet .action-row:is([data-act=exit],[data-act=remove]){color:#b43d37}
+#sheet .reading-prefs{display:grid;gap:0;padding:0;margin:0}
+#sheet .reading-prefs section{display:grid;gap:5px;margin:0;border-radius:0;padding:7px 0 17px}
+#sheet .reading-prefs section+section{border-top:1px solid var(--rule);padding-top:15px}
+#sheet .reading-prefs h3{font-size:var(--ui-meta);color:var(--ui-dim);margin:0 0 5px;font-weight:570}
+#sheet .reading-prefs label{display:flex;justify-content:space-between;align-items:center;min-height:37px;font-size:var(--ui-action);font-weight:490}
+#sheet .reading-prefs select{font-size:var(--ui-meta);color:#026d62;min-height:35px;padding:3px 9px;border-radius:12px;background:#e7f3f0;border:none}
+#sheet .reading-prefs .action-row{border-top:1px solid var(--rule);color:var(--jade)}
+#sheet .reading-prefs :is(#alphaValue,#trial-hint){font-size:var(--ui-meta)}
+#sheet .reading-prefs #trial{font-size:var(--ui-action);border-radius:24px;background:#e6f4ee;color:#046a61;min-height:40px;border:none}
+#sheet .reading-prefs #trial:focus-visible{background:#cae9df}
+#sheet form :is(textarea,input,select),#sheet .route{font-size:var(--ui-action);line-height:1.52;color:#233e43;background:#f1f6f5;border-color:#d8e6e1;border-radius:13px;min-height:41px}
+#sheet form textarea{font-size:var(--ui-body);line-height:1.6}
+#sheet form :is(textArea,input,select):focus{background:#fff;border-color:#37a897;box-shadow:0 0 0 2px #47bb9e17}
+#sheet form label,#sheet .detail-meta,#sheet .detail-meta .channel,#sheet .detail-meta time,
+#sheet .help-content p,#sheet .fine,#sheet .logs p,#sheet .logs time,#sheet .logs b,#sheet .logs span{font-size:var(--ui-meta);line-height:1.6;color:#48666c}
+#sheet .detail-meta .starred{color:#d99115}
+#sheet form .field-pair{min-width:0}
+#sheet .day-presets button,#sheet .date-row button,#sheet button[data-act=date]{font-size:var(--ui-meta);min-height:35px;background:#e5f2ec;color:#266256;border-radius:16px}
+#sheet .blue-btn,#sheet .label-btn{font-size:var(--ui-action);min-height:40px;padding:8px 14px;border-radius:22px}
+#sheet .linked-file b,#sheet .help-content h3,#sheet .clip-title{font-size:var(--ui-body)}
+#sheet .linked-file small{font-size:var(--ui-meta)}
+#sheet .edit-actions{gap:7px;align-items:center}
+#sheet .edit-actions .danger{width:36px;height:38px}
+#sheet .edit-actions .danger svg{width:20px;height:20px}
+#sheet #projectPicker .pick-field input{font-size:var(--ui-body)}
+#sheet #projectPicker .pick-row{min-height:45px}
+#sheet #projectPicker .pick-name{font-size:var(--ui-action);color:#193c40}
+#sheet #projectPicker .pick-pin{width:32px;height:36px}
+#sheet #projectPicker .pick-pin svg{width:17px;height:17px}
+#sheet #projectPicker .pick-heading,#sheet #projectPicker .pick-foot button{font-size:var(--ui-meta)}
+#sheet #projectPicker .pick-foot button{padding-inline:9px;min-height:36px}
+#sheet #projectPicker .pick-heading small{font-size:var(--ui-meta);font-weight:450}
+#sheet #projectPicker .pick-foot{justify-content:space-between}
+#sheet #projectPicker .pick-results{max-height:clamp(118px,calc(100dvh - 317px),415px);overflow:auto}
+#sheet #projectPicker .pick-row:hover .pick-name,#sheet #projectPicker .pick-row.current .pick-name{color:#006b60}
+#sheet #projectPicker .pick-row .pick-name:hover{background:#d7efe6}
+#sheet .pick-create{font-size:var(--ui-action)}
+body.stopped #stage,body.stopped .taskbar{visibility:hidden}
+.exit-screen{width:min(390px,calc(100vw - 30px));border:0;border-radius:32px;padding:30px;text-align:center;color:var(--ink);box-shadow:var(--float);background:#fbfffd}
+.exit-screen::backdrop{background:#123e4710;backdrop-filter:blur(8px)}
+.exit-screen .light-symbol{margin:auto}
+.exit-screen h2{margin:10px auto;font-size:var(--ui-title)}
+.exit-screen p{font-size:var(--ui-action);color:#4d696e}
+.exit-screen button{font-size:var(--ui-action);margin-top:20px}
+/* The simulated task switcher is outside the real app. */
+.taskbar #play,.taskbar #scenes>button,.taskbar .review-buttons button{font-size:var(--ui-meta)}
+.taskbar #scenes button>kbd{font-size:max(12px,var(--ui-meta) - 1px)}
+.taskbar #annotate,.taskbar #notes{min-height:37px}
+#playTitle{font-size:var(--ui-action);width:min(370px,54vw);color:white}
+#stopPlay{font-size:var(--ui-meta)}
+#toast,#toast button{font-size:var(--ui-meta)}
+#toast:has([data-act=reroute]) button{min-height:30px}
+#peekMain .peek-head{height:44px}
+#peekMain :is(.peek-icon,.hold-preview){height:35px;width:35px}
+#peekMain .peek-head :is(time,.peek-origin,.channel),#peek .peek-caption :is(small,span),#peek .x-label,
+#peek .project-readout small,#peek .preview-row small,#peek .preview-text .person small{font-size:var(--ui-meta);color:#50696e}
+#peek .peek-caption>strong,#peekMain .preview-text p,#peekMain .project-readout strong{font-size:var(--ui-body)}
+#peek .preview-row,#peek .person b{font-size:var(--ui-action)}
+#peekActions .peek-cmd{font-size:var(--ui-meta);min-height:38px}
+#peek .peek-caption>div{flex-wrap:wrap}
+#peek .peek-caption small{white-space:normal}
+@media(max-width:1060px){
+ .taskbar #scenes button>kbd{display:none}
+ .taskbar #scenes>button{padding-inline:10px}
+ .taskbar .wide{display:none}
+ #peekActions .peek-cmd{padding-inline:8px}
+}
+@media(max-width:759px){
+ .taskbar #scenes>button{font-size:13px}
+ #sheet{padding:15px}
+ #sheet>header{top:-15px}
+ #sheet #projectPicker .pick-foot{flex-wrap:wrap;justify-content:flex-start;gap:3px}
+ #sheet #projectPicker .pick-foot button{padding-inline:6px;min-height:35px}
+ #sheet .edit-actions .label-btn{padding-inline:9px}
+ #sheet .field-pair{grid-template-columns:1fr}
+ .text-size button small{display:none}
+ #sheet #projectPicker .pick-name{white-space:normal}
+ #playTitle{flex:1;width:auto;font-size:13px}
+ #peekActions .peek-cmd{font-size:13px;min-height:34px;gap:5px}
+}
+@media(max-width:420px){
+ .taskbar #scenes>button{padding-inline:5px;min-width:35px}
+ .taskbar .review-buttons{padding-inline:4px}
+ #sheet #projectPicker .pick-foot button{font-size:13px}
+ #sheet .blue-btn,#sheet .label-btn{font-size:15px}
+ #toast:has([data-act=reroute]) span{font-size:13px}
+}
+
+#sheet .reading-prefs .hover-settings #transparency::before{content:none}
+#sheet .reading-prefs .hover-settings #transparency{padding:0}
+#sheet .text-size button[aria-pressed=true] small{color:#f0fffb}
+#manager .type-button>span{pointer-events:none}
+#sheet .reading-prefs .hover-settings input[type=checkbox]{width:40px;height:23px;cursor:pointer}
+#sheet .reading-prefs .hover-settings input[type=checkbox]::before{width:19px;height:19px}
+#sheet .reading-prefs .hover-settings input[type=checkbox]:checked::before{translate:17px 0}
+#manager .project-tree .file-tab:hover span small{color:#385557}
+#manager.light-library .side-title .ico{display:inline-flex}
+#stage #manager .side-space{cursor:grab}
+@media(min-width:760px) and (max-height:635px){
+ #manager.light-library .project-tree .identity{height:47px}
+ #manager.light-library .project-tree .file-tab{height:43px}
+ #manager.light-library .project-tree .category button{height:34px}
+ #manager.light-library .project-tree .side-title{margin:4px 0 1px}
+ #manager.light-library .project-tree .side-space{min-height:0}
+ #manager.light-library .project-tree .side-menu,#manager.light-library .project-tree .all-projects{height:33px}
+ #manager.light-library .project-tree{padding-bottom:6px}
+}

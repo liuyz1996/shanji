@@ -41,13 +41,13 @@ const folderMark=(id,size=22)=>{
     <path d="M1.6 11.7c-.1-1.1.6-1.8 1.6-1.8h17.7c1 0 1.6.7 1.5 1.9l-.8 6.4c-.1 1.2-1.1 2-2.4 2H4.8c-1.4 0-2.2-.8-2.4-2.1Z" fill="#fff" opacity=".19"/>
   </svg>`;
 };
-// The same three choices appear in the library, capture and drag targets.
+// Reuse the familiar library symbols in quick capture.
 const purposeGlyphs=Object.freeze({data:'inboxFlow',todo:'circ',star:'star'});
 function lightNavigation(float=false){
   const symbols={...purposeGlyphs,history:'clock'};
   return `<nav class="category${float?' orbit-actions':''}" aria-label="切换资料类型">${sections.map(([key,title])=>{
     const count=countOf(state.active,'todo');
-    return `<button data-act="section" data-id="${key}" aria-pressed="${state.section===key}" aria-label="${title}">
+    return `<button data-act="section" title="${title}" data-id="${key}" aria-pressed="${state.section===key}" aria-label="${title}">
       ${icon(symbols[key],float?18:19)}<span>${title}</span>${key==='todo'&&count?`<small>${count}</small>`:''}</button>`;
   }).join('')}</nav>`;
 }
@@ -65,11 +65,11 @@ function projectSidebar(){
   return `<aside class="project-tree">
     <header data-drag="window" class="identity">${lightSymbol(36)}<b>闪记</b></header>
     ${lightNavigation()}
-    <div class="side-title"><span>常用项目</span>${act('switch','plus','添加或切换项目','',16)}</div>
+    <div class="side-title"><span>常用项目</span>${act('new-project','plus','新建项目','',19)}</div>
     ${projectLinks()}
-    <button class="all-projects" data-act="switch">${icon('grid',18)}<span>全部项目</span><small>${state.projects.length}</small></button>
+    <button class="all-projects" data-act="browse-projects" aria-label="浏览全部项目">${icon('grid',18)}<span>全部项目</span><small>${state.projects.length}</small></button>
     <div class="side-space" data-drag="window"></div>
-    <button type="button" class="side-menu" data-act="menu">${icon('control',18)}<span>偏好设置</span></button>
+    <button type="button" class="side-menu" data-act="preferences" aria-label="偏好设置" title="偏好设置">${icon('control',18)}<span>偏好设置</span></button>
   </aside>`;
 }
 const sectionLabel=()=>modeName[state.section];
@@ -77,11 +77,11 @@ function windowHead(){
   const active=getP(state.active),side=active?.parent?active.path.slice(0,-1).map(p=>p.name).join(' › '):'';
   const title=state.active===-1?'全部项目':active?.parent?active.name:cust(active);
   return `<div class="window-bar" data-drag="window">
-    <button class="project-name" data-act="switch" title="${escapeHTML(activeText())} · 选择项目">
+    <button class="project-name${side&&(side.length>5||title.length>5)?' deep-title':''}" data-act="switch" title="${escapeHTML(activeText())} · 选择项目">
      ${side?`<small>${escapeHTML(side)}</small>${icon('smallRight',13)}`:''}
      <b>${escapeHTML(title)}</b>${icon('littleArrow',15)}
     </button>
-    <div class="tools">${queryBar()}${act('pin-window','pin',state.lock?'取消固定':'固定展开','',18,state.lock?'fixed':'')}
+    <div class="tools">${queryBar()}${typeButton()}${act('pin-window','pin',state.lock?'取消固定':'固定展开','',18,state.lock?'fixed':'')}
       ${act('menu','dotMore','更多设置','',17)}${act('min','minus','缩为悬浮条','',19)}</div>
   </div>
   <div class="list-title"><h1>${state.section==='data'?'项目资料':sectionLabel()}</h1><em id="counter"></em>
@@ -151,6 +151,7 @@ actOn=function(a,id,btn){
   if(a==='light-filter'){filterOpen();return}
   if(a==='clear-origin'){state.origin='all';renderWorkspace();return}
   if(a==='island-toggle'){flipIsland();return}
+  if(a==='island-receive'){takeFromIsland(btn);return}
   if(a==='island-section'){expandIsland();return defaultActions('section',id,btn)}
   if(a==='section'&&state.compact)expandIsland();
   if(a==='view-saved'&&state.compact)expandIsland();
@@ -182,7 +183,7 @@ function startLightDesk(){
   $('#scenes').setAttribute('aria-label','切换界面');
   const duplicate=$('.tray-app');if(duplicate)duplicate.hidden=true;
   hookIsland();
-  if(location.hash==='#island')switchManager(true);
+  if(!location.hash||location.hash==='#island')switchManager(true);
   if(location.hash==='#quick')openHotkeyExample();
   document.addEventListener('change',e=>{if(e.target.id==='sourceFilter')renderWorkspace()});
   window.addEventListener('pointerdown',e=>{
@@ -197,10 +198,14 @@ function startLightDesk(){
 }
 
 helpHTML=()=>`<div class="help-content">
-  <h3>资料管理</h3>
-  <p>左边是电脑上的模拟消息和文件，右边是闪记。拖动图标或标题，松到项目名或对应的圆形图标上。停在资料行或项目名上，可以先看内容，再决定是否点开。</p>
+  <h3>调到合适的字号</h3>
+  <p>点右上角「Aa」或打开偏好设置，选择标准、舒适或大字。浏览器允许本地存储时，下次打开会沿用所选字号。</p>
   <h3>悬浮条</h3>
-  <p>点减号缩成一条。鼠标靠近会展开，移开会收回。点项目名可以让列表保持展开，点闪电切换项目。拖项目名移动，点斜箭头放大。展开后点减号可收至屏幕边缘。</p>
+  <p>悬浮条上的加号优先收取多选的条目，其次是消息或文档里的选中文字，没有选中内容时会预览模拟剪贴板。也可以把消息、图片或文件拖到悬浮条上，确认去向后才收下。</p>
+  <p>鼠标靠近展开，移开收起。点项目名保持展开，再点收回。点闪电切项目，拖项目名移动，点斜箭头打开资料管理。展开后点减号可贴边隐藏。</p>
+  <h3>资料管理</h3>
+  <p>在常用项目之间切换、查找或编辑资料。拖一条已有记录到其他项目可以移动它，原来的待办和收藏状态保留。也可以把左侧示例拖到项目名或当前项目的资料列表，直接收为资料。按 Esc 取消。</p>
+  <p>停在资料或项目名上可以预览。点「常用项目」旁的加号新建，点「全部项目」浏览或查找。多选后可以核对客户，分开导入。</p>
   <h3>快速导入</h3>
   <p>选择消息中的一段，按住 <kbd>${shownKey()}</kbd> 左击。输入「宏达商务」并回车。遇到相似词时，Tab 采纳后回车，直接回车按原字新建。先选「待办」或「收藏」再点候选也能指定用途。</p>
   <p>图片可点缩略图放大，文件只演示关联原件。点左上角截图图标只更新模拟剪贴板，点剪贴板图标才收取。只在本页面有效，不读取真实资料。</p>

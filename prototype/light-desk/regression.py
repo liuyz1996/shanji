@@ -35,7 +35,10 @@ class LightDesktop(BASE):
     def fresh(self):
         self.view.resize(1440, 900)
         self.load(PAGE)
-        self.until("shown('#manager.folder-mode') && shown('#sourceApp')")
+        self.until("shown('#islandToggle') && shown('#sourceApp')")
+        self.js("click('.island-core [data-act=manager-big]')")
+        self.until("shown('#manager.light-library') && shown('#quick')")
+        QTest.qWait(230)
 
     def records(self):
         return self.js("return all('#library [data-record]').map(n=>n.dataset.record)")

@@ -1,0 +1,27 @@
+/* Details use the same reading scale as the main list. */
+#sheet .edit-origin,#peekMain .edit-origin{
+  min-width:0;width:100%;font-size:var(--ui-meta,14px);line-height:1.6;color:#516d71
+}
+.edit-origin>summary{display:list-item;cursor:pointer;color:#076a63;min-height:30px;padding:4px 0}
+.edit-origin>div,.history-note p{white-space:pre-wrap;overflow-wrap:anywhere}
+.edit-origin>div{border-left:2px solid #acd2c9;padding-left:12px;max-height:9em;overflow:auto}
+#sheet .task-fields{display:grid;gap:12px;min-width:0}
+#sheet .edit-purpose{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-top:1px solid var(--rule);padding-top:10px}
+#sheet .edit-purpose button{font-size:var(--ui-meta,14px);min-height:38px;gap:5px;padding:4px 9px;border-radius:21px}
+#sheet .edit-purpose button:last-child{margin-left:auto}
+#sheet .edit-purpose button:is(:hover,[aria-pressed=true]){background:#ddf3ed;color:#006b60}
+#sheet .mode-status{font-size:var(--ui-meta,14px);color:#076a63}
+#sheet:has(> #draftGuard)>:not(#draftGuard){display:none!important}
+#draftGuard h2{margin:6px 4px 16px}
+#draftGuard>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#draftGuard button{border-radius:21px;min-height:40px;padding:4px 10px;font-size:var(--ui-meta,14px)}
+#draftGuard button:not(.blue-btn):hover{background:var(--light)}
+#sheet .history-note{display:grid;gap:12px;min-width:0}
+.history-note small{color:#516d71;font-size:var(--ui-meta,14px);overflow-wrap:anywhere}
+.history-note p{font-size:var(--ui-body,16px);line-height:1.7}
+.history-note button{justify-self:start;color:var(--jade);min-height:36px}
+@media(max-width:425px){
+  #sheet .edit-purpose{gap:2px}
+  #sheet .edit-purpose button{padding-inline:6px}
+  #sheet .edit-purpose button:not(:last-child) svg{display:none}
+}
