@@ -41,8 +41,10 @@ const folderMark=(id,size=22)=>{
     <path d="M1.6 11.7c-.1-1.1.6-1.8 1.6-1.8h17.7c1 0 1.6.7 1.5 1.9l-.8 6.4c-.1 1.2-1.1 2-2.4 2H4.8c-1.4 0-2.2-.8-2.4-2.1Z" fill="#fff" opacity=".19"/>
   </svg>`;
 };
+// The same three choices appear in the library, capture and drag targets.
+const purposeGlyphs=Object.freeze({data:'inboxFlow',todo:'circ',star:'star'});
 function lightNavigation(float=false){
-  const symbols={data:'inboxFlow',todo:'circ',star:'star',history:'clock'};
+  const symbols={...purposeGlyphs,history:'clock'};
   return `<nav class="category${float?' orbit-actions':''}" aria-label="切换资料类型">${sections.map(([key,title])=>{
     const count=countOf(state.active,'todo');
     return `<button data-act="section" data-id="${key}" aria-pressed="${state.section===key}" aria-label="${title}">

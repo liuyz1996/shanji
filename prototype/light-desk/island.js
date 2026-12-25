@@ -134,7 +134,14 @@ measureFloating=function(L){
 };
 const plainFit=placeFolder;
 placeFolder=function(x,y){
-  if(!state.compact)return plainFit(x,y);
+  if(!state.compact){
+    // A board resized on a large desktop must not cover the drag sources
+    // when the viewport later shrinks. Keep the user's original width.
+    if(dragging?.resize)state.sizedAt=layout.w;
+    const narrower=state.width>layout.folderWidth&&layout.w<state.sizedAt;
+    deskManager.classList.toggle('fit-sources',narrower);
+    return plainFit(x,y);
+  }
   // The stacked layout anchors the full manager only. Its compact strip can
   // still be moved within the visible stage, including on a narrow screen.
   const {w,h,stack,inset,folderWidth}=layout;

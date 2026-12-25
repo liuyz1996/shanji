@@ -65,6 +65,59 @@ async function main(extraChecks){
       assert.deepEqual(errors,[]);
       return;
     }
+    // The full segmented control must act like its labels, including the edges.
+    {
+      const field='#capturePick input',q=l(field);
+      const use=m=>'#capturePick [data-purpose='+m+']';
+      const take=async key=>{
+        await l('.source-row[data-source='+key+'] .take-source').click();
+        await q.waitFor();await sleep(110);
+      };
+      const pressed=async m=>{
+        const chosen=await page.locator('.light-use [aria-pressed=true]').evaluateAll(nodes=>nodes.map(n=>n.dataset.purpose));
+        assert.deepEqual(chosen,[m]);assert.ok(await is('#drop'));
+      };
+      const undo=async()=>{await click('#toast [data-act=undo]');await sleep(150)};
+      const centreClick=async(m,part)=>click(use(m)+' '+part);
+      const focus=()=>q.evaluate(n=>[n===document.activeElement,n.value,n.selectionStart,n.selectionEnd]);
+      await take('message');await pressed('data');
+      await q.fill('宏达门禁');await q.evaluate(n=>n.setSelectionRange(1,3));
+      const pos=await rect(field),prior=await focus();
+      for(const [mode,part] of [['todo','svg'],['star','span'],['data','span'],['star','svg']]){
+        await centreClick(mode,part);await pressed(mode);
+        assert.deepEqual(await focus(),prior);assert.deepEqual(await rect(field),pos);
+      }
+      for(const [m,x,y] of [['todo',.025,.5],['star',.975,.5],['data',.5,.075],['star',.5,.92]]){
+        const pt=await at(use(m),x,y);await page.mouse.click(pt.x,pt.y);await pressed(m);
+        assert.deepEqual(await focus(),prior);
+      }
+      await q.press('Enter');
+      assert.match(await l('#toast').innerText(),/宏达.*门禁.*收藏/);
+      assert.equal(await l('#library [data-record="30"] [data-act=star]').getAttribute('aria-label'),'取消收藏');
+      await click('#toast [data-act=reroute]');await q.waitFor();
+      await pressed('star');await click(use('todo'));
+      await q.fill('宏达门禁');await q.press('Enter');await sleep(160);
+      assert.match(await l('#toast').innerText(),/待办/);await undo();await undo();
+      await take('bom');await click(use('todo'));await q.fill('青禾照明');
+      assert.ok(await is('#folderQuery'));await click('#capturePick [data-act=by-project]');
+      await pressed('todo');assert.equal(await q.inputValue(),'青禾照明');
+      await click('#capturePick .light-folder');await pressed('todo');
+      await q.press('Enter');await sleep(160);assert.match(await l('#toast').innerText(),/青禾.*待办/);await undo();
+      await take('shot');await click(use('star'));await click('.polaroid');await esc();await pressed('star');
+      await l(use('star')).focus();await page.keyboard.press('ArrowLeft');await pressed('todo');
+      await page.keyboard.press('Enter');assert.ok(await q.evaluate(n=>n===document.activeElement));
+      await q.fill('宏达门禁');await q.press('Enter');await sleep(140);
+      assert.match(await l('#toast').innerText(),/宏达.*待办/);await undo();
+      await take('mail');await click(use('todo'));await click(use('data'));
+      await l('#capturePick .pick-row[data-id="6"] .pick-name').click();await sleep(160);
+      assert.match(await l('#toast').innerText(),/门禁.*资料/);await undo();
+      await click('#multi');await click('.source-row[data-source=mail]');await click('.source-row[data-source=pdf]');
+      await click('#takeMany');await q.waitFor();await click(use('star'));
+      await q.fill('宏达商务');await q.press('Enter');await sleep(170);
+      assert.match(await l('#toast').innerText(),/2 条收藏/);await undo();
+      console.log('Buttons, edges, caret, keyboard, all three purposes, files, photo, corrections and batch passed.');
+    }
+    await restart();
     // Drag from simulated messages to several destinations.
     {
       const row=k=>'.source-row[data-source="'+k+'"]';
@@ -291,10 +344,11 @@ async function main(extraChecks){
            if(!$('#manager')?.offsetWidth||!$('#sourceApp')?.offsetWidth)missing++;
            if(frame===198)widths=[box('#manager').width,box('#manager').height,box('.island-shelf').height];
            if(frame===306)widths.push(box('#drop').width,box('#drop').height);
-           if(frame===347)pre=$('#capturePick input')?.value==='hdmj'&&
+           if(frame===347)pre=$('#capturePick [aria-pressed=true][data-purpose]')?.dataset.purpose==='star'&&
+             $('#capturePick input')?.value==='hdmj'&&
              !!$('#capturePick .ambiguous')&&!$('#capturePick .pick-row.current')&&
              !!$('#capturePick .pick-row[data-id="6"]')&&!!$('#capturePick .pick-row[data-id="37"]');
-           if(frame===473)confirmed=$('#library [data-record="30"]')?.innerText?.includes('12V');
+           if(frame===473)confirmed=!!$('#library [data-record="30"] .starred')&&$('#library [data-record="30"]')?.innerText?.includes('12V');
            if(frame===638)project=$('#peekMain')?.innerText?.includes('照明样板需要两套');
            last=p;
          }

@@ -1,7 +1,7 @@
 // The selection/IME logic still belongs to the shared picker. Only this
 // temporary surface has a single purpose selector above a row of candidates.
 (function installInlinePalette(){
-  const purposeModes=['data','todo','star'];
+  const purposeModes=Object.keys(purposeGlyphs);
   const titleFor=(value)=>{
     if(capture.bundle?.length>1)return capture.bundle.map(v=>entryFor(v.feedKey)?.title||v.name).join('、');
     return value.name;
@@ -23,22 +23,41 @@
       ${act('close-pick','x','取消收取','',16,'light-close')}</div>`;
   };
 
-  function purposes(parent){
+  function purposes(root){
     const group=document.createElement('div');
     group.className='light-use';
     group.setAttribute('role','group');
     group.setAttribute('aria-label','收取用途');
     group.innerHTML=purposeModes.map(mode=>
-      `<button type="button" data-purpose="${mode}" aria-pressed="${capture.mode===mode}">${modeName[mode]}</button>`
+      `<button type="button" data-purpose="${mode}" aria-pressed="${capture.mode===mode}">${icon(purposeGlyphs[mode],19)}<span>${modeName[mode]}</span></button>`
     ).join('');
-    group.addEventListener('click',e=>{
-      const button=e.target.closest('[data-purpose]');
+    function select(button){
       if(!button||!capture)return;
       capture.mode=button.dataset.purpose;
-      for(const b of group.children)b.setAttribute('aria-pressed',String(b===button));
+      for(const item of group.children)item.setAttribute('aria-pressed',String(item===button));
+    }
+    // Keep the caret and the current IME composition when using a pointer.
+    group.addEventListener('mousedown',e=>{
+      if(e.button===0&&e.target.closest('button'))e.preventDefault();
+    });
+    group.addEventListener('click',e=>{
+      const button=e.target.closest('[data-purpose]');
+      if(!button)return;
+      select(button);
       pick?.focus();
     });
-    parent.append(group);
+    group.addEventListener('keydown',e=>{
+      if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+      if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+      const current=purposeModes.indexOf(e.target.dataset.purpose);
+      if(current<0)return;
+      e.preventDefault();e.stopPropagation();
+      const step=e.key==='ArrowRight'?1:-1;
+      const next=group.children[(current+step+purposeModes.length)%purposeModes.length];
+      select(next);
+      next.focus({preventScroll:true});
+    });
+    root.prepend(group);
   }
   function placeHints(root){
     // Keep the actual buttons in place, including through IME composition.
@@ -115,7 +134,7 @@
       pick=switcher(root,'capture',(id,mode)=>finishCollect(id,mode==='todo'?'todo':capture.mode),()=>endCapture(),capture.query||'');
       $('.pick-foot',root).insertAdjacentHTML('beforeend',cap('by-folder','folder','文件夹','','light-folder'));
     }
-    purposes($('.pick-field',root));
+    purposes(root);
     placeHints(root);
     pick.focus();
   };

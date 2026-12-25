@@ -55,9 +55,11 @@ function demoNext(i){
       r.source.classList.remove('demo-hot');
       originHint={...r.message,time:performance.now()};
       collect({...dataSamples.message,name:'12V',excerpt:true},'message');
+      r.starButton=$('#capturePick [data-purpose=star]');r.star=centerAt(r.starButton);
       r.input=$('#capturePick input');
       r.typing=centerAt(r.input,.33,.5);break;
     case 9:case 10:{
+      if(i===9)r.starButton.click();
       r.input.value=i===9?'hdmj':'宏达门禁';
       r.input.dispatchEvent(new Event('input',{bubbles:true}));
       const opt=$('#capturePick .pick-row[data-id="6"] .pick-name');
@@ -66,7 +68,7 @@ function demoNext(i){
     }
     case 11:
       if(!$('#capturePick .pick-row.current[data-id="6"]'))throw Error('No confirmed demo route');
-      finishCollect(6,'data');break;
+      finishCollect(6,capture.mode);break;
     case 12:
       hideToast();tourLayout(false);
       r.fresh=$('#library [data-record="30"]');
@@ -124,8 +126,10 @@ function demoState(t){
     label='选中 12V，按住 Alt 左击';
     point=glide(r.pill,r.message,(t-7250)/1510);
   }else if(t<13600){
-    label=t<10700?'只收选中的 12V，原文保留':t<12800?'首拼相同，先核对客户':'输入「宏达门禁」，回车收下';
-    point=t<12800?glide(r.message,r.typing,(t-9440)/800):glide(r.typing,r.commit,(t-12800)/560);
+    label=t<10700?'选「收藏」，再指定项目':t<12800?'首拼相同，先核对客户':'输入「宏达门禁」，回车收下';
+    if(t<10700)point=glide(r.message,r.star,(t-9440)/955);
+    else if(t<12800)point=glide(r.star,r.typing,(t-10950)/660);
+    else point=glide(r.typing,r.commit,(t-12800)/560);
   }else if(t<15100){
     label='如需调整，可直接点「改归属」';
     point=glide(r.commit,r.pill,(t-13850)/1040);
@@ -146,7 +150,7 @@ function demoState(t){
   }
   const pointer=$('#demoPointer');
   pointer.classList.toggle('alt-demo',t>8540&&t<9520);
-  pointer.classList.toggle('down',(t>4070&&t<4250)||(t>9150&&t<9410)||(t>14990&&t<15150)||(t>17620&&t<19700));
+  pointer.classList.toggle('down',(t>4070&&t<4250)||(t>9150&&t<9410)||(t>10580&&t<10820)||(t>14990&&t<15150)||(t>17620&&t<19700));
   pointer.style.transform=`translate3d(${Math.round(point.x)-4}px,${Math.round(point.y)-3}px,0)`;
   if($('#playTitle').textContent!==label)$('#playTitle').textContent=label;
   $('#playLine i').style.transform='scaleX('+clamp(t/duration,0,1)+')';

@@ -30,16 +30,18 @@
 #newFolderForm select,#newTask select{max-width:100%;text-overflow:ellipsis}
 @container palette (max-width:350px){
  #drop.inline-palette .ambiguous .pick-heading{font-size:11px}
- #drop.inline-palette input[aria-invalid=true]::placeholder{font-size:11px}
  #drop.inline-palette .dir-link-label{display:none}
 }
 
 /* The user explicitly expands all projects. Ordinary capture stays compact. */
+#drop.inline-palette{
+  --candidate-limit:clamp(105px,calc((100dvh - var(--dock-h) - var(--purpose-space)) / 2 - 40px),245px)
+}
 #drop.inline-palette .pick-results.needs-room:not(.show-all){
-  height:min(calc(var(--route-rows) * var(--strip)),max(105px,100dvh - 260px))
+  height:min(calc(var(--route-rows) * var(--strip)),var(--candidate-limit))
 }
 #drop.inline-palette .pick-results.show-all{
-  height:clamp(105px,calc((100dvh - var(--dock-h)) / 2 - 40px),245px);
+  height:var(--candidate-limit);
   scroll-padding-block:3px;scrollbar-gutter:stable
 }
 #drop.inline-palette #capturePick .pick-results.show-all.long-paths .match-group{grid-template-columns:repeat(2,minmax(0,1fr))}

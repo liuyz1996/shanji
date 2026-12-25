@@ -235,7 +235,11 @@ drawFolderPicker=function(){
 const priorImportOffset=importOffset;
 importOffset=function(L){
   const result=priorImportOffset(L);
-  if((L.stack||!capture?.anchor)&&$('.show-all,.needs-room',collector))result.y+=Math.max(0,collector.offsetHeight-200)/2;
+  const expanded=$('.pick-results.show-all,.pick-results.needs-room',collector);
+  if((L.stack||!capture?.anchor)&&expanded){
+    const rowHeight=parseFloat(getComputedStyle(collector).getPropertyValue('--strip'));
+    result.y+=Math.max(0,expanded.offsetHeight-2*rowHeight)/2;
+  }
   return result;
 };
 const paletteSizeObserver=new ResizeObserver(()=>{

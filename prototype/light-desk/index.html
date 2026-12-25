@@ -1837,29 +1837,30 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
 
 #transferTargets.light-drop{inset:0;display:flex;flex-direction:column;gap:2px;align-items:stretch;justify-content:center;border:0;
   background:linear-gradient(140deg,#f9fffbed,#eefaf7f2);border-radius:inherit;
-  backdrop-filter:blur(23px);padding:clamp(14px,3vw,46px);--column:clamp(45px,5.55vw,86px);color:#173d40;animation:shelf-drop .16s ease-out}
+  backdrop-filter:blur(23px);padding:clamp(14px,3vw,46px);--column:clamp(66px,6.85vw,105px);--target:54px;color:#173d40;animation:shelf-drop .16s ease-out}
 #transferTargets .drop-columns,#transferTargets .drop-flow{
   display:grid;grid-template-columns:minmax(0,1fr) repeat(3,var(--column));
   text-align:center;align-items:center;gap:0;height:auto;flex:none}
-#transferTargets .drop-columns{font-size:13px;color:#4a7475;height:52px}
+#transferTargets .drop-columns{font-size:15px;font-weight:560;color:#355858;height:47px}
 #transferTargets .drop-columns b{font-size:20px;color:#0d3d3d;font-weight:630;text-align:left}
-.drop-flow{border-bottom:1px solid #285b5310}
+.drop-flow{border-bottom:1px solid #285b5310;min-height:0}
 .drop-flow:has(.over-dest) header{color:var(--jade)}
 .drop-flow header{display:flex;height:100%;align-items:center;text-align:left;gap:11px;min-width:0}
-.drop-flow header b{font-weight:550;font-size:15px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.drop-flow header b{font-weight:550;text-wrap:balance;line-height:1.38;overflow-wrap:anywhere;font-size:15px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #transferTargets.light-drop .dest-zone{position:relative;isolation:isolate;display:grid;place-items:center;align-items:center;
-  height:clamp(45px,7.8vh,76px);background:none;border:none;color:#426f72;box-shadow:none;padding:0}
-#transferTargets.light-drop .dest-zone:before{position:absolute;content:"";width:min(70%,43px);aspect-ratio:1;z-index:-1;border-radius:50%;
-  background:#b4d4ca51;transition:transform .16s,background .18s}
+  height:clamp(62px,8.35vh,79px);background:none;border:none;color:#355858;box-shadow:none;padding:0}
+#transferTargets.light-drop .dest-zone svg{--line:1.85;pointer-events:none;width:24px;height:24px}
+#transferTargets.light-drop .dest-zone:before{position:absolute;pointer-events:none;content:"";width:var(--target);aspect-ratio:1;z-index:-1;border-radius:50%;
+  background:#dceeea;transition:transform .16s,background .18s,box-shadow .16s}
 #transferTargets.light-drop .dest-zone.over-dest,#transferTargets.light-drop .drop-flow:has(header.over-dest) .dest-zone[data-use=data]{color:white}
-#transferTargets.light-drop .dest-zone.over-dest:before,#transferTargets.light-drop .drop-flow:has(header.over-dest) .dest-zone[data-use=data]:before{background:#008776;transform:scale(1.16);box-shadow:0 8px 21px #0b998841}
+#transferTargets.light-drop .dest-zone.over-dest:before,#transferTargets.light-drop .drop-flow:has(header.over-dest) .dest-zone[data-use=data]:before{background:#00796f;transform:scale(1.085);box-shadow:0 6px 15px -5px #00796f70}
 #transferTargets.light-drop .dest-search{background:none;min-height:38px;color:#1a6967;font-size:14px;gap:10px;font-weight:540;margin:10px auto 0;
   padding-inline:20px;box-shadow:none;border:0;border-radius:30px}
 #transferTargets.light-drop .dest-search.over-dest,#manager .project-tree .over-dest,.island-core.over-dest{background:#09756a;color:white;box-shadow:0 1px 5px #1458461c}
 #manager .project-tree .over-dest *{color:white}
 #transferTargets.light-drop.for-island{inset:auto;position:absolute;z-index:65;background:#fffffff7;
-  border-radius:28px;box-shadow:var(--float);width:min(392px,96%);--column:54px;padding:15px 22px;max-height:calc(100% - 10px)}
-#transferTargets.for-island .dest-zone{height:53px}
+  border-radius:28px;box-shadow:var(--float);width:min(420px,96%);--column:64px;--target:46px;padding:15px 19px;max-height:calc(100% - 10px)}
+#transferTargets.light-drop.for-island .dest-zone{height:58px}
 #transferTargets.light-drop.for-island header b{font-size:13px;white-space:normal}
 #transferTargets.light-drop.for-island .drop-columns{height:39px}
 #transferTargets.light-drop.for-island .drop-columns b{font-size:16px}
@@ -1867,18 +1868,47 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
 #carryLabel .src-art{width:32px;height:32px}
 #stage .file-tab.just-in:after{background:#168d7b;right:8px}
 @media(max-width:1050px){
- #transferTargets.light-drop{padding:14px;--column:45px}
+ #transferTargets.light-drop{padding:14px;--column:clamp(50px,6vw,62px);--target:44px}
  #transferTargets.light-drop .drop-flow header{gap:6px}
  #transferTargets.light-drop .drop-flow header b{font-size:13px;white-space:normal}
  #transferTargets.light-drop .drop-columns b{font-size:15px}
- #transferTargets.light-drop .dest-zone{height:min(50px,6dvh)}
+ #transferTargets.light-drop .dest-zone{height:56px}
+ #transferTargets.light-drop .dest-zone svg{width:22px;height:22px}
+ #transferTargets .drop-columns{font-size:14px}
 }
 @media(max-width:530px){
- #transferTargets.light-drop{padding:9px;--column:40px}
+ #transferTargets.light-drop{padding:9px;--column:clamp(44px,12.5vw,55px);--target:40px}
+ #transferTargets.light-drop .dest-zone{height:48px}
+ #transferTargets.light-drop.for-island{--column:54px;--target:44px;padding:12px}
+ #transferTargets.light-drop.for-island .dest-zone{height:53px}
  #transferTargets.light-drop .drop-columns{height:32px}
  #transferTargets.light-drop .drop-flow header b{font-size:12px}
  #transferTargets.light-drop .drop-flow header svg{display:none}
  #transferTargets.light-drop .dest-search{font-size:12px;min-height:24px;margin-top:7px}
+}
+
+#stage #manager.light-library.fit-sources{max-width:var(--desk-folderWidth)}
+/* The board can be resized without changing the desktop viewport. Reserve
+   space for all four projects and both captions in the board itself. */
+#manager.light-library .sheet-paper:has(> .light-drop){container:import-panel / size}
+#transferTargets.light-drop .drop-flow header b{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal
+}
+@container import-panel (max-height:420px){
+  #transferTargets.light-drop{
+    --row:clamp(44px,calc((100cqh - 106px) / 4),72px);
+    --target:min(52px,calc(var(--row) - 5px),calc(var(--column) - 5px));
+    padding-block:9px;gap:1px
+  }
+  #transferTargets.light-drop .drop-columns{height:36px}
+  #transferTargets.light-drop .dest-zone{height:var(--row);min-height:44px}
+  #transferTargets.light-drop .dest-zone svg{width:21px;height:21px}
+  #transferTargets.light-drop .dest-search{min-height:34px;margin-top:5px}
+}
+@container import-panel (max-height:285px){
+  #transferTargets.light-drop{padding-block:5px;gap:0;top:auto;min-height:240px;height:100%}
+  #transferTargets.light-drop .drop-columns{height:26px}
+  #transferTargets.light-drop .dest-search{height:26px;min-height:0;margin-top:0}
 }
 
 @media(max-width:1300px){
@@ -2011,6 +2041,8 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
   --jade-color:var(--jade,#007c72); --jade-soft:#d9f0eb;
   --ink-color:#162c36; --muted:#5b7379; --spot:#1c404b13;
   --strip:35px;
+  --purpose-h:44px;--purpose-inset:3px;--purpose-gap:4px;
+  --purpose-space:calc(var(--purpose-h) + 2 * var(--purpose-inset) + 7px);
   display:block;width:468px;max-width:calc(100% - 16px);max-height:calc(100% - 14px);
   padding:9px 17px 8px; border-radius:29px;border:0;overflow:auto;scrollbar-width:none;
   background:linear-gradient(139deg,#fffffffa,#f9fdfaf5 48%,#f4fbf9f4);color:var(--ink-color);
@@ -2044,10 +2076,43 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
   color:var(--ink-color);box-shadow:none;caret-color:var(--jade-color);background:none
 }
 #drop.inline-palette .pick-field>input::placeholder{font-size:15px;color:#6a8288;font-weight:440}
-#drop.inline-palette .light-use{display:flex;flex:none;align-items:center;gap:1px}
-#drop.inline-palette .light-use button{height:27px;color:var(--muted);font-size:12px;padding:0 9px;border-radius:20px}
-#drop.inline-palette .light-use button:hover{background:var(--spot)}
-#drop.inline-palette .light-use button[aria-pressed=true]{font-weight:600;background:var(--jade-soft);color:var(--jade-color)}
+/* One full-width purpose switch. The moving indicator never moves a hit area. */
+#drop.inline-palette .light-use{
+  --segment:calc((100% - 2 * var(--purpose-inset) - 2 * var(--purpose-gap)) / 3);
+  position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  width:100%;gap:var(--purpose-gap);padding:var(--purpose-inset);margin:5px 0 2px;
+  border-radius:40px;background:#e7f1ef;
+}
+#drop.inline-palette .light-use::before{
+  content:"";position:absolute;pointer-events:none;z-index:-1;top:var(--purpose-inset);left:var(--purpose-inset);
+  width:var(--segment);height:var(--purpose-h);border-radius:32px;
+  background:linear-gradient(112deg,#008074,#006f66);box-shadow:0 3px 8px -3px #00524d50,inset 0 1px 0 #ffffff26;
+  transition:transform .17s cubic-bezier(.24,.74,.28,1)
+}
+#drop.inline-palette .light-use:has([data-purpose=todo][aria-pressed=true])::before{
+  transform:translateX(calc(100% + var(--purpose-gap)))
+}
+#drop.inline-palette .light-use:has([data-purpose=star][aria-pressed=true])::before{
+  transform:translateX(calc(200% + 2 * var(--purpose-gap)))
+}
+#drop.inline-palette .light-use button{
+  min-width:0;width:100%;height:var(--purpose-h);display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:550;line-height:1.3;gap:8px;padding:0;color:#355858;border-radius:32px;
+  background:none;transition:background-color .13s,color .12s;touch-action:manipulation
+}
+#drop.inline-palette .light-use button svg{--line:1.85;flex:none}
+#drop.inline-palette .light-use button:not([aria-pressed=true]):hover{background:#d1e7e3;color:#005e56}
+#drop.inline-palette .light-use button[aria-pressed=true]{color:#fff;font-weight:625}
+#drop.inline-palette .light-use button:focus-visible{outline:2px solid #07645d;outline-offset:1px}
+#drop.inline-palette .light-use button[aria-pressed=true]:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+#drop.inline-palette .light-use button:active svg{transform:scale(.93)}
+@media(prefers-reduced-motion:reduce){
+  #drop.inline-palette .light-use::before,#drop.inline-palette .light-use button{transition:none}
+  #drop.inline-palette .light-use button:active svg{transform:none}
+}
+@media(forced-colors:active){
+  #drop.inline-palette .light-use button[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-4px}
+}
 #drop.inline-palette .pick-results{
   display:block;width:100%;min-height:0;max-height:none;height:calc(2 * var(--strip));margin:0;padding:0;
   border:0;box-shadow:none;background:transparent;border-radius:0;backdrop-filter:none;
@@ -2107,8 +2172,7 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
 #drop.inline-palette .pick-foot button{min-height:0;height:26px;border-radius:15px;color:var(--muted);font-size:12px;background:none;box-shadow:none;padding:0 7px;gap:4px}
 #drop.inline-palette .pick-foot button:hover{color:var(--jade-color);background:var(--spot)}
 @container palette (max-width:385px){
-  #drop.inline-palette .light-use button{padding:0 6px;font-size:11.5px}
-  #drop.inline-palette .pick-field>input::placeholder{font-size:13px}
+  #drop.inline-palette .light-use button{gap:6px}
   #drop.inline-palette .pick-field{gap:3px;padding-left:1px}
   #drop.inline-palette .pick-field>input{font-size:15px}
   #drop.inline-palette .pick-foot button{font-size:11.5px;padding-inline:4px;gap:2px}
@@ -2128,9 +2192,8 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
   #drop.inline-palette .pick-path .light-gap:after{content:'·';font-size:11px}
   #drop.inline-palette .pick-name{padding-right:1px}
   #drop.inline-palette .pick-pin{width:12px}
-  #drop.inline-palette .pick-field>svg,#drop.inline-palette .pick-foot button svg{display:none}
-  #drop.inline-palette .light-use button{padding:0 5px}
-  #drop.inline-palette .pick-field>input::placeholder{font-size:12px}
+  #drop.inline-palette .pick-foot button svg{display:none}
+  #drop.inline-palette .light-use button{gap:5px;font-size:14px}
   #drop.inline-palette .light-excerpt{padding-left:0;gap:5px}
   #drop.inline-palette :is(.pick-name,.dir b){font-size:11px}
 }
@@ -2167,16 +2230,18 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
 #newFolderForm select,#newTask select{max-width:100%;text-overflow:ellipsis}
 @container palette (max-width:350px){
  #drop.inline-palette .ambiguous .pick-heading{font-size:11px}
- #drop.inline-palette input[aria-invalid=true]::placeholder{font-size:11px}
  #drop.inline-palette .dir-link-label{display:none}
 }
 
 /* The user explicitly expands all projects. Ordinary capture stays compact. */
+#drop.inline-palette{
+  --candidate-limit:clamp(105px,calc((100dvh - var(--dock-h) - var(--purpose-space)) / 2 - 40px),245px)
+}
 #drop.inline-palette .pick-results.needs-room:not(.show-all){
-  height:min(calc(var(--route-rows) * var(--strip)),max(105px,100dvh - 260px))
+  height:min(calc(var(--route-rows) * var(--strip)),var(--candidate-limit))
 }
 #drop.inline-palette .pick-results.show-all{
-  height:clamp(105px,calc((100dvh - var(--dock-h)) / 2 - 40px),245px);
+  height:var(--candidate-limit);
   scroll-padding-block:3px;scrollbar-gutter:stable
 }
 #drop.inline-palette #capturePick .pick-results.show-all.long-paths .match-group{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -5288,9 +5353,11 @@ function demoNext(i){
       r.source.classList.remove('demo-hot');
       originHint={...r.message,time:performance.now()};
       collect({...dataSamples.message,name:'12V',excerpt:true},'message');
+      r.starButton=$('#capturePick [data-purpose=star]');r.star=centerAt(r.starButton);
       r.input=$('#capturePick input');
       r.typing=centerAt(r.input,.33,.5);break;
     case 9:case 10:{
+      if(i===9)r.starButton.click();
       r.input.value=i===9?'hdmj':'宏达门禁';
       r.input.dispatchEvent(new Event('input',{bubbles:true}));
       const opt=$('#capturePick .pick-row[data-id="6"] .pick-name');
@@ -5299,7 +5366,7 @@ function demoNext(i){
     }
     case 11:
       if(!$('#capturePick .pick-row.current[data-id="6"]'))throw Error('No confirmed demo route');
-      finishCollect(6,'data');break;
+      finishCollect(6,capture.mode);break;
     case 12:
       hideToast();tourLayout(false);
       r.fresh=$('#library [data-record="30"]');
@@ -5357,8 +5424,10 @@ function demoState(t){
     label='选中 12V，按住 Alt 左击';
     point=glide(r.pill,r.message,(t-7250)/1510);
   }else if(t<13600){
-    label=t<10700?'只收选中的 12V，原文保留':t<12800?'首拼相同，先核对客户':'输入「宏达门禁」，回车收下';
-    point=t<12800?glide(r.message,r.typing,(t-9440)/800):glide(r.typing,r.commit,(t-12800)/560);
+    label=t<10700?'选「收藏」，再指定项目':t<12800?'首拼相同，先核对客户':'输入「宏达门禁」，回车收下';
+    if(t<10700)point=glide(r.message,r.star,(t-9440)/955);
+    else if(t<12800)point=glide(r.star,r.typing,(t-10950)/660);
+    else point=glide(r.typing,r.commit,(t-12800)/560);
   }else if(t<15100){
     label='如需调整，可直接点「改归属」';
     point=glide(r.commit,r.pill,(t-13850)/1040);
@@ -5379,7 +5448,7 @@ function demoState(t){
   }
   const pointer=$('#demoPointer');
   pointer.classList.toggle('alt-demo',t>8540&&t<9520);
-  pointer.classList.toggle('down',(t>4070&&t<4250)||(t>9150&&t<9410)||(t>14990&&t<15150)||(t>17620&&t<19700));
+  pointer.classList.toggle('down',(t>4070&&t<4250)||(t>9150&&t<9410)||(t>10580&&t<10820)||(t>14990&&t<15150)||(t>17620&&t<19700));
   pointer.style.transform=`translate3d(${Math.round(point.x)-4}px,${Math.round(point.y)-3}px,0)`;
   if($('#playTitle').textContent!==label)$('#playTitle').textContent=label;
   $('#playLine i').style.transform='scaleX('+clamp(t/duration,0,1)+')';
@@ -6242,8 +6311,10 @@ const folderMark=(id,size=22)=>{
     <path d="M1.6 11.7c-.1-1.1.6-1.8 1.6-1.8h17.7c1 0 1.6.7 1.5 1.9l-.8 6.4c-.1 1.2-1.1 2-2.4 2H4.8c-1.4 0-2.2-.8-2.4-2.1Z" fill="#fff" opacity=".19"/>
   </svg>`;
 };
+// The same three choices appear in the library, capture and drag targets.
+const purposeGlyphs=Object.freeze({data:'inboxFlow',todo:'circ',star:'star'});
 function lightNavigation(float=false){
-  const symbols={data:'inboxFlow',todo:'circ',star:'star',history:'clock'};
+  const symbols={...purposeGlyphs,history:'clock'};
   return `<nav class="category${float?' orbit-actions':''}" aria-label="切换资料类型">${sections.map(([key,title])=>{
     const count=countOf(state.active,'todo');
     return `<button data-act="section" data-id="${key}" aria-pressed="${state.section===key}" aria-label="${title}">
@@ -6545,7 +6616,14 @@ measureFloating=function(L){
 };
 const plainFit=placeFolder;
 placeFolder=function(x,y){
-  if(!state.compact)return plainFit(x,y);
+  if(!state.compact){
+    // A board resized on a large desktop must not cover the drag sources
+    // when the viewport later shrinks. Keep the user's original width.
+    if(dragging?.resize)state.sizedAt=layout.w;
+    const narrower=state.width>layout.folderWidth&&layout.w<state.sizedAt;
+    deskManager.classList.toggle('fit-sources',narrower);
+    return plainFit(x,y);
+  }
   // The stacked layout anchors the full manager only. Its compact strip can
   // still be moved within the visible stage, including on a narrow screen.
   const {w,h,stack,inset,folderWidth}=layout;
@@ -6593,11 +6671,11 @@ startTransfer=function(values){
   const panel=document.createElement('div');
   panel.id='transferTargets';panel.className='light-drop';
   const projects=lightProjects().filter(id=>id!==-1);
-  const uses=[['data','inboxFlow'],['todo','circ'],['star','star']];
+  const uses=Object.entries(purposeGlyphs);
   panel.innerHTML=`<div class="drop-columns"><b>收进项目</b>${uses.map(([mode])=>'<span>'+modeName[mode]+'</span>').join('')}</div>
    ${projects.map(id=>`<div class="drop-flow">
       <header data-destination="${id}" data-use="data">${folderMark(id,25)}<b>${escapeHTML(pathName(id))}</b></header>
-      ${uses.map(([mode,glyph])=>`<div class="dest-zone" data-destination="${id}" data-use="${mode}">${icon(glyph,21)}</div>`).join('')}
+      ${uses.map(([mode,glyph])=>`<div class="dest-zone" data-destination="${id}" data-use="${mode}">${icon(glyph,24)}</div>`).join('')}
     </div>`).join('')}
     <div class="dest-search" data-destination="search">${icon('search',17)}其他项目或新建</div>`;
   if(isPane()){
@@ -6865,7 +6943,11 @@ drawFolderPicker=function(){
 const priorImportOffset=importOffset;
 importOffset=function(L){
   const result=priorImportOffset(L);
-  if((L.stack||!capture?.anchor)&&$('.show-all,.needs-room',collector))result.y+=Math.max(0,collector.offsetHeight-200)/2;
+  const expanded=$('.pick-results.show-all,.pick-results.needs-room',collector);
+  if((L.stack||!capture?.anchor)&&expanded){
+    const rowHeight=parseFloat(getComputedStyle(collector).getPropertyValue('--strip'));
+    result.y+=Math.max(0,expanded.offsetHeight-2*rowHeight)/2;
+  }
   return result;
 };
 const paletteSizeObserver=new ResizeObserver(()=>{
@@ -6877,7 +6959,7 @@ paletteSizeObserver.observe(collector);
 // The selection/IME logic still belongs to the shared picker. Only this
 // temporary surface has a single purpose selector above a row of candidates.
 (function installInlinePalette(){
-  const purposeModes=['data','todo','star'];
+  const purposeModes=Object.keys(purposeGlyphs);
   const titleFor=(value)=>{
     if(capture.bundle?.length>1)return capture.bundle.map(v=>entryFor(v.feedKey)?.title||v.name).join('、');
     return value.name;
@@ -6899,22 +6981,41 @@ paletteSizeObserver.observe(collector);
       ${act('close-pick','x','取消收取','',16,'light-close')}</div>`;
   };
 
-  function purposes(parent){
+  function purposes(root){
     const group=document.createElement('div');
     group.className='light-use';
     group.setAttribute('role','group');
     group.setAttribute('aria-label','收取用途');
     group.innerHTML=purposeModes.map(mode=>
-      `<button type="button" data-purpose="${mode}" aria-pressed="${capture.mode===mode}">${modeName[mode]}</button>`
+      `<button type="button" data-purpose="${mode}" aria-pressed="${capture.mode===mode}">${icon(purposeGlyphs[mode],19)}<span>${modeName[mode]}</span></button>`
     ).join('');
-    group.addEventListener('click',e=>{
-      const button=e.target.closest('[data-purpose]');
+    function select(button){
       if(!button||!capture)return;
       capture.mode=button.dataset.purpose;
-      for(const b of group.children)b.setAttribute('aria-pressed',String(b===button));
+      for(const item of group.children)item.setAttribute('aria-pressed',String(item===button));
+    }
+    // Keep the caret and the current IME composition when using a pointer.
+    group.addEventListener('mousedown',e=>{
+      if(e.button===0&&e.target.closest('button'))e.preventDefault();
+    });
+    group.addEventListener('click',e=>{
+      const button=e.target.closest('[data-purpose]');
+      if(!button)return;
+      select(button);
       pick?.focus();
     });
-    parent.append(group);
+    group.addEventListener('keydown',e=>{
+      if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+      if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+      const current=purposeModes.indexOf(e.target.dataset.purpose);
+      if(current<0)return;
+      e.preventDefault();e.stopPropagation();
+      const step=e.key==='ArrowRight'?1:-1;
+      const next=group.children[(current+step+purposeModes.length)%purposeModes.length];
+      select(next);
+      next.focus({preventScroll:true});
+    });
+    root.prepend(group);
   }
   function placeHints(root){
     // Keep the actual buttons in place, including through IME composition.
@@ -6991,7 +7092,7 @@ paletteSizeObserver.observe(collector);
       pick=switcher(root,'capture',(id,mode)=>finishCollect(id,mode==='todo'?'todo':capture.mode),()=>endCapture(),capture.query||'');
       $('.pick-foot',root).insertAdjacentHTML('beforeend',cap('by-folder','folder','文件夹','','light-folder'));
     }
-    purposes($('.pick-field',root));
+    purposes(root);
     placeHints(root);
     pick.focus();
   };

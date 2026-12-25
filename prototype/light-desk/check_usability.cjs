@@ -194,6 +194,38 @@ async function exercises(tools){
      }
   }
   await restart();
+  // Include the fourth (active, unpinned) project and a manually shortened board.
+  {
+    await click('.source-row[data-source=mail] .take-source');
+    await l('#capturePick input').fill('宏达商务');await page.keyboard.press('Enter');
+    await click('#toast [data-act=view-saved]');await sleep(180);
+    const grip=await at('.size-grip');
+    await drag(grip,{x:grip.x,y:grip.y-347});
+    assert.ok((await rect('#manager')).height<330);
+    for(const [width,height] of [[1440,900],[900,700],[740,550],[680,620],[640,480],[390,844],[320,510]]){
+      await page.setViewportSize({width,height});await sleep(145);
+      for(const mode of ['big','mini']){
+        await click('#scenes [data-act=manager-'+mode+']');await sleep(240);
+        const start=await at('.source-row[data-source=message] .src-grip');
+        await move(start);await page.mouse.down();
+        await move({x:start.x+66,y:start.y},5);await l('#transferTargets').waitFor();await sleep(195);
+        const valid=await page.evaluate(()=>{
+          const panel=document.querySelector('#transferTargets').getBoundingClientRect();
+          const zones=[...document.querySelectorAll('#transferTargets .dest-zone')];
+          const search=document.querySelector('#transferTargets .dest-search');
+          return zones.length===12&&[...zones,search].every(n=>{
+            const r=n.getBoundingClientRect(),target=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+            return n.contains(target)&&r.top>=panel.top-1&&r.bottom<=panel.bottom+1&&
+              (n===search||r.width>=43.9&&r.height>=43.9&&n.querySelector('svg').clientWidth>=20);
+          });
+        });
+        assert.ok(valid,'Clipped drop targets at '+width+' in '+mode);
+        await esc();await page.mouse.up();
+      }
+    }
+    console.log('12 drop targets and project search remained accessible at all four-project sizes.');
+  }
+  await restart();
   // Check pointer targets and input stability at thirteen viewport sizes.
   {
     const row=k=>'.source-row[data-source="'+k+'"]';
@@ -209,6 +241,18 @@ async function exercises(tools){
       const check=async(label,sels)=>{const bad=await bounds(sels);if(bad.length)report.push([label,width,bad.slice(0,4)])};
       await check('manager',['#manager','#manager .file-tab','#manager .category button','#manager .side-menu','#manager .project-name','#sourceApp','.light-library .window-bar .tools','.project-tree .all-projects','#quick']);
       await brief('message');
+      const reachable=await page.evaluate(()=>{
+        const items=Array.from(document.querySelectorAll('.light-use button'));
+        const top=document.querySelector('#capturePick input').getBoundingClientRect().top;
+        return items.length===3&&items.every(item=>{
+          const b=item.getBoundingClientRect();
+          return b.width>=89.5&&b.height>=44&&b.bottom<=top&&item.scrollWidth<=item.clientWidth+1&&
+            parseFloat(getComputedStyle(item).fontSize)>=14&&item.querySelector('svg')?.clientWidth>=18&&
+            [[4,b.height/2],[b.width-4,b.height/2],[b.width/2,4],[b.width/2,b.height-4]]
+              .every(([x,y])=>document.elementFromPoint(b.x+x,b.y+y)?.closest('button')===item);
+        });
+      });
+      assert.ok(reachable,'Unreachable import purpose at '+width);
       const y=(await rect('#capturePick input')).y;await q.fill('hdsw');await q.press('Enter');await sleep(100);
       await check('ambiguous',['#drop','.light-use','.pick-foot','.pick-name','#previewPane']);
       await q.fill('');await click('#capturePick .pick-all');await sleep(100);
