@@ -1,87 +1,196 @@
+/* The miniature manager is one continuous, resizable paper surface.
+   Its contents are in normal flow, including the tabs and editor. */
 #stage #manager.light-island{
- width:var(--compact-width);height:56px;overflow:visible;z-index:27;max-width:calc(100% - 12px);--pc:var(--jade)}
-#manager.light-island .manager-shell{height:100%;width:100%;position:relative;display:block;overflow:visible}
-#manager.light-island .island-core{
-  width:100%;height:56px;min-height:56px;display:flex;align-items:center;gap:6px;padding:6px 10px 6px 8px;
-  border-radius:100px;background:linear-gradient(114deg,rgb(19 59 64 / var(--alpha)),rgb(16 38 46 / var(--alpha)));
-  color:#fff;box-shadow:0 15px 42px -8px #062c4361,inset 0 1px 0 #ffffff3d,0 0 0 .8px #ffffff4d;
-  backdrop-filter:blur(22px);touch-action:none;cursor:grab;isolation:isolate}
-#manager.light-island .island-core:active{cursor:grabbing}
-.orb-logo{border-radius:50%;height:39px;width:39px;flex:none}
-.orb-logo:hover{transform:scale(1.04)}
-.orb-receive{
-  display:grid;place-items:center;min-width:36px;width:36px;height:36px;flex:none;
-  background:#baffea;color:#005347;border-radius:50%;padding:0;--line:2
+  width:var(--compact-width);height:var(--compact-height);max-width:calc(100% - 18px);
+  z-index:27;overflow:visible;color:var(--ink);--pc:var(--jade);--mini-pad:17px
 }
-.orb-receive:hover,.orb-receive:focus-visible{background:white;color:#006855}
-.orb-receive:active{background:#71ebd4}
-#islandToggle{display:flex;align-items:center;justify-content:flex-start;gap:4px;flex:1;min-width:0;height:36px;padding-left:1px}
-#islandToggle b{font-size:13.5px;font-weight:550;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;letter-spacing:.01em}
-#islandToggle b:has(small){display:grid;gap:0;line-height:1.22;text-align:left;flex:1;min-width:0}
-#islandToggle b :is(span,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#islandToggle b small{color:#a6d8cd;font-size:12px;font-weight:440}
-#islandToggle svg{color:#a8ceca;transition:transform .18s}
-#islandToggle[aria-expanded=true] svg{transform:rotate(-180deg)}
-.orb-spacer{width:16px;display:grid;place-items:center;align-self:stretch;color:#b7c9c978;flex:none}
-.orb-tasks{height:29px;min-width:31px;gap:4px;color:#a2edcf;font-size:12px}
-#manager .island-core .tools{display:flex;gap:0;margin:0}
-#manager .island-core .tools .ico{color:#ddf1f2;width:27px;height:28px;border-radius:50%}
-#manager .island-core .tools .ico:hover{background:#ffffff29;color:white}
+#manager.light-island .manager-shell{
+  display:block;position:relative;width:100%;height:100%;overflow:visible;
+  container:float-window / size;isolation:isolate
+}
+#stage #manager.light-island .island-shelf{
+  display:flex;flex-direction:column;width:100%;height:100%;min-height:0;min-width:0;
+  position:relative;overflow:visible;gap:0;padding:0 var(--mini-pad) 15px;
+  border:1px solid #ffffffbf;border-radius:30px;
+  background:linear-gradient(160deg,rgba(235,251,245,var(--alpha)),rgba(253,255,254,var(--alpha)) 37%,rgba(247,252,250,var(--alpha)));
+  backdrop-filter:blur(30px) saturate(140%);color:var(--ink);
+  box-shadow:0 28px 65px -22px #0b3b425e,0 5px 16px -6px #0b394026,inset 0 1px 0 #fff9
+}
+#stage #manager.light-island .island-core{
+  flex:none;min-height:0;height:79px;gap:6px;display:flex;position:relative;
+  align-items:center;justify-content:flex-start;padding:11px 0 2px;cursor:grab;
+  touch-action:none;user-select:none
+}
+#manager .island-core:active,#manager .window-handle:active{cursor:grabbing}
+.window-handle{position:absolute;inset:0 4% auto;height:16px;cursor:grab;touch-action:none}
+.window-handle:before{
+  content:'';display:block;position:absolute;left:50%;top:9px;transform:translateX(-50%);
+  width:40px;height:4px;border-radius:5px;background:#234e4c32
+}
+.window-handle:hover:before{background:#2f786d7d}
+#manager .island-core #islandToggle{
+  display:flex;flex:0 1 auto;align-items:center;justify-content:flex-start;
+  min-width:0;gap:9px;border:0;background:none;border-radius:14px;
+  height:52px;max-width:calc(100% - 151px);text-align:left;cursor:pointer;touch-action:manipulation
+}
+#islandToggle .light-symbol{flex:none}
+#islandToggle>svg:last-child{color:#526f70;flex:none;margin-left:-3px}
+.mini-project{display:grid;min-width:0;gap:2px;color:#143c40}
+.mini-project b,.mini-project small{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.mini-project b{font-size:calc(var(--ui-body) + 1px);line-height:1.25;font-weight:650}
+.mini-project small{font-size:var(--ui-meta);line-height:1.25;color:#507172;font-weight:450}
+#islandToggle:hover .mini-project b{color:#007368}
+#manager .island-core .tools{margin:0 0 0 auto;display:flex;gap:0;align-items:center;flex:none}
+#manager .island-core .tools .ico{
+  width:36px;height:36px;background:transparent;display:grid;place-items:center;
+  border-radius:50%;color:#35565a
+}
+#manager .island-core .tools .ico:is(:hover,:focus-visible,.fixed){background:#ccefe6;color:#006655}
 #manager .island-core .tools .toggle-peek{display:none}
-#manager.light-island .island-shelf{
- display:flex;flex-direction:column;position:absolute;top:100%;left:var(--shelf-left,0px);z-index:5;
- width:var(--shelf-width);height:var(--shelf-height);gap:9px;padding-top:10px}
-#manager.light-island.above .island-shelf{flex-direction:column-reverse;top:auto;bottom:100%;padding:0 0 10px}
-#manager .island-shelf .category{order:0;display:flex;align-items:center;justify-content:center;flex-direction:row;background:none;backdrop-filter:none;box-shadow:none;gap:10px;margin:0;padding:0;border-radius:0;height:48px;flex:none}
-#manager .orbit-actions button{
-  --nudge:0px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;height:47px;width:47px;
-  padding:0;border-radius:50%;background:linear-gradient(#fffffffa,#f0fcf8ed);color:#245359;backdrop-filter:blur(19px);
-  box-shadow:0 7px 19px -5px #113a4c49,0 1px 0 #ffffffbf inset;
-  transition:background-color .12s,scale .17s;animation:bud .24s cubic-bezier(.18,.75,.28,1.1) both}
-#manager .orbit-actions button:nth-child(2){animation-delay:24ms}
-#manager .orbit-actions button:nth-child(3){animation-delay:45ms}
-#manager .orbit-actions button:nth-child(4){animation-delay:65ms}
-#manager .orbit-actions button:before{display:none}
-#manager .orbit-actions button span{font-size:10px;font-weight:500}
-#manager .orbit-actions button svg{height:17px;width:17px}
-#manager .orbit-actions button[aria-pressed=true]{color:white;background:#057b71}
-#manager .orbit-actions button:hover{scale:1.08}
-#manager .orbit-actions button small{position:absolute;top:-1px;right:1px;border-radius:15px;background:#113e41;color:white;box-shadow:0 0 0 1.3px #fff;min-width:15px;line-height:15px;font-size:10px;padding-inline:2px}
-#manager.light-island .sheet-paper{width:100%;display:flex;flex:1;min-height:0;height:auto;background:#fbfffdf5;
- backdrop-filter:blur(32px);border-radius:29px;padding:9px 16px 10px;box-shadow:var(--float);
- animation:shelf-drop .24s .04s cubic-bezier(.16,.7,.28,1) both;transform-origin:top center}
-#manager.light-island.above .sheet-paper{transform-origin:bottom center}
-.island-head{display:flex;justify-content:start;align-items:center;gap:6px;min-height:31px;position:relative;margin-bottom:4px}
-.island-head>b{font-weight:610;font-size:13.5px}
-.island-head em{font-size:13px}
-.island-head .tools{display:flex;align-items:center;margin-left:auto;gap:0}
-#manager .island-head .tools .ico{width:26px;height:26px}
-#manager .island-head .find-field{width:27px;height:27px;padding:0;display:grid;place-items:center;position:relative}
-#manager .island-head .find-field input{opacity:0;position:absolute;inset:0;cursor:pointer}
-#manager .island-head .find-field:is(:focus-within,:has(input:not(:placeholder-shown))){display:flex;position:absolute;inset:0;z-index:2;width:100%;padding-inline:7px}
-#manager .island-head .find-field:is(:focus-within,:has(input:not(:placeholder-shown))) input{position:static;opacity:1;cursor:text}
-#manager.light-island #library{margin:0 -7px 0 -1px;padding:0 3px 4px 1px}
-.light-island .time-heading{display:none}
-#manager.light-island .reading-row{padding:5px 2px;min-height:45px;gap:8px}
-#manager.light-island .reading-row .record-art{width:33px;height:33px}
-#manager.light-island .record-art img{height:29px;width:33px;border-radius:7px}
-#manager.light-island .record-art .file-art{width:21px;height:27px}
-#manager.light-island .record-art .src-art{width:30px;height:30px}
-#manager.light-island .reading-row time{display:none}
-.light-island .record-name{gap:1px}.light-island .record-name b{font-size:13px}.light-island .record-name small{font-size:10.5px}
-#manager.light-island .reading-row .item-tools{width:19px}
-#manager.light-island .reading-row .item-tools .ico{width:24px;height:24px}
+#stage #manager.light-island .category{
+  position:static;display:grid;grid-template-columns:1fr 1.13fr 1fr 1fr;
+  flex:none;order:0;align-items:stretch;gap:1px;margin:2px 0 0;width:100%;
+  height:46px;padding:4px;border:0;border-radius:17px;
+  background:#184e4510;box-shadow:none;backdrop-filter:none;transform:none
+}
+#stage #manager.light-island .category button{
+  display:flex;flex-direction:row;align-items:center;justify-content:center;
+  border:0;padding:0;gap:5px;width:100%;height:100%;min-width:0;
+  position:relative;inset:auto;border-radius:13px;font-size:var(--ui-action);
+  font-weight:530;line-height:1.2;white-space:nowrap;background:transparent;
+  box-shadow:none;color:#4b696b;--nudge:0;transform:none;translate:none;transition:background-color .14s
+}
+#stage #manager.light-island .category button:before,#stage #manager.light-island .category button:after{display:none}
+#stage #manager.light-island .category button:hover{background:#ffffff72;color:#006856}
+#stage #manager.light-island .category button[aria-pressed=true]{
+  background:#fff;box-shadow:0 1px 5px #1a41351c,0 2px 8px #15493808;color:#00695d;font-weight:650
+}
+#stage #manager.light-island .category button span{
+  display:block;opacity:1;visibility:visible;letter-spacing:0;translate:none;
+  color:inherit;font-size:inherit;font-weight:inherit
+}
+#manager.light-island .category button svg{width:18px;height:18px;color:inherit;--line:1.8}
+#stage #manager.light-island .category button small{
+  display:inline;position:static;background:none;box-shadow:none;padding:0;
+  color:inherit;min-width:0;line-height:1.3;font-weight:600;font-size:var(--ui-meta)
+}
+#stage #manager.light-island .island-head{
+  display:flex;position:relative;align-items:center;flex:none;height:45px;min-height:0;
+  gap:7px;margin:6px 0 0;z-index:6;padding:0;border-bottom:1px solid #204f4614
+}
+#manager .island-head #counter{font-size:var(--ui-meta);color:#617d7f;font-variant-numeric:tabular-nums;white-space:nowrap}
+#manager .island-head #counter:after{content:" 条"}
+#stage[data-part=todo] #manager .island-head #counter{display:none}
+#stage #manager.light-island .island-head .find-field{
+  display:flex;align-items:center;position:relative;inset:auto;flex:1;min-width:0;width:auto;
+  padding:0 4px;gap:7px;height:34px;min-height:0;background:transparent;color:#5b7779;
+  border:none;box-shadow:none;border-radius:10px;margin:0
+}
+#stage #manager.light-island .island-head .find-field:focus-within{background:white;box-shadow:inset 0 0 0 1.5px #94cbbd}
+#stage #manager.light-island .island-head .find-field input{
+  position:static;flex:1;font-size:var(--ui-action);height:100%;opacity:1;cursor:text
+}
+#stage #manager.light-island .island-head .find-field input::placeholder{color:#688486}
+#manager .island-head .find-field>svg{width:17px;height:17px;flex:none}
+#manager .island-head .source-choose{
+  display:flex;align-self:center;gap:5px;flex:none;min-height:32px;height:34px;
+  margin:0 -4px 0 3px;font-size:var(--ui-meta);padding:0 6px
+}
+#manager .island-head .source-choose[hidden]{display:none}
+#manager .island-head .source-choose>span{display:inline}
+#manager .island-head .filter-popover{right:0;top:100%;max-height:calc(100cqh - 194px)}
+#stage #manager.light-island #library{
+  flex:1 1 0;min-height:0;padding:5px 4px 7px 3px;margin:0 -10px 0 -3px;
+  overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;scrollbar-width:thin
+}
+#manager.light-island .time-heading{height:20px;margin:4px 0 1px;font-size:var(--ui-meta)}
+#manager.light-island .time-heading:after{display:none}
+#manager.light-island .reading-row{min-height:59px;padding:7px 2px;gap:9px}
+#manager.light-island .reading-row .record-art{width:39px;height:38px}
+#manager.light-island .record-art img{height:34px;width:39px;border-radius:8px}
+#manager.light-island .record-art .src-art{width:32px;height:32px}
+#manager.light-island .record-art .file-art{width:23px;height:29px}
+#manager.light-island .record-name{gap:2px;min-width:0}
+#manager.light-island .record-name b{
+  font-size:var(--ui-body);font-weight:530;line-height:1.42;white-space:normal;
+  overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2
+}
+#manager.light-island .reading-row .record-name small{font-size:var(--ui-meta);line-height:1.35}
+#stage #manager.light-island .reading-row>time{
+  display:block;min-width:38px;flex:none;padding:0;margin:0;font-size:var(--ui-meta);line-height:1.4
+}
+#manager.light-island .reading-row .item-tools{width:30px;height:34px;margin:0}
+#manager.light-island .reading-row .item-tools .ico{width:32px;height:34px}
 #manager.light-island .reading-row .item-tools .alt-eye{display:none}
-#manager.light-island .reading-row:is(:hover,:focus-within) .record-name{margin-right:23px}
-#manager.light-island #compose{min-height:34px;height:34px;padding:5px 0 0;margin-top:2px}
-#manager.light-island #compose .send{height:26px;width:26px}
-#manager.light-island #compose input{font-size:12px}
-#manager.light-island.short-shelf .island-shelf{gap:6px;padding-top:6px}
-#manager.light-island.short-shelf .island-head{min-height:25px}
-#manager.short-shelf .orbit-actions button{height:37px;width:41px}
-#manager.short-shelf .orbit-actions button span{display:none}
-#manager.short-shelf .category{height:40px}
-#manager.short-shelf .sheet-paper{padding-block:4px 6px}
-@keyframes bud{from{opacity:0;transform:scale(.7) translateY(-11px)}to{opacity:1;transform:none}}
-@keyframes shelf-drop{from{opacity:0;transform:scale(.955)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.orbit-actions button,.island-shelf .sheet-paper{animation:none!important;transition:none!important}}
+#manager.light-island .task-group>header{height:37px}
+#manager.light-island .task-group{margin-bottom:9px}
+#manager.light-island .task-group .reading-row .tick{width:31px}
+#manager.light-island .filtered-empty{height:auto;min-height:100%;gap:6px;padding:10px 4px}
+#manager.light-island .mini-compose{
+  display:flex;flex:none;align-items:center;gap:9px;border-top:1px solid var(--rule);
+  padding:12px 0 0;margin:0;position:relative
+}
+#stage #manager.light-island #compose{
+  flex:1;min-width:0;gap:4px;padding:3px 5px;border-radius:18px;min-height:44px;
+  margin:0;height:auto;border:1px solid #2463561c;background:#eaf2f184
+}
+#manager.light-island #compose:focus-within{background:white;box-shadow:inset 0 0 0 1px #78bfaf}
+#manager.light-island #compose input{font-size:var(--ui-action);height:34px;width:100%;min-width:0}
+#manager.light-island #compose .send,#manager.light-island #compose .ico{width:32px;height:32px;flex:none}
+#manager.light-island #compose .ico{color:#456965}
+#manager.light-island #compose .send{background:#007c6d;color:white}
+#manager.light-island #compose:has(input:placeholder-shown) .send{color:#447c76;background:#d5e8e3}
+#manager.light-island .orb-receive{
+  height:44px;min-width:88px;padding:0 13px;gap:5px;border:0;
+  background:#00796c;color:white;font-size:var(--ui-action);font-weight:610;
+  border-radius:17px;box-shadow:0 5px 12px -6px #006f6270;flex:none
+}
+#manager.light-island .orb-receive:hover{background:#00695e}
+#manager.light-island .orb-receive:active{background:#00564b}
+#manager.light-island .size-grip{
+  display:block;position:absolute;right:3px;bottom:3px;
+  opacity:.64;width:21px;height:21px;cursor:nwse-resize;touch-action:none;transform:none;z-index:7
+}
+#stage #manager.light-island .island-shelf.over-dest{
+  box-shadow:0 0 0 3px #109c8c,0 22px 70px -23px #053e4366,inset 0 0 48px #3fcca727
+}
+#stage #manager.light-island .island-shelf.over-dest .orb-receive{background:#005948}
+@container float-window (max-width:380px){
+ #stage #manager.light-island .island-shelf{--mini-pad:12px}
+ #manager .island-core #islandToggle{gap:6px;max-width:calc(100% - 133px)}
+ #manager .island-core .tools .ico{width:32px;height:34px}
+ #islandToggle .light-symbol{width:30px;height:30px}
+ #stage #manager.light-island .category button{gap:4px;font-size:clamp(14px,var(--ui-action),16px)}
+ #manager.light-island .category button svg{width:16px;height:16px}
+ #manager.light-island .reading-row{gap:6px}
+ #manager.light-island .reading-row .record-art{width:34px}
+ #manager.light-island .record-art img{width:34px;height:30px}
+ #manager.light-island .orb-receive{min-width:78px;padding:0 9px}
+}
+@container float-window (max-width:344px){
+ #stage #manager.light-island .island-shelf{--mini-pad:10px}
+ #manager .island-core #islandToggle{gap:6px;max-width:calc(100% - 128px)}
+ #manager .island-core .tools .ico{width:31px}
+ .mini-project b{font-size:16px}
+ .mini-project small{font-size:13px}
+ #manager.light-island .category button svg{display:none}
+ #manager .island-head #counter{display:none}
+ #stage #manager.light-island .reading-row>time{display:none}
+ #manager.light-island .reading-row .item-tools{width:31px;margin-left:26px}
+ #manager.light-island .orb-receive{min-width:72px;padding-inline:8px;font-size:16px}
+ #manager.light-island .mini-compose{gap:6px}
+ #manager.light-island .island-head .source-choose>svg:first-child{display:none}
+}
+@container float-window (max-height:410px){
+ #stage #manager.light-island .island-shelf{padding-bottom:10px;border-radius:23px}
+ #stage #manager.light-island .island-core{height:61px;padding-top:8px}
+ .window-handle{height:12px}
+ .window-handle:before{top:5px}
+ #stage #manager.light-island .category{height:39px;padding:3px}
+ #stage #manager.light-island .island-head{height:38px;margin-top:2px}
+ #manager.light-island .reading-row{min-height:50px;padding-block:4px}
+ #manager.light-island .island-head .filter-popover{max-height:calc(100cqh - 148px)}
+ #manager.light-island .mini-compose{padding-top:7px}
+ #manager.light-island .filtered-empty>svg{display:none}
+ #manager.light-island .time-heading{display:none}
+}

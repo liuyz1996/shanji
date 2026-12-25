@@ -14,6 +14,7 @@ button:focus-visible,[tabindex]:focus-visible{outline-color:#10958c}
 input,select,textarea{caret-color:var(--jade)}
 .eyebrow{color:#587978}
 #stage #sourceApp{background:none;border:0;box-shadow:none;backdrop-filter:none;overflow:visible;height:min(var(--desk-sourceH) + 16px,calc(100% - 44px));border-radius:0;color:#1b383f}
+#samples .source-row.pointed-source:not(.chosen-source){background:#ffffff90;box-shadow:inset 0 0 0 1.5px #12857440}
 #sourceApp .feed-header{background:none;border:0;height:60px;padding:0 11px 4px 12px}
 #sourceApp .feed-header>div{gap:10px}
 #sourceApp .feed-header>div>svg{display:none}

@@ -48,17 +48,17 @@ async function checkComfort({page,l,at,move,click,rect,esc,tile,open,park,sleep,
     }
     await mode('mini');await park();
     console.log('Exposed sources and quiet non-folder drop cancellation passed.');
-    await move(await at('#islandToggle'));await wait(560);
-    assert.equal(await l('#islandToggle').getAttribute('aria-pressed'),'false');await click('#islandToggle');await wait(270);await park();
-    assert.ok(await is('.island-shelf'));assert.equal(await l('#islandToggle').getAttribute('aria-pressed'),'true');
-    await choose('.island-head [data-act=menu]');await choose('[data-act=to-edge]');
+    const mini=await rect('#manager');await park();
+    assert.ok(await is('.island-shelf'));assert.deepEqual(await rect('#manager'),mini);
+    await choose('#islandToggle');assert.ok(await is('#projectPicker input'));await esc();await wait(140);
+    await choose('.island-core [data-act=menu]');await choose('[data-act=to-edge]');
     assert.ok(await is('#edge'));assert.equal(await is('#sheet'),false);
     await choose('.etag');await mode('big');await l('#quick').fill('继续核对进口器件');
     await choose('.window-bar [data-act=menu]');await choose('#sheet [data-act=exit]');await choose('#sheet [data-act=end-session]');
     assert.ok(await is('dialog.exit-screen'));assert.equal(await is('#sheet'),false);assert.equal(await is('#manager'),false);
     await choose('dialog.exit-screen button');assert.ok(await is('#manager'));
     assert.equal(await l('#quick').inputValue(),'继续核对进口器件');
-    console.log('Manual hold, edge, simulated exit and resume passed.');
+    console.log('Persistent window, project picker, edge, simulated exit and resume passed.');
   }
   await restart();
   {
@@ -77,11 +77,12 @@ async function checkComfort({page,l,at,move,click,rect,esc,tile,open,park,sleep,
     await page.goto(page.url().split('#')[0]);await sleep(420);
     await l('.orb-receive').waitFor();
     assert.equal(await is('#manager.light-library'),false);
-    assert.equal(await l('#islandToggle b').innerText(),'宏达·门禁');
+    assert.equal(await l('#islandToggle b').innerText(),'宏达科技');
+    assert.equal(await l('#islandToggle small').innerText(),'门禁');
     await clickWait('.orb-receive');
     assert.ok(await is('#drop .polaroid img'));await esc();await park();
     await start(src('mail')+' .src-grip');await arrive('#islandToggle');
-    assert.ok(await is('.island-core.over-dest'));assert.equal(await is('#drop'),false);
+    assert.ok(await is('.island-shelf.over-dest'));assert.equal(await is('#drop'),false);
     await stop();await l('#capturePick input').waitFor();
     assert.match(await l('#previewPane').innerText(),/照明样板/);
     assert.equal(await count(),'12');
@@ -141,8 +142,7 @@ async function checkComfort({page,l,at,move,click,rect,esc,tile,open,park,sleep,
     await l(row('message')+' .sample-text').evaluate(n=>{const t=n.firstChild,i=t.data.indexOf('12V');window.getSelection().setBaseAndExtent(t,i,t,i+3)});
     await openPicked('12V');await page.evaluate(()=>window.getSelection().removeAllRanges());
     await l('#draft').fill('甲版样机已复核，改为5V。');await l('#draft').evaluate(e=>e.setSelectionRange(0,7));await openPicked('甲版样机已复核');
-    await press('#islandToggle');await park();
-    assert.equal(await l('#islandToggle').getAttribute('aria-pressed'),'true');
+    await park();assert.ok(await is('#library .reading-row'));
     const toss=async(to)=>{const a=await at(row('mail')+' .src-grip');await move(a);await page.mouse.down();await move(await at(to),13);await sleep(130)};
     await toss('.orb-receive');await esc();await page.mouse.up();await sleep(250);
     assert.equal(await is('#drop'),false);assert.equal(await is('#stage.transferring'),false);assert.equal(await l('#remaining').innerText(),'12');

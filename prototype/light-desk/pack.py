@@ -69,6 +69,21 @@ def build():
     for module in ('batch', 'editor'):
         adapter = HERE / (module + '_build.py')
         runpy.run_path(str(adapter))['install'](once, block)
+    # Return to the control the user was actually using, including searches.
+    once("!['draft','quick'].includes(f.id)", "!['draft','quick','find'].includes(f.id)")
+    once("const focus=deskFocus?.field==='quick'&&deskFocus.context==='folder'?",
+         "const focus=['quick','find'].includes(deskFocus?.field)&&deskFocus.context==='folder'?")
+    once("    const input=$('#quick');\n    input.focus({preventScroll:true});input.setSelectionRange(focus.start,focus.end);",
+         "    const input=$('#'+focus.field);\n    input.focus({preventScroll:true});input.setSelectionRange(focus.start,focus.end);")
+    once("    if(!userPlaced)state.dock='right';", "    state.dock=nearestEdge();")
+    once("  const list=boxFor($('#samples'));\n  const node=$$('.source-row').find(n=>{",
+         """  const selection=islandSelection();
+  if(selection){
+    originHint={...centerAt(selection.node),time:performance.now()};
+    fromSource(selection.key,selection.node);return;
+  }
+  const list=boxFor($('#samples'));
+  const node=$$('.source-row').find(n=>{""")
     # The management surface is already a folder tree and a list. Remove
     # the older prototype's dedicated drop screen, including its event code.
     block('#transferTargets{position:absolute;', '#stage .just-in{', '')
@@ -87,7 +102,7 @@ def build():
     block('    <div class="src-grip" title="拖到指定项目">', '    <div class="src-main">',
           '    <div class="src-grip">${sampleArt(v)}</div>')
     block('    `<span class="feed-guide">${icon(\'move\',15)}', 'function feedSnapshot(){',
-          '''    `<span class="feed-guide">选中文字后点 <strong>＋</strong>，只收取选中部分</span>`;
+          '''    `<span class="feed-guide"><strong>${shownKey()} + 右键</strong> 收取文件或选中文字</span>`;
 }''')
     block('helpHTML=()=>`<div class="help-content">\n  <h3>三个界面',
           '// Three presentations share', '')
@@ -107,9 +122,23 @@ def build():
     once("  $('#transferTargets')?.remove();ghost.hidden=true;", "  ghost.hidden=true;")
     once('      startTransfer(values);', '      startTransfer(values,p.record);')
     once("if(e.target.closest?.('#samples'))", "if(e.target.closest?.('#samples,#library .reading-row'))")
+    # Keep earlier studies untouched. Only a modified secondary click can
+    # use the input shortcut. Selection and drag begin with the primary one.
+    block('  const take=trigger.pointer(e.button,', '  if(e.button!==0||modal||',
+          '  if(receivePointer(e))return;')
+    once('    fromSource(key,row);', """    if(!plus&&!e.target.closest('.retake-source')){
+      selectSourceRow(row);return;
+    }
+    fromSource(key,row);""")
+    page = page.replace('悬浮管理窗', '悬浮窗口')
+    once("if(e.button!==0||!e.target.closest('[data-source]'))return;",
+         "if(e.button!==2||!e.target.closest('[data-source]'))return;")
+    once("    else if(isPane())navigate('desk');", "    else if(isPane()&&!state.compact)navigate('desk');")
+    once("if(e.target.id==='new-key')managerControls();", """if(e.target.id==='new-key'){managerControls();syncFeed()}""")
+    page = page.replace('左击', '右击').replace(' + 左键', ' + 右键')
     once('register();paintBackdrop();renderDesk();',
          '\n;\n'.join(read(file) for file in (
-             'frame.js','island.js','routing.js','palette.js','intake.js',
+             'frame.js','island.js','shortcut.js','routing.js','palette.js','intake.js',
              'batch.js','editor.js','comfort.js'
          )) + '\n;\nregister();paintBackdrop();renderDesk();')
     once("if(modal?.type==='menu'&&e.key===state.key)", "if(modal?.type==='preferences'&&e.key===state.key)")
@@ -117,7 +146,7 @@ def build():
          "!modal||['menu','preferences','detail','new-task','scratch'].includes(modal.type)")
     once("if(reviewing()||capture||(modal&&!['menu','detail','new-task','scratch'].includes(modal.type)))",
          "if(reviewing()||capture||(modal&&!['menu','preferences','detail','new-task','scratch'].includes(modal.type)))")
-    once('wireDesktop();wireManagers();', 'wireDesktop();wireManagers();startLightDesk();initComfort();')
+    once('wireDesktop();wireManagers();', 'wireDesktop();wireManagers();startLightDesk();hookCaptureGesture();initComfort();')
     once("const extent=desktop?rect:boxFor($('#manager'));",
          "const extent=previewExtent(s,rect,desktop);")
     once("  const height=peek.offsetHeight;\n  x=clamp(Math.round(x),margin,w-width-margin);", """  ({x,y,place,width}=avoidWorkArea(s,{x,y,width,place},rect));
@@ -127,18 +156,16 @@ def build():
     case 'exit':title='退出闪记？';body=exitPrompt();break;""")
     once("case 'menu':title='更多设置';body=settingsHTML();", "case 'menu':title='更多操作';body=actionMenu();")
     once("'menu','help','logs','scratch','switch'", "'menu','preferences','help','logs','scratch','switch'")
-    once("e.target.closest('button,input,textarea,select'))return;",
-         "(e.target.closest('button,input,textarea,select')&&!e.target.closest('#islandToggle')))return;")
+    once("    const {w,h}=dragging.resize;", """    if(state.compact){userPlaced=true;resizeFloating(dragging,dx,dy);return}
+    const {w,h}=dragging.resize;""")
     once("  view.feed=feedSnapshot();savedDemo=view;",
-         "  view.intake=notice?.change;view.shelf=shelfOpen;view.held=shelfHeld;view.feed=feedSnapshot();savedDemo=view;")
-    once("  if($('#library'))$('#library').scrollTop=view.scroll;",
-         "  shelfOpen=!!view.shelf;shelfHeld=!!view.held;refreshIsland();if($('#library'))$('#library').scrollTop=view.scroll;")
+         "  view.intake=notice?.change;view.feed=feedSnapshot();savedDemo=view;")
     once("  putPreviewBack(view);\n  if(view.caret){",
          "  putPreviewBack(view);if(view.intake)showIntake(view.intake);\n  if(view.caret){")
     once('<style>', '<style>\n@layer legacy {\n')
     once('</style>', '\n}\n' + '\n'.join(read(file) for file in (
-        'surface.css','frame.css','island.css','carry.css','compact.css','palette.css','clarity.css',
-        'batch.css','editor.css','comfort.css','preferences.css'
+        'surface.css','frame.css','carry.css','compact.css','palette.css','clarity.css',
+        'batch.css','editor.css','comfort.css','preferences.css','island.css'
     )) + '\n</style>')
     if page.lower().count('</script>') != 2 or page.lower().count('</style>') != 1:
         raise ValueError('Unsafe bundle boundary')

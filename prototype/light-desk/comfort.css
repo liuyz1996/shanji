@@ -108,46 +108,6 @@
 #manager .timeline button{font-size:var(--ui-body)}
 #manager .timeline button :is(time,small){font-size:var(--ui-meta);color:var(--ui-dim)}
 #manager .timeline b{font-size:var(--ui-body);font-weight:530}
-#stage #manager .island-core{gap:4px;padding-inline:7px}
-#stage #manager .island-core .orb-logo{width:38px;height:38px}
-#stage #manager .island-core .tools .ico{width:34px;height:36px}
-#stage #manager .orb-spacer{width:13px}
-#stage #manager .orb-tasks{min-width:38px;height:36px;font-size:var(--ui-meta)}
-#islandToggle b{font-size:clamp(14px,var(--ui-action),17px)}
-#manager .orb-spacer svg:last-child,#manager.fixed-island .orb-spacer svg:first-child{display:none}
-#manager.fixed-island .orb-spacer svg:last-child{display:block;color:#a3fae3}
-#manager.fixed-island .island-core{box-shadow:0 0 0 2px #8ee8cf,0 9px 34px #0d495748}
-#manager.fixed-island #islandToggle{color:#b5ffeb}
-#manager.light-island .island-shelf{gap:10px}
-#manager .island-shelf .category{height:56px}
-#manager .orbit-actions button{width:55px;height:55px;gap:1px}
-#manager .orbit-actions button span{font-size:clamp(12px,var(--ui-meta),15px)}
-#manager .orbit-actions button svg{width:20px;height:20px}
-#manager .orbit-actions button small{font-size:12px;min-width:17px;line-height:17px}
-#manager.light-island .island-head{min-height:38px}
-#manager.light-island .island-head>b{font-size:var(--ui-action)}
-#manager.light-island .island-head em,#manager .island-head .clear-origin{font-size:var(--ui-meta)}
-#manager.light-island .island-head .tools .ico,#manager.light-island .island-head .tools .find-field{width:35px;height:35px}
-#manager.light-island .island-head .tools .find-field:is(:focus-within,:has(input:not(:placeholder-shown))){width:100%;background:#ecf6f3}
-#manager.light-island .island-head .find-field input{font-size:var(--ui-action)}
-#manager.light-island .reading-row{min-height:51px;padding:6px 1px;gap:9px}
-#manager.light-island .record-name b{font-size:var(--ui-action);line-height:1.3}
-#manager.light-island .reading-row .record-name small{font-size:var(--ui-meta)}
-#manager.light-island .reading-row .item-tools{width:32px}
-#manager.light-island .reading-row .item-tools .ico{width:32px;height:32px}
-#manager.light-island .reading-row:is(:hover,:focus-within) .record-name{margin-right:32px}
-#manager.light-island #compose{min-height:42px;height:42px}
-#manager.light-island #compose input{font-size:var(--ui-action);height:36px}
-#manager.light-island #compose .send,#manager.light-island #compose .ico{height:33px;width:33px}
-#manager.light-island.short-shelf .island-head{min-height:32px}
-#manager.light-island.short-shelf .orbit-actions button{width:42px;height:42px}
-#manager.light-island.short-shelf .orbit-actions{height:44px}
-#manager.light-island.short-shelf .orbit-actions button span{display:none}
-#manager.light-island.short-shelf .sheet-paper{padding-block:5px 8px}
-#manager.light-island.short-shelf .reading-row{min-height:45px;padding-block:4px}
-#manager.light-island .filtered-empty{gap:3px}
-#manager.light-island .filtered-empty>svg{display:none}
-
 /* Separate a source's customer from the time stamp even on small screens.
    Keep readable names in the project tree instead of relying on color. */
 #samples .sample-text.can-select{white-space:normal;text-wrap:pretty;overflow-wrap:anywhere}
@@ -297,6 +257,17 @@
  #sourceApp .feed-header .feed-tools>button:not(#multi){width:32px}
  #sourceApp .feed-header #multi{width:auto;white-space:nowrap;gap:4px}
 }
+/* At short landscape heights the sample area only fits one complete row.
+   The bottom toolbar retains the selected-count action in multiple mode. */
+@media(max-width:759px) and (max-height:565px){
+ #stage.compact-manager #sourceApp #sourceFoot{display:none}
+ #stage.compact-manager #sourceApp .feed-header{height:34px}
+ #stage.compact-manager #samples{mask-image:none}
+ #stage.compact-manager #samples .source-row{min-height:58px;padding-block:5px}
+ #stage.compact-manager #samples .source-row .sample-text.can-select{
+  display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+ }
+}
 @media(max-width:390px) and (max-height:736px){
  #manager.light-library .project-tree .identity{height:32px}
  #manager.light-library .project-tree :is(.category button,.file-tab,.all-projects,.side-menu){height:26px}
@@ -307,8 +278,6 @@
  #manager.light-library{--rail:61px;--pad:7px}
  #manager.light-library .window-bar .tools .ico[data-act=pin-window]{display:none}
  #stage #manager.light-library .project-tree{padding-inline:5px}
- #stage #manager .island-core .orb-tasks{width:35px}
- #stage #manager.light-island .island-head .tools .ico{width:30px}
  #samples .src-heading small{font-size:13px}
 }
 

@@ -196,8 +196,9 @@ drawFolderPicker=function(){
     const found=query?routeSearch(state.projects,query,[...state.pinned,...state.recent]):null;
     plan=pending?null:found?.draft;
     fuzzy=!!found?.fuzzy;
-    available=found?found.matches.map(m=>m.p):[...new Set([...state.pinned,...state.recent])].map(getP).filter(Boolean);
+    available=found?found.matches.map(m=>m.p):[...new Set([...state.pinned.slice(0,3),...state.recent])].map(getP).filter(Boolean).slice(0,6);
     index=routeIndex(query,available,fuzzy);
+    list.classList.toggle('resting',!query.trim());
     const heading=fuzzy?'相似目录 · Tab 采纳，回车按原字新建':available.length?'匹配目录':'未找到目录';
     const create=plan&&!available.length?`<button class="pick-create" data-act="new-dir">${icon('plus',14)}<span>新建「${escapeHTML(plan.label)}」</span></button>`:'';
     list.innerHTML=`<div class="pick-heading">${heading}</div>`+

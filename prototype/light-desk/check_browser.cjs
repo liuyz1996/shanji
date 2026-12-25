@@ -34,7 +34,7 @@ async function main(extraChecks){
       await sleep(ms);
     }
   }
-  async function click(s){const p=await at(s);await page.mouse.click(p.x,p.y)}
+  async function click(s,button='left'){const p=await at(s);await page.mouse.click(p.x,p.y,{button})}
   async function drag(a,b){
     await move(a);await page.mouse.down();await move(b,8);await page.mouse.up();await sleep(115);
   }
@@ -185,36 +185,32 @@ async function main(extraChecks){
       const toggle='#islandToggle',shelf='.island-shelf';
       const source=k=>'.source-row[data-source="'+k+'"]';
       const mode=async n=>{await click('#scenes [data-act=manager-'+n+']');await sleep(365)};
-      const scan=async()=>l(shelf).evaluate(n=>[n.hidden,document.querySelector('#islandToggle').getAttribute('aria-expanded')]);
-      const holding=async key=>{await page.keyboard.down('Alt');try{await click(source(key)+' .sample-text')}finally{await page.keyboard.up('Alt')}await l('#capturePick input').waitFor()};
+      const holding=async key=>{await page.keyboard.down('Alt');try{await click(source(key)+' .sample-text','right')}finally{await page.keyboard.up('Alt')}await l('#capturePick input').waitFor()};
       const wrap=await rect('#manager');
       await open(tile(1),'board');
       await cross(await at(tile(1)),await at(command('pin')),16,18);
       await click(command('pin'));await park();
       assert.ok(await is('#peek.locked'));await esc();
       await click('.window-bar [data-act=min]');await sleep(340);
-      const init=await rect('#manager');assert.equal(init.height,56);assert.equal(init.width,288);
-      assert.equal(await is(shelf),false);
-      await move(await at(toggle));await sleep(650);
-      const stable=await rect('#manager');
-      assert.deepEqual(stable,init);
-      assert.ok(await is(shelf));
-      await snap('hoverIsland');
+      const init=await rect('#manager');assert.equal(init.height,548);assert.equal(init.width,410);
+      assert.ok(await is(shelf));assert.ok(await is(tile(1)));assert.ok(await is('#quick'));
+      await move(await at(toggle));await sleep(315);await park();
+      assert.deepEqual(await rect('#manager'),init);assert.ok(await is(tile(1)));
+      await snap('floatingManager');
       if(await is('#draftPage'))assert.ok((await rect('#draftPage')).x+(await rect('#draftPage')).width<=(await rect(shelf)).x+1);
       await cross(await at(toggle),await at(tile(1)),13,20);
       await l('#peekMain').waitFor();await sleep(390);
       await snap('islandPeek');
       await cross(await at(tile(1)),await at(command('pin')),17,21);await click(command('pin'));await park();
       assert.ok(await is('#peek.locked'));await esc();await move({x:67,y:47});await sleep(610);
-      assert.deepEqual(await scan(),[true,'false']);
-      await move(await at(toggle));await sleep(620);
+      assert.ok(await is(shelf));assert.deepEqual(await rect('#manager'),init);
       await click('.orbit-actions [data-id=todo]');await sleep(350);
       assert.ok(await is(shelf));assert.ok(await is(tile(7)));
       await snap('orbitTodo');
       await click('.orbit-actions [data-id=data]');await sleep(315);
       await l('#quick').fill('原项目草稿');
-      await esc();await sleep(140);assert.equal(await is(shelf),false);
-      const start=await at('.orb-spacer');
+      await esc();await sleep(140);assert.ok(await is(shelf));
+      const start=await at('.window-handle');
       await drag(start,{x:start.x-120,y:start.y-110});
       const placed=await rect('#manager');
       assert.ok(Math.abs(placed.x-init.x+120)<2);
@@ -238,15 +234,15 @@ async function main(extraChecks){
       const mode=async n=>{await click('#scenes [data-act=manager-'+n+']');await sleep(270)};
       const s=k=>'.source-row[data-source="'+k+'"]';
       const shortcut=async sel=>{
-        await page.keyboard.down('Alt');try{await click(sel)}finally{await page.keyboard.up('Alt')}
+        await page.keyboard.down('Alt');try{await click(sel,'right')}finally{await page.keyboard.up('Alt')}
         await l('#capturePick input').waitFor();
       };
       const toggle='#islandToggle',shelf='.island-shelf',q='#quick',field='#capturePick input';
       await click('.source-choose');await click('.filter-popover [data-origin=wechat]');
       assert.equal(await page.locator('.reading-row').count(),1);
-      await mode('mini');await click(toggle);await sleep(350);
-      assert.match(await l('.clear-origin').innerText(),/微信/);
-      await click('.clear-origin');await sleep(270);
+      await mode('mini');await park();
+      assert.match(await l('.source-choose').innerText(),/微信/);
+      await click('.source-choose');await click('.filter-popover [data-origin=all]');await sleep(240);
       assert.equal(await page.locator('.reading-row').count(),7);
       await page.keyboard.press('Control+f');await page.keyboard.type('BOM');
       await park();
@@ -293,13 +289,12 @@ async function main(extraChecks){
       await l('.polaroid img').waitFor();await click('.polaroid');await l('#loupe img').waitFor();
       await esc();await sleep(100);await esc();await sleep(200);
       console.log('Exact text, local draft, project and task choice, batch, double key and image roundtrip passed.');
-      await click(toggle);await sleep(380);
-      const from=await at(toggle);
-      await drag(from,{x:from.x-64,y:from.y+90});
+      const pos=await rect('#manager'),from=await at('.window-handle');
+      await drag(from,{x:from.x-64,y:from.y+71});
       const place=await rect('#manager');
-      assert.ok(Math.abs(place.x-(from.x-64-90))<40);
-      if(!await is(shelf)){await click(toggle);await sleep(340)}
-      await click('.island-head [data-act=min]');await sleep(220);assert.ok(await is('#edge'));
+      assert.ok(Math.abs(place.x-pos.x+64)<1&&Math.abs(place.y-pos.y-71)<1);
+      assert.ok(await is(shelf));
+      await click('.island-core [data-act=min]');await sleep(220);assert.ok(await is('#edge'));
       await click('.etag[data-id="6"]');await sleep(270);
       assert.ok(await is(toggle));
       const recentPos=await rect('#manager');
@@ -311,9 +306,9 @@ async function main(extraChecks){
     {
       const p='#capturePick input';
       await click('#scenes [data-act=manager-mini]');await sleep(320);
-      await click('#islandToggle');await sleep(340);
+      assert.ok(await is('.island-shelf'));
       await l('#quick').fill('PRIVATE_DRAFT_BV_123');
-      await page.keyboard.down('Alt');await click('.source-row[data-source=message] .src-grip');await page.keyboard.up('Alt');
+      await page.keyboard.down('Alt');await click('.source-row[data-source=message] .src-grip','right');await page.keyboard.up('Alt');
       await l(p).fill('宏达商物');await sleep(230);
       const target=await rect('.pick-results');
       await click('#annotate');await sleep(100);
@@ -345,18 +340,22 @@ async function main(extraChecks){
            if(p.y+3<0||p.y+3>rect.height||p.x+4<0||p.x+4>rect.width)out++;
            if(last){const step=Math.hypot(p.x-last.x,p.y-last.y);if(step>jump){jump=step;at=Math.round(t)}}
            if(!$('#manager')?.offsetWidth||!$('#sourceApp')?.offsetWidth)missing++;
-           if(frame===198)widths=[box('#manager').width,box('#manager').height,box('.island-shelf').height];
-           if(frame===306)widths.push(box('#drop').width,box('#drop').height);
-           if(frame===347)pre=$('#capturePick [aria-pressed=true][data-purpose]')?.dataset.purpose==='star'&&
-             $('#capturePick input')?.value==='hdmj'&&
-             !!$('#capturePick .ambiguous')&&!$('#capturePick .pick-row.current')&&
+           if(frame===30)widths=[box('#manager').width,box('#manager').height,box('#library').height];
+           if(frame===121&&!$('#demoPointer.alt-demo'))throw Error('Missing right click cue');
+           if(frame===156){
+             widths.push(box('#drop').width,box('#drop').height);
+             if(!$('#folderQuery')||!$('#previewPane')?.innerText.includes('12V 电源原理图.pdf'))throw Error('No file at shortcut');
+           }
+           if(frame===240&&!$('#library [data-record="30"]')?.innerText.includes('原理图'))throw Error('Linked file not in floating window');
+           if(frame===383)pre=$('#capturePick [aria-pressed=true][data-purpose]')?.dataset.purpose==='star'&&
+             $('#capturePick input')?.value==='hdmj'&&!!$('#capturePick .ambiguous')&&!$('#capturePick .pick-row.current')&&
              !!$('#capturePick .pick-row[data-id="6"]')&&!!$('#capturePick .pick-row[data-id="37"]');
-           if(frame===536&&!$('.island-core.over-dest'))throw Error('Missing floating strip highlight');
-           if(frame===601&&!$('#capturePick [data-purpose=todo][aria-pressed=true]'))throw Error('Wrong task choice');
-           if(frame===687)confirmed=!!$('#library [data-record="30"] .starred')&&$('#library [data-record="30"]')?.innerText?.includes('12V');
-           if(frame===732)project=$('#peekMain')?.innerText?.includes('照明样板需要两套');
-           if(frame===843&&(!$('.file-tab.over-dest')||$('.demo-snippet')||$('#transferTargets')||!$('#library')?.offsetWidth))throw Error('Management list was replaced');
-           if(frame===877&&(!$('#toast')?.innerText.includes('已收为资料')||!$('#library [data-record="32"]')?.innerText.includes('重新报价')))throw Error('Folder did not save a material');
+           if(frame===455)confirmed=!!$('#library [data-record="31"] .starred')&&$('#library [data-record="31"]')?.innerText?.includes('12V');
+           if(frame===554&&!$('.island-shelf.over-dest'))throw Error('Missing floating window highlight');
+           if(frame===625&&!$('#capturePick [data-purpose=todo][aria-pressed=true]'))throw Error('Wrong task choice');
+           if(frame===753)project=$('#peekMain')?.innerText?.includes('照明样板需要两套');
+           if(frame===892&&(!$('.file-tab.over-dest')||$('.demo-snippet')||$('#transferTargets')||!$('#library')?.offsetWidth))throw Error('Management list was replaced');
+           if(frame===925&&!$('#toast')?.innerText.match(/恒大.*已收为资料/))throw Error('Folder did not save a material');
            last=p;
          }
          return [Math.round(jump),at,out,missing,widths,pre,confirmed,project];

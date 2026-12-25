@@ -135,4 +135,3 @@
 #manager .find-field input::-webkit-search-cancel-button{display:none}
 #manager .project-tree .category{order:0}
 #manager.light-library .project-tree .all-projects:not(:hover){box-shadow:none;background:none;color:#506e70}
-#islandToggle{touch-action:none}

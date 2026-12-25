@@ -110,5 +110,10 @@
  #toast:has([data-act=reroute]) :is(svg,img){display:none}
 }
 
+#demoPointer.alt-demo:after{
+ content:"Alt + 右键";font-size:15px;line-height:1.5;background:#143d40;
+ color:white;box-shadow:0 3px 9px #143d4038;border-radius:9px;white-space:nowrap
+}
+@media(max-width:540px){#demoPointer.alt-demo:after{left:-32px;top:30px;font-size:13px}}
 .demo-snippet{background:none;color:inherit;padding:0}
 .demo-hot .demo-snippet{background:#8ae7cc;box-shadow:0 0 0 2px #8ae7cc;color:#0a4745;border-radius:3px}

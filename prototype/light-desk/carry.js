@@ -11,7 +11,7 @@ function startTransfer(values,record=null){
 function targetFor(node){
   if(!node?.closest||!isPane())return null;
   if(state.compact){
-    const el=node.closest('#manager .island-core');
+    const el=node.closest('#manager.light-island .island-shelf');
     return el?{el,choose:true}:null;
   }
   const folder=node.closest('#manager .project-tree .file-tab');
@@ -29,7 +29,7 @@ function trackTransfer(point){
   let node=document.elementFromPoint(stageRect.left+point.x,stageRect.top+point.y);
   if(playing){
     // The film is inert. Resolve its pointer against the visible hit areas.
-    node=$$('#manager .island-core,#manager .file-tab').find(n=>{
+    node=$$('#manager.light-island .island-shelf,#manager .file-tab').find(n=>{
       const b=boxFor(n);
       return point.x>=b.left&&point.x<b.right&&point.y>=b.top&&point.y<b.bottom;
     });
@@ -85,9 +85,3 @@ function dropHere(){
   }
   commitIncoming(values,target.id,'data');
 }
-const normalArrival=markArrival;
-markArrival=function(row){
-  if(!mayFloat()||shelfOpen){normalArrival(row);return}
-  const orb=$('.orb-logo');
-  if(orb&&!reduced.matches&&!playing)orb.animate([{scale:.92},{scale:1.17},{scale:1}],{duration:370,easing:'ease-out'});
-};

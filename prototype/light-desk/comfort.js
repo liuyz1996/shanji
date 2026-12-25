@@ -1,9 +1,9 @@
 // Size is local to this prototype. No operating system or client settings
 // are involved, and the preference contains no user-entered content.
 const fontSteps=Object.freeze({
-  standard:{label:'标准',pixels:15,shelf:308,width:348},
-  comfort:{label:'舒适',pixels:17,shelf:345,width:376},
-  large:{label:'大字',pixels:19,shelf:389,width:414}
+  standard:{label:'标准',pixels:15,panel:504,width:384},
+  comfort:{label:'舒适',pixels:17,panel:548,width:410},
+  large:{label:'大字',pixels:19,panel:584,width:438}
 });
 const sizeStore='shanji.light.type.v1';
 const sizeName=()=>document.documentElement.dataset.reading||'comfort';
@@ -40,7 +40,6 @@ function setReading(id,store=true){
   // No rebuilding the window here. Editors, selections and unfinished
   // searches need to survive sizing changes.
   offsetWindow();
-  if(shelfOpen)dockShelf();
   if(activePeek?.locked)fitPinnedPreview();
   else disposePreview();
 }
@@ -58,7 +57,7 @@ function preferencesPage(){
     <label>收取键<select id="new-key" aria-label="收取键">${['Alt','Control','Shift','F2','F4','F7','F8','F9','F10','F13','F14','F15','F16','F17','F18','F19','F20','F21','F22','F23','F24'].map(k=>option(k,k,k==='Control'?'Ctrl':k,state.key)).join('')}</select></label>
     <label>收取剪贴板<select id="new-trigger">${option('double','double','连按两次',state.trigger)}${option('hold','hold','长按松开',state.trigger)}</select></label>
     <button type="button" id="trial" data-act="test-hotkey">${icon('key',18)}试按收取键</button>
-    <small id="trial-hint">按住收取键左击一条消息。仅在当前页试用。</small>
+    <small id="trial-hint">按住收取键，右击文件或选中文字。仅在当前页试用。</small>
    </section>
    <button class="action-row" data-act="reset-pos">${icon('reset',18)}恢复默认窗口位置与大小</button>
   </div>`;
@@ -66,7 +65,7 @@ function preferencesPage(){
 function actionMenu(){
   return `<div class="actions operation-menu">
     <section>${menuLine('scratch','pencil','随手写') }${menuLine('select-file','clip','关联示例文件')}</section>
-    <section>${menuLine('change-frame',state.compact?'maximize':'dockPill',state.compact?'展开管理窗':'缩为悬浮条')}
+    <section>${menuLine('change-frame',state.compact?'maximize':'dockPill',state.compact?'展开管理窗':'缩为悬浮窗口')}
       ${menuLine('to-edge','dockRight','贴边隐藏')}</section>
     <section>${menuLine('preferences','control','偏好设置') }${menuLine('logs','log','日志管理') }${menuLine('help','help','使用说明')}</section>
     <section>${menuLine('exit','power','退出闪记')}</section>
@@ -77,7 +76,7 @@ function exitPrompt(){
     <div class="edit-actions">${cap('close-sheet','x','取消') }${cap('end-session','power','退出闪记','','blue-btn')}</div>`;
 }
 function exitSimulation(){
-  closeSheet();closeIsland(true);disposePreview();hideToast();trigger.reset();
+  closeSheet();disposePreview();hideToast();trigger.reset();
   saveManagerPlacement();
   const dialog=document.createElement('dialog');dialog.className='exit-screen';
   dialog.innerHTML=`${lightSymbol(46)}<h2>闪记已退出</h2><p>本页保留了本次试用的资料和草稿。</p>
@@ -116,8 +115,8 @@ actOn=function(a,id,b){
     case 'browse-projects':return showProjects(false);
     case 'change-frame':closeSheet();return switchManager(!state.compact);
     case 'to-edge':
-      closeSheet();closeIsland(true);saveManagerPlacement();
-      state.dock=deskManager.getBoundingClientRect().left+deskManager.offsetWidth/2<stage.clientWidth/2?'left':'right';
+      closeSheet();saveManagerPlacement();
+      state.dock=nearestEdge();
       return navigate('desk');
     case 'end-session':return exitSimulation();
     default:return standardAction(a,id,b);
@@ -151,9 +150,36 @@ function initComfort(){
   });
 }
 function previewExtent(s,rect,desktop){
-  return desktop?rect:boxFor(s.anchor.closest('.island-shelf')||deskManager);
+  return desktop?rect:boxFor(deskManager);
+}
+// On wide desktops a detached preview fits next to the small window,
+// below the active paragraph. Leave both the source and the editor usable.
+function readingSpace(anchor,proposed,rect){
+  if(!state.compact||layout.stack||!anchor.closest('#library'))return null;
+  const frame=boxFor(deskManager),source=boxFor($('#sourceApp'));
+  const draft=$('#draft'),active=draft&&visibleTarget(draft);
+  const left=frame.left-source.right-28,right=stage.clientWidth-frame.right-25;
+  if(Math.max(left,right)<304)return null;
+  const side=left>=right?'left':'right';
+  const width=Math.floor(Math.min(proposed.width,side==='left'?left:right));
+  const x=side==='left'?frame.left-14-width:frame.right+14;
+  const text=active?boxFor(draft):null;
+  const besideText=text&&x<text.right+10&&x+width>text.left-10;
+  const edge=besideText?text.bottom+12:10;
+  const room=stage.clientHeight-edge-10;
+  if(room<210)return null;
+  peek.style.width=width+'px';
+  peek.classList.toggle('tight',width<350);
+  peek.style.setProperty('--page-limit',Math.max(120,Math.floor(room-68))+'px');
+  peek.style.setProperty('--image-limit',Math.max(86,Math.floor(room-139))+'px');
+  const height=peek.offsetHeight;
+  if(height>room+1)return null;
+  const y=clamp(rect.cy-height/2,edge,stage.clientHeight-height-10);
+  return {width,x:Math.round(x),y:Math.round(y),place:side};
 }
 function avoidWorkArea(s,b,rect){
+  const separated=readingSpace(s.anchor,b,rect);
+  if(separated)return separated;
   const w=stage.clientWidth,h=stage.clientHeight;
   const pad=12,margin=10;
   const overlap=(a,x,y,width,height)=>x<a.right+pad && x+width>a.left-pad &&
@@ -162,13 +188,11 @@ function avoidWorkArea(s,b,rect){
   const heightNow=peek.offsetHeight;
   const proposedY=clamp(b.y??(rect.cy-heightNow*.49),margin,h-margin-heightNow);
   if(!work.some(r=>overlap(r,b.x,proposedY,b.width,heightNow)))return b;
-  const inShelf=s.anchor.closest('.island-shelf');
-  const bar=inShelf&&boxFor(deskManager);
-  const group=bar?boxFor(inShelf):rect;
+  const group=rect;
   const freeLeft=layout.stack?margin:Math.min(w-276-margin,Math.max(margin,...work.map(r=>r.right+pad)));
   const freeTop=layout.stack?Math.min(h-210,boxFor($('#sourceApp')).bottom+pad):margin;
-  const top=Math.min(group.top,bar?.top??h),bottom=Math.max(group.bottom,bar?.bottom??0);
-  const insideRow=!inShelf&&!!s.anchor.closest('#library');
+  const {top,bottom}=group;
+  const insideRow=!!s.anchor.closest('#library');
   const footer=insideRow&&$('#compose')?boxFor($('#compose')).top-margin:h-margin;
   const topEdge=insideRow&&$('.window-bar')?Math.max(freeTop,boxFor($('.window-bar')).bottom):freeTop;
   const left=group.left-freeLeft-pad,right=w-group.right-pad-margin;
@@ -186,7 +210,7 @@ function avoidWorkArea(s,b,rect){
     place=below>=above?'below':'above';
     room=Math.max(172,place==='below'?below:above);
     if(insideRow)width=Math.min(width,Math.max(276,group.width*.69));
-    x=inShelf||insideRow?group.right-width:freeLeft;
+    x=insideRow?group.right-width:freeLeft;
   }
   width=Math.round(width);
   peek.style.width=width+'px';

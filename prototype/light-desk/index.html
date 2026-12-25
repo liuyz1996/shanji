@@ -1474,6 +1474,7 @@ button:focus-visible,[tabindex]:focus-visible{outline-color:#10958c}
 input,select,textarea{caret-color:var(--jade)}
 .eyebrow{color:#587978}
 #stage #sourceApp{background:none;border:0;box-shadow:none;backdrop-filter:none;overflow:visible;height:min(var(--desk-sourceH) + 16px,calc(100% - 44px));border-radius:0;color:#1b383f}
+#samples .source-row.pointed-source:not(.chosen-source){background:#ffffff90;box-shadow:inset 0 0 0 1.5px #12857440}
 #sourceApp .feed-header{background:none;border:0;height:60px;padding:0 11px 4px 12px}
 #sourceApp .feed-header>div{gap:10px}
 #sourceApp .feed-header>div>svg{display:none}
@@ -1716,95 +1717,6 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
 #manager .find-field input::-webkit-search-cancel-button{display:none}
 #manager .project-tree .category{order:0}
 #manager.light-library .project-tree .all-projects:not(:hover){box-shadow:none;background:none;color:#506e70}
-#islandToggle{touch-action:none}
-
-#stage #manager.light-island{
- width:var(--compact-width);height:56px;overflow:visible;z-index:27;max-width:calc(100% - 12px);--pc:var(--jade)}
-#manager.light-island .manager-shell{height:100%;width:100%;position:relative;display:block;overflow:visible}
-#manager.light-island .island-core{
-  width:100%;height:56px;min-height:56px;display:flex;align-items:center;gap:6px;padding:6px 10px 6px 8px;
-  border-radius:100px;background:linear-gradient(114deg,rgb(19 59 64 / var(--alpha)),rgb(16 38 46 / var(--alpha)));
-  color:#fff;box-shadow:0 15px 42px -8px #062c4361,inset 0 1px 0 #ffffff3d,0 0 0 .8px #ffffff4d;
-  backdrop-filter:blur(22px);touch-action:none;cursor:grab;isolation:isolate}
-#manager.light-island .island-core:active{cursor:grabbing}
-.orb-logo{border-radius:50%;height:39px;width:39px;flex:none}
-.orb-logo:hover{transform:scale(1.04)}
-.orb-receive{
-  display:grid;place-items:center;min-width:36px;width:36px;height:36px;flex:none;
-  background:#baffea;color:#005347;border-radius:50%;padding:0;--line:2
-}
-.orb-receive:hover,.orb-receive:focus-visible{background:white;color:#006855}
-.orb-receive:active{background:#71ebd4}
-#islandToggle{display:flex;align-items:center;justify-content:flex-start;gap:4px;flex:1;min-width:0;height:36px;padding-left:1px}
-#islandToggle b{font-size:13.5px;font-weight:550;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;letter-spacing:.01em}
-#islandToggle b:has(small){display:grid;gap:0;line-height:1.22;text-align:left;flex:1;min-width:0}
-#islandToggle b :is(span,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#islandToggle b small{color:#a6d8cd;font-size:12px;font-weight:440}
-#islandToggle svg{color:#a8ceca;transition:transform .18s}
-#islandToggle[aria-expanded=true] svg{transform:rotate(-180deg)}
-.orb-spacer{width:16px;display:grid;place-items:center;align-self:stretch;color:#b7c9c978;flex:none}
-.orb-tasks{height:29px;min-width:31px;gap:4px;color:#a2edcf;font-size:12px}
-#manager .island-core .tools{display:flex;gap:0;margin:0}
-#manager .island-core .tools .ico{color:#ddf1f2;width:27px;height:28px;border-radius:50%}
-#manager .island-core .tools .ico:hover{background:#ffffff29;color:white}
-#manager .island-core .tools .toggle-peek{display:none}
-#manager.light-island .island-shelf{
- display:flex;flex-direction:column;position:absolute;top:100%;left:var(--shelf-left,0px);z-index:5;
- width:var(--shelf-width);height:var(--shelf-height);gap:9px;padding-top:10px}
-#manager.light-island.above .island-shelf{flex-direction:column-reverse;top:auto;bottom:100%;padding:0 0 10px}
-#manager .island-shelf .category{order:0;display:flex;align-items:center;justify-content:center;flex-direction:row;background:none;backdrop-filter:none;box-shadow:none;gap:10px;margin:0;padding:0;border-radius:0;height:48px;flex:none}
-#manager .orbit-actions button{
-  --nudge:0px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;height:47px;width:47px;
-  padding:0;border-radius:50%;background:linear-gradient(#fffffffa,#f0fcf8ed);color:#245359;backdrop-filter:blur(19px);
-  box-shadow:0 7px 19px -5px #113a4c49,0 1px 0 #ffffffbf inset;
-  transition:background-color .12s,scale .17s;animation:bud .24s cubic-bezier(.18,.75,.28,1.1) both}
-#manager .orbit-actions button:nth-child(2){animation-delay:24ms}
-#manager .orbit-actions button:nth-child(3){animation-delay:45ms}
-#manager .orbit-actions button:nth-child(4){animation-delay:65ms}
-#manager .orbit-actions button:before{display:none}
-#manager .orbit-actions button span{font-size:10px;font-weight:500}
-#manager .orbit-actions button svg{height:17px;width:17px}
-#manager .orbit-actions button[aria-pressed=true]{color:white;background:#057b71}
-#manager .orbit-actions button:hover{scale:1.08}
-#manager .orbit-actions button small{position:absolute;top:-1px;right:1px;border-radius:15px;background:#113e41;color:white;box-shadow:0 0 0 1.3px #fff;min-width:15px;line-height:15px;font-size:10px;padding-inline:2px}
-#manager.light-island .sheet-paper{width:100%;display:flex;flex:1;min-height:0;height:auto;background:#fbfffdf5;
- backdrop-filter:blur(32px);border-radius:29px;padding:9px 16px 10px;box-shadow:var(--float);
- animation:shelf-drop .24s .04s cubic-bezier(.16,.7,.28,1) both;transform-origin:top center}
-#manager.light-island.above .sheet-paper{transform-origin:bottom center}
-.island-head{display:flex;justify-content:start;align-items:center;gap:6px;min-height:31px;position:relative;margin-bottom:4px}
-.island-head>b{font-weight:610;font-size:13.5px}
-.island-head em{font-size:13px}
-.island-head .tools{display:flex;align-items:center;margin-left:auto;gap:0}
-#manager .island-head .tools .ico{width:26px;height:26px}
-#manager .island-head .find-field{width:27px;height:27px;padding:0;display:grid;place-items:center;position:relative}
-#manager .island-head .find-field input{opacity:0;position:absolute;inset:0;cursor:pointer}
-#manager .island-head .find-field:is(:focus-within,:has(input:not(:placeholder-shown))){display:flex;position:absolute;inset:0;z-index:2;width:100%;padding-inline:7px}
-#manager .island-head .find-field:is(:focus-within,:has(input:not(:placeholder-shown))) input{position:static;opacity:1;cursor:text}
-#manager.light-island #library{margin:0 -7px 0 -1px;padding:0 3px 4px 1px}
-.light-island .time-heading{display:none}
-#manager.light-island .reading-row{padding:5px 2px;min-height:45px;gap:8px}
-#manager.light-island .reading-row .record-art{width:33px;height:33px}
-#manager.light-island .record-art img{height:29px;width:33px;border-radius:7px}
-#manager.light-island .record-art .file-art{width:21px;height:27px}
-#manager.light-island .record-art .src-art{width:30px;height:30px}
-#manager.light-island .reading-row time{display:none}
-.light-island .record-name{gap:1px}.light-island .record-name b{font-size:13px}.light-island .record-name small{font-size:10.5px}
-#manager.light-island .reading-row .item-tools{width:19px}
-#manager.light-island .reading-row .item-tools .ico{width:24px;height:24px}
-#manager.light-island .reading-row .item-tools .alt-eye{display:none}
-#manager.light-island .reading-row:is(:hover,:focus-within) .record-name{margin-right:23px}
-#manager.light-island #compose{min-height:34px;height:34px;padding:5px 0 0;margin-top:2px}
-#manager.light-island #compose .send{height:26px;width:26px}
-#manager.light-island #compose input{font-size:12px}
-#manager.light-island.short-shelf .island-shelf{gap:6px;padding-top:6px}
-#manager.light-island.short-shelf .island-head{min-height:25px}
-#manager.short-shelf .orbit-actions button{height:37px;width:41px}
-#manager.short-shelf .orbit-actions button span{display:none}
-#manager.short-shelf .category{height:40px}
-#manager.short-shelf .sheet-paper{padding-block:4px 6px}
-@keyframes bud{from{opacity:0;transform:scale(.7) translateY(-11px)}to{opacity:1;transform:none}}
-@keyframes shelf-drop{from{opacity:0;transform:scale(.955)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.orbit-actions button,.island-shelf .sheet-paper{animation:none!important;transition:none!important}}
 
 /* A drop uses the same row as ordinary navigation. The list never reflows. */
 #manager.light-library .project-tree .file-tab.over-dest{
@@ -1814,10 +1726,6 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
 #manager.light-library #library.over-dest{
   background:#d4f6ed52;box-shadow:inset 0 0 0 1.5px #27917e;border-radius:14px
 }
-#stage #manager .island-core.over-dest{
-  background:#04594f;box-shadow:0 0 0 3px #85f4dc,0 8px 32px -7px #085b5a72
-}
-#stage #manager .island-core.over-dest .orb-receive{background:#fff;color:#006b5f}
 #stage .file-tab.just-in:after{background:#168d7b;right:8px}
 #stage #manager.light-library.fit-sources{max-width:var(--desk-folderWidth)}
 #carryLabel{pointer-events:none;display:grid;place-items:center;width:38px;height:38px;padding:0;
@@ -1906,7 +1814,6 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
  .side-title{margin-top:4px}
  .light-library .project-tree{padding-inline:7px}
  #stage #manager .window-bar{min-height:43px}
- #stage #manager .island-core{min-height:56px}
  .light-library .list-title{min-height:32px;gap:5px;margin:0}
  .light-library .list-title h1{font-size:19px}
  .light-library .list-title em{font-size:13px}
@@ -1921,12 +1828,8 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
  #manager.light-library #compose{height:38px;min-height:38px;padding:4px 0 0;margin-top:2px}
  #manager .window-bar .project-name{gap:3px}
  .project-name small{font-size:11px}
- #manager .island-core{gap:5px}
- #stage.compact-manager #sourceApp{height:calc(100% - 134px)}
 }
 
-.island-head .clear-origin{display:inline-flex;gap:2px;align-items:center;color:#08766b;font-size:11.5px}
-.island-head .clear-origin:hover{color:#0e473f}
 #stage #manager .project-tree .category button svg{display:block}
 @media(max-height:730px) and (max-width:759px){
   #manager .project-tree{padding:0 5px;justify-content:flex-start;scrollbar-width:thin}
@@ -1946,7 +1849,6 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
 @media(max-width:389px){
   #stage .light-library .project-name small,#stage .light-library .project-name svg:first-of-type{display:none}
   #manager .reading-row .item-tools{margin-left:9px}
-  #manager.light-island .island-head .tools .ico{width:24px}
   .taskbar #scenes>button{padding-inline:5px}
   #stage #sourceApp .feed-header b{font-size:15px}
 }
@@ -2041,6 +1943,7 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
   border:none;border-radius:0;box-shadow:none;background:none;min-width:0
 }
 #drop.inline-palette #dirs{overflow:visible;max-height:none}
+#drop.inline-palette #dirs.resting .pick-heading{display:none}
 #drop.inline-palette :is(.pinned-group,.recent-group){grid-template-columns:25px repeat(3,minmax(0,1fr))}
 #drop.inline-palette .pick-heading{height:var(--strip);min-height:0;line-height:1.4;display:flex;align-items:center;padding:0 5px;font-size:12px;font-weight:480;color:var(--muted);gap:4px}
 #drop.inline-palette .pick-heading[data-icon=pin]{color:var(--jade-color)}
@@ -2228,6 +2131,11 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
  #toast:has([data-act=reroute]) :is(svg,img){display:none}
 }
 
+#demoPointer.alt-demo:after{
+ content:"Alt + 右键";font-size:15px;line-height:1.5;background:#143d40;
+ color:white;box-shadow:0 3px 9px #143d4038;border-radius:9px;white-space:nowrap
+}
+@media(max-width:540px){#demoPointer.alt-demo:after{left:-32px;top:30px;font-size:13px}}
 .demo-snippet{background:none;color:inherit;padding:0}
 .demo-hot .demo-snippet{background:#8ae7cc;box-shadow:0 0 0 2px #8ae7cc;color:#0a4745;border-radius:3px}
 
@@ -2428,46 +2336,6 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
 #manager .timeline button{font-size:var(--ui-body)}
 #manager .timeline button :is(time,small){font-size:var(--ui-meta);color:var(--ui-dim)}
 #manager .timeline b{font-size:var(--ui-body);font-weight:530}
-#stage #manager .island-core{gap:4px;padding-inline:7px}
-#stage #manager .island-core .orb-logo{width:38px;height:38px}
-#stage #manager .island-core .tools .ico{width:34px;height:36px}
-#stage #manager .orb-spacer{width:13px}
-#stage #manager .orb-tasks{min-width:38px;height:36px;font-size:var(--ui-meta)}
-#islandToggle b{font-size:clamp(14px,var(--ui-action),17px)}
-#manager .orb-spacer svg:last-child,#manager.fixed-island .orb-spacer svg:first-child{display:none}
-#manager.fixed-island .orb-spacer svg:last-child{display:block;color:#a3fae3}
-#manager.fixed-island .island-core{box-shadow:0 0 0 2px #8ee8cf,0 9px 34px #0d495748}
-#manager.fixed-island #islandToggle{color:#b5ffeb}
-#manager.light-island .island-shelf{gap:10px}
-#manager .island-shelf .category{height:56px}
-#manager .orbit-actions button{width:55px;height:55px;gap:1px}
-#manager .orbit-actions button span{font-size:clamp(12px,var(--ui-meta),15px)}
-#manager .orbit-actions button svg{width:20px;height:20px}
-#manager .orbit-actions button small{font-size:12px;min-width:17px;line-height:17px}
-#manager.light-island .island-head{min-height:38px}
-#manager.light-island .island-head>b{font-size:var(--ui-action)}
-#manager.light-island .island-head em,#manager .island-head .clear-origin{font-size:var(--ui-meta)}
-#manager.light-island .island-head .tools .ico,#manager.light-island .island-head .tools .find-field{width:35px;height:35px}
-#manager.light-island .island-head .tools .find-field:is(:focus-within,:has(input:not(:placeholder-shown))){width:100%;background:#ecf6f3}
-#manager.light-island .island-head .find-field input{font-size:var(--ui-action)}
-#manager.light-island .reading-row{min-height:51px;padding:6px 1px;gap:9px}
-#manager.light-island .record-name b{font-size:var(--ui-action);line-height:1.3}
-#manager.light-island .reading-row .record-name small{font-size:var(--ui-meta)}
-#manager.light-island .reading-row .item-tools{width:32px}
-#manager.light-island .reading-row .item-tools .ico{width:32px;height:32px}
-#manager.light-island .reading-row:is(:hover,:focus-within) .record-name{margin-right:32px}
-#manager.light-island #compose{min-height:42px;height:42px}
-#manager.light-island #compose input{font-size:var(--ui-action);height:36px}
-#manager.light-island #compose .send,#manager.light-island #compose .ico{height:33px;width:33px}
-#manager.light-island.short-shelf .island-head{min-height:32px}
-#manager.light-island.short-shelf .orbit-actions button{width:42px;height:42px}
-#manager.light-island.short-shelf .orbit-actions{height:44px}
-#manager.light-island.short-shelf .orbit-actions button span{display:none}
-#manager.light-island.short-shelf .sheet-paper{padding-block:5px 8px}
-#manager.light-island.short-shelf .reading-row{min-height:45px;padding-block:4px}
-#manager.light-island .filtered-empty{gap:3px}
-#manager.light-island .filtered-empty>svg{display:none}
-
 /* Separate a source's customer from the time stamp even on small screens.
    Keep readable names in the project tree instead of relying on color. */
 #samples .sample-text.can-select{white-space:normal;text-wrap:pretty;overflow-wrap:anywhere}
@@ -2617,6 +2485,17 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
  #sourceApp .feed-header .feed-tools>button:not(#multi){width:32px}
  #sourceApp .feed-header #multi{width:auto;white-space:nowrap;gap:4px}
 }
+/* At short landscape heights the sample area only fits one complete row.
+   The bottom toolbar retains the selected-count action in multiple mode. */
+@media(max-width:759px) and (max-height:565px){
+ #stage.compact-manager #sourceApp #sourceFoot{display:none}
+ #stage.compact-manager #sourceApp .feed-header{height:34px}
+ #stage.compact-manager #samples{mask-image:none}
+ #stage.compact-manager #samples .source-row{min-height:58px;padding-block:5px}
+ #stage.compact-manager #samples .source-row .sample-text.can-select{
+  display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+ }
+}
 @media(max-width:390px) and (max-height:736px){
  #manager.light-library .project-tree .identity{height:32px}
  #manager.light-library .project-tree :is(.category button,.file-tab,.all-projects,.side-menu){height:26px}
@@ -2627,8 +2506,6 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
  #manager.light-library{--rail:61px;--pad:7px}
  #manager.light-library .window-bar .tools .ico[data-act=pin-window]{display:none}
  #stage #manager.light-library .project-tree{padding-inline:5px}
- #stage #manager .island-core .orb-tasks{width:35px}
- #stage #manager.light-island .island-head .tools .ico{width:30px}
  #samples .src-heading small{font-size:13px}
 }
 
@@ -2845,6 +2722,203 @@ body.stopped #stage,body.stopped .taskbar{visibility:hidden}
  #manager.light-library .project-tree .side-space{min-height:0}
  #manager.light-library .project-tree .side-menu,#manager.light-library .project-tree .all-projects{height:33px}
  #manager.light-library .project-tree{padding-bottom:6px}
+}
+
+/* The miniature manager is one continuous, resizable paper surface.
+   Its contents are in normal flow, including the tabs and editor. */
+#stage #manager.light-island{
+  width:var(--compact-width);height:var(--compact-height);max-width:calc(100% - 18px);
+  z-index:27;overflow:visible;color:var(--ink);--pc:var(--jade);--mini-pad:17px
+}
+#manager.light-island .manager-shell{
+  display:block;position:relative;width:100%;height:100%;overflow:visible;
+  container:float-window / size;isolation:isolate
+}
+#stage #manager.light-island .island-shelf{
+  display:flex;flex-direction:column;width:100%;height:100%;min-height:0;min-width:0;
+  position:relative;overflow:visible;gap:0;padding:0 var(--mini-pad) 15px;
+  border:1px solid #ffffffbf;border-radius:30px;
+  background:linear-gradient(160deg,rgba(235,251,245,var(--alpha)),rgba(253,255,254,var(--alpha)) 37%,rgba(247,252,250,var(--alpha)));
+  backdrop-filter:blur(30px) saturate(140%);color:var(--ink);
+  box-shadow:0 28px 65px -22px #0b3b425e,0 5px 16px -6px #0b394026,inset 0 1px 0 #fff9
+}
+#stage #manager.light-island .island-core{
+  flex:none;min-height:0;height:79px;gap:6px;display:flex;position:relative;
+  align-items:center;justify-content:flex-start;padding:11px 0 2px;cursor:grab;
+  touch-action:none;user-select:none
+}
+#manager .island-core:active,#manager .window-handle:active{cursor:grabbing}
+.window-handle{position:absolute;inset:0 4% auto;height:16px;cursor:grab;touch-action:none}
+.window-handle:before{
+  content:'';display:block;position:absolute;left:50%;top:9px;transform:translateX(-50%);
+  width:40px;height:4px;border-radius:5px;background:#234e4c32
+}
+.window-handle:hover:before{background:#2f786d7d}
+#manager .island-core #islandToggle{
+  display:flex;flex:0 1 auto;align-items:center;justify-content:flex-start;
+  min-width:0;gap:9px;border:0;background:none;border-radius:14px;
+  height:52px;max-width:calc(100% - 151px);text-align:left;cursor:pointer;touch-action:manipulation
+}
+#islandToggle .light-symbol{flex:none}
+#islandToggle>svg:last-child{color:#526f70;flex:none;margin-left:-3px}
+.mini-project{display:grid;min-width:0;gap:2px;color:#143c40}
+.mini-project b,.mini-project small{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.mini-project b{font-size:calc(var(--ui-body) + 1px);line-height:1.25;font-weight:650}
+.mini-project small{font-size:var(--ui-meta);line-height:1.25;color:#507172;font-weight:450}
+#islandToggle:hover .mini-project b{color:#007368}
+#manager .island-core .tools{margin:0 0 0 auto;display:flex;gap:0;align-items:center;flex:none}
+#manager .island-core .tools .ico{
+  width:36px;height:36px;background:transparent;display:grid;place-items:center;
+  border-radius:50%;color:#35565a
+}
+#manager .island-core .tools .ico:is(:hover,:focus-visible,.fixed){background:#ccefe6;color:#006655}
+#manager .island-core .tools .toggle-peek{display:none}
+#stage #manager.light-island .category{
+  position:static;display:grid;grid-template-columns:1fr 1.13fr 1fr 1fr;
+  flex:none;order:0;align-items:stretch;gap:1px;margin:2px 0 0;width:100%;
+  height:46px;padding:4px;border:0;border-radius:17px;
+  background:#184e4510;box-shadow:none;backdrop-filter:none;transform:none
+}
+#stage #manager.light-island .category button{
+  display:flex;flex-direction:row;align-items:center;justify-content:center;
+  border:0;padding:0;gap:5px;width:100%;height:100%;min-width:0;
+  position:relative;inset:auto;border-radius:13px;font-size:var(--ui-action);
+  font-weight:530;line-height:1.2;white-space:nowrap;background:transparent;
+  box-shadow:none;color:#4b696b;--nudge:0;transform:none;translate:none;transition:background-color .14s
+}
+#stage #manager.light-island .category button:before,#stage #manager.light-island .category button:after{display:none}
+#stage #manager.light-island .category button:hover{background:#ffffff72;color:#006856}
+#stage #manager.light-island .category button[aria-pressed=true]{
+  background:#fff;box-shadow:0 1px 5px #1a41351c,0 2px 8px #15493808;color:#00695d;font-weight:650
+}
+#stage #manager.light-island .category button span{
+  display:block;opacity:1;visibility:visible;letter-spacing:0;translate:none;
+  color:inherit;font-size:inherit;font-weight:inherit
+}
+#manager.light-island .category button svg{width:18px;height:18px;color:inherit;--line:1.8}
+#stage #manager.light-island .category button small{
+  display:inline;position:static;background:none;box-shadow:none;padding:0;
+  color:inherit;min-width:0;line-height:1.3;font-weight:600;font-size:var(--ui-meta)
+}
+#stage #manager.light-island .island-head{
+  display:flex;position:relative;align-items:center;flex:none;height:45px;min-height:0;
+  gap:7px;margin:6px 0 0;z-index:6;padding:0;border-bottom:1px solid #204f4614
+}
+#manager .island-head #counter{font-size:var(--ui-meta);color:#617d7f;font-variant-numeric:tabular-nums;white-space:nowrap}
+#manager .island-head #counter:after{content:" 条"}
+#stage[data-part=todo] #manager .island-head #counter{display:none}
+#stage #manager.light-island .island-head .find-field{
+  display:flex;align-items:center;position:relative;inset:auto;flex:1;min-width:0;width:auto;
+  padding:0 4px;gap:7px;height:34px;min-height:0;background:transparent;color:#5b7779;
+  border:none;box-shadow:none;border-radius:10px;margin:0
+}
+#stage #manager.light-island .island-head .find-field:focus-within{background:white;box-shadow:inset 0 0 0 1.5px #94cbbd}
+#stage #manager.light-island .island-head .find-field input{
+  position:static;flex:1;font-size:var(--ui-action);height:100%;opacity:1;cursor:text
+}
+#stage #manager.light-island .island-head .find-field input::placeholder{color:#688486}
+#manager .island-head .find-field>svg{width:17px;height:17px;flex:none}
+#manager .island-head .source-choose{
+  display:flex;align-self:center;gap:5px;flex:none;min-height:32px;height:34px;
+  margin:0 -4px 0 3px;font-size:var(--ui-meta);padding:0 6px
+}
+#manager .island-head .source-choose[hidden]{display:none}
+#manager .island-head .source-choose>span{display:inline}
+#manager .island-head .filter-popover{right:0;top:100%;max-height:calc(100cqh - 194px)}
+#stage #manager.light-island #library{
+  flex:1 1 0;min-height:0;padding:5px 4px 7px 3px;margin:0 -10px 0 -3px;
+  overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;scrollbar-width:thin
+}
+#manager.light-island .time-heading{height:20px;margin:4px 0 1px;font-size:var(--ui-meta)}
+#manager.light-island .time-heading:after{display:none}
+#manager.light-island .reading-row{min-height:59px;padding:7px 2px;gap:9px}
+#manager.light-island .reading-row .record-art{width:39px;height:38px}
+#manager.light-island .record-art img{height:34px;width:39px;border-radius:8px}
+#manager.light-island .record-art .src-art{width:32px;height:32px}
+#manager.light-island .record-art .file-art{width:23px;height:29px}
+#manager.light-island .record-name{gap:2px;min-width:0}
+#manager.light-island .record-name b{
+  font-size:var(--ui-body);font-weight:530;line-height:1.42;white-space:normal;
+  overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2
+}
+#manager.light-island .reading-row .record-name small{font-size:var(--ui-meta);line-height:1.35}
+#stage #manager.light-island .reading-row>time{
+  display:block;min-width:38px;flex:none;padding:0;margin:0;font-size:var(--ui-meta);line-height:1.4
+}
+#manager.light-island .reading-row .item-tools{width:30px;height:34px;margin:0}
+#manager.light-island .reading-row .item-tools .ico{width:32px;height:34px}
+#manager.light-island .reading-row .item-tools .alt-eye{display:none}
+#manager.light-island .task-group>header{height:37px}
+#manager.light-island .task-group{margin-bottom:9px}
+#manager.light-island .task-group .reading-row .tick{width:31px}
+#manager.light-island .filtered-empty{height:auto;min-height:100%;gap:6px;padding:10px 4px}
+#manager.light-island .mini-compose{
+  display:flex;flex:none;align-items:center;gap:9px;border-top:1px solid var(--rule);
+  padding:12px 0 0;margin:0;position:relative
+}
+#stage #manager.light-island #compose{
+  flex:1;min-width:0;gap:4px;padding:3px 5px;border-radius:18px;min-height:44px;
+  margin:0;height:auto;border:1px solid #2463561c;background:#eaf2f184
+}
+#manager.light-island #compose:focus-within{background:white;box-shadow:inset 0 0 0 1px #78bfaf}
+#manager.light-island #compose input{font-size:var(--ui-action);height:34px;width:100%;min-width:0}
+#manager.light-island #compose .send,#manager.light-island #compose .ico{width:32px;height:32px;flex:none}
+#manager.light-island #compose .ico{color:#456965}
+#manager.light-island #compose .send{background:#007c6d;color:white}
+#manager.light-island #compose:has(input:placeholder-shown) .send{color:#447c76;background:#d5e8e3}
+#manager.light-island .orb-receive{
+  height:44px;min-width:88px;padding:0 13px;gap:5px;border:0;
+  background:#00796c;color:white;font-size:var(--ui-action);font-weight:610;
+  border-radius:17px;box-shadow:0 5px 12px -6px #006f6270;flex:none
+}
+#manager.light-island .orb-receive:hover{background:#00695e}
+#manager.light-island .orb-receive:active{background:#00564b}
+#manager.light-island .size-grip{
+  display:block;position:absolute;right:3px;bottom:3px;
+  opacity:.64;width:21px;height:21px;cursor:nwse-resize;touch-action:none;transform:none;z-index:7
+}
+#stage #manager.light-island .island-shelf.over-dest{
+  box-shadow:0 0 0 3px #109c8c,0 22px 70px -23px #053e4366,inset 0 0 48px #3fcca727
+}
+#stage #manager.light-island .island-shelf.over-dest .orb-receive{background:#005948}
+@container float-window (max-width:380px){
+ #stage #manager.light-island .island-shelf{--mini-pad:12px}
+ #manager .island-core #islandToggle{gap:6px;max-width:calc(100% - 133px)}
+ #manager .island-core .tools .ico{width:32px;height:34px}
+ #islandToggle .light-symbol{width:30px;height:30px}
+ #stage #manager.light-island .category button{gap:4px;font-size:clamp(14px,var(--ui-action),16px)}
+ #manager.light-island .category button svg{width:16px;height:16px}
+ #manager.light-island .reading-row{gap:6px}
+ #manager.light-island .reading-row .record-art{width:34px}
+ #manager.light-island .record-art img{width:34px;height:30px}
+ #manager.light-island .orb-receive{min-width:78px;padding:0 9px}
+}
+@container float-window (max-width:344px){
+ #stage #manager.light-island .island-shelf{--mini-pad:10px}
+ #manager .island-core #islandToggle{gap:6px;max-width:calc(100% - 128px)}
+ #manager .island-core .tools .ico{width:31px}
+ .mini-project b{font-size:16px}
+ .mini-project small{font-size:13px}
+ #manager.light-island .category button svg{display:none}
+ #manager .island-head #counter{display:none}
+ #stage #manager.light-island .reading-row>time{display:none}
+ #manager.light-island .reading-row .item-tools{width:31px;margin-left:26px}
+ #manager.light-island .orb-receive{min-width:72px;padding-inline:8px;font-size:16px}
+ #manager.light-island .mini-compose{gap:6px}
+ #manager.light-island .island-head .source-choose>svg:first-child{display:none}
+}
+@container float-window (max-height:410px){
+ #stage #manager.light-island .island-shelf{padding-bottom:10px;border-radius:23px}
+ #stage #manager.light-island .island-core{height:61px;padding-top:8px}
+ .window-handle{height:12px}
+ .window-handle:before{top:5px}
+ #stage #manager.light-island .category{height:39px;padding:3px}
+ #stage #manager.light-island .island-head{height:38px;margin-top:2px}
+ #manager.light-island .reading-row{min-height:50px;padding-block:4px}
+ #manager.light-island .island-head .filter-popover{max-height:calc(100cqh - 148px)}
+ #manager.light-island .mini-compose{padding-top:7px}
+ #manager.light-island .filtered-empty>svg{display:none}
+ #manager.light-island .time-heading{display:none}
 }
 
 </style></head>
@@ -4348,7 +4422,7 @@ function prepare(key){
 let deskFocus=null;
 function keepWriting(){
   const f=document.activeElement;
-  if(!f || !['draft','quick'].includes(f.id))return;
+  if(!f || !['draft','quick','find'].includes(f.id))return;
   deskFocus={field:f.id,start:f.selectionStart,end:f.selectionEnd,scroll:f.scrollTop,context:state.scene};
 }
 function rememberSelection(){
@@ -4386,7 +4460,7 @@ function fromSource(key,node){
 function hint(){
   const k='<kbd>'+shownKey()+'</kbd>';
   const info={
-    desk:`按住 ${k} 左击样例收取 <i></i> ${state.trigger==='hold'?'长按':'连按两下'} ${k} 收下模拟剪贴板 <i></i> 悬停边签查看项目`,
+    desk:`按住 ${k} 右击样例收取 <i></i> ${state.trigger==='hold'?'长按':'连按两下'} ${k} 收下模拟剪贴板 <i></i> 悬停边签查看项目`,
     text:`输入 <kbd>hdsw</kbd> 查找宏达商务 <i></i> <kbd>Enter</kbd> 收为资料 <i></i> <kbd>Esc</kbd> 取消`,
     shot:'点图片放大 <i></i> 输入「宏达商物」后按 <kbd>Tab</kbd> 采纳联想，再按 <kbd>Enter</kbd> 收下',
     file:'输入文件夹名称或首拼 <i></i> 按 <kbd>Enter</kbd> 仅关联原件，原文件留在原处',
@@ -4800,7 +4874,7 @@ function helpHTML(){
   return `<div class="help-content">
     <p>这是一个浏览器内的模拟桌面。先选「桌面」，试着在青禾的文档里写半句话。</p>
     <h3>收到另一个客户的消息</h3>
-    <p>选中林工的原话，按住 <kbd>${shownKey()}</kbd> 左击，或直接点「收下」。输入 <kbd>宏达商务</kbd>，回车收为资料，Ctrl + 回车收为待办。</p>
+    <p>选中林工的原话，按住 <kbd>${shownKey()}</kbd> 右击，或直接点「收下」。输入 <kbd>宏达商务</kbd>，回车收为资料，Ctrl + 回车收为待办。</p>
     <h3>收图与文件</h3><p>「模拟截图」只更新页面里的剪贴板。${state.trigger==='double'?'连按两下':'长按半秒松开'} ${shownKey()}，或点击「收下」再归档。缩略图可放大，Esc 返回。文件只演示原件关联。</p>
     <h3>模糊联想</h3><p>输入「宏达商物」，Tab 先采纳「宏达商务」，再回车提交。直接回车按原字新建。拼音相同的客户请核对全名。</p>
     <h3>整理和评审</h3><p>「项目夹」和「资料带」使用同一批记录。可拖动标题空白处移动项目夹，未固定时拖到左右边缘收起。按 Esc 逐层返回。</p>
@@ -5031,12 +5105,8 @@ function pressed(e) {
     const selected=window.getSelection();
     if(e.target.closest('[data-act="take"]') && selected?.toString() && $('.incomings').contains(selected.anchorNode))e.preventDefault();
   }
-  const take=trigger.pointer(e.button,performance.now()) || (state.key==='Alt'&&e.altKey&&!e.ctrlKey&&!e.shiftKey&&!e.metaKey);
-  const hit=e.target.closest('[data-source]');
-  if(take&&e.button===0&&hit&&!capture&&!modal){
-    e.preventDefault();blockClick=true;fromSource(hit.dataset.source,hit);return;
-  }
-  if(e.button!==0||modal||!$('#loupe').hidden||(e.target.closest('button,input,textarea,select')&&!e.target.closest('#islandToggle')))return;
+  if(receivePointer(e))return;
+  if(e.button!==0||modal||!$('#loupe').hidden||e.target.closest('button,input,textarea,select'))return;
   const a=e.target.closest('[data-drag]');
   if(!a||state.scene==='strip')return;
   const target=isPane()?$('#manager'):$('#drop');
@@ -5051,6 +5121,7 @@ function moveWindow(e) {
   const dx=e.clientX-dragging.startX,dy=e.clientY-dragging.startY;
   dragging.dist=Math.max(dragging.dist,Math.hypot(dx,dy));if(dragging.dist<4)return;
   if(dragging.resize) {
+    if(state.compact){userPlaced=true;resizeFloating(dragging,dx,dy);return}
     const {w,h}=dragging.resize;
     state.width=Math.max(minFolderWidth(),Math.min(w+dx,stage.clientWidth-40-2*Math.max(0,dragging.x)));
     state.height=Math.max(306,Math.min(h+dy,stage.clientHeight-142-2*Math.max(0,dragging.y)));
@@ -5094,7 +5165,7 @@ function keyboard(e){
     else if(modal)cancelSheet();
     else if(capture)endCapture();
     else if(state.searching){state.search='';state.searching=false;renderWorkspace()}
-    else if(isPane())navigate('desk');
+    else if(isPane()&&!state.compact)navigate('desk');
     e.preventDefault();return;
   }
   if((e.ctrlKey||e.metaKey)&&value.toLowerCase()==='f'&&isPane()&&!modal){
@@ -5309,7 +5380,7 @@ helpHTML=function(){
   <h3>快速切换项目</h3>
   <p>悬停客户页签能预览最新消息和待办，点击才切换。按减号收回桌面后，移到屏幕边签也能预览。没有鼠标时点卡片上的眼睛，或用 Tab 聚焦卡片、空格预览。</p>
   <h3>试收一条消息</h3>
-  <p>点底部「桌面」，在青禾文档中留一段草稿。按住 <kbd>${shownKey()}</kbd> 左击右侧消息，输入「宏达商务」按回车。输入「宏达商物」可用 Tab 采纳近音建议。图片和文件也能通过底部入口试收。</p>
+  <p>点底部「桌面」，在青禾文档中留一段草稿。按住 <kbd>${shownKey()}</kbd> 右击右侧消息，输入「宏达商务」按回车。输入「宏达商物」可用 Tab 采纳近音建议。图片和文件也能通过底部入口试收。</p>
   <h3>只在此页内演示</h3>
   <p>不监听微信、系统鼠标或剪贴板，不读取电脑上的真实资料。图纸和文件均为样例。点「看动效」播放演示，随时按 Esc 停止。</p>
   <p>要批注预览，请先点它的图钉固定，再点右下角「批注」。在批注列表导出带意见的 HTML 副本。</p></div>`;
@@ -5805,19 +5876,18 @@ function hookPreview(){
 // DOM. The cursor below is an illustration. It never injects a system event.
 const movie=location.hash==='#film';
 let savedDemo=null,demoFrame=0,route=null;
-// The tour and the video share the real desktop. All operations are local
-// to a temporary copy of the state. Seeking is deterministic, even backwards.
-const duration=30000;
-const demoStops=[920,1250,2940,3350,4200,5350,7250,8090,9320,10700,12800,13600,15100,
-  16400,18200,19500,21000,22500,23300,25300,26500,28500];
-function initTour(){previousScroll=0;closeIsland(true);restoreFeed(null)}
+// The film and the in-page tour use the same temporary, reversible state.
+// All coordinates come from the current layout. No real desktop input.
+const duration=32000;
+const demoStops=[1250,2560,3040,4490,5780,7260,8300,9220,10100,11250,12150,13500,
+  14600,15650,17100,18800,20100,21600,23400,24400,26400,27700,30100];
+function initTour(){previousScroll=0;state.compact=true;restoreFeed(null)}
 function clearDemoSnippet(){
   const mark=$('#samples mark.demo-snippet');
   if(mark){const parent=mark.parentNode;mark.replaceWith(document.createTextNode(mark.textContent));parent.normalize()}
 }
 function resetTour(){
-  clearDemoSnippet();
-  clearTransfer();disposePreview();closeIsland(true);disposePickers();hideToast();trigger.reset();
+  clearDemoSnippet();clearTransfer();disposePreview();disposePickers();hideToast();trigger.reset();
   $$('.demo-hot,.demo-choice,.demo-highlight',stage).forEach(el=>el.classList.remove('demo-hot','demo-choice','demo-highlight'));
   $('#demoPointer').classList.remove('alt-demo');
 }
@@ -5826,182 +5896,160 @@ function glide(a,b,t){
   return {x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};
 }
 function tourLayout(compact){
-  closeIsland(true);state.compact=compact;
-  userPlaced=false;state.width=state.height=state.x=state.y=0;
+  state.compact=compact;userPlaced=false;
+  state.width=state.height=state.x=state.y=0;
   paintScene();
 }
 function freshJourney(){
   if(route){
-    resetTour();capture=null;pendingReturn=null;state=initial();initTour();tourLayout(false);
+    resetTour();capture=null;pendingReturn=null;state=initial();initTour();tourLayout(true);
   }
-  const first=$('#library [data-record="1"]');
   route={w:stage.clientWidth,h:stage.clientHeight,previous:-1,next:0,
-    origin:{x:stage.clientWidth*.51,y:stage.clientHeight*.82},
-    first,photo:centerAt(first,.31,.46),minus:centerAt($('.window-bar [data-act=min]'))};
+    origin:{x:stage.clientWidth*.48,y:stage.clientHeight*.56},
+    tasks:centerAt($('.category [data-id=todo]')),data:centerAt($('.category [data-id=data]'))};
+}
+function demoSource(key){
+  const node=$('.source-row[data-source="'+key+'"]');
+  const list=$('#samples'),p=boxFor(node),area=boxFor(list);
+  if(p.bottom>area.bottom-6||p.top<area.top)list.scrollTop+=p.cy-area.cy;
+  return node;
+}
+function demoQuery(text){
+  const input=$('#capturePick input');
+  input.value=text;
+  input.dispatchEvent(new Event('input',{bubbles:true}));
 }
 function demoNext(i){
   const r=route;
   switch(i){
-    case 0:break;
-    case 1:showPreview(r.first,r.photo,false,true);break;
-    case 2:break;
-    case 3:disposePreview();break;
+    case 0:case 1:state.section=i?'data':'todo';renderWorkspace();break;
+    case 2:
+      r.file=demoSource('pdf');r.file.classList.add('demo-hot');
+      r.atFile=centerAt(r.file,.81,.72);break;
+    case 3:
+      r.file.classList.remove('demo-hot');
+      originHint={...r.atFile,time:performance.now()};
+      fromSource('pdf',r.file);
+      r.folderField=centerAt($('#folderQuery'),.29,.55);break;
     case 4:
-      tourLayout(true);
-      r.pill=centerAt($('#islandToggle'));r.expand=centerAt($('.island-core [data-act=manager-big]'));
-      r.source=$('.source-row[data-source="message"]');
-      // Measure the exact text, leaving the actual selection and clipboard alone.
+      demoQuery('宏达门禁');
+      r.folderHit=centerAt($('#dirs .dir.on[data-id="6"]'),.83,.5);break;
+    case 5:
+      if(!$('#dirs .dir.on[data-id="6"]'))throw Error('Unexpected file destination');
+      finishCollect(6,capture.mode);r.arrival=centerAt($('#library [data-record="30"]'),.72,.5);
+      break;
+    case 6:{
+      hideToast();r.source=demoSource('message');
       const node=$('.sample-text',r.source).firstChild;
       const pos=node.textContent.indexOf('12V');
       const span=document.createRange();
       span.setStart(node,pos);span.setEnd(node,pos+3);
       const marker=document.createElement('mark');marker.className='demo-snippet';
-      span.surroundContents(marker);
-      r.message=centerAt(marker);
+      span.surroundContents(marker);r.message=centerAt(marker);
       break;
-    case 5:expandIsland(false);break;
-    case 6:break;
-    case 7:closeIsland(true);r.source.classList.add('demo-hot');break;
+    }
+    case 7:r.source.classList.add('demo-hot');break;
     case 8:
       r.source.classList.remove('demo-hot');clearDemoSnippet();
       originHint={...r.message,time:performance.now()};
       collect({...dataSamples.message,name:'12V',excerpt:true},'message');
-      r.starButton=$('#capturePick [data-purpose=star]');r.star=centerAt(r.starButton);
-      r.input=$('#capturePick input');
-      r.typing=centerAt(r.input,.33,.5);break;
-    case 9:case 10:{
-      if(i===9)r.starButton.click();
-      r.input.value=i===9?'hdmj':'宏达门禁';
-      r.input.dispatchEvent(new Event('input',{bubbles:true}));
-      const opt=$('#capturePick .pick-row[data-id="6"] .pick-name');
-      r.commit=opt?centerAt(opt):r.typing;
-      break;
-    }
+      r.starButton=$('#capturePick [data-purpose=star]');r.star=centerAt(r.starButton,.78,.5);
+      r.typing=centerAt($('#capturePick input'),.32,.5);break;
+    case 9:r.starButton.click();break;
+    case 10:demoQuery('hdmj');break;
     case 11:
-      if(!$('#capturePick .pick-row.current[data-id="6"]'))throw Error('No confirmed demo route');
-      finishCollect(6,capture.mode);break;
-    case 12:
-      hideToast();
-      r.mail=$('.source-row[data-source="mail"]');
-      r.hand=centerAt($('.src-grip',r.mail));
-      r.receive=centerAt($('.orb-receive'));
+      demoQuery('宏达门禁');
+      r.commit=centerAt($('#capturePick .pick-row.current[data-id="6"] .pick-name'),.85,.5);
       break;
+    case 12:
+      finishCollect(6,capture.mode);r.collected=centerAt($('#library [data-record="31"]'),.75,.5);break;
     case 13:
+      hideToast();r.mail=demoSource('mail');r.hand=centerAt($('.src-grip',r.mail));
+      r.receive=centerAt($('.orb-receive'),.3,.58);break;
+    case 14:
       r.mail.classList.add('demo-hot');
       startTransfer([{...dataSamples.mail}]);break;
-    case 14:
-      r.mail.classList.remove('demo-hot');
-      trackTransfer(r.receive);
-      if(!carrying.target?.choose)throw Error('The strip did not receive the email');
+    case 15:
+      r.mail.classList.remove('demo-hot');trackTransfer(r.receive);
+      if(!carrying.target?.choose)throw Error('The floating window did not receive the email');
       dropHere();
       r.todoButton=$('#capturePick [data-purpose=todo]');
-      r.todo=centerAt(r.todoButton,.75,.5);
-      r.clientButton=$('#capturePick .pick-row[data-id="1"] .pick-name');
-      r.confirm=centerAt(r.clientButton);
-      break;
-    case 15:
+      r.todo=centerAt(r.todoButton,.75,.5);break;
+    case 16:
       r.todoButton.click();
       r.clientButton=$('#capturePick .pick-row[data-id="1"] .pick-name');
-      r.confirm=centerAt(r.clientButton);
-      break;
-    case 16:
-      if(capture?.mode!=='todo')throw Error('The email should be a task');
-      r.clientButton.click();
-      r.expand=centerAt($('.island-core [data-act=manager-big]'));
-      break;
+      r.confirm=centerAt(r.clientButton,.82,.5);break;
     case 17:
+      if(capture?.mode!=='todo')throw Error('The email should be a task');
+      r.clientButton.click();r.expand=centerAt($('.island-core [data-act=manager-big]'));break;
+    case 18:
       hideToast();tourLayout(false);
-      r.client=$('.file-tab[data-id="1"]');r.project=centerAt(r.client,.47,.5);
-      r.firstMessage=$('.source-row[data-source="message"]');
-      r.firstGrip=centerAt($('.src-grip',r.firstMessage));
-      r.folder=centerAt($('.file-tab[data-id="6"]'),.8,.5);
-      break;
-    case 18:showPreview(r.client,r.project,false,true);break;
-    case 19:disposePreview();break;
+      r.client=$('.file-tab[data-id="1"]');r.project=centerAt(r.client,.56,.52);break;
+    case 19:showPreview(r.client,r.project,false,true);break;
     case 20:
-      r.firstMessage.classList.add('demo-hot');startTransfer([{...dataSamples.message}]);break;
+      disposePreview();
+      r.note=demoSource('lock');r.noteGrip=centerAt($('.src-grip',r.note));
+      r.folder=centerAt($('.file-tab[data-id="2"]'),.8,.5);break;
     case 21:
-      r.firstMessage.classList.remove('demo-hot');
-      trackTransfer(r.folder);
-      if(carrying.target?.id!==6)throw Error('The folder did not receive the message');
+      r.note.classList.add('demo-hot');startTransfer([{...dataSamples.lock}]);break;
+    case 22:
+      r.note.classList.remove('demo-hot');trackTransfer(r.folder);
+      if(carrying.target?.id!==2)throw Error('The existing folder did not receive the note');
       dropHere();break;
   }
-}
-function bloom(t){
-  const opening=t<7250;
-  const value=opening?(t-5350)/320:(7900-t)/260;
-  const above=deskManager.classList.contains('above');
-  $$('.island-shelf .category button').forEach((n,i)=>{
-    const a=out((value-i*.105)*1.27);
-    n.style.opacity=a;
-    n.style.transform=`translate(${(1-a)*(1.5-i)*16}px,${(above?1:-1)*(1-a)*21}px) scale(${.5+a*.5})`;
-  });
-  const list=$('.island-shelf .sheet-paper'),a=out((value-.13)*1.15);
-  list.style.opacity=a;list.style.transform=`translateY(${(1-a)*(above?1:-1)*24}px) scale(${.96+.04*a})`;
 }
 function demoState(t){
   if(!route||route.w!==stage.clientWidth||route.h!==stage.clientHeight||t<route.previous)freshJourney();
   const r=route;r.previous=t;
   while(r.next<demoStops.length&&t>=demoStops[r.next])demoNext(r.next++);
-  let label='资料按时间排列，项目在侧边切换',point=r.origin;
-  if(t<3350){
-    point=glide(r.origin,r.photo,(t-120)/800);
-    if(activePeek){
-      label='悬停看原图，列表留在原位';
-      const leave=t>=3010;
-      paintMotion(activePeek,leave?(3270-t)/260:(t-1250)/340,point,leave);
-    }
-  }else if(t<4200){
-    label='点减号，给手上的文档腾出空间';
-    point=glide(r.photo,r.minus,(t-3350)/700);
-  }else if(t<8090){
-    label=t<5350?'常驻时只留一条悬浮工具栏':'鼠标靠近，展开最近资料和常用操作';
-    point=glide(r.minus,r.pill,(t-4520)/615);
-    if(t>=5350)bloom(t);
-    if(t>=7250)point=glide(r.pill,r.message,(t-7250)/1510);
-  }else if(t<9320){
-    label='选中 12V，按住 Alt 左击';
-    point=glide(r.pill,r.message,(t-7250)/1510);
-  }else if(t<13600){
-    label=t<10700?'选「收藏」，再指定项目':t<12800?'首拼相同，先核对客户':'输入「宏达门禁」，回车收下';
-    if(t<10700)point=glide(r.message,r.star,(t-9440)/955);
-    else if(t<12800)point=glide(r.star,r.typing,(t-10950)/660);
-    else point=glide(r.typing,r.commit,(t-12800)/560);
-  }else if(t<15100){
-    label='收下选段，继续写原来的文档';
-    point=glide(r.commit,r.pill,(t-13850)/1060);
-  }else if(t<16400){
-    label='青禾有一封邮件需要跟进';
-    point=glide(r.pill,r.hand,(t-15100)/1050);
-  }else if(t<18200){
-    label='拖到悬浮条，松手后选去向';
-    point=glide(r.hand,r.receive,(t-16400)/1410);
-    trackTransfer(point);
-  }else if(t<21000){
-    label=t<19500?'收为「待办」':'选择「青禾 · 智能照明」';
-    point=t<19500?glide(r.receive,r.todo,(t-18350)/920):glide(r.todo,r.confirm,(t-19500)/870);
-  }else if(t<22500){
-    label='需要整理时，再打开资料管理';
-    point=glide(r.confirm,r.expand,(t-21200)/1060);
-  }else if(t<25300){
-    label='悬停青禾，查看新收下的待办';
-    point=glide(r.expand,r.project,(t-22500)/600);
-    if(activePeek)paintMotion(activePeek,t>24980?(25300-t)/320:(t-23300)/330,point,t>24980);
-  }else if(t<26500){
-    label='原消息还在，可以保留全文';
-    point=glide(r.project,r.firstGrip,(t-25300)/950);
-  }else if(t<28500){
-    label='直接拖到现有的「宏达科技」文件夹';
-    point=glide(r.firstGrip,r.folder,(t-26500)/1360);
-    trackTransfer(point);
+  let label,point;
+  if(t<3040){
+    label=t<1250?'悬浮窗口始终留在文档旁':'在小窗里直接查看待办和资料';
+    point=t<1800?glide(r.origin,r.tasks,(t-120)/1000):glide(r.tasks,r.data,(t-1800)/570);
+  }else if(t<4490){
+    label='鼠标停在文件旁，按住 Alt 点右键';
+    point=glide(r.data,r.atFile,(t-3040)/930);
+  }else if(t<7260){
+    label=t<5780?'快速导入在光标旁打开':'输入「宏达门禁」，回车关联原件';
+    point=t<5780?glide(r.atFile,r.folderField,(t-4730)/850):glide(r.folderField,r.folderHit,(t-5810)/790);
+  }else if(t<8300){
+    label='小窗里直接看到新收的文件';
+    point=glide(r.folderHit,r.arrival,(t-7260)/890);
+  }else if(t<10100){
+    label='选中「12V」，按住 Alt 点右键';
+    point=glide(r.arrival,r.message,(t-8300)/1000);
+  }else if(t<14600){
+    label=t<12150?'只收选中的部分，标为收藏':t<13500?'同首拼时核对客户':'输入「宏达门禁」，回车收下';
+    point=t<11250?glide(r.message,r.star,(t-10200)/875):
+      t<13500?glide(r.star,r.typing,(t-11250)/750):glide(r.typing,r.commit,(t-13500)/680);
+  }else if(t<15650){
+    label='原消息还在，选段已收藏';point=glide(r.commit,r.collected,(t-14600)/850);
+  }else if(t<17100){
+    label='青禾有一封邮件需要跟进';point=glide(r.collected,r.hand,(t-15650)/1150);
+  }else if(t<18800){
+    label='拖到悬浮窗口，松手后选去向';
+    point=glide(r.hand,r.receive,(t-17100)/1340);trackTransfer(point);
+  }else if(t<21600){
+    label=t<20100?'收为「待办」':'选择「青禾 · 智能照明」';
+    point=t<20100?glide(r.receive,r.todo,(t-18900)/880):glide(r.todo,r.confirm,(t-20100)/890);
+  }else if(t<23400){
+    label='仍在宏达，需要整理时打开大窗';point=glide(r.confirm,r.expand,(t-21900)/1140);
+  }else if(t<26400){
+    label='在资料管理里预览青禾的待办';
+    point=glide(r.expand,r.project,(t-23400)/790);
+    if(activePeek)paintMotion(activePeek,t>26080?(26400-t)/320:(t-24400)/330,point,t>26080);
+  }else if(t<27700){
+    label='还有一条恒大的消息';point=glide(r.project,r.noteGrip,(t-26400)/1030);
+  }else if(t<30100){
+    label='直接拖到现有的「恒大电子」项目';
+    point=glide(r.noteGrip,r.folder,(t-27700)/1610);trackTransfer(point);
   }else{
-    label='已收进宏达，仍停留在资料列表';
-    point=glide(r.folder,r.origin,(t-28800)/990);
+    label='资料已收好，管理窗留在原处';point=glide(r.folder,r.origin,(t-30300)/1000);
   }
   const pointer=$('#demoPointer');
-  pointer.classList.toggle('alt-demo',t>8540&&t<9520);
-  pointer.classList.toggle('down',(t>4070&&t<4250)||(t>9150&&t<9410)||(t>10580&&t<10820)||(t>16300&&t<18200)||
-    (t>19390&&t<19610)||(t>20880&&t<21140)||(t>22370&&t<22680)||(t>26400&&t<28500));
+  pointer.classList.toggle('alt-demo',(t>3880&&t<4650)||(t>9350&&t<10260));
+  pointer.classList.toggle('down',[1250,2560,4490,10100,11250,20100,21600,23400].some(ms=>Math.abs(t-ms)<93)||
+    (t>=17040&&t<18800)||(t>=27620&&t<30100));
   pointer.style.transform=`translate3d(${Math.round(point.x)-4}px,${Math.round(point.y)-3}px,0)`;
   if($('#playTitle').textContent!==label)$('#playTitle').textContent=label;
   $('#playLine i').style.transform='scaleX('+clamp(t/duration,0,1)+')';
@@ -6029,7 +6077,7 @@ function beginTour(){
     {sel:focused.id?'#'+focused.id:'#capturePick input',start:focused.selectionStart,end:focused.selectionEnd}:null;
   const view={state,capture,pendingReturn,savedSelection,deskFocus,userPlaced,caret,...pinnedPreview(),
     q:field?.value||'',scroll:$('#library')?.scrollTop||0};
-  view.intake=notice?.change;view.shelf=shelfOpen;view.held=shelfHeld;view.feed=feedSnapshot();savedDemo=view;route=null;trigger.reset();
+  view.intake=notice?.change;view.feed=feedSnapshot();savedDemo=view;route=null;trigger.reset();
   playing=true;disposePreview();disposePickers();hideToast();
   capture=null;pendingReturn=null;userPlaced=false;
   state=initial();initTour();
@@ -6059,7 +6107,7 @@ function endTour(){
   ({state,capture,pendingReturn,savedSelection,deskFocus,userPlaced}=view);
   if(capture)capture[capture.folders?'fq':'query']=view.q;
   resetTour();savedDemo=null;route=null;playing=false;paintScene();restoreFeed(view.feed);
-  shelfOpen=!!view.shelf;shelfHeld=!!view.held;refreshIsland();if($('#library'))$('#library').scrollTop=view.scroll;
+  if($('#library'))$('#library').scrollTop=view.scroll;
   putPreviewBack(view);if(view.intake)showIntake(view.intake);
   if(view.caret){
     const input=$(view.caret.sel);
@@ -6081,7 +6129,7 @@ async function restorePeek(view){
   putPreviewBack(view);
 }
 function startStudy(){
-  initShell();hookPreview();decorate();wireDesktop();wireManagers();startLightDesk();initComfort();
+  initShell();hookPreview();decorate();wireDesktop();wireManagers();startLightDesk();hookCaptureGesture();initComfort();
   // Neither click belongs to the original document. A bubbling click on the
   // stop button would otherwise instantly dismiss the restored import.
   $('#play').onclick=e=>{e.stopPropagation();beginTour()};
@@ -6215,7 +6263,7 @@ function syncFeed(){
   multi.setAttribute('aria-pressed',String(choosing));
   $('#sourceFoot').innerHTML=choosing?
     `<span>已选 ${selectedSources.size} 条</span><button id="takeMany" type="button" ${selectedSources.size?'':'disabled'}>选择项目 ${icon('arrow',15)}</button>`:
-    `<span class="feed-guide">选中文字后点 <strong>＋</strong>，只收取选中部分</span>`;
+    `<span class="feed-guide"><strong>${shownKey()} + 右键</strong> 收取文件或选中文字</span>`;
 }
 function feedSnapshot(){
   return {scroll:$('#samples').scrollTop,choosing,items:[...selectedSources]};
@@ -6382,7 +6430,7 @@ collect=function(value,key,preset){
 actOn=function(a,id,b){
   if(a==='min'){
     if(!state.compact){switchManager(true);return}
-    if(!userPlaced)state.dock='right';
+    state.dock=nearestEdge();
     saveManagerPlacement();
     return baseAction(a,id,b);
   }
@@ -6467,14 +6515,14 @@ function switchManager(compact){
   else saveManagerPlacement();
   const change=state.compact!==compact||deskManager.hidden;
   const section=state.section,customer=state.active;
-  const focus=deskFocus?.field==='quick'&&deskFocus.context==='folder'?{...deskFocus}:null;
+  const focus=['quick','find'].includes(deskFocus?.field)&&deskFocus.context==='folder'?{...deskFocus}:null;
   state.compact=compact;
   recallManagerPlacement();
   paintScene();
   const pos=state.locations[keyForMode()];
   if(pos&&section===state.section&&customer===state.active)$('#library').scrollTop=pos.scroll;
   if(focus&&!modal){
-    const input=$('#quick');
+    const input=$('#'+focus.field);
     input.focus({preventScroll:true});input.setSelectionRange(focus.start,focus.end);
   }
   const contents=$('.manager-shell');
@@ -6523,7 +6571,7 @@ ribbon=function(){
 };
 const expandedTools=windowTools;
 windowTools=function(){
-  if(!state.compact)return expandedTools().replaceAll('收起到边缘','缩为悬浮管理窗');
+  if(!state.compact)return expandedTools().replaceAll('收起到边缘','缩为悬浮窗口');
   return `<div class="tools">${queryBar()}
     ${act('pin-window','pin',state.lock?'取消固定':'固定展开','',16,state.lock?'fixed':'')}
     ${act('menu','more','更多设置','',17)}
@@ -6537,15 +6585,15 @@ function managerControls(){
     ${hint?`<kbd>${hint}</kbd>`:''}</button>`;
   $('#scenes').innerHTML=
     button('manager-big','folderOpen','完整管理窗','大窗',!capture&&opened&&!state.compact)+
-    button('manager-mini','dockRight','悬浮管理窗','悬浮窗',!capture&&opened&&state.compact)+
-    button('manager-quick','bolt','快速导入','导入',!!capture,shownKey()+' + 左键');
-  deskManager.setAttribute('aria-label',state.compact?'悬浮管理窗':'完整管理窗');
+    button('manager-mini','dockRight','悬浮窗口','悬浮窗',!capture&&opened&&state.compact)+
+    button('manager-quick','bolt','快速导入','导入',!!capture,shownKey()+' + 右键');
+  deskManager.setAttribute('aria-label',state.compact?'悬浮窗口':'完整管理窗');
   collector.setAttribute('aria-label','快速导入');
 }
 let originHint=null;
 function markOrigin(e){
   originHint=null;
-  if(e.button!==0||!e.target.closest('[data-source]'))return;
+  if(e.button!==2||!e.target.closest('[data-source]'))return;
   if(e.altKey||e.ctrlKey||e.shiftKey||e.metaKey||!['Alt','Control','Shift','Meta'].includes(state.key)){
     originHint={...viewPoint(e),time:performance.now()};
   }
@@ -6564,6 +6612,11 @@ function importOffset(L){
 }
 function openHotkeyExample(){
   if(capture){endCapture();return}
+  const selection=islandSelection();
+  if(selection){
+    originHint={...centerAt(selection.node),time:performance.now()};
+    fromSource(selection.key,selection.node);return;
+  }
   const list=boxFor($('#samples'));
   const node=$$('.source-row').find(n=>{
     const r=boxFor(n);return r.cy>list.top&&r.cy<list.bottom&&!n.classList.contains('was-saved');
@@ -6587,7 +6640,7 @@ finishMove=function(){
 };
 function wireManagers(){
   document.addEventListener('change',e=>{
-    if(e.target.id==='new-key')managerControls();
+    if(e.target.id==='new-key'){managerControls();syncFeed()}
   });
   window.addEventListener('click',e=>{
     if(playing||reviewing()||!capture)return;
@@ -6665,7 +6718,7 @@ function startTransfer(values,record=null){
 function targetFor(node){
   if(!node?.closest||!isPane())return null;
   if(state.compact){
-    const el=node.closest('#manager .island-core');
+    const el=node.closest('#manager.light-island .island-shelf');
     return el?{el,choose:true}:null;
   }
   const folder=node.closest('#manager .project-tree .file-tab');
@@ -6683,7 +6736,7 @@ function trackTransfer(point){
   let node=document.elementFromPoint(stageRect.left+point.x,stageRect.top+point.y);
   if(playing){
     // The film is inert. Resolve its pointer against the visible hit areas.
-    node=$$('#manager .island-core,#manager .file-tab').find(n=>{
+    node=$$('#manager.light-island .island-shelf,#manager .file-tab').find(n=>{
       const b=boxFor(n);
       return point.x>=b.left&&point.x<b.right&&point.y>=b.top&&point.y<b.bottom;
     });
@@ -6739,12 +6792,6 @@ function dropHere(){
   }
   commitIncoming(values,target.id,'data');
 }
-const normalArrival=markArrival;
-markArrival=function(row){
-  if(!mayFloat()||shelfOpen){normalArrival(row);return}
-  const orb=$('.orb-logo');
-  if(orb&&!reduced.matches&&!playing)orb.animate([{scale:.92},{scale:1.17},{scale:1}],{duration:370,easing:'ease-out'});
-};
 
 function clearTransfer(){
   const p=pendingDrag;
@@ -6836,6 +6883,9 @@ function wireDesktop(){
     if(!plus&&sel?.toString()&&row.contains(sel.anchorNode))return;
     const saved=state.rows.find(v=>v.feedKey===key&&!v.excerpt);
     if(saved&&!e.target.closest('.retake-source')){openSheet('detail',saved.id);return}
+    if(!plus&&!e.target.closest('.retake-source')){
+      selectSourceRow(row);return;
+    }
     fromSource(key,row);
   },true);
 }
@@ -6916,6 +6966,10 @@ function projectSidebar(){
   </aside>`;
 }
 const sectionLabel=()=>modeName[state.section];
+function sourceFilterButton(){
+  return `<button type="button" ${state.section==='history'?'hidden':''} data-act="light-filter" class="source-choose" aria-label="筛选来源" aria-pressed="${state.origin!=='all'}">
+    ${icon('control',15)}<span>${escapeHTML(state.origin==='all'?'全部来源':sources[state.origin]||'来源')}</span>${icon('littleArrow',14)}</button>`;
+}
 function windowHead(){
   const active=getP(state.active),side=active?.parent?active.path.slice(0,-1).map(p=>p.name).join(' › '):'';
   const title=state.active===-1?'全部项目':active?.parent?active.name:cust(active);
@@ -6925,11 +6979,10 @@ function windowHead(){
      <b>${escapeHTML(title)}</b>${icon('littleArrow',15)}
     </button>
     <div class="tools">${queryBar()}${typeButton()}${act('pin-window','pin',state.lock?'取消固定':'固定展开','',18,state.lock?'fixed':'')}
-      ${act('menu','dotMore','更多设置','',17)}${act('min','minus','缩为悬浮条','',19)}</div>
+      ${act('menu','dotMore','更多设置','',17)}${act('min','minus','缩为悬浮窗口','',19)}</div>
   </div>
   <div class="list-title"><h1>${state.section==='data'?'项目资料':sectionLabel()}</h1><em id="counter"></em>
-   <button type="button" ${state.section==='history'?'hidden':''} data-act="light-filter" class="source-choose" aria-label="筛选来源" aria-pressed="${state.origin!=='all'}">
-    ${icon('control',15)}<span>${escapeHTML(state.origin==='all'?'全部来源':sources[state.origin]||'来源')}</span>${icon('littleArrow',14)}</button>
+   ${sourceFilterButton()}
   </div>`;
 }
 function surfaceContents(){
@@ -6945,7 +6998,6 @@ function renderFrame(){
       ${windowHead()}${surfaceContents()}
       <span class="size-grip" title="拖动调整窗口" data-drag="resize" aria-hidden="true"></span>
     </section></div>`;
-  if(state.compact)refreshIsland();
 }
 function readingRow(v){
   const task=v.mode==='todo';
@@ -6992,26 +7044,14 @@ queryBar=function(){
 const defaultActions=actOn;
 actOn=function(a,id,btn){
   if(a==='light-filter'){filterOpen();return}
-  if(a==='clear-origin'){state.origin='all';renderWorkspace();return}
-  if(a==='island-toggle'){flipIsland();return}
   if(a==='island-receive'){takeFromIsland(btn);return}
-  if(a==='island-section'){expandIsland();return defaultActions('section',id,btn)}
-  if(a==='section'&&state.compact)expandIsland();
-  if(a==='view-saved'&&state.compact)expandIsland();
-  if(a==='reset-yes')closeIsland(true);
   return defaultActions(a,id,btn);
-};
-const paintLightScene=paintScene;
-paintScene=function(){
-  if(!state.compact||!folderIsOpen())closeIsland(true);
-  paintLightScene();
-  if(state.compact)refreshIsland();
 };
 const baseTitle=managerControls;
 managerControls=function(){
   baseTitle();
   const items=$$('#scenes button');
-  for(const [i,name] of ['资料管理','悬浮条','快速导入'].entries()){
+  for(const [i,name] of ['资料管理','悬浮窗口','快速导入'].entries()){
     $('.mode-long',items[i]).textContent=name;
     items[i].setAttribute('aria-label',name);
   }
@@ -7042,110 +7082,65 @@ function startLightDesk(){
 
 helpHTML=()=>`<div class="help-content">
   <h3>调到合适的字号</h3>
-  <p>点右上角「Aa」或打开偏好设置，选择标准、舒适或大字。浏览器允许本地存储时，下次打开会沿用所选字号。</p>
-  <h3>悬浮条</h3>
-  <p>悬浮条上的加号优先收取多选的条目，其次是消息或文档里的选中文字，没有选中内容时会预览模拟剪贴板。也可以把消息、图片或文件拖到悬浮条上，确认去向后才收下。</p>
-  <p>鼠标靠近展开，移开收起。点项目名保持展开，再点收回。点闪电切项目，拖项目名移动，点斜箭头打开资料管理。展开后点减号可贴边隐藏。</p>
+  <p>点资料管理右上角的「Aa」，或在悬浮窗口的更多操作里打开偏好设置，选择标准、舒适或大字。浏览器允许本地存储时，下次打开会沿用所选字号。</p>
+  <h3>悬浮窗口</h3>
+  <p>小窗直接显示当前项目。点项目名可切换，在资料、待办、收藏和记忆之间切换，或搜索和筛选。移开鼠标，窗口仍然保留。拖顶部空白或提手移动，拖右下角调整大小。点斜箭头打开资料管理，点减号贴边隐藏。</p>
+  <p>把内容拖进小窗会打开快速导入。「收取」优先处理多选条目、选中文字或左键选中的文件，否则会预览模拟剪贴板。选好去向后才收下。</p>
   <h3>资料管理</h3>
   <p>在常用项目之间切换、查找或编辑资料。拖一条已有记录到其他项目可以移动它，原来的待办和收藏状态保留。也可以把左侧示例拖到项目名或当前项目的资料列表，直接收为资料。按 Esc 取消。</p>
   <p>停在资料或项目名上可以预览。点「常用项目」旁的加号新建，点「全部项目」浏览或查找。多选后可以核对客户，分开导入。</p>
   <h3>快速导入</h3>
-  <p>选择消息中的一段，按住 <kbd>${shownKey()}</kbd> 左击。输入「宏达商务」并回车。遇到相似词时，Tab 采纳后回车，直接回车按原字新建。先选「待办」或「收藏」再点候选也能指定用途。</p>
+  <p>在文件图标、名称或同一行的留白处按住 <kbd>${shownKey()}</kbd> 右击，也可以先选中文字，再按住收取键右击。输入「宏达商务」并回车。遇到相似词时，Tab 采纳后回车，直接回车按原字新建。先选「待办」或「收藏」再点候选也能指定用途。</p>
   <p>图片可点缩略图放大，文件只演示关联原件。点左上角截图图标只更新模拟剪贴板，点剪贴板图标才收取。只在本页面有效，不读取真实资料。</p>
   <p>输入「hdsw」时，宏达和恒大都有商务项目。请点选客户，或用 ↑ ↓ 选择再按回车。切到文件夹会保留输入。</p>
   <h3>摘录与改归属</h3>
   <p>只选中一段文字时，来源会保留全文。点回执的「改归属」可以更换项目或用途，也可以一起改动刚收下的一批。点「撤销改动」逐次回退，点「撤销」取消本次收取。</p>
-  <h3>留下意见</h3><p>点底部的批注图标后拖框。反馈悬浮内容时，先点标题或图钉让内容留下来。通过批注列表导出带批注的 HTML。</p></div>`;
+  <h3>留下意见</h3><p>点底部的批注图标后拖框。反馈分离预览时，先点预览上的图钉将它留在原位。通过批注列表导出带批注的 HTML。</p></div>`;
 
 ;
-// The folded state is genuinely 288 × 56. All transient content is outside
-// that hit rectangle, and removed from hit testing when closed.
-let shelfOpen=false,shelfHeld=false,warmIsland=0,coolIsland=0;
+// A floating manager is a normal, permanently visible view of the library.
+// Only the explicit minimize button or edge docking can put it away.
 const mayFloat=()=>state.compact&&folderIsOpen();
 function islandName(id){
-  const label=conciseProject(id),parts=label.split(' · ');
-  if(parts.length!==2||label.replace(' · ','·').length<=5)return escapeHTML(label.replace(' · ','·'));
-  return `<small>${escapeHTML(parts[0])}</small><span>${escapeHTML(parts[1])}</span>`;
+  const p=getP(id),parts=p?.path||[];
+  const branch=parts.slice(1).map(n=>n.name).join(' › ');
+  return `<span class="mini-project"><b>${escapeHTML(parts[0]?.name||activeText())}</b>
+    ${branch?`<small>${escapeHTML(branch)}</small>`:''}</span>`;
 }
 function islandHTML(){
-  const path=activeText();
-  const remain=countOf(state.active,'todo');
+  const path=escapeHTML(activeText());
+  const placeholder={data:'记一句…',todo:'添加待办…',star:'写下并收藏…',history:'补一条记录…'}[state.section];
+  const compose=writeBar().replace(/placeholder="[^"]*"/,'placeholder="'+placeholder+'"');
+  const search=queryBar().replaceAll('查找资料','查找'+sectionLabel());
   return `<div class="manager-shell">
-    <header class="window-bar island-core" data-drag="window">
-      <button class="orb-logo" type="button" data-act="switch" aria-label="切换项目" title="切换项目">${lightSymbol(37)}</button>
-      <button id="islandToggle" data-drag="window" data-act="island-toggle" aria-expanded="${shelfOpen}" aria-label="查看项目内容" title="${escapeHTML(path)}"><b>${islandName(state.active)}</b>${icon('littleArrow',13)}</button>
-      <span class="orb-spacer" title="拖动悬浮条">${icon('dots',15)}${icon('lock',15)}</span>
-      <button class="orb-tasks" title="待办" data-act="island-section" data-id="todo">${icon('circ',16)}<span>${remain}</span></button>
-      <button class="orb-receive" type="button" data-act="island-receive" title="收取剪贴板" aria-label="收取剪贴板">${icon('plus',22)}</button>
-      <div class="tools">${act('manager-big','maximize','展开管理窗','',16)}</div>
-    </header>
-    <div class="island-shelf" hidden>
+    <section class="island-shelf sheet-paper" aria-label="悬浮窗口">
+      <header class="window-bar island-core" data-drag="window">
+        <span class="window-handle" title="拖动窗口" aria-hidden="true"></span>
+        <button id="islandToggle" data-act="switch" title="${path} · 切换项目" aria-label="切换项目，${path}">
+          ${lightSymbol(37)}${islandName(state.active)}${icon('littleArrow',16)}
+        </button>
+        <div class="tools">
+          ${act('pin-window','pin',state.lock?'取消固定':'固定窗口','',18,state.lock?'fixed':'')}
+          ${act('menu','dotMore','更多操作','',19)}
+          ${act('manager-big','maximize','打开资料管理','',18)}
+          ${act('min','minus','贴边隐藏','',19)}
+        </div>
+      </header>
       ${lightNavigation(true)}
-      <section class="sheet-paper">
-        <div class="island-head"><b>${state.section==='data'?'最近收下':sectionLabel()}</b><em id="counter"></em>
-          ${state.origin!=='all'&&state.section!=='history'?`<button class="clear-origin" data-act="clear-origin" title="清除来源筛选">${escapeHTML(sources[state.origin])} ${icon('x',11)}</button>`:''}
-          <div class="tools">${queryBar()}${act('pin-window','pin',state.lock?'取消固定':'固定展开','',16,state.lock?'fixed':'')}
-            ${act('menu','dotMore','更多设置','',16)}${act('min','minus','收至屏幕边缘','',17)}</div></div>
-        ${surfaceContents()}
-      </section>
-    </div></div>`;
-}
-function dockShelf(){
-  if(!state.compact||!deskManager.querySelector('.island-shelf'))return;
-  const b=boxFor(deskManager),w=stage.clientWidth,h=stage.clientHeight;
-  // Change sides only when the other side offers appreciably more usable
-  // space. A single threshold made the entire list jump on a 2 px reversal.
-  const limit=readingMetrics().shelf,gap=11;
-  const top=clamp(b.top-gap,0,limit),bottom=clamp(h-b.bottom-gap,0,limit);
-  const gain=top-bottom;
-  const above=Math.abs(gain)>40?gain>0:deskManager.classList.contains('above');
-  const width=Math.min(readingMetrics().width,w-18);
-  const height=Math.round(above?top:bottom);
-  const x=clamp(b.cx-width/2,9,w-width-9)-b.left;
-  deskManager.style.setProperty('--shelf-left',x+'px');
-  deskManager.style.setProperty('--shelf-height',height+'px');
-  deskManager.style.setProperty('--shelf-width',width+'px');
-  deskManager.classList.toggle('above',above);
-  const wasShort=deskManager.classList.contains('short-shelf');
-  deskManager.classList.toggle('short-shelf',height<(wasShort?265:257));
-}
-function refreshIsland(){
-  const shelf=$('.island-shelf');
-  if(!shelf)return;
-  const visible=mayFloat()&&shelfOpen&&!capture;
-  shelf.hidden=!visible;
-  const toggle=$('#islandToggle');
-  toggle.setAttribute('aria-expanded',String(visible));
-  toggle.setAttribute('aria-pressed',String(shelfHeld));
-  toggle.setAttribute('aria-label',activeText()+(shelfHeld?'，取消保持展开':'，保持展开'));
-  toggle.title=activeText()+(shelfHeld?' · 已保持展开，点击收回':' · 点击保持展开');
-  deskManager.classList.toggle('expanded-island',visible);
-  deskManager.classList.toggle('fixed-island',shelfHeld);
-  if(visible)dockShelf();
-}
-function expandIsland(sticky=true){
-  clearTimeout(warmIsland);clearTimeout(coolIsland);coolIsland=0;
-  if(!mayFloat()||capture||modal)return;
-  shelfOpen=true;shelfHeld=!!sticky||shelfHeld;refreshIsland();
-}
-function closeIsland(force=false){
-  clearTimeout(warmIsland);clearTimeout(coolIsland);coolIsland=0;
-  if(!force&&(shelfHeld||activePeek||dragging||modal||capture||reviewing()))return;
-  if(shelfOpen&&state.compact&&activePeek)disposePreview();
-  shelfOpen=false;shelfHeld=false;refreshIsland();
-}
-function flipIsland(){
-  if(shelfHeld)closeIsland(true);
-  else expandIsland();
-}
-function deferFold(){
-  clearTimeout(warmIsland);clearTimeout(coolIsland);coolIsland=0;
-  coolIsland=setTimeout(()=>{
-    coolIsland=0;
-    if(!mayFloat()||!shelfOpen||shelfHeld||modal||playing||reviewing())return;
-    if(activePeek){if(!activePeek.locked)deferFold();return}
-    closeIsland();
-  },330);
+      <div class="list-title island-head">
+        ${search}<em id="counter" aria-label="结果数"></em>
+        ${sourceFilterButton()}
+      </div>
+      <section id="library" class="scroll" aria-label="${sectionLabel()}"></section>
+      <footer class="mini-compose">
+        ${compose}
+        <button class="orb-receive" type="button" data-act="island-receive" title="收取选中文字或剪贴板">
+          ${icon('plus',21)}<span>收取</span>
+        </button>
+      </footer>
+      <span class="size-grip" title="调整窗口大小" data-drag="resize" aria-hidden="true"></span>
+    </section>
+  </div>`;
 }
 // Resolve explicit selections only in this page's simulated work area.
 function islandSelection(){
@@ -7153,11 +7148,18 @@ function islandSelection(){
   if(draft&&document.activeElement===draft&&draft.selectionEnd>draft.selectionStart&&
      draft.value.slice(draft.selectionStart,draft.selectionEnd).trim())return {key:'doc',node:draft};
   const sel=window.getSelection();
-  if(!sel?.rangeCount||sel.isCollapsed||!sel.toString().trim())return null;
-  const sample=sel.anchorNode?.parentElement?.closest('#samples .sample-text.can-select');
-  if(!sample?.contains(sel.focusNode))return null;
-  const row=sample.closest('.source-row');
-  return {key:row.dataset.source,node:row};
+  if(sel?.rangeCount&&!sel.isCollapsed&&sel.toString().trim()){
+    const sample=sel.anchorNode?.parentElement?.closest('#samples .sample-text.can-select');
+    if(sample?.contains(sel.focusNode)){
+      const row=sample.closest('.source-row');
+      return {key:row.dataset.source,node:row};
+    }
+  }
+  const selected=$('#samples .source-row.pointed-source:not(.was-saved)');
+  return selected?{key:selected.dataset.source,node:selected}:null;
+}
+function nearestEdge(){
+  return boxFor(deskManager).cx<stage.clientWidth/2?'left':'right';
 }
 function takeFromIsland(button){
   if(!mayFloat()||capture||modal)return;
@@ -7172,96 +7174,78 @@ syncFeed=function(){
   refreshFeedForIsland();
   const button=$('.orb-receive');
   if(!button)return;
-  button.title=choosing&&selectedSources.size?'收取已选 '+selectedSources.size+' 条':'收取选中文字或剪贴板';
+  button.title=choosing&&selectedSources.size?'收取已选 '+selectedSources.size+' 条':'收取选中内容或模拟剪贴板';
   button.setAttribute('aria-label',button.title);
 };
 function hookIsland(){
-  const inSystem=e=>e.target instanceof Element&&e.target.closest('#manager,#peek');
-  deskManager.addEventListener('pointerenter',e=>{
-    if(!mayFloat()||e.pointerType==='touch'||e.buttons||playing||reviewing()||notReady())return;
-    clearTimeout(coolIsland);
-    if(!shelfOpen){
-      clearTimeout(warmIsland);
-      warmIsland=setTimeout(()=>{if(!playing&&!reviewing()&&!notReady())expandIsland(false)},165);
-    }
-  });
-  deskManager.addEventListener('pointerleave',()=>{if(mayFloat()&&!playing)deferFold()});
-  // Entering by Tab must protect the editor just like clicking into it.
-  deskManager.addEventListener('focusin',e=>{
-    if(shelfOpen&&!shelfHeld&&e.target.matches('#quick,#find'))expandIsland();
-  });
-  peek.addEventListener('pointerenter',()=>clearTimeout(coolIsland));
-  peek.addEventListener('pointerleave',()=>{if(mayFloat()&&!playing)deferFold()});
+  // Keep the selection in the simulated document until click consumes it.
   window.addEventListener('pointerdown',e=>{
-    if(!mayFloat()||capture||playing||reviewing()||modal)return;
-    if(e.target.closest('.orb-receive')&&islandSelection()){
-      e.preventDefault();return;
+    if(e.button!==0||capture||playing||reviewing()||modal)return;
+    if(e.target.closest('.orb-receive,[data-act=manager-quick]')){
+      if(islandSelection())e.preventDefault();
+      return;
     }
-    if(e.target.closest('.island-shelf')){shelfHeld=true;refreshIsland();return}
-    if(inSystem(e)||e.target.closest('[data-form-review],#annotate,#notes,#play,#toast,#scenes'))return;
-    // An outside click can be an edit in the document being compared.
-    if(activePeek?.locked&&!activePeek.exiting)return;
-    if(e.target.closest('#sourceApp,[data-source]')&&(shelfHeld||document.activeElement?.id==='quick')){
-      shelfHeld=true;return;
-    }
-    closeIsland(true);
+    $('.pointed-source')?.classList.remove('pointed-source');
   },true);
-  window.addEventListener('keydown',e=>{
-    if(pendingDrag||carrying||!mayFloat()||capture||modal||playing||reviewing()||e.isComposing||!$('#loupe').hidden)return;
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f')expandIsland();
-    if(e.key==='Escape'&&!activePeek&&shelfOpen&&!state.searching){
-      e.stopImmediatePropagation();e.preventDefault();closeIsland(true);
-      $('#islandToggle')?.focus({preventScroll:true});
-    }
-  },true);
-  window.addEventListener('blur',()=>{if(!playing&&!reviewing())closeIsland()});
-  window.addEventListener('pointermove',e=>{
-    if(!mayFloat()||!shelfOpen||playing||reviewing())return;
-    if(dragging)return; // placeFolder already positioned the shelf on this move.
-    if(!inSystem(e)&&!shelfHeld&&!activePeek&&!coolIsland)deferFold();
-  });
+}
+function floatDimensions(L){
+  const f=readingMetrics(),{w,h,folderWidth,topH,stack}=L;
+  const limitX=Math.max(1,w-20),limitY=Math.max(1,h-20);
+  const minX=Math.min(326,limitX),minY=Math.min(294,limitY);
+  const standardX=Math.min(f.width,folderWidth);
+  const standardY=stack?Math.min(f.panel,topH):Math.min(f.panel,h-42);
+  const width=Math.round(clamp(state.width||standardX,minX,Math.min(limitX,664)));
+  const height=Math.round(clamp(state.height||standardY,minY,Math.min(limitY,842)));
+  return {width,height};
 }
 measureFloating=function(L){
   stage.classList.toggle('compact-manager',!!state.compact);
-  const width=Math.min(288,L.w-28);
-  const reserve=L.folderWidth>=637?readingMetrics().width:width;
-  const space=Math.min(680,L.folderWidth-reserve-Math.max(20,L.gap));
+  const {width,height}=floatDimensions(L);
+  const gap=Math.max(20,L.gap);
+  const space=Math.min(680,L.folderWidth-width-gap);
   L.hasDocument=!!(state.compact&&!L.stack&&space>=288);
   const style=stage.style;
+  if(state.compact&&L.stack){
+    L.sourceH=Math.min(L.sourceH,Math.max(102,L.h-height-32));
+    style.setProperty('--desk-sourceH',L.sourceH+'px');
+  }
   style.setProperty('--compact-width',width+'px');
-  style.setProperty('--doc-width',space+'px');
+  style.setProperty('--compact-height',height+'px');
+  style.setProperty('--doc-width',Math.max(0,space)+'px');
   style.setProperty('--doc-start',(L.inset+L.side+L.gap)+'px');
   if($('#draftPage'))$('#draftPage').hidden=folderIsOpen()&&!L.hasDocument;
 };
 const plainFit=placeFolder;
 placeFolder=function(x,y){
   if(!state.compact){
-    // A board resized on a large desktop must not cover the drag sources
-    // when the viewport later shrinks. Keep the user's original width.
     if(dragging?.resize)state.sizedAt=layout.w;
     const narrower=state.width>layout.folderWidth&&layout.w<state.sizedAt;
     deskManager.classList.toggle('fit-sources',narrower);
     return plainFit(x,y);
   }
-  // The stacked layout anchors the full manager only. Its compact strip can
-  // still be moved within the visible stage, including on a narrow screen.
-  const {w,h,stack,inset,folderWidth}=layout;
-  const maxX=Math.max(0,(w-deskManager.offsetWidth)/2);
-  const maxY=Math.max(0,(h-deskManager.offsetHeight)/2);
-  const margin=stack?16:inset+(folderWidth>=637?(readingMetrics().width-deskManager.offsetWidth)/2:0);
-  const px=userPlaced?clamp(x||0,-maxX,maxX):Math.max(0,maxX-margin);
-  const py=clamp(userPlaced?y||0:stack?maxY-27:Math.round(-h*.095),-maxY,maxY);
-  deskManager.style.setProperty('--move-x',px+'px');deskManager.style.setProperty('--move-y',py+'px');
-  if(shelfOpen)dockShelf();
+  // Position the floating window independently from the manager. No changes
+  // of anchor or size on hover, focus, selection, or approach to an edge.
+  const {w,h,stack,inset}=layout;
+  const halfX=Math.max(0,(w-deskManager.offsetWidth)/2);
+  const halfY=Math.max(0,(h-deskManager.offsetHeight)/2);
+  const homeX=stack?0:Math.max(0,halfX-inset);
+  const homeY=stack?halfY-10:0;
+  const px=userPlaced?clamp(x||0,-halfX,halfX):homeX;
+  const py=userPlaced?clamp(y||0,-halfY,halfY):homeY;
+  deskManager.style.setProperty('--move-x',px+'px');
+  deskManager.style.setProperty('--move-y',py+'px');
   return [px,py];
 };
-const readBaseFeed=readFeedView,restoreBaseFeed=restoreFeedView;
-readFeedView=function(view){readBaseFeed(view);view.shelf=!!(state.compact&&shelfOpen)};
-restoreFeedView=function(view){
-  restoreBaseFeed(view);
-  if(view.shelf&&mayFloat()&&!capture)expandIsland();
-};
-
+function resizeFloating(d,dx,dy){
+  const r=d.resize,w=stage.clientWidth,h=stage.clientHeight;
+  const left=(w-r.w)/2+d.x,top=(h-r.h)/2+d.y;
+  const availableW=Math.round(w-left),availableH=Math.round(h-top);
+  state.width=clamp(r.w+dx,Math.min(326,w-20),Math.min(664,w-20,availableW));
+  state.height=clamp(r.h+dy,Math.min(294,h-20),Math.min(842,h-20,availableH));
+  state.x=d.x+(state.width-r.w)/2;
+  state.y=d.y+(state.height-r.h)/2;
+  offsetWindow();
+}
 // A long row often loses pointer focus vertically while the pointer is still
 // far from its left edge. Use actual progress toward the detached sheet.
 travelling=function(s,last,p){
@@ -7278,6 +7262,51 @@ travelling=function(s,last,p){
   }
   return p.x>=Math.min(from.x,b.x)-42&&p.x<=Math.max(from.x,b.x+b.w)+42;
 };
+
+;
+// Page-local only. Keep the source selection intact until the import sheet
+// has copied the highlighted range. Do not consume an ordinary context menu.
+let acceptedRightPress=null;
+function receivePointer(event){
+  acceptedRightPress=null;
+  const held=trigger.pointer(event.button,performance.now());
+  const key=state.key;
+  const keys={Alt:event.altKey,Control:event.ctrlKey,Shift:event.shiftKey,Meta:event.metaKey};
+  const mods=Object.keys(keys).filter(name=>keys[name]);
+  const matched=mods.length?mods.length===1&&mods[0]===key:held&&!['Alt','Control','Shift'].includes(key);
+  if(!matched||event.getModifierState?.('AltGraph')||capture||modal||playing||reviewing()||
+     !$('#loupe').hidden||carrying||dragging)return false;
+  const hit=event.target.closest('#samples .source-row[data-source],#draft[data-source]');
+  if(!hit)return false;
+  // A modified primary click is not a capture request. Keep mouse selection
+  // native while suppressing only the same press's synthetic click.
+  if(event.button===0){blockClick=true;return false}
+  if(event.button!==2||event.pointerType==='touch')return false;
+  const now=performance.now();
+  acceptedRightPress={x:event.clientX,y:event.clientY,time:now};
+  originHint={...viewPoint(event),time:now};
+  const selected=$('.pointed-source');
+  if(selected&&selected!==hit)selected.classList.remove('pointed-source');
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  fromSource(hit.dataset.source,hit);
+  return true;
+}
+function hookCaptureGesture(){
+  window.addEventListener('contextmenu',event=>{
+    const press=acceptedRightPress;
+    acceptedRightPress=null;
+    if(!press||event.button!==2||performance.now()-press.time>1600)return;
+    if(Math.abs(event.clientX-press.x)<=6&&Math.abs(event.clientY-press.y)<=6)event.preventDefault();
+  },true);
+  const clear=()=>{acceptedRightPress=null};
+  window.addEventListener('pointercancel',clear,true);
+  window.addEventListener('blur',clear);
+}
+function selectSourceRow(row){
+  for(const old of $$('#samples .source-row.pointed-source'))old.classList.remove('pointed-source');
+  row.classList.add('pointed-source');
+}
 
 ;
 // Make an explicit project path authoritative. A client's short name may
@@ -7478,8 +7507,9 @@ drawFolderPicker=function(){
     const found=query?routeSearch(state.projects,query,[...state.pinned,...state.recent]):null;
     plan=pending?null:found?.draft;
     fuzzy=!!found?.fuzzy;
-    available=found?found.matches.map(m=>m.p):[...new Set([...state.pinned,...state.recent])].map(getP).filter(Boolean);
+    available=found?found.matches.map(m=>m.p):[...new Set([...state.pinned.slice(0,3),...state.recent])].map(getP).filter(Boolean).slice(0,6);
     index=routeIndex(query,available,fuzzy);
+    list.classList.toggle('resting',!query.trim());
     const heading=fuzzy?'相似目录 · Tab 采纳，回车按原字新建':available.length?'匹配目录':'未找到目录';
     const create=plan&&!available.length?`<button class="pick-create" data-act="new-dir">${icon('plus',14)}<span>新建「${escapeHTML(plan.label)}」</span></button>`:'';
     list.innerHTML=`<div class="pick-heading">${heading}</div>`+
@@ -8220,9 +8250,9 @@ document.addEventListener('toggle',e=>{
 // Size is local to this prototype. No operating system or client settings
 // are involved, and the preference contains no user-entered content.
 const fontSteps=Object.freeze({
-  standard:{label:'标准',pixels:15,shelf:308,width:348},
-  comfort:{label:'舒适',pixels:17,shelf:345,width:376},
-  large:{label:'大字',pixels:19,shelf:389,width:414}
+  standard:{label:'标准',pixels:15,panel:504,width:384},
+  comfort:{label:'舒适',pixels:17,panel:548,width:410},
+  large:{label:'大字',pixels:19,panel:584,width:438}
 });
 const sizeStore='shanji.light.type.v1';
 const sizeName=()=>document.documentElement.dataset.reading||'comfort';
@@ -8259,7 +8289,6 @@ function setReading(id,store=true){
   // No rebuilding the window here. Editors, selections and unfinished
   // searches need to survive sizing changes.
   offsetWindow();
-  if(shelfOpen)dockShelf();
   if(activePeek?.locked)fitPinnedPreview();
   else disposePreview();
 }
@@ -8277,7 +8306,7 @@ function preferencesPage(){
     <label>收取键<select id="new-key" aria-label="收取键">${['Alt','Control','Shift','F2','F4','F7','F8','F9','F10','F13','F14','F15','F16','F17','F18','F19','F20','F21','F22','F23','F24'].map(k=>option(k,k,k==='Control'?'Ctrl':k,state.key)).join('')}</select></label>
     <label>收取剪贴板<select id="new-trigger">${option('double','double','连按两次',state.trigger)}${option('hold','hold','长按松开',state.trigger)}</select></label>
     <button type="button" id="trial" data-act="test-hotkey">${icon('key',18)}试按收取键</button>
-    <small id="trial-hint">按住收取键左击一条消息。仅在当前页试用。</small>
+    <small id="trial-hint">按住收取键，右击文件或选中文字。仅在当前页试用。</small>
    </section>
    <button class="action-row" data-act="reset-pos">${icon('reset',18)}恢复默认窗口位置与大小</button>
   </div>`;
@@ -8285,7 +8314,7 @@ function preferencesPage(){
 function actionMenu(){
   return `<div class="actions operation-menu">
     <section>${menuLine('scratch','pencil','随手写') }${menuLine('select-file','clip','关联示例文件')}</section>
-    <section>${menuLine('change-frame',state.compact?'maximize':'dockPill',state.compact?'展开管理窗':'缩为悬浮条')}
+    <section>${menuLine('change-frame',state.compact?'maximize':'dockPill',state.compact?'展开管理窗':'缩为悬浮窗口')}
       ${menuLine('to-edge','dockRight','贴边隐藏')}</section>
     <section>${menuLine('preferences','control','偏好设置') }${menuLine('logs','log','日志管理') }${menuLine('help','help','使用说明')}</section>
     <section>${menuLine('exit','power','退出闪记')}</section>
@@ -8296,7 +8325,7 @@ function exitPrompt(){
     <div class="edit-actions">${cap('close-sheet','x','取消') }${cap('end-session','power','退出闪记','','blue-btn')}</div>`;
 }
 function exitSimulation(){
-  closeSheet();closeIsland(true);disposePreview();hideToast();trigger.reset();
+  closeSheet();disposePreview();hideToast();trigger.reset();
   saveManagerPlacement();
   const dialog=document.createElement('dialog');dialog.className='exit-screen';
   dialog.innerHTML=`${lightSymbol(46)}<h2>闪记已退出</h2><p>本页保留了本次试用的资料和草稿。</p>
@@ -8335,8 +8364,8 @@ actOn=function(a,id,b){
     case 'browse-projects':return showProjects(false);
     case 'change-frame':closeSheet();return switchManager(!state.compact);
     case 'to-edge':
-      closeSheet();closeIsland(true);saveManagerPlacement();
-      state.dock=deskManager.getBoundingClientRect().left+deskManager.offsetWidth/2<stage.clientWidth/2?'left':'right';
+      closeSheet();saveManagerPlacement();
+      state.dock=nearestEdge();
       return navigate('desk');
     case 'end-session':return exitSimulation();
     default:return standardAction(a,id,b);
@@ -8370,9 +8399,36 @@ function initComfort(){
   });
 }
 function previewExtent(s,rect,desktop){
-  return desktop?rect:boxFor(s.anchor.closest('.island-shelf')||deskManager);
+  return desktop?rect:boxFor(deskManager);
+}
+// On wide desktops a detached preview fits next to the small window,
+// below the active paragraph. Leave both the source and the editor usable.
+function readingSpace(anchor,proposed,rect){
+  if(!state.compact||layout.stack||!anchor.closest('#library'))return null;
+  const frame=boxFor(deskManager),source=boxFor($('#sourceApp'));
+  const draft=$('#draft'),active=draft&&visibleTarget(draft);
+  const left=frame.left-source.right-28,right=stage.clientWidth-frame.right-25;
+  if(Math.max(left,right)<304)return null;
+  const side=left>=right?'left':'right';
+  const width=Math.floor(Math.min(proposed.width,side==='left'?left:right));
+  const x=side==='left'?frame.left-14-width:frame.right+14;
+  const text=active?boxFor(draft):null;
+  const besideText=text&&x<text.right+10&&x+width>text.left-10;
+  const edge=besideText?text.bottom+12:10;
+  const room=stage.clientHeight-edge-10;
+  if(room<210)return null;
+  peek.style.width=width+'px';
+  peek.classList.toggle('tight',width<350);
+  peek.style.setProperty('--page-limit',Math.max(120,Math.floor(room-68))+'px');
+  peek.style.setProperty('--image-limit',Math.max(86,Math.floor(room-139))+'px');
+  const height=peek.offsetHeight;
+  if(height>room+1)return null;
+  const y=clamp(rect.cy-height/2,edge,stage.clientHeight-height-10);
+  return {width,x:Math.round(x),y:Math.round(y),place:side};
 }
 function avoidWorkArea(s,b,rect){
+  const separated=readingSpace(s.anchor,b,rect);
+  if(separated)return separated;
   const w=stage.clientWidth,h=stage.clientHeight;
   const pad=12,margin=10;
   const overlap=(a,x,y,width,height)=>x<a.right+pad && x+width>a.left-pad &&
@@ -8381,13 +8437,11 @@ function avoidWorkArea(s,b,rect){
   const heightNow=peek.offsetHeight;
   const proposedY=clamp(b.y??(rect.cy-heightNow*.49),margin,h-margin-heightNow);
   if(!work.some(r=>overlap(r,b.x,proposedY,b.width,heightNow)))return b;
-  const inShelf=s.anchor.closest('.island-shelf');
-  const bar=inShelf&&boxFor(deskManager);
-  const group=bar?boxFor(inShelf):rect;
+  const group=rect;
   const freeLeft=layout.stack?margin:Math.min(w-276-margin,Math.max(margin,...work.map(r=>r.right+pad)));
   const freeTop=layout.stack?Math.min(h-210,boxFor($('#sourceApp')).bottom+pad):margin;
-  const top=Math.min(group.top,bar?.top??h),bottom=Math.max(group.bottom,bar?.bottom??0);
-  const insideRow=!inShelf&&!!s.anchor.closest('#library');
+  const {top,bottom}=group;
+  const insideRow=!!s.anchor.closest('#library');
   const footer=insideRow&&$('#compose')?boxFor($('#compose')).top-margin:h-margin;
   const topEdge=insideRow&&$('.window-bar')?Math.max(freeTop,boxFor($('.window-bar')).bottom):freeTop;
   const left=group.left-freeLeft-pad,right=w-group.right-pad-margin;
@@ -8405,7 +8459,7 @@ function avoidWorkArea(s,b,rect){
     place=below>=above?'below':'above';
     room=Math.max(172,place==='below'?below:above);
     if(insideRow)width=Math.min(width,Math.max(276,group.width*.69));
-    x=inShelf||insideRow?group.right-width:freeLeft;
+    x=insideRow?group.right-width:freeLeft;
   }
   width=Math.round(width);
   peek.style.width=width+'px';

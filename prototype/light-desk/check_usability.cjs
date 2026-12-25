@@ -132,67 +132,122 @@ async function exercises(tools){
    console.log('Same-session annotation corrects the original. Reopened edition cannot duplicate it.');
   }
   await restart();
-  // Check the live preview lock, the drag crossover and keyboard-only focus.
+  // The floating manager should remain fully usable when the mouse leaves.
   {
-     const fold=async()=>{await click('#scenes [data-act=manager-mini]');await sleep(300)};
-     const shelf='.island-shelf';
-     const hover=async()=>{await move(await at('#islandToggle'));await sleep(500)};
-     const pin=async()=>{await open(tile(1),'board');await click(command('pin'));await sleep(170)};
+    const manager='#manager.light-island',shelf=manager+' .island-shelf';
+    const handle=shelf+' .window-handle',grip=shelf+' .size-grip';
+    const compact=async()=>{
+      await click('#scenes [data-act=manager-mini]');await l(shelf).waitFor();await sleep(290);
+    };
+    const inBounds=async selector=>{
+      const r=await rect(selector),stage=await rect('#stage');
+      assert.ok(r&&r.x>=-1&&r.y>=-1&&r.x+r.width<=stage.width+1&&r.y+r.height<=stage.height+1,
+        'Outside '+selector+': '+JSON.stringify([r,stage]));
+    };
+    const sameShape=async expected=>{
+      for(const selector of [manager,shelf]){
+        assert.ok(await is(selector),selector+' disappeared');
+        const box=await rect(selector);
+        for(const key of ['x','y','width','height']){
+          assert.ok(Math.abs(box[key]-expected[key])<1,selector+' changed '+key+': '+JSON.stringify([box,expected]));
+        }
+      }
+    };
+    await compact();
+    const fixed=await rect(manager);
+    assert.deepEqual([fixed.width,fixed.height],[410,548]);
+    await park();await sameShape(fixed);
+    await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
+    await sleep(450);await sameShape(fixed);
+    await click('.island-core #islandToggle');await l('#projectPicker input').waitFor();
+    await esc();await sameShape(fixed);
+    for(const part of ['todo','star','history','data']){
+      const button=shelf+' .category [data-id="'+part+'"]';
+      await click(button);await sleep(230);
+      assert.equal(await l(button).getAttribute('aria-pressed'),'true');
+      await sameShape(fixed);
+    }
+    await page.keyboard.press('Control+f');
+    assert.ok(await l('#find').evaluate(n=>n===document.activeElement));
+    await page.keyboard.type('BOM');await park();
+    assert.equal(await page.locator('#library [data-record]').count(),1);
+    assert.match(await l('#library').innerText(),/BOM/);
+    await click('.stop-find');await l(tile(1)).waitFor();await sameShape(fixed);
+    console.log('Floating window stayed open across mouse-out, blur, project menu, tabs and search.');
 
-     const asRect=async(s)=>{const a=await rect(s);return [a.x,a.y,a.width,a.height]};
-     const visibleNow=async(s)=>{const r=await rect(s),b=await rect('#stage');assert.ok(r&&r.x>=-1&&r.y>=-1&&r.x+r.width<=b.width+1&&r.y+r.height<=b.height+1,'Outside '+s+': '+JSON.stringify([r,b]));};
-     const toggle='#islandToggle';
-     await fold();await hover();
-     const fixed=await asRect('#manager');assert.deepEqual(fixed.slice(2),[288,56]);
-     assert.ok(await is(shelf));await park();assert.equal(await is(shelf),false);await hover();
-     await pin();
-     const h=await at('.peek-head',.4,.6);await drag(h,{x:h.x-515,y:h.y-72});
-     const saved=await asRect('#peek');assert.ok(await is('#peek.locked'));
-     await click('#draft');await page.keyboard.type('now');await sleep(420);
-     assert.equal(await l('#draft').evaluate(n=>n===document.activeElement),true);
-     assert.deepEqual(await asRect('#peek'),saved);assert.ok(await is('#peek.locked'));
-     await page.mouse.click(40,40);await sleep(420);assert.ok(await is('#peek.locked'));
-     await esc();assert.equal(await is('#peek'),false);
-     console.log('OK: pinned preview stays during edit and blank click; Esc closes preview.');
-     await restart();await fold();await click(toggle);await sleep(420);
-     const start=await at(toggle);const initial=await rect('#manager');
-     await move(start);await page.mouse.down();
-     const ys=[[Math.round((await rect(shelf)).y),(await l('#manager').getAttribute('class')).includes('above')]];
-     for(const top of [462,464,462,464,462,475,500,502,500,502,541,711,476,461,462,463,302,258,260,260,258,84,17]){
-       await move({x:start.x,y:start.y+(top-initial.y)});await sleep(40);
-       const now=await rect(shelf);
-       const c=await l('#manager').getAttribute('class');
-       ys.push([Math.round(now.y),c.includes('above')]);
-       await visibleNow(shelf);await visibleNow('#manager');
-     }
-     await page.mouse.up();await sleep(300);
-     // Taller fonts can place the shelf above the strip. Check travel, not fixed coordinates.
-     assert.deepEqual(ys.slice(1,6).map(v=>v[0]-ys[1][0]),[0,2,0,2,0]);
-     const flipsOnly=ys.slice(1).filter((v,i)=>ys[i][1]!==v[1]).length;
-     assert.equal(flipsOnly,2);
-     console.log('OK: 2px drag varying by 2px. Full down+up changes sides only twice.',JSON.stringify(ys.slice(1,6)));
-     await restart();await fold();await hover();
-     for(let i=0;i<6;i++){await page.keyboard.press('Shift+Tab');if(await l('#quick').evaluate(n=>n===document.activeElement))break}
-     assert.ok(await l('#quick').evaluate(n=>n===document.activeElement));
-     await page.keyboard.type('hello input');await park();assert.ok(await is(shelf));assert.ok(await l('#quick').evaluate(n=>n===document.activeElement));
-     await page.keyboard.type(' 2');assert.equal(await l('#quick').inputValue(),'hello input 2');
-     await l('#quick').evaluate(n=>n.setSelectionRange(2,5));
-     await page.keyboard.down('Alt');try{await click('.source-row[data-source=message] .sample-text')}finally{await page.keyboard.up('Alt')}
-     await l('#capturePick input').waitFor();await esc();await sleep(200);
-     assert.deepEqual(await l('#quick').evaluate(n=>[document.activeElement===n,n.selectionStart,n.selectionEnd,n.value]),[true,2,5,'hello input 2']);
-     await esc();assert.equal(await is(shelf),false);
-     console.log('OK: keyboard-driven quick entry, mouse out, Alt capture and restored selection.');
-     for(const [width,height] of [[920,780],[759,740],[720,720],[390,844],[320,600],[1030,730]]){
-       await restart();await page.setViewportSize({width,height});await sleep(220);await fold();
-       await click(toggle);await sleep(320);
-       const from=await at(toggle),init=await rect('#manager');
-       const dx=Math.min(52,Math.floor(init.x/2));
-       await drag(from,{x:from.x-dx,y:from.y-92});await sleep(170);
-       const dst=await rect('#manager');
-       assert.ok(Math.abs(dst.x-init.x+dx)<=1&&Math.abs(dst.y-init.y+92)<=1,'no drag '+width+' '+JSON.stringify([init,dst]));
-       await visibleNow(shelf);await visibleNow('#manager');
-       console.log('OK: width',width,Math.round(dst.x-init.x),Math.round(dst.y-init.y));
-     }
+    await open(tile(1),'board');await click(command('pin'));await sleep(170);
+    const h=await at('.peek-head',.4,.6),initialPeek=await rect('#peek');
+    await drag(h,{x:h.x-initialPeek.x+36,y:h.y-initialPeek.y+50});
+    const pinned=await rect('#peek');assert.ok(await is('#peek.locked'));
+    await click('#draft');await page.keyboard.type('now');await sleep(420);
+    assert.equal(await l('#draft').evaluate(n=>n===document.activeElement),true);
+    assert.deepEqual(await rect('#peek'),pinned);assert.ok(await is('#peek.locked'));
+    await page.mouse.click(15,15);await sleep(420);assert.ok(await is('#peek.locked'));
+    await esc();assert.equal(await is('#peek'),false);await sameShape(fixed);
+    console.log('Pinned preview stayed during document edits. Escape closed only the preview.');
+
+    await restart();await compact();
+    const start=await at(handle),before=await rect(manager);
+    await move(start);await page.mouse.down();
+    try{
+      // Cross the former auto-flip boundary with small reversals.
+      for(const dy of [24,26,24,26,24,60,58,20,0,-30]){
+        await move({x:start.x-80,y:start.y+dy});await sleep(45);
+        await sameShape({...before,x:before.x-80,y:before.y+dy});
+      }
+    }finally{await page.mouse.up()}
+    const placed=await rect(manager);
+    const corner=await at(grip);
+    await drag(corner,{x:corner.x+40,y:corner.y+42});
+    const resized={...placed,width:placed.width+40,height:placed.height+42};
+    await park();await sameShape(resized);
+    await click('.island-core [data-act=manager-big]');await sleep(285);
+    await compact();await sameShape(resized);
+    console.log('Window handle, 2 px movement and resize preserved geometry across modes.');
+
+    await restart();await compact();
+    await l('.orb-receive').focus();
+    for(let i=0;i<4;i++){
+      await page.keyboard.press('Shift+Tab');
+      if(await l('#quick').evaluate(n=>n===document.activeElement))break;
+    }
+    assert.ok(await l('#quick').evaluate(n=>n===document.activeElement));
+    await page.keyboard.type('hello input');await park();await sameShape(fixed);
+    assert.ok(await l('#quick').evaluate(n=>n===document.activeElement));
+    await page.keyboard.type(' 2');assert.equal(await l('#quick').inputValue(),'hello input 2');
+    await l('#quick').evaluate(n=>n.setSelectionRange(2,5));
+    await page.keyboard.down('Alt');
+    try{await click('.source-row[data-source=message] .sample-text','right')}
+    finally{await page.keyboard.up('Alt')}
+    await l('#capturePick input').waitFor();await esc();await sleep(200);
+    assert.deepEqual(await l('#quick').evaluate(n=>[document.activeElement===n,n.selectionStart,n.selectionEnd,n.value]),
+      [true,2,5,'hello input 2']);
+    await esc();await sameShape(fixed);
+    console.log('Keyboard entry, Alt + right click and restored draft selection passed.');
+
+    // Dropping inside the window opens a picker; merely crossing it does not.
+    const source='.source-row[data-source=message] .src-grip';
+    const leftCount=await l('#remaining').innerText();
+    await move(await at(source));await page.mouse.down();
+    try{
+      await move(await at(shelf,.42,.43),14);await l(shelf+'.over-dest').waitFor();
+      assert.equal(await is('#drop'),false);
+    }finally{await page.mouse.up()}
+    await l('#capturePick input').waitFor();
+    assert.match(await l('#previewPane').innerText(),/12V/);
+    assert.equal(await l('#remaining').innerText(),leftCount);
+    await esc();await sameShape(fixed);
+    assert.equal(await l('#remaining').innerText(),leftCount);
+
+    for(const [width,height] of [[920,780],[759,740],[720,720],[390,844],[320,600],[1030,730]]){
+      await restart();await page.setViewportSize({width,height});await sleep(220);await compact();
+      const from=await at(handle),init=await rect(manager);
+      const dx=Math.min(52,Math.floor(init.x/2)),dy=Math.min(92,Math.floor(init.y/2));
+      await drag(from,{x:from.x-dx,y:from.y-dy});await sleep(170);
+      await sameShape({...init,x:init.x-dx,y:init.y-dy});
+      await inBounds(shelf);await inBounds(manager);
+      console.log('Window travel',width,-dx,-dy);
+    }
   }
   await restart();
   // Include the fourth (active, unpinned) project and a manually shortened board.
@@ -227,7 +282,7 @@ async function exercises(tools){
           }
         }else{
           await move(await at('.orb-receive'),6);
-          assert.ok(await is('.island-core.over-dest'));
+          assert.ok(await is('#manager.light-island .island-shelf.over-dest'));
           assert.equal(await is('#drop'),false);
         }
         await esc();await page.mouse.up();
@@ -235,7 +290,7 @@ async function exercises(tools){
         assert.equal(await is('#drop'),false);
       }
     }
-    console.log('Existing folders and floating strip remained usable at seven dimensions, with no drag panel.');
+    console.log('Existing folders and floating window remained usable at seven dimensions, with no drag panel.');
   }
   await restart();
   // Check pointer targets and input stability at thirteen viewport sizes.
@@ -276,8 +331,8 @@ async function exercises(tools){
       await check('toast',['#toast','#toast button']);
       if([1280,320].includes(width))await snap('small'+width);
       await click('#toast [data-act=undo]');await sleep(70);
-      await open('mini');await click('#islandToggle');await sleep(330);
-      await check('island',['#manager','.island-shelf','.island-shelf .sheet-paper','#quick','.island-head']);
+      await open('mini');await l('#manager.light-island .island-shelf').waitFor();
+      await check('island',['#manager','.island-shelf','.island-core','#quick','.island-head','.orb-receive','.island-shelf .size-grip']);
       await open('big');
     }
     console.log('Layout and input stability at 13 sizes',report.length?'failed':'passed');

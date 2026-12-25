@@ -73,6 +73,10 @@ function projectSidebar(){
   </aside>`;
 }
 const sectionLabel=()=>modeName[state.section];
+function sourceFilterButton(){
+  return `<button type="button" ${state.section==='history'?'hidden':''} data-act="light-filter" class="source-choose" aria-label="筛选来源" aria-pressed="${state.origin!=='all'}">
+    ${icon('control',15)}<span>${escapeHTML(state.origin==='all'?'全部来源':sources[state.origin]||'来源')}</span>${icon('littleArrow',14)}</button>`;
+}
 function windowHead(){
   const active=getP(state.active),side=active?.parent?active.path.slice(0,-1).map(p=>p.name).join(' › '):'';
   const title=state.active===-1?'全部项目':active?.parent?active.name:cust(active);
@@ -82,11 +86,10 @@ function windowHead(){
      <b>${escapeHTML(title)}</b>${icon('littleArrow',15)}
     </button>
     <div class="tools">${queryBar()}${typeButton()}${act('pin-window','pin',state.lock?'取消固定':'固定展开','',18,state.lock?'fixed':'')}
-      ${act('menu','dotMore','更多设置','',17)}${act('min','minus','缩为悬浮条','',19)}</div>
+      ${act('menu','dotMore','更多设置','',17)}${act('min','minus','缩为悬浮窗口','',19)}</div>
   </div>
   <div class="list-title"><h1>${state.section==='data'?'项目资料':sectionLabel()}</h1><em id="counter"></em>
-   <button type="button" ${state.section==='history'?'hidden':''} data-act="light-filter" class="source-choose" aria-label="筛选来源" aria-pressed="${state.origin!=='all'}">
-    ${icon('control',15)}<span>${escapeHTML(state.origin==='all'?'全部来源':sources[state.origin]||'来源')}</span>${icon('littleArrow',14)}</button>
+   ${sourceFilterButton()}
   </div>`;
 }
 function surfaceContents(){
@@ -102,7 +105,6 @@ function renderFrame(){
       ${windowHead()}${surfaceContents()}
       <span class="size-grip" title="拖动调整窗口" data-drag="resize" aria-hidden="true"></span>
     </section></div>`;
-  if(state.compact)refreshIsland();
 }
 function readingRow(v){
   const task=v.mode==='todo';
@@ -149,26 +151,14 @@ queryBar=function(){
 const defaultActions=actOn;
 actOn=function(a,id,btn){
   if(a==='light-filter'){filterOpen();return}
-  if(a==='clear-origin'){state.origin='all';renderWorkspace();return}
-  if(a==='island-toggle'){flipIsland();return}
   if(a==='island-receive'){takeFromIsland(btn);return}
-  if(a==='island-section'){expandIsland();return defaultActions('section',id,btn)}
-  if(a==='section'&&state.compact)expandIsland();
-  if(a==='view-saved'&&state.compact)expandIsland();
-  if(a==='reset-yes')closeIsland(true);
   return defaultActions(a,id,btn);
-};
-const paintLightScene=paintScene;
-paintScene=function(){
-  if(!state.compact||!folderIsOpen())closeIsland(true);
-  paintLightScene();
-  if(state.compact)refreshIsland();
 };
 const baseTitle=managerControls;
 managerControls=function(){
   baseTitle();
   const items=$$('#scenes button');
-  for(const [i,name] of ['资料管理','悬浮条','快速导入'].entries()){
+  for(const [i,name] of ['资料管理','悬浮窗口','快速导入'].entries()){
     $('.mode-long',items[i]).textContent=name;
     items[i].setAttribute('aria-label',name);
   }
@@ -199,17 +189,17 @@ function startLightDesk(){
 
 helpHTML=()=>`<div class="help-content">
   <h3>调到合适的字号</h3>
-  <p>点右上角「Aa」或打开偏好设置，选择标准、舒适或大字。浏览器允许本地存储时，下次打开会沿用所选字号。</p>
-  <h3>悬浮条</h3>
-  <p>悬浮条上的加号优先收取多选的条目，其次是消息或文档里的选中文字，没有选中内容时会预览模拟剪贴板。也可以把消息、图片或文件拖到悬浮条上，确认去向后才收下。</p>
-  <p>鼠标靠近展开，移开收起。点项目名保持展开，再点收回。点闪电切项目，拖项目名移动，点斜箭头打开资料管理。展开后点减号可贴边隐藏。</p>
+  <p>点资料管理右上角的「Aa」，或在悬浮窗口的更多操作里打开偏好设置，选择标准、舒适或大字。浏览器允许本地存储时，下次打开会沿用所选字号。</p>
+  <h3>悬浮窗口</h3>
+  <p>小窗直接显示当前项目。点项目名可切换，在资料、待办、收藏和记忆之间切换，或搜索和筛选。移开鼠标，窗口仍然保留。拖顶部空白或提手移动，拖右下角调整大小。点斜箭头打开资料管理，点减号贴边隐藏。</p>
+  <p>把内容拖进小窗会打开快速导入。「收取」优先处理多选条目、选中文字或左键选中的文件，否则会预览模拟剪贴板。选好去向后才收下。</p>
   <h3>资料管理</h3>
   <p>在常用项目之间切换、查找或编辑资料。拖一条已有记录到其他项目可以移动它，原来的待办和收藏状态保留。也可以把左侧示例拖到项目名或当前项目的资料列表，直接收为资料。按 Esc 取消。</p>
   <p>停在资料或项目名上可以预览。点「常用项目」旁的加号新建，点「全部项目」浏览或查找。多选后可以核对客户，分开导入。</p>
   <h3>快速导入</h3>
-  <p>选择消息中的一段，按住 <kbd>${shownKey()}</kbd> 左击。输入「宏达商务」并回车。遇到相似词时，Tab 采纳后回车，直接回车按原字新建。先选「待办」或「收藏」再点候选也能指定用途。</p>
+  <p>在文件图标、名称或同一行的留白处按住 <kbd>${shownKey()}</kbd> 右击，也可以先选中文字，再按住收取键右击。输入「宏达商务」并回车。遇到相似词时，Tab 采纳后回车，直接回车按原字新建。先选「待办」或「收藏」再点候选也能指定用途。</p>
   <p>图片可点缩略图放大，文件只演示关联原件。点左上角截图图标只更新模拟剪贴板，点剪贴板图标才收取。只在本页面有效，不读取真实资料。</p>
   <p>输入「hdsw」时，宏达和恒大都有商务项目。请点选客户，或用 ↑ ↓ 选择再按回车。切到文件夹会保留输入。</p>
   <h3>摘录与改归属</h3>
   <p>只选中一段文字时，来源会保留全文。点回执的「改归属」可以更换项目或用途，也可以一起改动刚收下的一批。点「撤销改动」逐次回退，点「撤销」取消本次收取。</p>
-  <h3>留下意见</h3><p>点底部的批注图标后拖框。反馈悬浮内容时，先点标题或图钉让内容留下来。通过批注列表导出带批注的 HTML。</p></div>`;
+  <h3>留下意见</h3><p>点底部的批注图标后拖框。反馈分离预览时，先点预览上的图钉将它留在原位。通过批注列表导出带批注的 HTML。</p></div>`;

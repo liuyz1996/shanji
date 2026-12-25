@@ -1,4 +1,4 @@
-"""Offline checks for the full manager, resting island and inline capture.
+"""Offline checks for the full manager, persistent floating window and inline capture.
 
 Usage: python -B prototype/light-desk/regression.py [capture|island|layout]
 Only the bundled page and its in-memory examples are exercised.
@@ -9,13 +9,15 @@ import os
 import runpy
 import sys
 
-from PySide6.QtTest import QTest
+from PySide6.QtCore import QUrl
+from PySide6.QtTest import QSignalSpy, QTest
 from PySide6.QtWidgets import QApplication
 
 HERE = Path(__file__).resolve().parent
 PAGE = HERE / 'index.html'
 BASE = runpy.run_path(str(HERE.parent / 'folder-hover' / 'regression.py'))['Regression']
-SIZES = ((1440, 900), (1280, 720), (1024, 768), (900, 700), (390, 844))
+SIZES = ((1920, 1080), (1440, 900), (1280, 720), (1024, 768), (900, 700),
+         (768, 600), (390, 844), (320, 600))
 VISIBLE = """
 const seen=s=>{
     const node=el(s);
@@ -32,13 +34,26 @@ const seen=s=>{
 
 
 class LightDesktop(BASE):
-    def fresh(self):
+    def start_floating(self, path=PAGE):
+        # The inherited loader assumes a full manager and both thumbnails.
+        # Check compact startup independently before opening the large window.
         self.view.resize(1440, 900)
-        self.load(PAGE)
-        self.until("shown('#islandToggle') && shown('#sourceApp')")
+        ready = QSignalSpy(self.view.loadFinished)
+        self.view.load(QUrl.fromLocalFile(str(path.resolve())))
+        assert ready.wait(30000) and ready.at(0)[0], path
+        self.until("shown('#manager.light-island') && shown('#sourceApp') && shown('#samples')")
+        QTest.qWait(350)
+        self.floating_size()
+
+    def expand(self):
         self.js("click('.island-core [data-act=manager-big]')")
-        self.until("shown('#manager.light-library') && shown('#quick')")
+        self.until("shown('#manager.light-library') && !shown('#islandToggle') && shown('#quick')")
         QTest.qWait(230)
+
+    def fresh(self, path=PAGE):
+        self.start_floating(path)
+        self.expand()
+        self.until("el('.is-board img')?.naturalWidth && el('.is-diagram img')?.naturalWidth")
 
     def records(self):
         return self.js("return all('#library [data-record]').map(n=>n.dataset.record)")
@@ -105,53 +120,111 @@ class LightDesktop(BASE):
         assert before == self.records()
         print('Capture, 3+3, spelling, fuzzy Tab, project, draft, undo, zoom, link and cancel OK', flush=True)
 
-    def shrink(self):
-        self.js("act('min','#manager .tools')")
-        self.until("shown('#stage.compact-manager #islandToggle')")
-        QTest.qWait(420)
-        values = self.js(VISIBLE + """
+    def floating_size(self):
+        """The manager must be useful without hovering over it or toggling a shelf."""
+        w, h, vw, vh, missing = self.js(VISIBLE + """
           const r=box('#manager');
-          return [Math.round(r.width),Math.round(r.height),seen('#islandToggle'),seen('.island-shelf')];
+          const required=['#manager.light-island','.island-core','#islandToggle',
+              '.island-core [data-act=manager-big]','.orb-receive','.island-shelf',
+              '#manager #library','#manager .reading-row','#manager #quick',
+              ...['data','todo','star','history'].map(id=>'.category [data-id="'+id+'"]')];
+          return [Math.round(r.width),Math.round(r.height),innerWidth,innerHeight,
+              required.filter(s=>!seen(s))];
         """)
-        w, h, live, shelf = values
-        assert live and not shelf and 0 < w < 330 and 0 < h < 80, values
+        assert not missing, (vw, vh, missing)
+        assert 0 < w <= vw + 1 and h <= vh + 1, (w, h, vw, vh)
+        if vw >= 1440 and vh >= 900:
+            assert h >= 420, (w, h, vw, vh)
+        if vw == 390 and vh == 844:
+            assert h >= 280, (w, h, vw, vh)
+        assert self.js("return box('#library').height >= box('#manager .reading-row').height"), (w, h)
         return w, h
 
+    def shrink(self):
+        self.js("act('min','#manager .window-bar')")
+        self.until("shown('#manager.light-island .island-shelf')")
+        QTest.qWait(300)
+        return self.floating_size()
+
     def island(self):
-        self.fresh()
-        self.js("fill('#quick','切换前的草稿')")
+        self.start_floating()
         initial = self.records()
-        size = self.shrink()
+        size = self.floating_size()
+        # Dispatch only inside the test page. Never move the system pointer.
+        self.js("""
+          const manager=el('#manager'),source=el('#sourceApp');
+          const point=(node,event)=>{
+            const r=node.getBoundingClientRect();
+            node.dispatchEvent(new PointerEvent(event,{pointerType:'mouse',bubbles:event==='pointermove',
+                clientX:r.x+r.width/2,clientY:r.y+12,buttons:0}));
+          };
+          point(manager,'pointerenter');point(manager,'pointermove');
+          point(manager,'pointerleave');point(source,'pointermove');
+        """)
+        QTest.qWait(550)
+        assert self.floating_size() == size
+        self.js("esc()")
+        QTest.qWait(400)
+        assert self.floating_size() == size
+        assert self.records() == initial
+        self.js("click('.orb-receive')")
+        self.until("shown('#drop') && shown(field)")
+        self.js("esc()")
+        self.until("!shown('#drop')")
+        assert self.floating_size() == size
+        self.js("fill('#quick','门禁未完成草稿')")
         self.js("click('#islandToggle')")
-        self.until("shown('.island-shelf') && shown('#library [data-record]')")
-        QTest.qWait(320)
-        assert self.js(VISIBLE + "return seen('.island-shelf') && seen('#library [data-record]')")
-        assert set(self.records()) & set(initial), 'Island shows no records from the full manager'
-        self.js("act('manager-big','#manager')")
-        self.until("!shown('#islandToggle') && shown('#quick')")
+        self.until("shown('#projectPicker input')")
+        self.js("fill('#projectPicker input','青禾智能照明')")
+        self.until("""shown('#projectPicker [data-id="1"] .pick-name')""")
+        self.js("""click('#projectPicker [data-id="1"] .pick-name')""")
+        self.until("!shown('#projectPicker input') && shown('#manager .reading-row')")
+        other = self.records()
+        assert other and other != initial and self.js("return el('#quick').value===''")
+        self.js("fill('#quick','照明设计草稿')")
+        self.expand()
+        assert self.js("""return shown('.file-tab.chosen[data-id="1"]') && el('#quick').value==='照明设计草稿'""")
+        assert self.records() == other
+        assert self.js("return box('#manager').width") > size[0]
+        self.js("""click('.file-tab[data-id="6"]')""")
+        self.until("el('#quick')?.value==='门禁未完成草稿'")
+        self.js("fill('#quick','切换前的草稿')")
+        assert self.shrink() == size
+        assert self.js("return el('#quick').value") == '切换前的草稿'
+        assert self.records() == initial
+        self.js("nav('todo')")
+        self.until("shown('.task-line')")
+        tasks = self.records()
+        self.expand()
+        assert self.records() == tasks and tasks != initial
+        self.js("nav('data')")
         assert self.records() == initial
         assert self.js("return el('#quick').value") == '切换前的草稿'
-        print('Resting island', size, 'expanded shelf and shared draft OK', flush=True)
+        print('Floating window', size, 'pointer leave, Esc, receive, project, tasks and drafts OK', flush=True)
 
     def bounds(self, width, height, mode):
         report = self.js(VISIBLE + """
           const a=box('#manager'),b=box('#sourceApp');
           const gap=innerWidth>=760?a.left-b.right:Math.max(a.top-b.bottom,b.top-a.bottom);
-          const checks=['#manager','#sourceApp'];
+          const checks=['#manager','#sourceApp','#library','#quick'];
           if(seen('#drop'))checks.push('#drop','#previewPane',field);
-          if(shown('#islandToggle'))checks.push('#islandToggle');
-          else checks.push('#library','#quick');
+          if(shown('#islandToggle'))checks.push('.island-core','#islandToggle','.island-shelf',
+              '.orb-receive','.island-core [data-act=manager-big]');
           const failures=checks.filter(s=>{
             if(!seen(s))return true;
             const r=box(s);
             return r.x < -1 || r.y < -1 || r.right > innerWidth+1 || r.bottom > box('#stage').bottom+1;
           });
+          if(seen('#draftPage')){
+            const d=box('#draftPage');
+            if(Math.min(a.right,d.right)-Math.max(a.left,d.left)>1 &&
+               Math.min(a.bottom,d.bottom)-Math.max(a.top,d.top)>1)failures.push('document overlap');
+          }
           return [Math.round(gap),failures,document.documentElement.scrollWidth-innerWidth];
         """)
         gap, failures, scroll = report
         assert not failures and scroll <= 1, (width, height, mode, report)
-        if mode != 'island':
-            assert gap >= -1, (width, height, mode, report)
+        assert gap >= -1, (width, height, mode, report)
         return gap
 
     def layout(self):
@@ -166,10 +239,10 @@ class LightDesktop(BASE):
                 self.js("esc()")
                 self.until("!shown('#drop')")
             size = self.shrink()
-            self.bounds(w, h, 'island')
-            self.js("act('manager-big','#manager')")
-            self.until("!shown('#islandToggle') && shown('#quick')")
-            print(f'{w}x{h} full gap {gap}px, island {size}, all three palettes in bounds', flush=True)
+            floating_gap = self.bounds(w, h, 'floating')
+            self.expand()
+            print(f'{w}x{h} manager gap {gap}px, floating {size} gap {floating_gap}px, '
+                  'all three palettes in bounds', flush=True)
 
 
 def main():

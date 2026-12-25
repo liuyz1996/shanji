@@ -21,10 +21,24 @@ class Routes(LightDesktop):
         self.page_path = page_path
 
     def fresh(self):
-        self.load(self.page_path)
-        self.until("shown('#islandToggle') && shown('#samples')")
-        self.js("click('.island-core [data-act=manager-big]')")
-        self.until("shown('#manager.light-library') && shown('#quick')")
+        # Confirm the floating window is ready, then use the full project list
+        # for the existing routing scenarios, including standalone HTML copies.
+        super().fresh(self.page_path)
+
+    def floating_route(self):
+        self.shrink()
+        before = self.records()
+        self.js("fill('#quick','输入到一半的草稿')")
+        self.take('mail')
+        self.edit('宏达门禁')
+        self.enter()
+        saved = self.receipt('宏达', '门禁')
+        self.floating_size()
+        assert set(self.records()) == set(before) | {saved}
+        assert self.js("return el('#quick').value") == '输入到一半的草稿'
+        self.expand()
+        assert saved in self.records()
+        assert self.js("return el('#quick').value") == '输入到一半的草稿'
 
     def edit(self, text):
         self.js(f"fill(field,{json.dumps(text)})")
@@ -189,7 +203,8 @@ class Routes(LightDesktop):
                 range.setStart(n,i);range.setEnd(n,i+word.length);
                 s.removeAllRanges();s.addRange(range);
                 text.dispatchEvent(new PointerEvent('pointerdown',{
-                  button:0,buttons:1,pointerType:'mouse',altKey:true,bubbles:true,cancelable:true
+                  button:2,buttons:2,pointerType:'mouse',altKey:true,bubbles:true,cancelable:true,
+                  clientX:text.getBoundingClientRect().left+6,clientY:text.getBoundingClientRect().top+6
                 }));
                 return el('#previewPane p')?.innerText;
               }
@@ -203,6 +218,7 @@ class Routes(LightDesktop):
 
 
 CASES = {
+    'floating-route': ('floating_route',),
     'empty-project': ('empty', 'mail'),
     'empty-folder': ('empty', 'bom'),
     'initials': ('ambiguous', 'hdsw'),

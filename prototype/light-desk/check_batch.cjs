@@ -21,7 +21,7 @@ async function exercise({page,l,is,click,sleep,esc,restart,snap}){
   const undo=async()=>{await click('#toast [data-act=undo]');await sleep(150)};
   const alt=async key=>{
     await page.keyboard.down('Alt');
-    try{await click(source(key)+' .src-heading')}finally{await page.keyboard.up('Alt')}
+    try{await click(source(key)+' .src-heading','right')}finally{await page.keyboard.up('Alt')}
     await query.waitFor();
   };
 
@@ -55,7 +55,7 @@ async function exercise({page,l,is,click,sleep,esc,restart,snap}){
   await alt('mail');await save('青禾照明');
   assert.deepEqual(await chosen(),['pdf']);
   assert.equal(await count(),'10');
-  console.log('Cancelled and confirmed Alt+click preserve unsubmitted selections');
+  console.log('Cancelled and confirmed Alt+right click preserve unsubmitted selections');
 
   await restart();await multi('mail','pdf');
   await click('#takeMany');await click('.batch-toggle');
@@ -109,7 +109,7 @@ async function exercise({page,l,is,click,sleep,esc,restart,snap}){
     const draft=l('#draft');await draft.fill('请核对导线的线径。');
     await draft.evaluate(n=>n.setSelectionRange(0,6));
     await page.keyboard.down('Alt');
-    try{await click('#draft')}finally{await page.keyboard.up('Alt')}
+    try{await click('#draft','right')}finally{await page.keyboard.up('Alt')}
     await query.waitFor();await save('宏达门禁');
     assert.match(await toast(),pass===0?/已收为资料/:/未重复收取/);
   }

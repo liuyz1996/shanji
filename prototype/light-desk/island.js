@@ -1,91 +1,46 @@
-// The folded state is genuinely 288 × 56. All transient content is outside
-// that hit rectangle, and removed from hit testing when closed.
-let shelfOpen=false,shelfHeld=false,warmIsland=0,coolIsland=0;
+// A floating manager is a normal, permanently visible view of the library.
+// Only the explicit minimize button or edge docking can put it away.
 const mayFloat=()=>state.compact&&folderIsOpen();
 function islandName(id){
-  const label=conciseProject(id),parts=label.split(' · ');
-  if(parts.length!==2||label.replace(' · ','·').length<=5)return escapeHTML(label.replace(' · ','·'));
-  return `<small>${escapeHTML(parts[0])}</small><span>${escapeHTML(parts[1])}</span>`;
+  const p=getP(id),parts=p?.path||[];
+  const branch=parts.slice(1).map(n=>n.name).join(' › ');
+  return `<span class="mini-project"><b>${escapeHTML(parts[0]?.name||activeText())}</b>
+    ${branch?`<small>${escapeHTML(branch)}</small>`:''}</span>`;
 }
 function islandHTML(){
-  const path=activeText();
-  const remain=countOf(state.active,'todo');
+  const path=escapeHTML(activeText());
+  const placeholder={data:'记一句…',todo:'添加待办…',star:'写下并收藏…',history:'补一条记录…'}[state.section];
+  const compose=writeBar().replace(/placeholder="[^"]*"/,'placeholder="'+placeholder+'"');
+  const search=queryBar().replaceAll('查找资料','查找'+sectionLabel());
   return `<div class="manager-shell">
-    <header class="window-bar island-core" data-drag="window">
-      <button class="orb-logo" type="button" data-act="switch" aria-label="切换项目" title="切换项目">${lightSymbol(37)}</button>
-      <button id="islandToggle" data-drag="window" data-act="island-toggle" aria-expanded="${shelfOpen}" aria-label="查看项目内容" title="${escapeHTML(path)}"><b>${islandName(state.active)}</b>${icon('littleArrow',13)}</button>
-      <span class="orb-spacer" title="拖动悬浮条">${icon('dots',15)}${icon('lock',15)}</span>
-      <button class="orb-tasks" title="待办" data-act="island-section" data-id="todo">${icon('circ',16)}<span>${remain}</span></button>
-      <button class="orb-receive" type="button" data-act="island-receive" title="收取剪贴板" aria-label="收取剪贴板">${icon('plus',22)}</button>
-      <div class="tools">${act('manager-big','maximize','展开管理窗','',16)}</div>
-    </header>
-    <div class="island-shelf" hidden>
+    <section class="island-shelf sheet-paper" aria-label="悬浮窗口">
+      <header class="window-bar island-core" data-drag="window">
+        <span class="window-handle" title="拖动窗口" aria-hidden="true"></span>
+        <button id="islandToggle" data-act="switch" title="${path} · 切换项目" aria-label="切换项目，${path}">
+          ${lightSymbol(37)}${islandName(state.active)}${icon('littleArrow',16)}
+        </button>
+        <div class="tools">
+          ${act('pin-window','pin',state.lock?'取消固定':'固定窗口','',18,state.lock?'fixed':'')}
+          ${act('menu','dotMore','更多操作','',19)}
+          ${act('manager-big','maximize','打开资料管理','',18)}
+          ${act('min','minus','贴边隐藏','',19)}
+        </div>
+      </header>
       ${lightNavigation(true)}
-      <section class="sheet-paper">
-        <div class="island-head"><b>${state.section==='data'?'最近收下':sectionLabel()}</b><em id="counter"></em>
-          ${state.origin!=='all'&&state.section!=='history'?`<button class="clear-origin" data-act="clear-origin" title="清除来源筛选">${escapeHTML(sources[state.origin])} ${icon('x',11)}</button>`:''}
-          <div class="tools">${queryBar()}${act('pin-window','pin',state.lock?'取消固定':'固定展开','',16,state.lock?'fixed':'')}
-            ${act('menu','dotMore','更多设置','',16)}${act('min','minus','收至屏幕边缘','',17)}</div></div>
-        ${surfaceContents()}
-      </section>
-    </div></div>`;
-}
-function dockShelf(){
-  if(!state.compact||!deskManager.querySelector('.island-shelf'))return;
-  const b=boxFor(deskManager),w=stage.clientWidth,h=stage.clientHeight;
-  // Change sides only when the other side offers appreciably more usable
-  // space. A single threshold made the entire list jump on a 2 px reversal.
-  const limit=readingMetrics().shelf,gap=11;
-  const top=clamp(b.top-gap,0,limit),bottom=clamp(h-b.bottom-gap,0,limit);
-  const gain=top-bottom;
-  const above=Math.abs(gain)>40?gain>0:deskManager.classList.contains('above');
-  const width=Math.min(readingMetrics().width,w-18);
-  const height=Math.round(above?top:bottom);
-  const x=clamp(b.cx-width/2,9,w-width-9)-b.left;
-  deskManager.style.setProperty('--shelf-left',x+'px');
-  deskManager.style.setProperty('--shelf-height',height+'px');
-  deskManager.style.setProperty('--shelf-width',width+'px');
-  deskManager.classList.toggle('above',above);
-  const wasShort=deskManager.classList.contains('short-shelf');
-  deskManager.classList.toggle('short-shelf',height<(wasShort?265:257));
-}
-function refreshIsland(){
-  const shelf=$('.island-shelf');
-  if(!shelf)return;
-  const visible=mayFloat()&&shelfOpen&&!capture;
-  shelf.hidden=!visible;
-  const toggle=$('#islandToggle');
-  toggle.setAttribute('aria-expanded',String(visible));
-  toggle.setAttribute('aria-pressed',String(shelfHeld));
-  toggle.setAttribute('aria-label',activeText()+(shelfHeld?'，取消保持展开':'，保持展开'));
-  toggle.title=activeText()+(shelfHeld?' · 已保持展开，点击收回':' · 点击保持展开');
-  deskManager.classList.toggle('expanded-island',visible);
-  deskManager.classList.toggle('fixed-island',shelfHeld);
-  if(visible)dockShelf();
-}
-function expandIsland(sticky=true){
-  clearTimeout(warmIsland);clearTimeout(coolIsland);coolIsland=0;
-  if(!mayFloat()||capture||modal)return;
-  shelfOpen=true;shelfHeld=!!sticky||shelfHeld;refreshIsland();
-}
-function closeIsland(force=false){
-  clearTimeout(warmIsland);clearTimeout(coolIsland);coolIsland=0;
-  if(!force&&(shelfHeld||activePeek||dragging||modal||capture||reviewing()))return;
-  if(shelfOpen&&state.compact&&activePeek)disposePreview();
-  shelfOpen=false;shelfHeld=false;refreshIsland();
-}
-function flipIsland(){
-  if(shelfHeld)closeIsland(true);
-  else expandIsland();
-}
-function deferFold(){
-  clearTimeout(warmIsland);clearTimeout(coolIsland);coolIsland=0;
-  coolIsland=setTimeout(()=>{
-    coolIsland=0;
-    if(!mayFloat()||!shelfOpen||shelfHeld||modal||playing||reviewing())return;
-    if(activePeek){if(!activePeek.locked)deferFold();return}
-    closeIsland();
-  },330);
+      <div class="list-title island-head">
+        ${search}<em id="counter" aria-label="结果数"></em>
+        ${sourceFilterButton()}
+      </div>
+      <section id="library" class="scroll" aria-label="${sectionLabel()}"></section>
+      <footer class="mini-compose">
+        ${compose}
+        <button class="orb-receive" type="button" data-act="island-receive" title="收取选中文字或剪贴板">
+          ${icon('plus',21)}<span>收取</span>
+        </button>
+      </footer>
+      <span class="size-grip" title="调整窗口大小" data-drag="resize" aria-hidden="true"></span>
+    </section>
+  </div>`;
 }
 // Resolve explicit selections only in this page's simulated work area.
 function islandSelection(){
@@ -93,11 +48,18 @@ function islandSelection(){
   if(draft&&document.activeElement===draft&&draft.selectionEnd>draft.selectionStart&&
      draft.value.slice(draft.selectionStart,draft.selectionEnd).trim())return {key:'doc',node:draft};
   const sel=window.getSelection();
-  if(!sel?.rangeCount||sel.isCollapsed||!sel.toString().trim())return null;
-  const sample=sel.anchorNode?.parentElement?.closest('#samples .sample-text.can-select');
-  if(!sample?.contains(sel.focusNode))return null;
-  const row=sample.closest('.source-row');
-  return {key:row.dataset.source,node:row};
+  if(sel?.rangeCount&&!sel.isCollapsed&&sel.toString().trim()){
+    const sample=sel.anchorNode?.parentElement?.closest('#samples .sample-text.can-select');
+    if(sample?.contains(sel.focusNode)){
+      const row=sample.closest('.source-row');
+      return {key:row.dataset.source,node:row};
+    }
+  }
+  const selected=$('#samples .source-row.pointed-source:not(.was-saved)');
+  return selected?{key:selected.dataset.source,node:selected}:null;
+}
+function nearestEdge(){
+  return boxFor(deskManager).cx<stage.clientWidth/2?'left':'right';
 }
 function takeFromIsland(button){
   if(!mayFloat()||capture||modal)return;
@@ -112,96 +74,78 @@ syncFeed=function(){
   refreshFeedForIsland();
   const button=$('.orb-receive');
   if(!button)return;
-  button.title=choosing&&selectedSources.size?'收取已选 '+selectedSources.size+' 条':'收取选中文字或剪贴板';
+  button.title=choosing&&selectedSources.size?'收取已选 '+selectedSources.size+' 条':'收取选中内容或模拟剪贴板';
   button.setAttribute('aria-label',button.title);
 };
 function hookIsland(){
-  const inSystem=e=>e.target instanceof Element&&e.target.closest('#manager,#peek');
-  deskManager.addEventListener('pointerenter',e=>{
-    if(!mayFloat()||e.pointerType==='touch'||e.buttons||playing||reviewing()||notReady())return;
-    clearTimeout(coolIsland);
-    if(!shelfOpen){
-      clearTimeout(warmIsland);
-      warmIsland=setTimeout(()=>{if(!playing&&!reviewing()&&!notReady())expandIsland(false)},165);
-    }
-  });
-  deskManager.addEventListener('pointerleave',()=>{if(mayFloat()&&!playing)deferFold()});
-  // Entering by Tab must protect the editor just like clicking into it.
-  deskManager.addEventListener('focusin',e=>{
-    if(shelfOpen&&!shelfHeld&&e.target.matches('#quick,#find'))expandIsland();
-  });
-  peek.addEventListener('pointerenter',()=>clearTimeout(coolIsland));
-  peek.addEventListener('pointerleave',()=>{if(mayFloat()&&!playing)deferFold()});
+  // Keep the selection in the simulated document until click consumes it.
   window.addEventListener('pointerdown',e=>{
-    if(!mayFloat()||capture||playing||reviewing()||modal)return;
-    if(e.target.closest('.orb-receive')&&islandSelection()){
-      e.preventDefault();return;
+    if(e.button!==0||capture||playing||reviewing()||modal)return;
+    if(e.target.closest('.orb-receive,[data-act=manager-quick]')){
+      if(islandSelection())e.preventDefault();
+      return;
     }
-    if(e.target.closest('.island-shelf')){shelfHeld=true;refreshIsland();return}
-    if(inSystem(e)||e.target.closest('[data-form-review],#annotate,#notes,#play,#toast,#scenes'))return;
-    // An outside click can be an edit in the document being compared.
-    if(activePeek?.locked&&!activePeek.exiting)return;
-    if(e.target.closest('#sourceApp,[data-source]')&&(shelfHeld||document.activeElement?.id==='quick')){
-      shelfHeld=true;return;
-    }
-    closeIsland(true);
+    $('.pointed-source')?.classList.remove('pointed-source');
   },true);
-  window.addEventListener('keydown',e=>{
-    if(pendingDrag||carrying||!mayFloat()||capture||modal||playing||reviewing()||e.isComposing||!$('#loupe').hidden)return;
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f')expandIsland();
-    if(e.key==='Escape'&&!activePeek&&shelfOpen&&!state.searching){
-      e.stopImmediatePropagation();e.preventDefault();closeIsland(true);
-      $('#islandToggle')?.focus({preventScroll:true});
-    }
-  },true);
-  window.addEventListener('blur',()=>{if(!playing&&!reviewing())closeIsland()});
-  window.addEventListener('pointermove',e=>{
-    if(!mayFloat()||!shelfOpen||playing||reviewing())return;
-    if(dragging)return; // placeFolder already positioned the shelf on this move.
-    if(!inSystem(e)&&!shelfHeld&&!activePeek&&!coolIsland)deferFold();
-  });
+}
+function floatDimensions(L){
+  const f=readingMetrics(),{w,h,folderWidth,topH,stack}=L;
+  const limitX=Math.max(1,w-20),limitY=Math.max(1,h-20);
+  const minX=Math.min(326,limitX),minY=Math.min(294,limitY);
+  const standardX=Math.min(f.width,folderWidth);
+  const standardY=stack?Math.min(f.panel,topH):Math.min(f.panel,h-42);
+  const width=Math.round(clamp(state.width||standardX,minX,Math.min(limitX,664)));
+  const height=Math.round(clamp(state.height||standardY,minY,Math.min(limitY,842)));
+  return {width,height};
 }
 measureFloating=function(L){
   stage.classList.toggle('compact-manager',!!state.compact);
-  const width=Math.min(288,L.w-28);
-  const reserve=L.folderWidth>=637?readingMetrics().width:width;
-  const space=Math.min(680,L.folderWidth-reserve-Math.max(20,L.gap));
+  const {width,height}=floatDimensions(L);
+  const gap=Math.max(20,L.gap);
+  const space=Math.min(680,L.folderWidth-width-gap);
   L.hasDocument=!!(state.compact&&!L.stack&&space>=288);
   const style=stage.style;
+  if(state.compact&&L.stack){
+    L.sourceH=Math.min(L.sourceH,Math.max(102,L.h-height-32));
+    style.setProperty('--desk-sourceH',L.sourceH+'px');
+  }
   style.setProperty('--compact-width',width+'px');
-  style.setProperty('--doc-width',space+'px');
+  style.setProperty('--compact-height',height+'px');
+  style.setProperty('--doc-width',Math.max(0,space)+'px');
   style.setProperty('--doc-start',(L.inset+L.side+L.gap)+'px');
   if($('#draftPage'))$('#draftPage').hidden=folderIsOpen()&&!L.hasDocument;
 };
 const plainFit=placeFolder;
 placeFolder=function(x,y){
   if(!state.compact){
-    // A board resized on a large desktop must not cover the drag sources
-    // when the viewport later shrinks. Keep the user's original width.
     if(dragging?.resize)state.sizedAt=layout.w;
     const narrower=state.width>layout.folderWidth&&layout.w<state.sizedAt;
     deskManager.classList.toggle('fit-sources',narrower);
     return plainFit(x,y);
   }
-  // The stacked layout anchors the full manager only. Its compact strip can
-  // still be moved within the visible stage, including on a narrow screen.
-  const {w,h,stack,inset,folderWidth}=layout;
-  const maxX=Math.max(0,(w-deskManager.offsetWidth)/2);
-  const maxY=Math.max(0,(h-deskManager.offsetHeight)/2);
-  const margin=stack?16:inset+(folderWidth>=637?(readingMetrics().width-deskManager.offsetWidth)/2:0);
-  const px=userPlaced?clamp(x||0,-maxX,maxX):Math.max(0,maxX-margin);
-  const py=clamp(userPlaced?y||0:stack?maxY-27:Math.round(-h*.095),-maxY,maxY);
-  deskManager.style.setProperty('--move-x',px+'px');deskManager.style.setProperty('--move-y',py+'px');
-  if(shelfOpen)dockShelf();
+  // Position the floating window independently from the manager. No changes
+  // of anchor or size on hover, focus, selection, or approach to an edge.
+  const {w,h,stack,inset}=layout;
+  const halfX=Math.max(0,(w-deskManager.offsetWidth)/2);
+  const halfY=Math.max(0,(h-deskManager.offsetHeight)/2);
+  const homeX=stack?0:Math.max(0,halfX-inset);
+  const homeY=stack?halfY-10:0;
+  const px=userPlaced?clamp(x||0,-halfX,halfX):homeX;
+  const py=userPlaced?clamp(y||0,-halfY,halfY):homeY;
+  deskManager.style.setProperty('--move-x',px+'px');
+  deskManager.style.setProperty('--move-y',py+'px');
   return [px,py];
 };
-const readBaseFeed=readFeedView,restoreBaseFeed=restoreFeedView;
-readFeedView=function(view){readBaseFeed(view);view.shelf=!!(state.compact&&shelfOpen)};
-restoreFeedView=function(view){
-  restoreBaseFeed(view);
-  if(view.shelf&&mayFloat()&&!capture)expandIsland();
-};
-
+function resizeFloating(d,dx,dy){
+  const r=d.resize,w=stage.clientWidth,h=stage.clientHeight;
+  const left=(w-r.w)/2+d.x,top=(h-r.h)/2+d.y;
+  const availableW=Math.round(w-left),availableH=Math.round(h-top);
+  state.width=clamp(r.w+dx,Math.min(326,w-20),Math.min(664,w-20,availableW));
+  state.height=clamp(r.h+dy,Math.min(294,h-20),Math.min(842,h-20,availableH));
+  state.x=d.x+(state.width-r.w)/2;
+  state.y=d.y+(state.height-r.h)/2;
+  offsetWindow();
+}
 // A long row often loses pointer focus vertically while the pointer is still
 // far from its left edge. Use actual progress toward the detached sheet.
 travelling=function(s,last,p){

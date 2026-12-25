@@ -75,7 +75,6 @@
  .side-title{margin-top:4px}
  .light-library .project-tree{padding-inline:7px}
  #stage #manager .window-bar{min-height:43px}
- #stage #manager .island-core{min-height:56px}
  .light-library .list-title{min-height:32px;gap:5px;margin:0}
  .light-library .list-title h1{font-size:19px}
  .light-library .list-title em{font-size:13px}
@@ -90,12 +89,8 @@
  #manager.light-library #compose{height:38px;min-height:38px;padding:4px 0 0;margin-top:2px}
  #manager .window-bar .project-name{gap:3px}
  .project-name small{font-size:11px}
- #manager .island-core{gap:5px}
- #stage.compact-manager #sourceApp{height:calc(100% - 134px)}
 }
 
-.island-head .clear-origin{display:inline-flex;gap:2px;align-items:center;color:#08766b;font-size:11.5px}
-.island-head .clear-origin:hover{color:#0e473f}
 #stage #manager .project-tree .category button svg{display:block}
 @media(max-height:730px) and (max-width:759px){
   #manager .project-tree{padding:0 5px;justify-content:flex-start;scrollbar-width:thin}
@@ -115,7 +110,6 @@
 @media(max-width:389px){
   #stage .light-library .project-name small,#stage .light-library .project-name svg:first-of-type{display:none}
   #manager .reading-row .item-tools{margin-left:9px}
-  #manager.light-island .island-head .tools .ico{width:24px}
   .taskbar #scenes>button{padding-inline:5px}
   #stage #sourceApp .feed-header b{font-size:15px}
 }

@@ -85,6 +85,7 @@
   border:none;border-radius:0;box-shadow:none;background:none;min-width:0
 }
 #drop.inline-palette #dirs{overflow:visible;max-height:none}
+#drop.inline-palette #dirs.resting .pick-heading{display:none}
 #drop.inline-palette :is(.pinned-group,.recent-group){grid-template-columns:25px repeat(3,minmax(0,1fr))}
 #drop.inline-palette .pick-heading{height:var(--strip);min-height:0;line-height:1.4;display:flex;align-items:center;padding:0 5px;font-size:12px;font-weight:480;color:var(--muted);gap:4px}
 #drop.inline-palette .pick-heading[data-icon=pin]{color:var(--jade-color)}
