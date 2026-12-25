@@ -9,8 +9,8 @@
   picturePane=function(value){
     const batch=capture.bundle?.length>1;
     const linked=!!value.linked||!!capture.bundle?.some(v=>v.linked);
-    const title=titleFor(value);
-    const kind=batch?'共 '+capture.bundle.length+' 条':value.image?'':value.person||'';
+    const title=capture.correction?pathName(capture.correction.rows[0].p)+' · '+titleFor(value):titleFor(value);
+    const kind=capture.correction?'改归属':batch?'共 '+capture.bundle.length+' 条':value.image?'':value.person||'';
     let art='';
     if(batch)art=`<span class="light-type">${icon('batch',18)}</span>`;
     else if(value.image)art=`<button class="polaroid" type="button" data-act="zoom" data-id="incoming" title="放大预览">
@@ -59,6 +59,7 @@
           button.title=project.label;
           const name=$('.pick-path',button);
           if(name&&!name.querySelector('.light-gap')){
+            name.textContent=shortRoute(project);
             const pieces=name.textContent.split(' › ');
             if(pieces.length>1){
               const child=pieces.pop();
@@ -78,7 +79,7 @@
         if(!project)continue;
         item.title=project.label;
         item.setAttribute('aria-label','替换 '+project.label);
-        item.textContent=project.parent?project.parent.name.slice(0,2)+'·'+project.name:project.name;
+        item.textContent=shortRoute(project).replaceAll(' › ','·');
       }
       const folderHint=$('#dirs .pick-heading',results);
       if(folderHint&&folderHint.textContent.startsWith('相似目录'))folderHint.classList.add('light-hint');
@@ -87,10 +88,10 @@
         if(!project)continue;
         dir.title=project.label;
         const b=$('b',dir);
-        if(project.parent)b.textContent=project.parent.name.replace(/(科技|电子|电器|制造|光电|电气|技术|实业|智能|照明)$/,'')+' › '+project.name;
+        b.textContent=shortRoute(project);
       }
       const field=$('input',root);
-      field.placeholder=capture.folders?'搜索文件夹或首拼':
+      field.placeholder=field.getAttribute('aria-invalid')==='true'&&!field.value?'先输入名称或选择去向':capture.folders?'搜索文件夹或首拼':
         $('.pick-field.creating',root)?'输入名称，回车新建':'输入项目名或首拼';
     };
     const watcher=new MutationObserver(decorate);
@@ -110,14 +111,6 @@
     const root=$('#capturePick');
     if(capture.folders){
       drawFolderPicker();
-      const field=$('#folderQuery');
-      field.addEventListener('keydown',e=>{
-        if(e.ctrlKey&&e.key==='Enter'&&!e.isComposing&&!e.repeat&&e.keyCode!==229){
-          const session=capture,before=session.mode;
-          session.mode='todo';
-          setTimeout(()=>{if(session===capture&&!modal)session.mode=before},0);
-        }
-      },true);
     }else{
       pick=switcher(root,'capture',(id,mode)=>finishCollect(id,mode==='todo'?'todo':capture.mode),()=>endCapture(),capture.query||'');
       $('.pick-foot',root).insertAdjacentHTML('beforeend',cap('by-folder','folder','文件夹','','light-folder'));

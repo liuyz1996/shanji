@@ -1,9 +1,11 @@
 // The tour and the video share the real desktop. All operations are local
 // to a temporary copy of the state. Seeking is deterministic, even backwards.
-const duration=21200;
-const demoStops=[920,1250,2940,3350,4200,5350,7250,8090,9320,10700,11200,12000,13500,14400,15300,16300,18100,18900,20420];
+const duration=22800;
+const demoStops=[920,1250,2940,3350,4200,5350,7250,8090,9320,10700,12800,13600,15100,16000,16900,17900,19700,20500,22020];
 function initTour(){previousScroll=0;closeIsland(true);restoreFeed(null)}
 function resetTour(){
+  const mark=$('#samples mark.demo-snippet');
+  if(mark){const parent=mark.parentNode;mark.replaceWith(document.createTextNode(mark.textContent));parent.normalize()}
   clearTransfer();disposePreview();closeIsland(true);disposePickers();hideToast();trigger.reset();
   $$('.demo-hot,.demo-choice,.demo-highlight',stage).forEach(el=>el.classList.remove('demo-hot','demo-choice','demo-highlight'));
   $('#demoPointer').classList.remove('alt-demo');
@@ -37,7 +39,14 @@ function demoNext(i){
       tourLayout(true);
       r.pill=centerAt($('#islandToggle'));r.expand=centerAt($('.island-core [data-act=manager-big]'));
       r.source=$('.source-row[data-source="message"]');
-      r.message=centerAt($('.sample-text',r.source),.38,.55);
+      // Measure the exact text, leaving the actual selection and clipboard alone.
+      const node=$('.sample-text',r.source).firstChild;
+      const pos=node.textContent.indexOf('12V');
+      const span=document.createRange();
+      span.setStart(node,pos);span.setEnd(node,pos+3);
+      const marker=document.createElement('mark');marker.className='demo-snippet';
+      span.surroundContents(marker);
+      r.message=centerAt(marker);
       break;
     case 5:expandIsland(false);break;
     case 6:break;
@@ -45,17 +54,19 @@ function demoNext(i){
     case 8:
       r.source.classList.remove('demo-hot');
       originHint={...r.message,time:performance.now()};
-      collect(dataSamples.message,'message');
+      collect({...dataSamples.message,name:'12V',excerpt:true},'message');
       r.input=$('#capturePick input');
       r.typing=centerAt(r.input,.33,.5);break;
     case 9:case 10:{
-      r.input.value=i===9?'宏达':'宏达门禁';
+      r.input.value=i===9?'hdmj':'宏达门禁';
       r.input.dispatchEvent(new Event('input',{bubbles:true}));
       const opt=$('#capturePick .pick-row[data-id="6"] .pick-name');
       r.commit=opt?centerAt(opt):r.typing;
       break;
     }
-    case 11:finishCollect(6,'data');break;
+    case 11:
+      if(!$('#capturePick .pick-row.current[data-id="6"]'))throw Error('No confirmed demo route');
+      finishCollect(6,'data');break;
     case 12:
       hideToast();tourLayout(false);
       r.fresh=$('#library [data-record="30"]');
@@ -110,32 +121,32 @@ function demoState(t){
     if(t>=5350)bloom(t);
     if(t>=7250)point=glide(r.pill,r.message,(t-7250)/1510);
   }else if(t<9320){
-    label='按住 Alt，左击林工的微信消息';
+    label='选中 12V，按住 Alt 左击';
     point=glide(r.pill,r.message,(t-7250)/1510);
-  }else if(t<12000){
-    label=t<10600?'置顶和最近各三个去向':'输入「宏达门禁」，回车收下';
-    point=t<11200?glide(r.message,r.typing,(t-9440)/800):glide(r.typing,r.commit,(t-11200)/560);
-  }else if(t<13500){
-    label='资料已收好，继续原来的工作';
-    point=glide(r.commit,r.pill,(t-12250)/1040);
-    point=glide(point,r.expand,(t-13290)/180);
-  }else if(t<16300){
-    label=t<14400?'回到管理窗，刚收的消息排在最上方':'再从左边拖一封邮件';
-    point=t<14400?glide(r.expand,r.arrived,(t-13500)/700):glide(r.arrived,r.hand,(t-14400)/1020);
-  }else if(t<18100){
+  }else if(t<13600){
+    label=t<10700?'只收选中的 12V，原文保留':t<12800?'首拼相同，先核对客户':'输入「宏达门禁」，回车收下';
+    point=t<12800?glide(r.message,r.typing,(t-9440)/800):glide(r.typing,r.commit,(t-12800)/560);
+  }else if(t<15100){
+    label='如需调整，可直接点「改归属」';
+    point=glide(r.commit,r.pill,(t-13850)/1040);
+    point=glide(point,r.expand,(t-14890)/180);
+  }else if(t<17900){
+    label=t<16000?'回到管理窗，刚收的消息排在最上方':'再从左边拖一封邮件';
+    point=t<16000?glide(r.expand,r.arrived,(t-15100)/700):glide(r.arrived,r.hand,(t-16000)/1020);
+  }else if(t<19700){
     label='松手，把这封邮件记为青禾的待办';
-    point=glide(r.hand,r.target,(t-16300)/1400);trackTransfer(point,t>17400?r.drop:r.mail);
-  }else if(t<20420){
+    point=glide(r.hand,r.target,(t-17900)/1400);trackTransfer(point,t>19000?r.drop:r.mail);
+  }else if(t<22020){
     label='悬停另一个项目，先看它的待办';
-    point=glide(r.target,r.project,(t-18100)/590);
-    if(activePeek)paintMotion(activePeek,t>20100?(20420-t)/320:(t-18900)/330,point,t>20100);
+    point=glide(r.target,r.project,(t-19700)/590);
+    if(activePeek)paintMotion(activePeek,t>21700?(22020-t)/320:(t-20500)/330,point,t>21700);
   }else{
     label='移开收回，当前项目保持不变';
-    point=glide(r.project,r.origin,(t-20420)/750);
+    point=glide(r.project,r.origin,(t-22020)/750);
   }
   const pointer=$('#demoPointer');
   pointer.classList.toggle('alt-demo',t>8540&&t<9520);
-  pointer.classList.toggle('down',(t>4070&&t<4250)||(t>9150&&t<9410)||(t>13390&&t<13550)||(t>16020&&t<18100));
+  pointer.classList.toggle('down',(t>4070&&t<4250)||(t>9150&&t<9410)||(t>14990&&t<15150)||(t>17620&&t<19700));
   pointer.style.transform=`translate3d(${Math.round(point.x)-4}px,${Math.round(point.y)-3}px,0)`;
   if($('#playTitle').textContent!==label)$('#playTitle').textContent=label;
   $('#playLine i').style.transform='scaleX('+clamp(t/duration,0,1)+')';

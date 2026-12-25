@@ -23,8 +23,7 @@ const conciseProject=id=>{
   const p=getP(id);
   if(!p)return pathName(id);
   if(!p.parent)return p.name;
-  const c=cust(p).replace(/(科技|电子|电器|制造|光电|工程|电气|技术|实业)$/,'');
-  return c+' · '+p.name;
+  return shortRoute(p).split(' › ').filter((s,i,a)=>i===0||i===a.length-1).join(' · ');
 };
 const lightProjects=()=>{
   const ids=state.pinned.slice(0,3);
@@ -53,10 +52,10 @@ function lightNavigation(float=false){
 function projectLinks(){
   return `<div class="project-tabs" role="group" aria-label="常用项目">${lightProjects().map(id=>{
     const p=getP(id),on=id===state.active;
-    const same=lightProjects().filter(n=>cust(getP(n))===cust(p)).length>1;
-    const title=same?conciseProject(id):cust(p);
+    const title=p?.path[0].name||pathName(id);
+    const branch=p?.path.slice(1).map(node=>node.name).join(' › ');
     return `<button type="button" class="file-tab${on?' chosen':''}" data-id="${id}" data-act="${on?'switch':'project'}" aria-pressed="${on}" aria-label="${escapeHTML(pathName(id))}">
-      ${folderMark(id,22)}<span><b>${escapeHTML(title)}</b>${p?.parent&&!same?`<small>${escapeHTML(p.name)}</small>`:''}</span>
+      ${folderMark(id,22)}<span><b>${escapeHTML(title)}</b>${branch?`<small>${escapeHTML(branch)}</small>`:''}</span>
       ${on?'<i class="current-dot"></i>':''}</button>`;
   }).join('')}</div>`;
 }
@@ -73,10 +72,10 @@ function projectSidebar(){
 }
 const sectionLabel=()=>modeName[state.section];
 function windowHead(){
-  const active=getP(state.active),side=active?.parent?cust(active):'';
+  const active=getP(state.active),side=active?.parent?active.path.slice(0,-1).map(p=>p.name).join(' › '):'';
   const title=state.active===-1?'全部项目':active?.parent?active.name:cust(active);
   return `<div class="window-bar" data-drag="window">
-    <button class="project-name" data-act="switch" title="选择项目">
+    <button class="project-name" data-act="switch" title="${escapeHTML(activeText())} · 选择项目">
      ${side?`<small>${escapeHTML(side)}</small>${icon('smallRight',13)}`:''}
      <b>${escapeHTML(title)}</b>${icon('littleArrow',15)}
     </button>
@@ -84,7 +83,7 @@ function windowHead(){
       ${act('menu','dotMore','更多设置','',17)}${act('min','minus','缩为悬浮条','',19)}</div>
   </div>
   <div class="list-title"><h1>${state.section==='data'?'项目资料':sectionLabel()}</h1><em id="counter"></em>
-   <button type="button" data-act="light-filter" class="source-choose" aria-label="筛选来源" aria-pressed="${state.origin!=='all'}">
+   <button type="button" ${state.section==='history'?'hidden':''} data-act="light-filter" class="source-choose" aria-label="筛选来源" aria-pressed="${state.origin!=='all'}">
     ${icon('control',15)}<span>${escapeHTML(state.origin==='all'?'全部来源':sources[state.origin]||'来源')}</span>${icon('littleArrow',14)}</button>
   </div>`;
 }
@@ -115,7 +114,7 @@ function readingRow(v){
   return `<article data-id="${v.id}" data-record="${v.id}" class="reading-row ${task?'task-line':'material'} is-${sty} ${v.done?'finished':''}" tabindex="0" role="group" aria-label="${escapeHTML(v.name)}" data-act="detail">
    ${task?act('complete',v.done?'done':'emptyCircle',v.done?'恢复待办':'完成待办',v.id,19,'tick'+(v.done?' checked':'')):''}
    <div class="record-art">${art}</div>
-   <div class="record-name"><b>${itemTitle(v)}</b><small>${escapeHTML(info)}${due}${task&&v.priority?'<em>重要</em>':''}</small></div>
+   <div class="record-name"><b>${itemTitle(v)}${v.excerpt?'<em>摘录</em>':''}</b><small>${escapeHTML(info)}${due}${task&&v.priority?'<em>重要</em>':''}</small></div>
    <time>${v.time==='昨天'?'':escapeHTML(v.time)}</time>${cardButtons(v)}</article>`;
 }
 function headingLine(text){return `<div class="time-heading"><span>${text}</span></div>`}
@@ -203,4 +202,7 @@ helpHTML=()=>`<div class="help-content">
   <h3>快速导入</h3>
   <p>选择消息中的一段，按住 <kbd>${shownKey()}</kbd> 左击。输入「宏达商务」并回车。遇到相似词时，Tab 采纳后回车，直接回车按原字新建。先选「待办」或「收藏」再点候选也能指定用途。</p>
   <p>图片可点缩略图放大，文件只演示关联原件。点左上角截图图标只更新模拟剪贴板，点剪贴板图标才收取。只在本页面有效，不读取真实资料。</p>
+  <p>输入「hdsw」时，宏达和恒大都有商务项目。请点选客户，或用 ↑ ↓ 选择再按回车。切到文件夹会保留输入。</p>
+  <h3>摘录与改归属</h3>
+  <p>只选中一段文字时，来源会保留全文。点回执的「改归属」可以更换项目或用途，也可以一起改动刚收下的一批。点「撤销改动」逐次回退，点「撤销」取消本次收取。</p>
   <h3>留下意见</h3><p>点底部的批注图标后拖框。反馈悬浮内容时，先点标题或图钉让内容留下来。通过批注列表导出带批注的 HTML。</p></div>`;

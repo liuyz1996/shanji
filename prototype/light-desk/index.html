@@ -2135,6 +2135,119 @@ box-shadow:0 12px 37px -10px #0d384644,inset 0 1px 0 #ffffffae;color:#27474d;bor
   #drop.inline-palette :is(.pick-name,.dir b){font-size:11px}
 }
 
+/* Keep the two-row palette stable. The hint replaces unused space when an
+   abbreviation points to multiple customers. No additional dialog is needed. */
+#drop.inline-palette .ambiguous .pick-heading{
+  display:flex;grid-column:1/-1;font-size:12px;height:var(--strip);
+  padding-inline:6px;color:#426a70;font-weight:500;gap:0
+}
+#drop.inline-palette .ambiguous .pick-heading small{display:none}
+#drop.inline-palette .ambiguous .pick-name{font-weight:560}
+#drop.inline-palette .pick-field:has(input[aria-invalid=true]){background:#fff4dc;border-radius:17px}
+#drop.inline-palette input[aria-invalid=true]::placeholder,#projectPicker input[aria-invalid=true]::placeholder{color:#855217;font-size:13px}
+#drop.inline-palette .pick-results.long-paths :is(.match-group,#dirs){grid-template-columns:1fr}
+#drop.inline-palette .pick-results.long-paths :is(.pinned-group,.recent-group){grid-template-columns:20px minmax(0,1fr)}
+#drop.inline-palette .pick-results.long-paths :is(.pinned-group,.recent-group) .pick-row{grid-column:2}
+#drop.inline-palette .long-paths :is(.dir,.pick-name){height:auto;min-height:calc(var(--strip) - 4px)}
+#drop.inline-palette .long-paths .pick-row{height:auto}
+#drop.inline-palette .long-paths :is(.dir b,.pick-name .pick-path){white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+#drop.inline-palette .long-paths .pick-name .light-gap{font-size:inherit}
+#drop.inline-palette .long-paths .pick-path .light-gap:after{content:none}
+#drop.inline-palette .long-paths .pick-row+.pick-create{grid-column:1/-1}
+#drop.inline-palette .dir-link-label{display:flex;gap:5px;align-items:center;font-size:11.5px;color:#487371;padding-right:7px}
+#drop.inline-palette:has(.light-link) .dir-link-label{display:none}
+#projectPicker .ambiguous .pick-heading{font-size:12px;color:#146a63}
+#projectPicker .long-paths .pick-path{white-space:normal;overflow-wrap:anywhere}
+#projectPicker .long-paths .pick-row button.pick-name{height:auto;min-height:36px;text-align:left}
+#sourceApp .src-heading time.snippet-count{font-family:inherit;font-size:11px;color:#056557;font-weight:540}
+#toast [data-act=reroute]{font-weight:580}
+#toast:has([data-act=reroute]){padding:9px 16px;gap:11px}
+#toast [data-act=undo]{padding-left:11px;border-left:1px solid #b5eee435}
+#toast button:focus-visible{outline:2px solid #c3ece5}
+#newFolderForm select,#newTask select{max-width:100%;text-overflow:ellipsis}
+@container palette (max-width:350px){
+ #drop.inline-palette .ambiguous .pick-heading{font-size:11px}
+ #drop.inline-palette input[aria-invalid=true]::placeholder{font-size:11px}
+ #drop.inline-palette .dir-link-label{display:none}
+}
+
+/* The user explicitly expands all projects. Ordinary capture stays compact. */
+#drop.inline-palette .pick-results.needs-room:not(.show-all){
+  height:min(calc(var(--route-rows) * var(--strip)),max(105px,100dvh - 260px))
+}
+#drop.inline-palette .pick-results.show-all{
+  height:clamp(105px,calc((100dvh - var(--dock-h)) / 2 - 40px),245px);
+  scroll-padding-block:3px;scrollbar-gutter:stable
+}
+#drop.inline-palette #capturePick .pick-results.show-all.long-paths .match-group{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container palette (max-width:380px){
+  #drop.inline-palette #capturePick .pick-results.show-all.long-paths .match-group{grid-template-columns:1fr}
+}
+#drop.inline-palette .show-all .pick-heading{
+  display:flex;grid-column:1/-1;color:#486769
+}
+#drop.inline-palette .show-all .pick-heading small{color:#587e80}
+#stage #manager .reading-row.just-in{background:transparent;animation:none}
+#manager.light-library .project-tree{height:0;min-height:100%;max-height:100%;scrollbar-width:thin;scrollbar-color:#387e7340 transparent}
+#manager.light-library .project-tree:has(.file-tab:nth-child(4)) .side-title{margin-top:11px}
+#manager.light-library .project-tree:has(.file-tab:nth-child(4)) .side-space{min-height:3px}
+#stage .reading-row.just-in::before{
+  animation:arrived 1.8s ease-out both;border-radius:16px
+}
+@keyframes arrived{
+  from{background:#aaecdd85;box-shadow:inset 3px 0 #179e88}
+  60%{background:#c7f0e748;box-shadow:inset 3px 0 #179e8844}
+  to{background:transparent;box-shadow:inset 3px 0 transparent}
+}
+@media(prefers-reduced-motion:reduce){
+  #stage .reading-row.just-in::before{animation:none;background:#ddf5ec}
+}
+#manager .project-name small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#manager .project-name b{flex-shrink:0}
+#manager .project-tree .file-tab b,#manager .project-tree .file-tab small{min-width:0;text-overflow:ellipsis;overflow:hidden}
+#manager .record-name b em{font-size:11px;font-weight:500;color:#19796b;margin-left:8px;font-style:normal}
+@media(max-height:790px),(max-width:759px){
+ #stage:has(#toast:not([hidden]) [data-act=reroute]) #sourceFoot:not(:has(#takeMany)){visibility:hidden}
+}
+@media(min-width:760px) and (max-height:790px){
+ #toast:has([data-act=reroute]){
+   left:calc(var(--desk-inset) + var(--desk-side)*.5);
+   max-width:calc(var(--desk-side) + 10px);font-size:12px;gap:8px;
+   bottom:max(7px,calc((100% - var(--desk-sourceH))*.5 - 17px));padding-inline:12px
+ }
+}
+@media(max-width:759px){
+ #toast:has([data-act=reroute]){
+   position:absolute;top:auto;bottom:calc(100% - var(--desk-sourceH) - 13px);
+   width:max-content;max-width:calc(100% - 16px);display:grid;
+   grid-template-columns:auto minmax(0,1fr) auto auto auto;
+   gap:6px 10px;align-items:center;line-height:1.4;font-size:12px;
+   padding:8px 12px;box-sizing:border-box
+ }
+ #toast:has([data-act=reroute]) button[data-act=view-saved]{margin:0}
+ #toast:has([data-act=reroute]) button{padding:0;font-size:12px}
+ #toast:has([data-act=reroute]) img{width:24px;height:24px}
+ #toast:has([data-act=reroute]) span{max-height:3em;display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+}
+@media(max-width:575px){
+ #manager .project-name>b{max-width:100px}
+}
+@media(max-width:389px){
+ #stage .light-library .window-bar .project-name:has(small){
+   display:grid;grid-template-columns:minmax(0,1fr) 14px;gap:1px 3px;text-align:left;
+ }
+ #stage .light-library .window-bar .project-name small{display:block;font-size:10px;line-height:1.25}
+ #stage .light-library .window-bar .project-name b{display:block;width:100%;font-size:13px;line-height:1.25}
+ #stage .light-library .window-bar .project-name:has(small) svg:last-child{grid-column:2;grid-row:1/3}
+}
+@media(max-width:380px){
+ #toast:has([data-act=reroute]){grid-template-columns:minmax(0,1fr) auto auto auto}
+ #toast:has([data-act=reroute]) :is(svg,img){display:none}
+}
+
+.demo-snippet{background:none;color:inherit;padding:0}
+.demo-hot .demo-snippet{background:#8ae7cc;box-shadow:0 0 0 2px #8ae7cc;color:#0a4745;border-radius:3px}
+
 </style></head>
 <body>
 <template id="fontLicense">Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name &#x27;Source&#x27;
@@ -3203,7 +3316,7 @@ const cap=(action,name,label,id='',cls='')=>`<button type="button" class="label-
       main.dataset.mode = 'data';
       const dot = node('i','pick-dot');
       dot.style.setProperty('--dot',folders[p.color] || folders[0]);
-      const path = node('span','pick-path',shortPath(p));
+      const path = node('span','pick-path',shortRoute(p));
       main.append(dot,path);
       entry.append(pin,main);
       if (capture) {
@@ -3235,7 +3348,7 @@ const cap=(action,name,label,id='',cls='')=>`<button type="button" class="label-
       panel.append(createButton);
     }
 
-    function highlight(index, scroll) {
+    function highlight(index, scroll) { clearRouteCaption(root);
       rows[cursor]?.entry.classList.remove('current');
       cursor = index;
       const target = rows[cursor]?.entry;
@@ -3272,7 +3385,7 @@ const cap=(action,name,label,id='',cls='')=>`<button type="button" class="label-
         if (creating) group('match-group','输入项目名，也可连写客户和子项目',[]);
         else group('match-group','全部项目',projects,projects.length);
       } else {
-        const data = ProjectSearch.search(projects,query,null,[...pins,...recent]);
+        const data = routeSearch(projects,query,[...pins,...recent]);
         fuzzy = !!data.fuzzy;
         if (!pending) draft = data.draft;
         const hits = data.matches.map(m=>m.p);
@@ -3286,7 +3399,10 @@ const cap=(action,name,label,id='',cls='')=>`<button type="button" class="label-
       }
       results.classList.toggle('fuzzy',fuzzy);
       results.scrollTop = 0;
-      highlight(filtered && rows.length ? 0 : -1, false);
+      const items=rows.map(row=>row.p);
+      const start=routeIndex(query,items,fuzzy);
+      highlight(start, false);
+      markChoice(root,items,query,fuzzy,start);
     }
 
     function change(value,showAll=false,newProject=false) {
@@ -3300,6 +3416,8 @@ const cap=(action,name,label,id='',cls='')=>`<button type="button" class="label-
     function navigate(e) {
       const quick = e.altKey && !e.ctrlKey && !e.metaKey && /^[1-3]$/.test(e.key);
       if (!quick && !['ArrowUp','ArrowDown','Enter','Escape','Tab'].includes(e.key)) return;
+      if (e.key==='Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey &&
+          swap==null && input.value.trim() && cursor<0 && rows.length===1) highlight(0,true);
       if (e.key==='Tab' && (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || !rows[cursor] || !input.value.trim())) return;
       e.preventDefault();
       e.stopPropagation();
@@ -3333,7 +3451,7 @@ const cap=(action,name,label,id='',cls='')=>`<button type="button" class="label-
       }
       const mode = capture && e.ctrlKey ? 'todo' : 'data';
       if (draft && (fuzzy || creating || !rows.length)) onCreate(draft,mode);
-      else if (rows.length) onChoose(rows[Math.max(0,cursor)].p.id,mode);
+      else if (rows[cursor]) onChoose(rows[cursor].p.id,mode); else needDestination(root,input.value);
     }
 
     function click(e) {
@@ -3800,6 +3918,7 @@ function contentPane(){
       if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){film.scrollLeft+=e.deltaY;e.preventDefault()}
     },{passive:false});
   }
+  stage.dataset.part=state.section;
   const displayed=listFor();
   $('#counter').textContent=state.section==='todo'?displayed.filter(row=>!row.done).length:displayed.length;
 }
@@ -4099,10 +4218,7 @@ function openSheet(type,id=null){
       title=type==='move'?'移动到项目':'切换项目';body='<div id="projectPicker"></div>';break;
     case 'create-folder':{
       title='新建文件夹';
-      const path=$('#folderQuery')?.value.trim()||'';
-      const guess=ProjectSearch.search(state.projects,path,null,state.recent).draft;
-      body=`<form id="newFolderForm"><label>上级目录<select id="parent-dir"><option value="-1">项目资料</option>${state.projects.filter(p=>!p.parent).map(p=>option(p.id,p.id,p.name,guess?.parent?.id)).join('')}</select></label><label>文件夹名称<input id="dir-name" maxlength="60" value="${escapeHTML(guess?.name||path)}" required></label>
-        <p class="fine">只在模拟目录中建立关联，不写入电脑。</p><button class="blue-btn" type="submit">确认新建并关联</button></form>`;
+      body=folderForm();
       focus='#dir-name';break;
     }
     case 'item-menu':
@@ -4117,7 +4233,7 @@ function openSheet(type,id=null){
           menuLine('as-'+key,i,n,id,key===r.mode?icon('done',16):'')).join('')}</div>`;break;
     case 'new-task':
       title='新建待办';body=`<form id="newTask"><textarea id="taskTitle" placeholder="准备做什么？" aria-label="任务标题" required maxlength="500"></textarea>
-        <div class="field-pair"><label>归属项目<select id="taskProject">${state.projects.map(p=>option(p.id,p.id,p.label,state.active)).join('')}</select></label><label>处理状态<select id="newTiming"><option value="0">今天</option><option value="1" ${id===1?'selected':''}>稍后</option></select></label></div>
+        <div class="field-pair"><label>归属项目<select id="taskProject">${taskDestinations()}</select></label><label>处理状态<select id="newTiming"><option value="0">今天</option><option value="1" ${id===1?'selected':''}>稍后</option></select></label></div>
         <label>截止时间<input id="due" placeholder="可不填" maxlength="32"></label><button class="blue-btn">保存任务</button></form>`;
       focus='#taskTitle';break;
     case 'menu':title='更多设置';body=settingsHTML();break;
@@ -4155,10 +4271,7 @@ function saveForms(e){
   if(!['editor','newFolderForm','scratchForm','newTask'].includes(id))return;
   e.preventDefault();
   if(id==='newFolderForm'){
-    const name=$('#dir-name').value.trim(),parent=getP($('#parent-dir').value);
-    if(!name||/[\\/:*?"<>|]/.test(name)||name==='..'||name==='.')return inform('请使用有效的目录名称');
-    const label=parent?parent.label+' / '+name:name;
-    const dest=createProject({name,label,parent});finishCollect(dest,capture.mode);return;
+    saveFolderForm();return;
   }
   if(id==='scratchForm'){
     state.scratch=$('#scratchText').value;
@@ -5120,10 +5233,12 @@ const movie=location.hash==='#film';
 let savedDemo=null,demoFrame=0,route=null;
 // The tour and the video share the real desktop. All operations are local
 // to a temporary copy of the state. Seeking is deterministic, even backwards.
-const duration=21200;
-const demoStops=[920,1250,2940,3350,4200,5350,7250,8090,9320,10700,11200,12000,13500,14400,15300,16300,18100,18900,20420];
+const duration=22800;
+const demoStops=[920,1250,2940,3350,4200,5350,7250,8090,9320,10700,12800,13600,15100,16000,16900,17900,19700,20500,22020];
 function initTour(){previousScroll=0;closeIsland(true);restoreFeed(null)}
 function resetTour(){
+  const mark=$('#samples mark.demo-snippet');
+  if(mark){const parent=mark.parentNode;mark.replaceWith(document.createTextNode(mark.textContent));parent.normalize()}
   clearTransfer();disposePreview();closeIsland(true);disposePickers();hideToast();trigger.reset();
   $$('.demo-hot,.demo-choice,.demo-highlight',stage).forEach(el=>el.classList.remove('demo-hot','demo-choice','demo-highlight'));
   $('#demoPointer').classList.remove('alt-demo');
@@ -5157,7 +5272,14 @@ function demoNext(i){
       tourLayout(true);
       r.pill=centerAt($('#islandToggle'));r.expand=centerAt($('.island-core [data-act=manager-big]'));
       r.source=$('.source-row[data-source="message"]');
-      r.message=centerAt($('.sample-text',r.source),.38,.55);
+      // Measure the exact text, leaving the actual selection and clipboard alone.
+      const node=$('.sample-text',r.source).firstChild;
+      const pos=node.textContent.indexOf('12V');
+      const span=document.createRange();
+      span.setStart(node,pos);span.setEnd(node,pos+3);
+      const marker=document.createElement('mark');marker.className='demo-snippet';
+      span.surroundContents(marker);
+      r.message=centerAt(marker);
       break;
     case 5:expandIsland(false);break;
     case 6:break;
@@ -5165,17 +5287,19 @@ function demoNext(i){
     case 8:
       r.source.classList.remove('demo-hot');
       originHint={...r.message,time:performance.now()};
-      collect(dataSamples.message,'message');
+      collect({...dataSamples.message,name:'12V',excerpt:true},'message');
       r.input=$('#capturePick input');
       r.typing=centerAt(r.input,.33,.5);break;
     case 9:case 10:{
-      r.input.value=i===9?'宏达':'宏达门禁';
+      r.input.value=i===9?'hdmj':'宏达门禁';
       r.input.dispatchEvent(new Event('input',{bubbles:true}));
       const opt=$('#capturePick .pick-row[data-id="6"] .pick-name');
       r.commit=opt?centerAt(opt):r.typing;
       break;
     }
-    case 11:finishCollect(6,'data');break;
+    case 11:
+      if(!$('#capturePick .pick-row.current[data-id="6"]'))throw Error('No confirmed demo route');
+      finishCollect(6,'data');break;
     case 12:
       hideToast();tourLayout(false);
       r.fresh=$('#library [data-record="30"]');
@@ -5230,32 +5354,32 @@ function demoState(t){
     if(t>=5350)bloom(t);
     if(t>=7250)point=glide(r.pill,r.message,(t-7250)/1510);
   }else if(t<9320){
-    label='按住 Alt，左击林工的微信消息';
+    label='选中 12V，按住 Alt 左击';
     point=glide(r.pill,r.message,(t-7250)/1510);
-  }else if(t<12000){
-    label=t<10600?'置顶和最近各三个去向':'输入「宏达门禁」，回车收下';
-    point=t<11200?glide(r.message,r.typing,(t-9440)/800):glide(r.typing,r.commit,(t-11200)/560);
-  }else if(t<13500){
-    label='资料已收好，继续原来的工作';
-    point=glide(r.commit,r.pill,(t-12250)/1040);
-    point=glide(point,r.expand,(t-13290)/180);
-  }else if(t<16300){
-    label=t<14400?'回到管理窗，刚收的消息排在最上方':'再从左边拖一封邮件';
-    point=t<14400?glide(r.expand,r.arrived,(t-13500)/700):glide(r.arrived,r.hand,(t-14400)/1020);
-  }else if(t<18100){
+  }else if(t<13600){
+    label=t<10700?'只收选中的 12V，原文保留':t<12800?'首拼相同，先核对客户':'输入「宏达门禁」，回车收下';
+    point=t<12800?glide(r.message,r.typing,(t-9440)/800):glide(r.typing,r.commit,(t-12800)/560);
+  }else if(t<15100){
+    label='如需调整，可直接点「改归属」';
+    point=glide(r.commit,r.pill,(t-13850)/1040);
+    point=glide(point,r.expand,(t-14890)/180);
+  }else if(t<17900){
+    label=t<16000?'回到管理窗，刚收的消息排在最上方':'再从左边拖一封邮件';
+    point=t<16000?glide(r.expand,r.arrived,(t-15100)/700):glide(r.arrived,r.hand,(t-16000)/1020);
+  }else if(t<19700){
     label='松手，把这封邮件记为青禾的待办';
-    point=glide(r.hand,r.target,(t-16300)/1400);trackTransfer(point,t>17400?r.drop:r.mail);
-  }else if(t<20420){
+    point=glide(r.hand,r.target,(t-17900)/1400);trackTransfer(point,t>19000?r.drop:r.mail);
+  }else if(t<22020){
     label='悬停另一个项目，先看它的待办';
-    point=glide(r.target,r.project,(t-18100)/590);
-    if(activePeek)paintMotion(activePeek,t>20100?(20420-t)/320:(t-18900)/330,point,t>20100);
+    point=glide(r.target,r.project,(t-19700)/590);
+    if(activePeek)paintMotion(activePeek,t>21700?(22020-t)/320:(t-20500)/330,point,t>21700);
   }else{
     label='移开收回，当前项目保持不变';
-    point=glide(r.project,r.origin,(t-20420)/750);
+    point=glide(r.project,r.origin,(t-22020)/750);
   }
   const pointer=$('#demoPointer');
   pointer.classList.toggle('alt-demo',t>8540&&t<9520);
-  pointer.classList.toggle('down',(t>4070&&t<4250)||(t>9150&&t<9410)||(t>13390&&t<13550)||(t>16020&&t<18100));
+  pointer.classList.toggle('down',(t>4070&&t<4250)||(t>9150&&t<9410)||(t>14990&&t<15150)||(t>17620&&t<19700));
   pointer.style.transform=`translate3d(${Math.round(point.x)-4}px,${Math.round(point.y)-3}px,0)`;
   if($('#playTitle').textContent!==label)$('#playTitle').textContent=label;
   $('#playLine i').style.transform='scaleX('+clamp(t/duration,0,1)+')';
@@ -5283,7 +5407,7 @@ function beginTour(){
     {sel:focused.id?'#'+focused.id:'#capturePick input',start:focused.selectionStart,end:focused.selectionEnd}:null;
   const view={state,capture,pendingReturn,savedSelection,deskFocus,userPlaced,caret,...pinnedPreview(),
     q:field?.value||'',scroll:$('#library')?.scrollTop||0};
-  view.shelf=shelfOpen;view.held=shelfHeld;view.feed=feedSnapshot();savedDemo=view;route=null;trigger.reset();
+  view.intake=notice?.change;view.shelf=shelfOpen;view.held=shelfHeld;view.feed=feedSnapshot();savedDemo=view;route=null;trigger.reset();
   playing=true;disposePreview();disposePickers();hideToast();
   capture=null;pendingReturn=null;userPlaced=false;
   state=initial();initTour();
@@ -5314,7 +5438,7 @@ function endTour(){
   if(capture)capture[capture.folders?'fq':'query']=view.q;
   resetTour();savedDemo=null;route=null;playing=false;paintScene();restoreFeed(view.feed);
   shelfOpen=!!view.shelf;shelfHeld=!!view.held;refreshIsland();if($('#library'))$('#library').scrollTop=view.scroll;
-  putPreviewBack(view);
+  putPreviewBack(view);if(view.intake)showIntake(view.intake);
   if(view.caret){
     const input=$(view.caret.sel);
     if(input){input.focus({preventScroll:true});input.setSelectionRange(view.caret.start,view.caret.end)}
@@ -5448,7 +5572,7 @@ function syncFeed(){
   let remaining=0;
   for(const node of $$('.source-row',panel)){
     const key=node.dataset.source,entry=entryFor(key);
-    const r=state.rows.find(row=>row.feedKey===key);
+    const r=state.rows.find(row=>row.feedKey===key&&!row.excerpt);
     if(!r)remaining++;
     const tagged=selectedSources.has(key);
     node.classList.toggle('was-saved',!!r);
@@ -5517,6 +5641,7 @@ function pickedValue(key,node=null){
   if(v.type==='text'&&new TextEncoder().encode(v.name).byteLength>1000000){
     inform('文字超过 1 MB，请另存为文件后关联');return null;
   }
+  if(v.type==='text'&&v.name!==sample.name)v.excerpt=true;
   return v;
 }
 function batchValues(){
@@ -5913,14 +6038,7 @@ function commitIncoming(values,p,how){
   closeSheet();
   if(wasSearch)endCapture();else {redraw();restoreSelection()}
   syncFeed();markArrival(rows[0]);
-  const kind=modeName[how]||'资料';
-  const label=rows.length===1?'已收为'+kind:'已收取 '+rows.length+' 条'+kind;
-  inform(pathName(p)+' · '+label,{act:'view-saved',id:rows[0].id,label:'查看',image:rows[0].image,
-    undo:()=>{
-      state.rows=state.rows.filter(r=>!rows.includes(r));
-      rows.forEach(r=>historyRow(r,'撤销收取'));
-      redraw();syncFeed();inform(rows.length===1?'已撤销本次收取':'已撤销 '+rows.length+' 条收取');
-    }});
+  showIntake({rows,how});
 }
 finishCollect=function(p,how='data'){
   if(capture)commitIncoming(capture.bundle||[capture.value],p,how);
@@ -6074,7 +6192,7 @@ function wireDesktop(){
     if(choosing){toggleSource(key);return}
     const sel=window.getSelection();
     if(!plus&&sel?.toString()&&row.contains(sel.anchorNode))return;
-    const saved=state.rows.find(v=>v.feedKey===key);
+    const saved=state.rows.find(v=>v.feedKey===key&&!v.excerpt);
     if(saved&&plus){actOn('view-saved',saved.id,plus);return}
     fromSource(key,row);
   },true);
@@ -6106,8 +6224,7 @@ const conciseProject=id=>{
   const p=getP(id);
   if(!p)return pathName(id);
   if(!p.parent)return p.name;
-  const c=cust(p).replace(/(科技|电子|电器|制造|光电|工程|电气|技术|实业)$/,'');
-  return c+' · '+p.name;
+  return shortRoute(p).split(' › ').filter((s,i,a)=>i===0||i===a.length-1).join(' · ');
 };
 const lightProjects=()=>{
   const ids=state.pinned.slice(0,3);
@@ -6136,10 +6253,10 @@ function lightNavigation(float=false){
 function projectLinks(){
   return `<div class="project-tabs" role="group" aria-label="常用项目">${lightProjects().map(id=>{
     const p=getP(id),on=id===state.active;
-    const same=lightProjects().filter(n=>cust(getP(n))===cust(p)).length>1;
-    const title=same?conciseProject(id):cust(p);
+    const title=p?.path[0].name||pathName(id);
+    const branch=p?.path.slice(1).map(node=>node.name).join(' › ');
     return `<button type="button" class="file-tab${on?' chosen':''}" data-id="${id}" data-act="${on?'switch':'project'}" aria-pressed="${on}" aria-label="${escapeHTML(pathName(id))}">
-      ${folderMark(id,22)}<span><b>${escapeHTML(title)}</b>${p?.parent&&!same?`<small>${escapeHTML(p.name)}</small>`:''}</span>
+      ${folderMark(id,22)}<span><b>${escapeHTML(title)}</b>${branch?`<small>${escapeHTML(branch)}</small>`:''}</span>
       ${on?'<i class="current-dot"></i>':''}</button>`;
   }).join('')}</div>`;
 }
@@ -6156,10 +6273,10 @@ function projectSidebar(){
 }
 const sectionLabel=()=>modeName[state.section];
 function windowHead(){
-  const active=getP(state.active),side=active?.parent?cust(active):'';
+  const active=getP(state.active),side=active?.parent?active.path.slice(0,-1).map(p=>p.name).join(' › '):'';
   const title=state.active===-1?'全部项目':active?.parent?active.name:cust(active);
   return `<div class="window-bar" data-drag="window">
-    <button class="project-name" data-act="switch" title="选择项目">
+    <button class="project-name" data-act="switch" title="${escapeHTML(activeText())} · 选择项目">
      ${side?`<small>${escapeHTML(side)}</small>${icon('smallRight',13)}`:''}
      <b>${escapeHTML(title)}</b>${icon('littleArrow',15)}
     </button>
@@ -6167,7 +6284,7 @@ function windowHead(){
       ${act('menu','dotMore','更多设置','',17)}${act('min','minus','缩为悬浮条','',19)}</div>
   </div>
   <div class="list-title"><h1>${state.section==='data'?'项目资料':sectionLabel()}</h1><em id="counter"></em>
-   <button type="button" data-act="light-filter" class="source-choose" aria-label="筛选来源" aria-pressed="${state.origin!=='all'}">
+   <button type="button" ${state.section==='history'?'hidden':''} data-act="light-filter" class="source-choose" aria-label="筛选来源" aria-pressed="${state.origin!=='all'}">
     ${icon('control',15)}<span>${escapeHTML(state.origin==='all'?'全部来源':sources[state.origin]||'来源')}</span>${icon('littleArrow',14)}</button>
   </div>`;
 }
@@ -6198,7 +6315,7 @@ function readingRow(v){
   return `<article data-id="${v.id}" data-record="${v.id}" class="reading-row ${task?'task-line':'material'} is-${sty} ${v.done?'finished':''}" tabindex="0" role="group" aria-label="${escapeHTML(v.name)}" data-act="detail">
    ${task?act('complete',v.done?'done':'emptyCircle',v.done?'恢复待办':'完成待办',v.id,19,'tick'+(v.done?' checked':'')):''}
    <div class="record-art">${art}</div>
-   <div class="record-name"><b>${itemTitle(v)}</b><small>${escapeHTML(info)}${due}${task&&v.priority?'<em>重要</em>':''}</small></div>
+   <div class="record-name"><b>${itemTitle(v)}${v.excerpt?'<em>摘录</em>':''}</b><small>${escapeHTML(info)}${due}${task&&v.priority?'<em>重要</em>':''}</small></div>
    <time>${v.time==='昨天'?'':escapeHTML(v.time)}</time>${cardButtons(v)}</article>`;
 }
 function headingLine(text){return `<div class="time-heading"><span>${text}</span></div>`}
@@ -6286,6 +6403,9 @@ helpHTML=()=>`<div class="help-content">
   <h3>快速导入</h3>
   <p>选择消息中的一段，按住 <kbd>${shownKey()}</kbd> 左击。输入「宏达商务」并回车。遇到相似词时，Tab 采纳后回车，直接回车按原字新建。先选「待办」或「收藏」再点候选也能指定用途。</p>
   <p>图片可点缩略图放大，文件只演示关联原件。点左上角截图图标只更新模拟剪贴板，点剪贴板图标才收取。只在本页面有效，不读取真实资料。</p>
+  <p>输入「hdsw」时，宏达和恒大都有商务项目。请点选客户，或用 ↑ ↓ 选择再按回车。切到文件夹会保留输入。</p>
+  <h3>摘录与改归属</h3>
+  <p>只选中一段文字时，来源会保留全文。点回执的「改归属」可以更换项目或用途，也可以一起改动刚收下的一批。点「撤销改动」逐次回退，点「撤销」取消本次收取。</p>
   <h3>留下意见</h3><p>点底部的批注图标后拖框。反馈悬浮内容时，先点标题或图钉让内容留下来。通过批注列表导出带批注的 HTML。</p></div>`;
 
 ;
@@ -6308,7 +6428,7 @@ function islandHTML(){
       ${lightNavigation(true)}
       <section class="sheet-paper">
         <div class="island-head"><b>${state.section==='data'?'最近收下':sectionLabel()}</b><em id="counter"></em>
-          ${state.origin!=='all'?`<button class="clear-origin" data-act="clear-origin" title="清除来源筛选">${escapeHTML(sources[state.origin])} ${icon('x',11)}</button>`:''}
+          ${state.origin!=='all'&&state.section!=='history'?`<button class="clear-origin" data-act="clear-origin" title="清除来源筛选">${escapeHTML(sources[state.origin])} ${icon('x',11)}</button>`:''}
           <div class="tools">${queryBar()}${act('pin-window','pin',state.lock?'取消固定':'固定展开','',16,state.lock?'fixed':'')}
             ${act('menu','dotMore','更多设置','',16)}${act('min','minus','收至屏幕边缘','',17)}</div></div>
         ${surfaceContents()}
@@ -6318,17 +6438,21 @@ function islandHTML(){
 function dockShelf(){
   if(!state.compact||!deskManager.querySelector('.island-shelf'))return;
   const b=boxFor(deskManager),w=stage.clientWidth,h=stage.clientHeight;
-  const top=b.top,bottom=h-b.bottom;
-  const above=bottom<303&&top>bottom;
+  // Change sides only when the other side offers appreciably more usable
+  // space. A single threshold made the entire list jump on a 2 px reversal.
+  const limit=297,gap=11;
+  const top=clamp(b.top-gap,0,limit),bottom=clamp(h-b.bottom-gap,0,limit);
+  const gain=top-bottom;
+  const above=Math.abs(gain)>40?gain>0:deskManager.classList.contains('above');
   const width=Math.min(335,w-18);
-  const room=Math.max(0,(above?top:bottom)-11);
-  const height=Math.round(Math.min(297,room));
+  const height=Math.round(above?top:bottom);
   const x=clamp(b.cx-width/2,9,w-width-9)-b.left;
   deskManager.style.setProperty('--shelf-left',x+'px');
   deskManager.style.setProperty('--shelf-height',height+'px');
   deskManager.style.setProperty('--shelf-width',width+'px');
   deskManager.classList.toggle('above',above);
-  deskManager.classList.toggle('short-shelf',height<257);
+  const wasShort=deskManager.classList.contains('short-shelf');
+  deskManager.classList.toggle('short-shelf',height<(wasShort?265:257));
 }
 function refreshIsland(){
   const shelf=$('.island-shelf');
@@ -6375,12 +6499,18 @@ function hookIsland(){
     }
   });
   deskManager.addEventListener('pointerleave',()=>{if(mayFloat()&&!playing)deferFold()});
+  // Entering by Tab must protect the editor just like clicking into it.
+  deskManager.addEventListener('focusin',e=>{
+    if(shelfOpen&&!shelfHeld&&e.target.matches('#quick,#find'))expandIsland();
+  });
   peek.addEventListener('pointerenter',()=>clearTimeout(coolIsland));
   peek.addEventListener('pointerleave',()=>{if(mayFloat()&&!playing)deferFold()});
   window.addEventListener('pointerdown',e=>{
     if(!mayFloat()||capture||playing||reviewing()||modal)return;
     if(e.target.closest('.island-shelf')){shelfHeld=true;return}
     if(inSystem(e)||e.target.closest('[data-form-review],#annotate,#notes,#play,#toast,#scenes'))return;
+    // An outside click can be an edit in the document being compared.
+    if(activePeek?.locked&&!activePeek.exiting)return;
     if(e.target.closest('#sourceApp,[data-source]')&&(shelfHeld||document.activeElement?.id==='quick')){
       shelfHeld=true;return;
     }
@@ -6397,7 +6527,7 @@ function hookIsland(){
   window.addEventListener('blur',()=>{if(!playing&&!reviewing())closeIsland()});
   window.addEventListener('pointermove',e=>{
     if(!mayFloat()||!shelfOpen||playing||reviewing())return;
-    if(dragging){dockShelf();return}
+    if(dragging)return; // placeFolder already positioned the shelf on this move.
     if(!inSystem(e)&&!shelfHeld&&!activePeek&&!coolIsland)deferFold();
   });
 }
@@ -6415,17 +6545,18 @@ measureFloating=function(L){
 };
 const plainFit=placeFolder;
 placeFolder=function(x,y){
-  let pos=plainFit(x,y);
-  if(state.compact){
-    if(!userPlaced||layout.stack){
-      const px=layout.stack?Math.max(0,layout.w/2-deskManager.offsetWidth/2-16):Math.max(0,pos[0]-(layout.folderWidth>=637?41.5:0));
-      const py=layout.stack?layout.h/2-deskManager.offsetHeight/2-27:Math.round(-layout.h*.095);
-      deskManager.style.setProperty('--move-x',px+'px');deskManager.style.setProperty('--move-y',py+'px');
-      pos=[px,py];
-    }
-    if(shelfOpen)dockShelf();
-  }
-  return pos;
+  if(!state.compact)return plainFit(x,y);
+  // The stacked layout anchors the full manager only. Its compact strip can
+  // still be moved within the visible stage, including on a narrow screen.
+  const {w,h,stack,inset,folderWidth}=layout;
+  const maxX=Math.max(0,(w-deskManager.offsetWidth)/2);
+  const maxY=Math.max(0,(h-deskManager.offsetHeight)/2);
+  const margin=stack?16:inset+(folderWidth>=637?41.5:0);
+  const px=userPlaced?clamp(x||0,-maxX,maxX):Math.max(0,maxX-margin);
+  const py=clamp(userPlaced?y||0:stack?maxY-27:Math.round(-h*.095),-maxY,maxY);
+  deskManager.style.setProperty('--move-x',px+'px');deskManager.style.setProperty('--move-y',py+'px');
+  if(shelfOpen)dockShelf();
+  return [px,py];
 };
 const readBaseFeed=readFeedView,restoreBaseFeed=restoreFeedView;
 readFeedView=function(view){readBaseFeed(view);view.shelf=!!(state.compact&&shelfOpen)};
@@ -6497,6 +6628,252 @@ markArrival=function(row){
 };
 
 ;
+// Make an explicit project path authoritative. A client's short name may
+// describe a child, but must not consume a different company's legal suffix.
+const routeKey=s=>String(s||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,'');
+const routeSegments=text=>text.trim().split(/\s*[\/\\›>／]\s*/).filter(Boolean);
+const clientSuffix=/(?:科技|电子|电器|制造|光电|电气|技术|实业|智能|照明|集团|有限公司|股份公司)$/;
+function clientShort(p){return p.name.replace(clientSuffix,'')||p.name}
+function shortRoute(p){
+  const root=p.path[0],short=clientShort(root);
+  const similar=state.projects.some(q=>!q.parent&&q.id!==root.id&&clientShort(q)===short);
+  return [similar||!p.parent?root.name:short,...p.path.slice(1).map(v=>v.name)].join(' › ');
+}
+function resolveParentStep(projects,parent,part){
+  const children=projects.filter(p=>p.parent===parent),key=routeKey(part);
+  const literal=children.find(p=>routeKey(p.name)===key);
+  if(literal||parent)return literal;
+  const short=children.filter(p=>routeKey(clientShort(p))===key);
+  return short.length===1?short[0]:null;
+}
+function routePlan(projects,raw,defaultPlan){
+  const parts=routeSegments(raw);
+  if(parts.length<2){
+    if(!defaultPlan?.parent)return defaultPlan;
+    const root=defaultPlan.parent.path[0],key=routeKey(raw);
+    const usedAlias=!key.startsWith(routeKey(root.name));
+    // “宏达电子” is a new customer. “宏达商务” remains a branch of 宏达科技.
+    if(usedAlias&&clientSuffix.test(key))return {name:raw.trim(),label:raw.trim(),parent:null};
+    return defaultPlan;
+  }
+  const name=parts.pop(),missing=[];
+  let parent=null;
+  for(const part of parts){
+    const match=!missing.length&&resolveParentStep(projects,parent,part);
+    if(match)parent=match;else missing.push(part);
+  }
+  const label=[parent?.label,...missing,name].filter(Boolean).join(' / ');
+  return {name,label,parent,missing};
+}
+// A shortened client name may cease to be unique when a new customer
+// is added. An explicit slash does not make the prefix any less ambiguous.
+function duplicatePrefix(projects,raw){
+  const head=routeKey(routeSegments(raw)[0]);
+  if(!head)return [];
+  const roots=projects.filter(p=>!p.parent);
+  if(roots.some(root=>head.startsWith(routeKey(root.name))))return [];
+  const candidates=roots.filter(root=>{
+    const alias=routeKey(clientShort(root));
+    return alias.length>=2&&head.startsWith(alias);
+  });
+  return candidates.length>1?candidates:[];
+}
+function routeSearch(projects,raw,order){
+  const data=ProjectSearch.search(projects,raw,null,order);
+  const parts=routeSegments(raw);
+  const ties=duplicatePrefix(projects,raw);
+  if(ties.length&&(parts.length>1||!clientSuffix.test(routeKey(raw)))){
+    const matches=data.matches.filter(m=>ties.includes(m.p.path[0]));
+    return {matches,draft:null,fuzzy:false};
+  }
+  if(parts.length>1){
+    const plan=routePlan(projects,raw,null);
+    const exact=projects.find(p=>routeKey(p.label)===routeKey(plan.label));
+    if(exact)return {matches:[{p:exact,exact:true}],draft:null,fuzzy:false};
+    // A typed hierarchy is not a search across unrelated customers.
+    if(plan.missing.length)return {matches:[],draft:plan,fuzzy:false};
+    const inside=data.matches.filter(m=>m.p.parent===plan.parent);
+    return {matches:inside,draft:plan,fuzzy:!!data.fuzzy&&inside.length>0};
+  }
+  const draft=routePlan(projects,raw,data.draft);
+  return {...data,draft};
+}
+function routeIndex(query,items,fuzzy){
+  if(!query.trim()||!items.length||duplicatePrefix(state.projects,query).length)return -1;
+  if(fuzzy||items.length===1)return 0;
+  const key=ProjectSearch.compact(query);
+  const exact=items.filter(p=>{
+    if(ProjectSearch.compact(p.label)===key)return true;
+    const abbreviated=[clientShort(p.path[0]),...p.path.slice(1).map(t=>t.name)].join('');
+    return ProjectSearch.compact(abbreviated)===key;
+  });
+  if(exact.length===1)return items.indexOf(exact[0]);
+  return -1;
+}
+function routeCaption(root,message){
+  if(!root)return;
+  const input=$('input',root);
+  if(!input)return;
+  input.setAttribute('aria-invalid','true');
+  if(!input.value.trim())input.placeholder='请先输入名称或选择去向';
+  const label=$('.ambiguous .pick-heading',root);
+  if(label)label.setAttribute('role','status');
+  input.setAttribute('aria-description',message);
+  input.focus({preventScroll:true});
+}
+function clearRouteCaption(root){
+  $('input',root)?.removeAttribute('aria-description');
+  $('input',root)?.removeAttribute('aria-invalid');
+}
+function markChoice(root,items,query,fuzzy,index){
+  clearRouteCaption(root);
+  const group=$('.pick-results',root);
+  if(!group)return;
+  const shared=!!duplicatePrefix(state.projects,query).length;
+  const ambiguous=!!query.trim()&&index<0&&(shared||(!fuzzy&&items.length>1));
+  group.classList.toggle('ambiguous',ambiguous);
+  group.classList.toggle('show-all',!query.trim()&&items.length>6);
+  const longPaths=items.some(p=>p.path.length>2||shortRoute(p).length>13);
+  group.classList.toggle('long-paths',longPaths);
+  group.classList.toggle('needs-room',(longPaths&&items.length>1)||(ambiguous&&items.length>3));
+  const lines=longPaths?items.length:Math.ceil(items.length/3);
+  group.style.setProperty('--route-rows',String(clamp(lines+(ambiguous||fuzzy?1:0),2,6)));
+  const label=$('.match-group .pick-heading,#dirs .pick-heading',group);
+  if(ambiguous&&label)label.textContent=shared?'客户简称相同 · 请补全公司名或点选':items.length+' 个匹配 · 点选或用 ↑ ↓ 选择后回车';
+  if(!items.length&&label&&shared&&!$('.pick-create',group)){
+    label.textContent='有多个同名客户，请输入完整公司名';
+  }
+}
+function needDestination(root,query){
+  const kind=root.querySelector('#folderQuery')?'文件夹':'项目';
+  routeCaption(root,query.trim()?'请选择一个明确的'+kind+'后再收取':'先输入'+kind+'名，或用 ↑ ↓ 选择');
+}
+function addLevel(parent,name){
+  const id=state.projects.length;
+  state.projects.push(ProjectSearch.project(id,parent,name,id+1,parent?.color??id%6));
+  return id;
+}
+createProject=function(plan){
+  let parent=plan.parent||null;
+  for(const name of plan.missing||[]){
+    const p=state.projects.find(p=>p.parent===parent&&routeKey(p.name)===routeKey(name));
+    parent=p||getP(addLevel(parent,name));
+  }
+  // Only siblings may share an identity, even if their compressed labels match.
+  const existing=state.projects.find(p=>p.parent===parent&&routeKey(p.name)===routeKey(plan.name));
+  return existing?existing.id:addLevel(parent,plan.name);
+};
+shiftOrigin=function(mode){
+  if(!capture)return;
+  const raw=pick?.value()||'';
+  capture.fq=capture.query=raw;capture.folders=mode==='by-folder';
+  showDrop();offsetWindow();
+};
+function folderForm(){
+  const path=$('#folderQuery')?.value.trim()||'';
+  const guess=path?routeSearch(state.projects,path,state.recent).draft:null;
+  const parent=guess?.parent||null;
+  const multiple=!guess&&duplicatePrefix(state.projects,path).length>0;
+  const full=[parent?.label,...(guess?.missing||[])].filter(Boolean).join(' / ');
+  const hasMissing=!!guess?.missing?.length;
+  if(hasMissing)modal.missingPath=guess;
+  const initial=multiple?'':hasMissing?'new':parent?.id??-1;
+  const choices=[option(-1,-1,'项目资料',initial)];
+  if(multiple)choices.unshift('<option value="" selected disabled>请选择上级客户或目录</option>');
+  if(hasMissing)choices.push(option('new','new',full+'（新建）',initial));
+  for(const p of state.projects)choices.push(option(p.id,p.id,p.label,initial));
+  const purpose=capture.folderIntent||capture.mode;
+  modal.folderIntent=purpose;delete capture.folderIntent;
+  return `<form id="newFolderForm">
+    <label>上级目录<select id="parent-dir" required>${choices.join('')}</select></label>
+    <label>文件夹名称<input id="dir-name" maxlength="64" value="${escapeHTML(guess?.name??(multiple?routeSegments(path).at(-1):path))}" required></label>
+    <p class="fine">收为${modeName[purpose]} · 仅演示目录关联，原件不动。</p>
+    <button class="blue-btn" type="submit">确认新建并关联</button></form>`;
+}
+function saveFolderForm(){
+  if(!capture||modal?.type!=='create-folder')return;
+  const name=$('#dir-name').value.trim(),value=$('#parent-dir').value;
+  const parent=value==='new'?modal.missingPath?.parent:value==='-1'?null:getP(value);
+  const missing=value==='new'?modal.missingPath?.missing:[];
+  if(!value||(!parent&&value!=='-1'&&value!=='new')||!missing)return inform('请选择上级目录');
+  if([name,...missing].some(v=>!v||/[\\/:*?"<>|]/.test(v)||v==='..'||v==='.'))return inform('请使用有效的目录名称');
+  const id=createProject({name,parent,missing});
+  finishCollect(id,modal.folderIntent||capture.mode);
+}
+function openNewDirectory(purpose){
+  capture.folderIntent=purpose;
+  openSheet('create-folder');
+}
+
+// Folder search uses the same explicit-choice policy and preserves the
+// selected purpose. Ctrl+Enter applies to one submission, never the next one.
+drawFolderPicker=function(){
+  const root=$('#capturePick');
+  root.innerHTML=`<div class="pick-field">${icon('search',18)}<input aria-label="搜索文件夹" id="folderQuery" autocomplete="off" maxlength="64" placeholder="搜索文件夹或首拼"></div>
+    <div class="pick-results dir-area"><div id="dirs" class="scroll"></div></div>
+    <div class="pick-foot">${cap('by-project','grid','切到项目') }${cap('new-dir','plus','新建文件夹')}<span class="dir-link-label">${icon('link',13)}仅关联原件</span></div>`;
+  const input=$('#folderQuery'),list=$('#dirs'),listening=new AbortController();
+  let index=-1,available=[],fuzzy=false,plan=null;
+  function highlight(){
+    clearRouteCaption(root);
+    $$('.dir',list).forEach((node,i)=>{
+      node.classList.toggle('on',i===index);
+      node.setAttribute('aria-pressed',String(i===index));
+      if(i===index)node.scrollIntoView({block:'nearest',inline:'nearest'});
+    });
+  }
+  function draw(query,pending){
+    const found=query?routeSearch(state.projects,query,[...state.pinned,...state.recent]):null;
+    plan=pending?null:found?.draft;
+    fuzzy=!!found?.fuzzy;
+    available=found?found.matches.map(m=>m.p):[...new Set([...state.pinned,...state.recent])].map(getP).filter(Boolean);
+    index=routeIndex(query,available,fuzzy);
+    const heading=fuzzy?'相似目录 · Tab 采纳，回车按原字新建':available.length?'匹配目录':'未找到目录';
+    const create=plan&&!available.length?`<button class="pick-create" data-act="new-dir">${icon('plus',14)}<span>新建「${escapeHTML(plan.label)}」</span></button>`:'';
+    list.innerHTML=`<div class="pick-heading">${heading}</div>`+
+      available.map(p=>`<button class="dir" data-act="choose-dir" data-id="${p.id}" title="${escapeHTML(p.label)}">
+      ${icon('folder',15)}<span><b>${escapeHTML(shortRoute(p))}</b></span></button>`).join('')+create;
+    $('.pick-results',root).scrollTop=0;
+    highlight();markChoice(root,available,query,fuzzy,index);
+  }
+  function keys(e){
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      if(!available.length)return;
+      e.preventDefault();
+      const step=e.key==='ArrowDown'?1:-1,len=available.length;
+      index=index<0?(step===1?0:len-1):(index+step+len)%len;
+      highlight();return;
+    }
+    if(e.repeat||e.shiftKey||e.altKey||e.metaKey)return;
+    if(e.key==='Tab'&&!e.ctrlKey&&input.value&&index<0&&available.length===1)index=0;
+    if(e.key==='Tab'&&!e.ctrlKey&&input.value&&available[index]){
+      e.preventDefault();input.value=available[index].label;refresh();return;
+    }
+    if(e.key!=='Enter')return;
+    e.preventDefault();e.stopPropagation();
+    const purpose=e.ctrlKey?'todo':capture.mode;
+    if(plan&&(fuzzy||!available.length))openNewDirectory(purpose);
+    else if(index>=0&&available[index])finishCollect(available[index].id,purpose);
+    else needDestination(root,input.value);
+  }
+  const refresh=window.connectProjectInput(input,list,draw,keys,listening.signal);
+  pick={value:()=>input.value,focus:()=>input.focus({preventScroll:true}),destroy:()=>listening.abort()};
+  input.value=capture.fq||'';refresh();pick.focus();
+};
+
+// Keep the search field in place when “全部项目” is explicitly expanded.
+const priorImportOffset=importOffset;
+importOffset=function(L){
+  const result=priorImportOffset(L);
+  if((L.stack||!capture?.anchor)&&$('.show-all,.needs-room',collector))result.y+=Math.max(0,collector.offsetHeight-200)/2;
+  return result;
+};
+const paletteSizeObserver=new ResizeObserver(()=>{
+  if(capture&&!dragging&&!collector.hidden)offsetWindow();
+});
+paletteSizeObserver.observe(collector);
+
+;
 // The selection/IME logic still belongs to the shared picker. Only this
 // temporary surface has a single purpose selector above a row of candidates.
 (function installInlinePalette(){
@@ -6508,8 +6885,8 @@ markArrival=function(row){
   picturePane=function(value){
     const batch=capture.bundle?.length>1;
     const linked=!!value.linked||!!capture.bundle?.some(v=>v.linked);
-    const title=titleFor(value);
-    const kind=batch?'共 '+capture.bundle.length+' 条':value.image?'':value.person||'';
+    const title=capture.correction?pathName(capture.correction.rows[0].p)+' · '+titleFor(value):titleFor(value);
+    const kind=capture.correction?'改归属':batch?'共 '+capture.bundle.length+' 条':value.image?'':value.person||'';
     let art='';
     if(batch)art=`<span class="light-type">${icon('batch',18)}</span>`;
     else if(value.image)art=`<button class="polaroid" type="button" data-act="zoom" data-id="incoming" title="放大预览">
@@ -6558,6 +6935,7 @@ markArrival=function(row){
           button.title=project.label;
           const name=$('.pick-path',button);
           if(name&&!name.querySelector('.light-gap')){
+            name.textContent=shortRoute(project);
             const pieces=name.textContent.split(' › ');
             if(pieces.length>1){
               const child=pieces.pop();
@@ -6577,7 +6955,7 @@ markArrival=function(row){
         if(!project)continue;
         item.title=project.label;
         item.setAttribute('aria-label','替换 '+project.label);
-        item.textContent=project.parent?project.parent.name.slice(0,2)+'·'+project.name:project.name;
+        item.textContent=shortRoute(project).replaceAll(' › ','·');
       }
       const folderHint=$('#dirs .pick-heading',results);
       if(folderHint&&folderHint.textContent.startsWith('相似目录'))folderHint.classList.add('light-hint');
@@ -6586,10 +6964,10 @@ markArrival=function(row){
         if(!project)continue;
         dir.title=project.label;
         const b=$('b',dir);
-        if(project.parent)b.textContent=project.parent.name.replace(/(科技|电子|电器|制造|光电|电气|技术|实业|智能|照明)$/,'')+' › '+project.name;
+        b.textContent=shortRoute(project);
       }
       const field=$('input',root);
-      field.placeholder=capture.folders?'搜索文件夹或首拼':
+      field.placeholder=field.getAttribute('aria-invalid')==='true'&&!field.value?'先输入名称或选择去向':capture.folders?'搜索文件夹或首拼':
         $('.pick-field.creating',root)?'输入名称，回车新建':'输入项目名或首拼';
     };
     const watcher=new MutationObserver(decorate);
@@ -6609,14 +6987,6 @@ markArrival=function(row){
     const root=$('#capturePick');
     if(capture.folders){
       drawFolderPicker();
-      const field=$('#folderQuery');
-      field.addEventListener('keydown',e=>{
-        if(e.ctrlKey&&e.key==='Enter'&&!e.isComposing&&!e.repeat&&e.keyCode!==229){
-          const session=capture,before=session.mode;
-          session.mode='todo';
-          setTimeout(()=>{if(session===capture&&!modal)session.mode=before},0);
-        }
-      },true);
     }else{
       pick=switcher(root,'capture',(id,mode)=>finishCollect(id,mode==='todo'?'todo':capture.mode),()=>endCapture(),capture.query||'');
       $('.pick-foot',root).insertAdjacentHTML('beforeend',cap('by-folder','folder','文件夹','','light-folder'));
@@ -6626,6 +6996,152 @@ markArrival=function(row){
     pick.focus();
   };
 })();
+
+;
+// Partial captures are snippets, not a dismissal of the entire source.
+// They can have different destinations even when they share one feed key.
+const baseIntakeFeed=syncFeed;
+syncFeed=function(){
+  baseIntakeFeed();
+  for(const node of $$('.source-row')){
+    const key=node.dataset.source;
+    const snippets=state.rows.filter(row=>row.feedKey===key&&row.excerpt);
+    const time=$('.src-heading time',node);
+    if(!time)continue;
+    const partial=snippets.length&&!node.classList.contains('was-saved');
+    time.classList.toggle('snippet-count',!!partial);
+    time.textContent=partial?'已摘录 '+snippets.length+' 段':entryFor(key).time;
+    time.title=partial?snippets.map(v=>pathName(v.p)).join('、'):'';
+    if(partial&&!choosing)$('.take-source',node).title='可再选一段，或收下全文';
+  }
+};
+function taskDestinations(){
+  const dest=getP(state.active)?state.active:-2;
+  return [option(-2,-2,'未分类',dest),...state.projects.map(p=>option(p.id,p.id,p.label,dest))].join('');
+}
+function receiptUndo(change){
+  const rows=change.rows;
+  if(change.previous){
+    rows.forEach((row,i)=>{
+      Object.assign(row,change.previous[i]);
+      historyRow(row,'撤销改归属');
+    });
+    redraw();syncFeed();
+    showIntake(change.prior,'已恢复原归属');
+    return;
+  }
+  state.rows=state.rows.filter(r=>!rows.includes(r));
+  rows.forEach(r=>historyRow(r,'撤销收取'));
+  redraw();syncFeed();inform(rows.length===1?'已撤销本次收取':'已撤销 '+rows.length+' 条收取');
+}
+function showIntake(change,label){
+  const {rows,how}=change;
+  const first=rows[0],kind=modeName[how];
+  const result=label||(rows.length===1?'已收为'+kind:'已收取 '+rows.length+' 条'+kind);
+  inform(pathName(first.p)+' · '+result,
+    {act:'view-saved',id:first.id,label:'查看',image:first.image,change,undo:()=>receiptUndo(change)});
+  const bar=$('#toast');
+  const move=document.createElement('button');
+  move.type='button';move.textContent='改归属';move.dataset.act='reroute';
+  move.title=rows.length===1?'更改刚收资料的项目或用途':'一起更改这 '+rows.length+' 条的项目或用途';
+  const undo=bar.querySelector('[data-act=undo]');
+  undo.before(move);
+  undo.textContent=change.previous?'撤销改动':'撤销';
+  undo.title=change.previous?'恢复上一次的项目与用途':'撤销本次收取';
+  // The action stays reachable while the user is considering the receipt.
+  const keep=()=>{if(notice?.change===change)clearTimeout(toastTimer)};
+  const resume=()=>{
+    if(notice?.change!==change)return;
+    clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,6400);
+  };
+  bar.onpointerenter=bar.onfocusin=keep;
+  if(bar.matches(':hover'))keep();
+  bar.onpointerleave=bar.onfocusout=resume;
+}
+function beginCorrection(change){
+  if(!change?.rows?.length||!change.rows.every(row=>state.rows.includes(row)))return;
+  const values=change.rows.map(r=>({...r,name:r.original||r.name}));
+  const main=values.find(v=>v.linked)||values[0];
+  collect(main,main.feedKey||'message');
+  capture.correction=change;
+  capture.mode=change.how;
+  capture.folders=false;
+  if(values.length>1)capture.bundle=values;
+  showDrop();offsetWindow();syncFeed();
+}
+function redirect(change,project,how){
+  if(!getP(project)&&project!==-2)return;
+  const rows=change.rows;
+  if(rows[0].p===project&&change.how===how){closeSheet();endCapture();return}
+  const before=rows.map(({p,mode,star,done,name})=>({p,mode,star,done,name}));
+  for(const r of rows){
+    r.p=project;
+    if(how!==change.how){
+      r.star=how==='star';r.mode=how==='todo'?'todo':'data';r.done=false;
+      if(r.type==='image')r.name=how==='todo'?'核对'+(r.source==='snap'?'截图':'图片')+' · '+r.time:r.original;
+    }
+    historyRow(r,'改归属');
+  }
+  remember(project);
+  delete capture.correction;
+  closeSheet();endCapture();syncFeed();markArrival(rows[0]);
+  showIntake({rows,how,previous:before,prior:change},
+    '已改为'+(rows.length>1?rows.length+' 条':'')+modeName[how]);
+}
+const acceptNewIntake=finishCollect,cancelIntake=endCapture,receiptAction=actOn;
+finishCollect=function(p,how='data'){
+  if(capture?.correction)return redirect(capture.correction,p,how);
+  return acceptNewIntake(p,how);
+};
+endCapture=function(silent=false){
+  const prior=capture?.correction;
+  cancelIntake(silent);
+  if(prior&&!silent)showIntake(prior,'保留原归属');
+};
+actOn=function(a,id,b){
+  if(a==='reroute'){beginCorrection(notice?.change);return}
+  return receiptAction(a,id,b);
+};
+
+// A review copy can remember a marker, never the contents or the live
+// transaction. A stale marker must not turn a correction into a new import.
+const revisions=new Map(),revisionSession=Date.now().toString(36);
+let nextRevision=0;
+const snapshotSource=readFeedView,restoreSource=restoreFeedView;
+readFeedView=function(view){
+  snapshotSource(view);
+  if(!capture?.correction)return;
+  const change=capture.correction;
+  view.revision=revisionSession+'-'+String(++nextRevision);
+  revisions.set(view.revision,{change,source:change.rows.map(v=>[v.p,v.mode,v.star,v.done,v.name])});
+  if(revisions.size>64)revisions.delete(revisions.keys().next().value);
+};
+function liveCorrection(view){
+  const saved=revisions.get(view.revision);
+  if(!saved)return null;
+  const valid=saved.change.rows.every((r,i)=>{
+    const [p,mode,star,done,name]=saved.source[i];
+    return state.rows.includes(r)&&r.p===p&&r.mode===mode&&r.star===star&&r.done===done&&r.name===name;
+  });
+  return valid?saved.change:null;
+}
+restoreFeedView=function(view){
+  if(view.revision&&capture){
+    const change=liveCorrection(view);
+    if(!change){
+      closeSheet();endCapture();
+      restoreFeed(view.feed);
+      inform('原记录已变化或不在此页，无法继续改归属');
+      return;
+    }
+    const items=change.rows.map(row=>({...row,name:row.original||row.name}));
+    capture.value=items.find(r=>r.linked)||items[0];capture.correction=change;
+    if(items.length>1)capture.bundle=items;
+    view={...view,bundle:[]};
+    if(!view.showFolder){showDrop();offsetWindow()}
+  }
+  restoreSource(view);
+};
 
 ;
 register();paintBackdrop();renderDesk();

@@ -17,7 +17,7 @@ function islandHTML(){
       ${lightNavigation(true)}
       <section class="sheet-paper">
         <div class="island-head"><b>${state.section==='data'?'最近收下':sectionLabel()}</b><em id="counter"></em>
-          ${state.origin!=='all'?`<button class="clear-origin" data-act="clear-origin" title="清除来源筛选">${escapeHTML(sources[state.origin])} ${icon('x',11)}</button>`:''}
+          ${state.origin!=='all'&&state.section!=='history'?`<button class="clear-origin" data-act="clear-origin" title="清除来源筛选">${escapeHTML(sources[state.origin])} ${icon('x',11)}</button>`:''}
           <div class="tools">${queryBar()}${act('pin-window','pin',state.lock?'取消固定':'固定展开','',16,state.lock?'fixed':'')}
             ${act('menu','dotMore','更多设置','',16)}${act('min','minus','收至屏幕边缘','',17)}</div></div>
         ${surfaceContents()}
@@ -27,17 +27,21 @@ function islandHTML(){
 function dockShelf(){
   if(!state.compact||!deskManager.querySelector('.island-shelf'))return;
   const b=boxFor(deskManager),w=stage.clientWidth,h=stage.clientHeight;
-  const top=b.top,bottom=h-b.bottom;
-  const above=bottom<303&&top>bottom;
+  // Change sides only when the other side offers appreciably more usable
+  // space. A single threshold made the entire list jump on a 2 px reversal.
+  const limit=297,gap=11;
+  const top=clamp(b.top-gap,0,limit),bottom=clamp(h-b.bottom-gap,0,limit);
+  const gain=top-bottom;
+  const above=Math.abs(gain)>40?gain>0:deskManager.classList.contains('above');
   const width=Math.min(335,w-18);
-  const room=Math.max(0,(above?top:bottom)-11);
-  const height=Math.round(Math.min(297,room));
+  const height=Math.round(above?top:bottom);
   const x=clamp(b.cx-width/2,9,w-width-9)-b.left;
   deskManager.style.setProperty('--shelf-left',x+'px');
   deskManager.style.setProperty('--shelf-height',height+'px');
   deskManager.style.setProperty('--shelf-width',width+'px');
   deskManager.classList.toggle('above',above);
-  deskManager.classList.toggle('short-shelf',height<257);
+  const wasShort=deskManager.classList.contains('short-shelf');
+  deskManager.classList.toggle('short-shelf',height<(wasShort?265:257));
 }
 function refreshIsland(){
   const shelf=$('.island-shelf');
@@ -84,12 +88,18 @@ function hookIsland(){
     }
   });
   deskManager.addEventListener('pointerleave',()=>{if(mayFloat()&&!playing)deferFold()});
+  // Entering by Tab must protect the editor just like clicking into it.
+  deskManager.addEventListener('focusin',e=>{
+    if(shelfOpen&&!shelfHeld&&e.target.matches('#quick,#find'))expandIsland();
+  });
   peek.addEventListener('pointerenter',()=>clearTimeout(coolIsland));
   peek.addEventListener('pointerleave',()=>{if(mayFloat()&&!playing)deferFold()});
   window.addEventListener('pointerdown',e=>{
     if(!mayFloat()||capture||playing||reviewing()||modal)return;
     if(e.target.closest('.island-shelf')){shelfHeld=true;return}
     if(inSystem(e)||e.target.closest('[data-form-review],#annotate,#notes,#play,#toast,#scenes'))return;
+    // An outside click can be an edit in the document being compared.
+    if(activePeek?.locked&&!activePeek.exiting)return;
     if(e.target.closest('#sourceApp,[data-source]')&&(shelfHeld||document.activeElement?.id==='quick')){
       shelfHeld=true;return;
     }
@@ -106,7 +116,7 @@ function hookIsland(){
   window.addEventListener('blur',()=>{if(!playing&&!reviewing())closeIsland()});
   window.addEventListener('pointermove',e=>{
     if(!mayFloat()||!shelfOpen||playing||reviewing())return;
-    if(dragging){dockShelf();return}
+    if(dragging)return; // placeFolder already positioned the shelf on this move.
     if(!inSystem(e)&&!shelfHeld&&!activePeek&&!coolIsland)deferFold();
   });
 }
@@ -124,17 +134,18 @@ measureFloating=function(L){
 };
 const plainFit=placeFolder;
 placeFolder=function(x,y){
-  let pos=plainFit(x,y);
-  if(state.compact){
-    if(!userPlaced||layout.stack){
-      const px=layout.stack?Math.max(0,layout.w/2-deskManager.offsetWidth/2-16):Math.max(0,pos[0]-(layout.folderWidth>=637?41.5:0));
-      const py=layout.stack?layout.h/2-deskManager.offsetHeight/2-27:Math.round(-layout.h*.095);
-      deskManager.style.setProperty('--move-x',px+'px');deskManager.style.setProperty('--move-y',py+'px');
-      pos=[px,py];
-    }
-    if(shelfOpen)dockShelf();
-  }
-  return pos;
+  if(!state.compact)return plainFit(x,y);
+  // The stacked layout anchors the full manager only. Its compact strip can
+  // still be moved within the visible stage, including on a narrow screen.
+  const {w,h,stack,inset,folderWidth}=layout;
+  const maxX=Math.max(0,(w-deskManager.offsetWidth)/2);
+  const maxY=Math.max(0,(h-deskManager.offsetHeight)/2);
+  const margin=stack?16:inset+(folderWidth>=637?41.5:0);
+  const px=userPlaced?clamp(x||0,-maxX,maxX):Math.max(0,maxX-margin);
+  const py=clamp(userPlaced?y||0:stack?maxY-27:Math.round(-h*.095),-maxY,maxY);
+  deskManager.style.setProperty('--move-x',px+'px');deskManager.style.setProperty('--move-y',py+'px');
+  if(shelfOpen)dockShelf();
+  return [px,py];
 };
 const readBaseFeed=readFeedView,restoreBaseFeed=restoreFeedView;
 readFeedView=function(view){readBaseFeed(view);view.shelf=!!(state.compact&&shelfOpen)};

@@ -9,7 +9,7 @@ const tile = n => '#library [data-record="'+n+'"]';
 const project = n => '.file-tab[data-id="'+n+'"]';
 const command = cmd => '#peek [data-peek="'+cmd+'"]';
 const errors = [];
-async function main(){
+async function main(extraChecks){
   const browser = await chromium.launch({headless:true,channel:'msedge',
     args:['--disable-background-networking','--disable-sync','--no-default-browser-check']});
   const context = await browser.newContext({viewport:{width:1440,height:900},locale:'zh-CN',
@@ -60,6 +60,11 @@ async function main(){
     }
     await restart();
     console.log('Browser',browser.version(),await page.title());
+    if(extraChecks){
+      await extraChecks({page,click,move,drag,at,open,rect,is,l,park,restart,snap,esc,tile,command,sleep});
+      assert.deepEqual(errors,[]);
+      return;
+    }
     // Drag from simulated messages to several destinations.
     {
       const row=k=>'.source-row[data-source="'+k+'"]';
@@ -286,9 +291,11 @@ async function main(){
            if(!$('#manager')?.offsetWidth||!$('#sourceApp')?.offsetWidth)missing++;
            if(frame===198)widths=[box('#manager').width,box('#manager').height,box('.island-shelf').height];
            if(frame===306)widths.push(box('#drop').width,box('#drop').height);
-           if(frame===347)pre=!!$('#capturePick .pick-row[data-id="6"]');
-           if(frame===425)confirmed=$('#library [data-record="30"]')?.innerText?.includes('12V');
-           if(frame===590)project=$('#peekMain')?.innerText?.includes('照明样板需要两套');
+           if(frame===347)pre=$('#capturePick input')?.value==='hdmj'&&
+             !!$('#capturePick .ambiguous')&&!$('#capturePick .pick-row.current')&&
+             !!$('#capturePick .pick-row[data-id="6"]')&&!!$('#capturePick .pick-row[data-id="37"]');
+           if(frame===473)confirmed=$('#library [data-record="30"]')?.innerText?.includes('12V');
+           if(frame===638)project=$('#peekMain')?.innerText?.includes('照明样板需要两套');
            last=p;
          }
          return [Math.round(jump),at,out,missing,widths,pre,confirmed,project];
@@ -308,4 +315,5 @@ async function main(){
     await context.close();await browser.close();
   }
 }
-main().catch(err=>{console.error(err);process.exitCode=1});
+module.exports=main;
+if(require.main===module)main().catch(err=>{console.error(err);process.exitCode=1});
