@@ -9,7 +9,7 @@ import markdown
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 CHAPTERS = [
-    ("v0.8.0 桌面端", [
+    ("v0.8.1 桌面端", [
         ("17-desktop", "悬浮窗口与右键收取"),
         ("18-desktop-tests", "桌面端验收与架构"),
     ]),

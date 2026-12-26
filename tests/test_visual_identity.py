@@ -71,6 +71,16 @@ class VisualIdentity(unittest.TestCase):
                     self.assertTrue(image.hasAlphaChannel())
                     self.assertEqual(image, QImage.fromData(render(source, size), "PNG"))
 
+    def test_published_icon_is_the_approved_folded_pointer(self):
+        art = UI.parent / "docs" / "design" / "mark-study" / "art"
+        self.assertEqual((UI / "shanji.svg").read_text(encoding="utf-8"),
+                         (art / "G.svg").read_text(encoding="utf-8"))
+        # Check all sizes including the small notification-area variants.
+        selected = self.layers(art / "G.ico")
+        for size, data in self.layers().items():
+            with self.subTest(size=size):
+                self.assertEqual(QImage.fromData(data, "PNG"), QImage.fromData(selected[size], "PNG"))
+
     def test_large_layers_match_the_vector_mark(self):
         icon = QSvgRenderer(str(UI / "shanji.svg"))
         self.assertTrue(icon.isValid())

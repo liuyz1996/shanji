@@ -1,10 +1,12 @@
-# 闪记 Windows 桌面端 v0.8.0
+# 闪记 Windows 桌面端 v0.8.1
 
-**[第一次使用](docs/17-desktop.md)　·　[原型与桌面实测对照](docs/desktop-v0.8/index.html)　·　[测试记录](docs/18-desktop-tests.md)　·　[离线交互原型](prototype/light-desk/index.html)**
+**[第一次使用](docs/17-desktop.md)　·　[原型与桌面实测对照](docs/desktop-v0.8.1/index.html)　·　[测试记录](docs/18-desktop-tests.md)　·　[离线交互原型](prototype/light-desk/index.html)**
 
-完整解压 Windows 包，运行 `Shanji.exe`。源码入口是 `run.cmd`。旧版本仍在托盘时请先保存并退出再启动新版。新工作区没有模拟内容。
+本版采用[G「折角与指针」](docs/design/mark-study/art/G.svg)。悬浮窗、管理窗、托盘和程序图标共用同一图案。
 
-![常驻的悬浮窗口](docs/desktop-v0.8/floating-desktop.png)
+完整解压 Windows 包，运行 `Shanji/Shanji.exe`。源码入口是 `run.cmd`。旧版本仍在托盘时请先保存并退出再启动新版。新工作区没有模拟内容。
+
+![常驻的悬浮窗口](docs/desktop-v0.8.1/floating-desktop.png)
 
 | 界面 | 怎么用 |
 | --- | --- |
@@ -16,7 +18,7 @@
 
 ## 收取与确认
 
-![快捷导入](docs/desktop-v0.8/import-desktop.png)
+![快捷导入](docs/desktop-v0.8.1/import-desktop.png)
 
 常用项目显示三个置顶与三个最近，支持名称、拼音和首拼。有多个可能的客户时先点选或用方向键选择。模糊联想按 Tab 接受后再回车，直接回车按输入原字新建虚拟项目。真实磁盘目录须核对路径后单独确认。
 

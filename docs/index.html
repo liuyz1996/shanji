@@ -12,7 +12,7 @@
   <header class="top">
     <a class="brand" href="#start"><img src="../ui/shanji.svg" alt="">闪记 <span>项目手册</span></a>
     <div><button id="contents" aria-controls="outline" aria-expanded="false">目录</button>
-      <a class="compare" href="desktop-v0.8/index.html">原型对照</a>
+      <a class="compare" href="desktop-v0.8.1/index.html">原型对照</a>
       <a class="try" href="../prototype/light-desk/index.html">体验原型 <span aria-hidden="true">↗</span></a>
     </div>
   </header>
@@ -20,7 +20,7 @@
     <aside id="outline">
       <nav aria-label="手册目录">
         <a class="home" href="#start">交付概览</a>
-        <h2>v0.8.0 桌面端</h2>
+        <h2>v0.8.1 桌面端</h2>
 <a href="#s-17-desktop">悬浮窗口与右键收取</a>
 <a href="#s-18-desktop-tests">桌面端验收与架构</a>
 <h2>v0.7.0 同键收藏</h2>
@@ -60,17 +60,17 @@
     </aside>
     <main>
       <section id="start">
-        <p class="edition">WINDOWS　 /　0.8.0　 ·　 项目手册</p>
+        <p class="edition">WINDOWS　 /　0.8.1　 ·　 项目手册</p>
         <h1>收下眼前的消息，<br>继续手头的工作。</h1>
         <p class="lead">按住 Alt 右击选区或文件，连按两下 Alt 收刚复制的图片。输入几个字找到项目，确认后保存。临时切到别的项目，正在写的草稿仍留在原处。</p>
         <div class="links">
           <a href="#s-17-desktop"><b>桌面端入门</b><span>悬浮窗口、资料管理、按键收取</span></a>
-          <a href="desktop-v0.8/index.html"><b>原型和实测对照</b><span>六个场景并排、叠图比较</span></a>
+          <a href="desktop-v0.8.1/index.html"><b>原型和实测对照</b><span>六个场景并排、叠图比较</span></a>
           <a href="#s-18-desktop-tests"><b>桌面端验收</b><span>测试证据与未验证范围</span></a>
         </div>
         <div class="collection-pair">
-          <a href="#s-17-desktop"><img src="desktop-v0.8/import-desktop.png" alt="收取文字时确认用途与项目"></a>
-          <a href="#s-18-desktop-tests"><img src="desktop-v0.8/image-desktop.png" alt="图片收取与缩略图"></a>
+          <a href="#s-17-desktop"><img src="desktop-v0.8.1/import-desktop.png" alt="收取文字时确认用途与项目"></a>
+          <a href="#s-18-desktop-tests"><img src="desktop-v0.8.1/image-desktop.png" alt="图片收取与缩略图"></a>
         </div>
         <div class="how">
           <h2>第一次使用</h2>
@@ -80,8 +80,9 @@
         <p class="note">前两章记录新版的操作方法和验证范围。旧版文档保留当时的快捷键。其他阶段可以在<a href="../prototype/stages.html">五阶段原型</a>中体验。正文和图片可离线阅读，外部参考与源码链接需要网络。</p>
       </section>
       <article id="s-17-desktop">
-<h1>闪记 v0.8.0 · Windows 桌面端</h1>
-<p><a href="desktop-v0.8/index.html">原型与桌面端截图对照</a> · <a href="#s-18-desktop-tests">测试结果</a> · <a href="../prototype/light-desk/index.html">交互原型</a></p>
+<h1>闪记 v0.8.1 · Windows 桌面端</h1>
+<p><a href="desktop-v0.8.1/index.html">原型与桌面端截图对照</a> · <a href="#s-18-desktop-tests">测试结果</a> · <a href="../prototype/light-desk/index.html">交互原型</a></p>
+<p>新版图标是蓝色文档，右下角的折角是一枚鼠标指针。将鼠标悬停在托盘图标上可核对「闪记 v0.8.1」。如果用过旧版，请从新目录启动。旧快捷方式仍可能指向旧版。</p>
 <h2>先试收一份文件</h2>
 <ol>
 <li>完整解压运行包，保留 <code>Shanji.exe</code> 和旁边的 <code>_internal</code> 文件夹。如果旧版仍在托盘，先保存并退出旧版。启动 <code>Shanji.exe</code>。</li>
@@ -89,7 +90,7 @@
 <li>首次使用真实文件夹时，选择一个包含客户项目的上级目录作为搜索范围。之后可以输入名称或首拼。例如在「宏达科技」下有「门禁」时，输入「宏达门禁」，核对路径后按回车。也可点「切到项目」，只关联闪记里的项目。</li>
 <li>文件默认只保存关联。打开「查看」可定位原件。找不到目标时，可预览待创建的完整路径，确认后才创建真实空文件夹。闪记不会向目标文件夹写入原件、快捷方式或整理记录。</li>
 </ol>
-<p><img alt="文件夹首次使用" src="desktop-v0.8/scope-desktop.png" /></p>
+<p><img alt="文件夹首次使用" src="desktop-v0.8.1/scope-desktop.png" /></p>
 <p>示例中的项目和客户仅用于测试。新工作区不会自动填入这些资料。第一次可以点「新建第一个项目」，也可先放进「未分类」。</p>
 <h2>三个界面</h2>
 <div class="table-scroll"><table>
@@ -118,13 +119,13 @@
 </tr>
 </tbody>
 </table></div>
-<p><img alt="悬浮窗口" src="desktop-v0.8/floating-desktop.png" /></p>
+<p><img alt="悬浮窗口" src="desktop-v0.8.1/floating-desktop.png" /></p>
 <p><strong>悬浮窗口</strong>默认常驻，移出鼠标不会收回列表。拖到屏幕边缘松手后，未固定的窗口可自动隐藏。点图钉防止自动隐藏，点边签可唤回。小窗和大窗各自记住摆放位置、停靠边和手动尺寸。可从「…」或大窗的「Aa」切换标准 15、舒适 17、大字 19 三档字号。</p>
-<p>把内容拖进悬浮窗口，确认去向后才收取。点「＋ 收取」主动读取系统剪贴板。普通复制和普通截图不会弹窗。截图后也可快速连按两次同侧收取键，再核对缩略图和用途。支持在设置里把双按改成长按松开。</p>
-<p><img alt="收取图片并设为待办" src="desktop-v0.8/image-desktop.png" /></p>
+<p>把内容拖进悬浮窗口，确认去向后才收取。点「收取」主动读取系统剪贴板。普通复制和普通截图不会弹窗。截图后也可快速连按两次同侧收取键，再核对缩略图和用途。支持在设置里把双按改成长按松开。</p>
+<p><img alt="收取图片并设为待办" src="desktop-v0.8.1/image-desktop.png" /></p>
 <p><strong>快速导入</strong>只显示一组「资料、待办、收藏」。确认去向之前可自由切换，保留输入。置顶和最近使用各显示最多三个项目。其他项目按名称、拼音或首拼查找。相似联想可以按 Tab 采纳后回车。虚拟项目在明确提示创建时，直接回车按输入原字创建。重名客户或多条同名目录要先补全或用方向键点明目标，不能用空回车默认选第一家。</p>
 <p>文件快捷键依赖 Windows 提供的命中信息。对于文件旁极小的偏差，只有能复核同一列表中的唯一选中项时才放宽。选择含糊或应用没有提供可读选区时，使用「关联本地文件」、拖入、粘贴或手工输入。应用不会静默读取微信聊天记录，也不会在后台抓取剪贴板历史。</p>
-<p><img alt="完整资料管理窗口" src="desktop-v0.8/library-desktop.png" /></p>
+<p><img alt="完整资料管理窗口" src="desktop-v0.8.1/library-desktop.png" /></p>
 <p><strong>资料管理</strong>保留现有项目目录和连续列表。将新资料拖到项目名可直接归入该项目，拖到打开的项目资料列表可放入当前项目。拖已有记录到另一个项目仅更改归属，可撤销。鼠标停在资料或常用项目上会打开独立预览，拖预览标题可固定，Esc 可关闭。需要长时间对照时，可以在预览窗点「固定」。</p>
 <h2>防止收错或丢失修改</h2>
 <ul>
@@ -134,7 +135,7 @@
 <li>保存后可从回执「查看」「改归属」或「撤销」。移动记录不会移动、改写或删除磁盘原件。</li>
 <li>多条文件支持展开清单、移除和恢复。实际文件没有内置客户标签，多客户分组核对仍需依靠用户提供的项目和文件夹信息。</li>
 </ul>
-<p><img alt="编辑离开保护" src="desktop-v0.8/draft-desktop.png" /></p>
+<p><img alt="编辑离开保护" src="desktop-v0.8.1/draft-desktop.png" /></p>
 <h2>本地数据、门槛与排错</h2>
 <p>工作区保存在 <code>%LOCALAPPDATA%\Shanji</code>。程序可直接使用已有数据库。关闭应用后可备份整个工作区，包括 SQLite、附件、窗口设置。打包文件不包含个人工作区。数据在本机以明文保存，没有接入云端或 AI。</p>
 <p>原件默认只关联。用户明确勾选后，只有不超过 1,000,000 字节且通过格式检查的文本或图片可以额外保留副本。其他文件只能保留关联。无原件路径的大图或大段文字需先另存为文件，再进行关联。移动、替换或删除原件后，原件定位可能失效。</p>
@@ -142,6 +143,46 @@
 </article>
 <article id="s-18-desktop-tests">
 <h1>桌面端实现与验收记录</h1>
+<h2>v0.8.1 · 折角与指针</h2>
+<p>本版选用<a href="design/mark-study/art/G.svg">图形组合 G</a>。蓝色文档的右下角翻成鼠标指针。应用名称保持「闪记」，原有资料目录、按键和收取规则不变。应用标志与功能图标分开维护，历史原型和候选方案仍可回看。</p>
+<p><a href="desktop-v0.8.1/index.html">新版实测对照</a> · <a href="desktop-v0.8.1/geometry.json">控件坐标与字号</a> · <a href="desktop-v0.8.1/switch-desktop.png">切换项目</a></p>
+<p><img alt="资料管理实测" src="desktop-v0.8.1/library-desktop.png" /></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>检查</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自动化</td>
+<td>Python 单元与集成 114 项，风险和主界面 22 项，桌面交互 227 项，共 363 项通过</td>
+</tr>
+<tr>
+<td>标志</td>
+<td>确认桌面端和试装页 G 的 SVG 一致，EXE 内嵌 ICO 中 16、20、24、32、40、48、64、128、256 像素共九层均与选稿匹配，合成快捷方式显示相同图标</td>
+</tr>
+<tr>
+<td>窗口</td>
+<td>核对悬浮窗、管理窗和待办页实际渲染的标志。窗口与托盘对象在 16、20、24、32 和 48 像素时均与源图一致</td>
+</tr>
+<tr>
+<td>原型对照</td>
+<td>使用相同样例拍摄六组对照，另检查七个桌面场景。原型截图与上一版相同，旧版截图留档</td>
+</tr>
+<tr>
+<td>打包</td>
+<td>WebEngine、37 个界面资源、两个搜索模块通过核对。EXE 的普通启动、文件关联与重启、图片和拼音检索三组隔离自检通过</td>
+</tr>
+<tr>
+<td>静态检查</td>
+<td>Python AST、JavaScript 语法、复杂度、Ruff、Pylint、ESLint、原型基准与空白检查通过</td>
+</tr>
+</tbody>
+</table></div>
+<p>窗口使用隔离工作区和内置样例。托盘测试创建实际的 Qt 托盘对象，但不在系统通知区注册第二个实例。没有读取个人资料、修改系统图标缓存或覆盖已固定的旧快捷方式。真实多屏和不同 Windows 缩放组合仍需另测。</p>
+<h2>v0.8.0 · 对照基线与架构</h2>
 <p>2026 年 12 月 26 日，Windows、Python 3.13.2、PySide6 6.12.1、PyInstaller 6.22.3。对照基准为<a href="../prototype/light-desk/index.html">悬浮窗口版 HTML</a>，测试资料使用随项目提供的模拟消息、图片以及单独生成的临时文件。</p>
 <p><a href="desktop-v0.8/index.html">并排与叠图比较</a> · <a href="desktop-v0.8/geometry.json">坐标与字号</a> · <a href="#s-17-desktop">操作说明</a></p>
 <h2>结果</h2>

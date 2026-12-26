@@ -6,13 +6,36 @@ import threading
 from unittest.mock import patch
 from uuid import uuid4
 
+from PySide6.QtGui import QIcon
 from PySide6.QtTest import QSignalSpy, QTest
 
 from qa.surface import SurfaceHarness
 from tests.test_file_icons import shortcut
+from shanji import __version__
+from shanji.desktop.tray import Tray
 
 
 class FileIcons(SurfaceHarness):
+    def test_shell_and_tray_use_the_published_mark(self):
+        """Exercise the real tray object without registering a second system icon."""
+        tray = Tray(self.window, self.store.folder, lambda enabled: None)
+        self.addCleanup(tray.menu.deleteLater)
+        self.addCleanup(tray.deleteLater)
+        self.assertEqual(tray.toolTip(), f"闪记 v{__version__}")
+        expected = QIcon(str(Path("ui/shanji.svg").resolve()))
+        self.assertFalse(expected.isNull())
+        for size in (16, 20, 24, 32, 48):
+            with self.subTest(size=size):
+                image = expected.pixmap(size, size).toImage()
+                self.assertFalse(image.isNull())
+                self.assertEqual(self.window.windowIcon().pixmap(size, size).toImage(), image)
+                self.assertEqual(tray.icon().pixmap(size, size).toImage(), image)
+        self.assertTrue(self.js("""
+          const marks = [...document.querySelectorAll('#logo .sj-mark, .sj-identity .sj-mark')];
+          return marks.length === 2 && marks.every(n => n.complete && n.naturalWidth > 0 &&
+              n.src.endsWith('/ui/shanji.svg'));
+        """))
+
     def seed_legacy_shortcuts(self, *samples):
         """Seed old attachment tokens directly, with no shortcut upload or execution."""
         rows = []

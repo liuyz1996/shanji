@@ -12,7 +12,7 @@
   <header class="top">
     <a class="brand" href="#start"><img src="../ui/shanji.svg" alt="">闪记 <span>项目手册</span></a>
     <div><button id="contents" aria-controls="outline" aria-expanded="false">目录</button>
-      <a class="compare" href="desktop-v0.8/index.html">原型对照</a>
+      <a class="compare" href="desktop-v0.8.1/index.html">原型对照</a>
       <a class="try" href="../prototype/light-desk/index.html">体验原型 <span aria-hidden="true">↗</span></a>
     </div>
   </header>
@@ -25,17 +25,17 @@
     </aside>
     <main>
       <section id="start">
-        <p class="edition">WINDOWS　 /　0.8.0　 ·　 项目手册</p>
+        <p class="edition">WINDOWS　 /　0.8.1　 ·　 项目手册</p>
         <h1>收下眼前的消息，<br>继续手头的工作。</h1>
         <p class="lead">按住 Alt 右击选区或文件，连按两下 Alt 收刚复制的图片。输入几个字找到项目，确认后保存。临时切到别的项目，正在写的草稿仍留在原处。</p>
         <div class="links">
           <a href="#s-17-desktop"><b>桌面端入门</b><span>悬浮窗口、资料管理、按键收取</span></a>
-          <a href="desktop-v0.8/index.html"><b>原型和实测对照</b><span>六个场景并排、叠图比较</span></a>
+          <a href="desktop-v0.8.1/index.html"><b>原型和实测对照</b><span>六个场景并排、叠图比较</span></a>
           <a href="#s-18-desktop-tests"><b>桌面端验收</b><span>测试证据与未验证范围</span></a>
         </div>
         <div class="collection-pair">
-          <a href="#s-17-desktop"><img src="desktop-v0.8/import-desktop.png" alt="收取文字时确认用途与项目"></a>
-          <a href="#s-18-desktop-tests"><img src="desktop-v0.8/image-desktop.png" alt="图片收取与缩略图"></a>
+          <a href="#s-17-desktop"><img src="desktop-v0.8.1/import-desktop.png" alt="收取文字时确认用途与项目"></a>
+          <a href="#s-18-desktop-tests"><img src="desktop-v0.8.1/image-desktop.png" alt="图片收取与缩略图"></a>
         </div>
         <div class="how">
           <h2>第一次使用</h2>
