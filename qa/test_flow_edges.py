@@ -115,7 +115,7 @@ class FlowEdges(SurfaceHarness):
         """), ["任务草稿", "次日 8 时", 0])
         self.assertEqual(self.js("""
           click('#epPick'); click('#taskFind [data-to="1"]');
-          const value=el('#ep').value;click('#dismiss');
+          const value=el('#ep').value;click('#dismiss');click('#draftGuard [data-act=draft-discard]');
           zones(null);addSample('一.txt');addSample('二.txt');
           click('#drop [data-cmd=new]');input('#projectName','留住这个项目');
           click('#popup summary');click('#popup .sj-remove');click('#pickP');

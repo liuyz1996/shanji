@@ -40,7 +40,7 @@ window.mountNavigation = function () {
   // Protect an editor even on a wide panel where the underlying header and
   // list are still clickable. Window, log and exit commands remain available.
   const editing = '#titleTask, #edit, #projectForm, #localNote';
-  const replacesDraft = '#pickP, #list, #inboxEntry, #menuInbox, #notes, #help';
+  const replacesDraft = '#pickP, #list, #inboxEntry, #menuInbox, #notes, #help, #libraryRail, #sjCollect, #sjSwitch';
   let hintTimer;
   function guardDraft(event) {
     if (popup.hidden || popup.contains(event.target)) {
@@ -111,6 +111,11 @@ window.mountNavigation = function () {
   }, true);
   window.addEventListener('keydown', event => {
     if (event.isComposing || !isOpen() || quickActive || !menu.hidden || !popup.hidden || !drop.hidden) return;
+    if (event.key==='Escape' && window.sjClosePreview?.()) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
     if (event.ctrlKey && !event.altKey && event.key.toLowerCase() === 'f') {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -162,14 +167,8 @@ window.mountNavigation = function () {
     msg('已移回' + projectName(move.previous));
   };
 
-  picker = item => {
-    dialog(item ? '移动到项目' : '切换项目', '<div id="projectChooser"></div>');
-    renderChooser(document.querySelector('#projectChooser'), false, next => {
-      popup.hidden = true;
-      if (!item) {
-        switchScope(next);
-        return;
-      }
+  function moveItem(item, next) {
+      if (!items.includes(item) || (next !== -2 && !projects[next])) return;
       const previous = item.p ?? -2;
       if (previous === next) return;
       item.p = next;
@@ -182,6 +181,14 @@ window.mountNavigation = function () {
       move.notice = document.querySelector('#toast button');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { document.querySelector('#toast').hidden = true; }, 8000);
+  }
+  window.sjMoveRecord = moveItem;
+  picker = item => {
+    dialog(item ? '移动到项目' : '切换项目', '<div id="projectChooser"></div>');
+    renderChooser(document.querySelector('#projectChooser'), false, next => {
+      popup.hidden = true;
+      if (item) moveItem(item, next);
+      else switchScope(next);
     }, !item, item ? item.p : project);
   };
 

@@ -4,7 +4,7 @@ import logging
 import re
 from pathlib import Path
 
-from PySide6.QtCore import QMargins, QObject, QPoint, QRect, QSize, QUrl, Slot
+from PySide6.QtCore import QMargins, QObject, QPoint, QRect, QSize, QUrl, Signal, Slot
 from PySide6.QtWebEngineCore import QWebEnginePage
 
 from ..diagnostics import operation
@@ -20,14 +20,15 @@ SHARED_SEARCH = {
 }
 DESKTOP_SCRIPTS = (*SHARED_SEARCH, "suggestions.js", "floating.js", "icons.js", "workspace.js", "review.js", "discovery.js",
                    "folders.js", "importing.js", "navigation.js", "dates.js", "logs.js", "menu.js",
-                   "bindings.js", "media.js", "desktop.js")
+                   "bindings.js", "media.js", "workbench.js", "peek.js", "picker.js", "intake.js", "editguard.js", "desktop.js")
 SCRIPTS = {"qwebchannel.js", "config.js", *DESKTOP_SCRIPTS}
 ERROR_TYPES = {"Error", "ReferenceError", "SyntaxError", "TypeError", "RangeError",
                "URIError", "EvalError", "AggregateError", "DOMException"}
 WARNING_TYPES = {"TypographyStyleError", "TypographyFontError"}
 SHADOW = QMargins(12, 10, 12, 18)
 MIN_PANEL = QSize(336, 320)
-MAX_PANEL = QSize(860, 764)
+MIN_PICKER = QSize(336, 276)
+MAX_PANEL = QSize(920, 820)
 # At rest a minimum-sized panel has room to grow to its maximum in *either*
 # direction. The canvas stays bounded even on large and multi-monitor desktops.
 PANEL_ORIGIN = QPoint(MAX_PANEL.width() - MIN_PANEL.width() + SHADOW.left(),
@@ -36,9 +37,10 @@ VIEWPORT = QSize(PANEL_ORIGIN.x() + MAX_PANEL.width() + SHADOW.right(),
                  PANEL_ORIGIN.y() + MAX_PANEL.height() + SHADOW.bottom())
 
 
-def valid_panel(x, y, width, height):
-    return (MIN_PANEL.width() <= width <= MAX_PANEL.width()
-            and MIN_PANEL.height() <= height <= MAX_PANEL.height()
+def valid_panel(x, y, width, height, *, quick=False):
+    minimum = MIN_PICKER if quick else MIN_PANEL
+    return (minimum.width() <= width <= MAX_PANEL.width()
+            and minimum.height() <= height <= MAX_PANEL.height()
             and SHADOW.left() <= x <= VIEWPORT.width() - width - SHADOW.right()
             and SHADOW.top() <= y <= VIEWPORT.height() - height - SHADOW.bottom())
 
@@ -99,6 +101,30 @@ class LocalPage(QWebEnginePage):
 class Bridge(QObject):
     """This prototype never exposes a filesystem or generic command API."""
     last_activity = None
+    previewAction = Signal(int, str)
+    previewVisible = Signal(bool)
+    pickerArea = Signal(int, int)
+
+    @Slot(str)
+    def showPreview(self, data):
+        if self.parent().dock.previews:
+            self.parent().peek.present(data)
+
+    @Slot(bool)
+    def hidePreview(self, immediate):
+        peek = self.parent().peek
+        if immediate:
+            peek.dismiss()
+        else:
+            peek.defer()
+
+    @Slot(bool)
+    def allowPreview(self, enabled):
+        parent = self.parent()
+        parent.dock.previews = enabled
+        parent.dock.save()
+        if not enabled:
+            parent.peek.dismiss()
 
     @Slot()
     def ready(self):
@@ -128,6 +154,22 @@ class Bridge(QObject):
     @Slot(bool)
     def shortcutSettings(self, visible):
         self.parent().settings_visible.emit(visible)
+
+    @Slot(str, result=str)
+    def changeView(self, mode):
+        return self.parent().change_view(mode)
+
+    @Slot(str, result=str)
+    def changeReading(self, level):
+        return self.parent().change_reading(level)
+
+    @Slot()
+    def collectClipboard(self):
+        self.parent().collect_requested.emit()
+
+    @Slot()
+    def foldPanel(self):
+        self.parent().fold_panel()
 
     @Slot(bool)
     def pinPanel(self, pinned):
@@ -168,11 +210,12 @@ class Bridge(QObject):
     def setBounds(self, x, y, width, height, quick, busy, passive):
         if x == y == width == height == 0:
             self.parent().fit(QRect(), False, False)
-        elif valid_panel(x, y, width, height):
+        elif valid_panel(x, y, width, height, quick=quick):
             self.parent().fit(QRect(x, y, width, height), quick, busy, passive)
 
 
-EVENTS = dict(open="展开面板", hide="收起面板", cancel="取消导入", saveT="保存待办",
+EVENTS = dict(switchView="切换管理视图", collect="主动收取", reading="调整字号", preview="分离预览",
+              newProject="新建项目", libraryDrop="项目拖放", showProjects="浏览项目", open="展开面板", hide="收起面板", cancel="取消导入", saveT="保存待办",
               delT="删除待办", check="切换待办完成状态", star="切换收藏", find="搜索",
               searchAllProjects="搜索全部项目",
               pin="打开或关闭设置", pickP="切换项目", create="新建项目", new="新建项目",
@@ -192,3 +235,6 @@ EVENTS = dict(open="展开面板", hide="收起面板", cancel="取消导入", s
               folderPick="选择文件夹", folderLink="确认文件夹关联", chooseFile="选择原件",
               folderScope="管理搜索目录", locateOriginal="定位原件", setDueDate="设置截止时间", makeTask="附件转为待办",
               discardAndQuit="放弃未提交内容并退出")
+EVENTS.update({"draft-save":"保存草稿", "draft-continue":"继续编辑", "draft-discard":"放弃修改",
+               "view-saved":"查看刚收记录", "correct":"改归属", "sjSwitch":"切换管理窗口",
+               "sjCollect":"收取剪贴板", "sjAttach":"关联本地文件"})

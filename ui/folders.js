@@ -7,6 +7,7 @@
   let request = 0;
   let cache = null;
   const maxRows = 60;
+  const commonRows = 6;
   const MAX_LABEL = 24;
   const SYMBOL = 17;
   const BUTTON_SYMBOL = 16;
@@ -47,13 +48,14 @@
     return p;
   }
 
-  function submit(s, row, child = '') {
+  function submit(s, row, child = '', mode = window.sjPicker.mode()) {
     if (!current(s) || s.busy || !row) {return;}
     if (!selected) {
       s.state.textContent = '请先输入内容或选择原件';
       return;
     }
     const batch = queued || [selected];
+    const keep = s.copy.checked;
     s.busy = true;
     s.state.textContent = '正在核对文件夹…';
     bridge.selectFolder(row.id, child, reply => {
@@ -64,7 +66,7 @@
         s.state.textContent = target.error;
         return;
       }
-      if (s.copy.checked) {
+      if (keep) {
         for (const item of batch) {
           if (s.copyIds.has(item.sourceRef)) {window.sjKeepSmall(item);}
         }
@@ -72,7 +74,7 @@
       if (child) {cache = null;}
       const p = assignFolder(target);
       stop();
-      putMany(batch, s.mode, p);
+      putMany(batch, mode, p);
     });
   }
 
@@ -159,10 +161,11 @@
     const q = norm(window.sjSuggestions.composingQuery(s.input.value, s.composing));
     const rank = row => {
       if (!q) {return row.recent;}
-      if (norm(row.path) === q || norm(row.name) === q) {return EXACT;}
+      if (norm(row.path) === q || norm(row.name) === q || row.joined === q) {return EXACT;}
       if (norm(row.name).startsWith(q)) {return PREFIX;}
       if (norm(row.name).includes(q) || row.initials.startsWith(q)) {return BY_NAME;}
-      if (q && (row.joined.startsWith(q) || row.abbreviation.startsWith(q))) {return BY_NAME;}
+      if (row.joined.startsWith(q) || row.abbreviation.startsWith(q) ||
+          row.alias.startsWith(q) || row.shortKey.startsWith(q)) {return BY_NAME;}
       return norm(row.path).includes(q) ? -1 : Infinity;
     };
     return s.rows.map(row => ({row, score:rank(row)})).filter(v => Number.isFinite(v.score))
@@ -172,10 +175,21 @@
   function draw(s) {
     s.input.hidden = false;
     s.input.focus({preventScroll:true});
-    s.cursor = 0;
+    const raw = s.input.value.trim();
     const matches = matchFolders(s);
-    s.visible = matches.slice(0, maxRows);
+    const limit = raw ? maxRows : commonRows;
+    s.visible = matches.slice(0, limit);
     s.list.replaceChildren();
+    const exact = matches.filter(row => norm(row.name) === norm(raw) ||
+      norm(row.path) === norm(raw) || row.joined === norm(raw));
+    // A recent folder is a hint, not authorisation to use it. Ambiguous
+    // names also require a direction key or pointer selection.
+    s.shared = !!raw && window.sjSuggestions.ownerConflict(s.owners, raw);
+    const unique = exact.length === 1 || (!s.shared && matches.length === 1);
+    s.cursor = raw && !s.composing && unique ? 0 : -1;
+    const long = s.visible.some(item => item.detail);
+    s.list.classList.toggle('folder-detail', long);
+    s.list.classList.toggle('folder-many', !!raw && matches.length > commonRows);
     for (const item of s.visible) {
       const button = action('', () => submit(s, item), 'folderLink');
       button.className = 'folder-choice';
@@ -183,13 +197,13 @@
       const symbol = ui('span', 'folder-glyph');
       symbol.innerHTML = ic('FolderOpen', SYMBOL);
       const description = ui('span', 'folder-desc');
-      description.append(ui('strong', '', item.name), ui('small', '', item.path));
+      description.append(ui('strong', '', item.label), ui('small', '', item.path));
+      button.setAttribute('aria-label', item.path);
       button.append(symbol, description, ui('span', 'folder-enter', '↵'));
       s.list.append(button);
     }
     if (matches.length) {
-      s.state.textContent = (s.partial ? '部分目录未列出 · ' : '') +
-        (matches.length > maxRows ? '仅显示前 60 项，请细化搜索' : '↑↓ 选择 · 回车关联 · 不移动原件');
+      s.state.textContent = folderHint(s, raw, matches.length);
     } else if (!s.rows.length) {
       s.state.textContent = s.roots.length ? '搜索目录不可用，请重新选择' : '首次使用，请指定搜索范围';
       s.list.append(ui('p', 'folder-intro', '只检索你选择的本地文件夹及其子目录，不读取里面的文件内容。'));
@@ -204,8 +218,18 @@
     }
     s.footer.replaceChildren(action('管理范围', () => manage(s), 'folderScope'),
       action('刷新', () => load(s)), action('＋ 新建文件夹', () => create(s)));
+    s.footer.lastElementChild.disabled = !s.rows.length;
     s.list.scrollTop = 0;
     highlight(s);
+  }
+
+  function folderHint(s, raw, count) {
+    const prefix = s.partial ? '部分目录未列出 · ' : '';
+    if (s.composing) {return '输入中 · 选字后确认';}
+    if (s.shared && s.cursor < 0) {return '客户简称相同 · 请补全公司名或点选';}
+    if (raw && count > maxRows) {return prefix + '仅显示前 60 项，请细化搜索';}
+    if (raw && s.cursor < 0) {return prefix + count + ' 个匹配 · 点选或用 ↑ ↓ 选择后回车';}
+    return s.partial ? '部分目录未列出，请检查搜索范围' : '';
   }
 
   function load(s) {
@@ -231,31 +255,58 @@
     const ids = [...pinnedIds, ...usedIds];
     s.roots = data.roots;
     s.partial = data.partial;
+    const roots = new Set(s.roots.map(folder => folder.path));
+    s.owners = new Set(data.rows.map(row => row.path.split('\\').at(PARENT_SEGMENT) || ''));
+    const shorten = window.sjSuggestions.ownerAliases(s.owners);
+    const counts = new Map();
     s.rows = data.rows.map(row => {
       const order = ids.indexOf(Number(indexFor(row)));
       const parent = row.path.split('\\').at(PARENT_SEGMENT) || '';
       const joined = norm(parent + row.name);
-      return {...row, recent:order < 0 ? ids.length : order, initials:initials(row.name),
-        joined, abbreviation:initials(joined)};
+      const alias = norm(parent.replace(/(科技|电子|电器|制造|光电|电气|技术|实业|智能|照明)$/, '') + row.name);
+      const owner = row.path.slice(0, row.path.lastIndexOf('\\'));
+      const label = !parent || roots.has(owner) || roots.has(row.path)
+        ? row.name : shorten(parent) + ' › ' + row.name;
+      counts.set(label, (counts.get(label) || 0) + 1);
+      return {...row, recent:order < 0 ? ids.length : order, initials:initials(row.name), label,
+        joined, abbreviation:initials(joined), alias, shortKey:initials(alias)};
     });
+    for (const row of s.rows) {
+      row.detail = counts.get(row.label) > 1 || window.sjSuggestions.wideLabel(row.label);
+    }
     s.loading = false;
     draw(s);
   }
 
+  function canNavigate(s, e) {
+    if (s.composing || e.isComposing || e.keyCode === IME_KEY || s.loading || s.busy) {return false;}
+    return !e.altKey && !e.metaKey && !e.shiftKey && (!e.ctrlKey || e.key === 'Enter');
+  }
+
   function navigate(s, e) {
-    if (s.composing || e.isComposing || e.keyCode === IME_KEY || s.loading) {return;}
+    if (!canNavigate(s, e)) {return;}
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
+      const n = s.visible.length;
+      if (!n) {return;}
       const step = e.key === 'ArrowDown' ? 1 : -1;
-      s.cursor = Math.max(0, Math.min(s.cursor + step, s.visible.length - 1));
+      s.cursor = s.cursor < 0 ? (step > 0 ? 0 : n-1) : (s.cursor + n + step) % n;
       highlight(s);
+    } else if (e.key === 'Tab' && s.input.value.trim() && s.visible[s.cursor]) {
+      e.preventDefault();
+      s.input.value = s.visible[s.cursor].path;
+      draw(s);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (e.repeat) {return;}
-      if (s.visible.length) {submit(s, s.visible[s.cursor]);}
-      else if (s.rows.length) {create(s);}
-      else {browse(s);}
+      if (!e.repeat) {acceptFolder(s, e.ctrlKey);}
     }
+  }
+
+  function acceptFolder(s, task) {
+    const row = s.visible[s.cursor];
+    if (row) {submit(s, row, '', task ? 1 : window.sjPicker.mode());}
+    else if (!s.input.value.trim()) {s.input.placeholder = '请先选择文件夹或输入名称';}
+    else if (!s.visible.length && s.rows.length) {create(s);}
   }
 
   function openFolders(query = '', prior = null) {
@@ -268,52 +319,51 @@
       return;
     }
     const panel = ui('div','folder-panel');
+    const toggle = drop.querySelector('#switchFolders');
     drop.querySelector('.folder-panel')?.remove();
+    drop.querySelector('.folder-copy')?.remove();
     const input = ui('input','folder-input');
     input.id = 'folderSearch';
     input.autocomplete = 'off';
-    input.placeholder = '搜本地文件夹 · 名称、首字母或路径';
+    input.placeholder = '搜索文件夹或首拼';
     input.setAttribute('aria-label','搜索本地文件夹');
     input.value = query;
     const state = ui('div','folder-status');
     state.setAttribute('role','status');
     const list = ui('div','folder-results');
     const footer = ui('div','folder-foot');
-    const options = ui('div', 'folder-modes');
+    const bar = ui('div', 'folder-bar');
+    bar.innerHTML = ic('Search', SYMBOL);
+    bar.append(input);
+    const actions = ui('div', 'folder-actions');
     const copy = ui('input', '');
     copy.type = 'checkbox';
     copy.id = 'keepSmall';
-    const s = {input, panel, state, list, footer, copy, rows:[], visible:[], roots:[], mode:0};
+    const s = {input, panel, state, list, footer, copy, rows:[], visible:[], roots:[], cursor:-1};
     session = s;
     const sources = (queued || [selected]).filter(v => v.sourceRef);
-    s.mode = prior?.mode ?? 0;
     const ids = sources.filter(v => v.canCopy).map(v => v.sourceRef);
     const previous = prior?.copy.checked ? ids.filter(id => prior.copyIds.has(id)) : [];
     s.copyIds = new Set(previous.length ? previous : ids);
     copy.checked = previous.length > 0;
     copy.onchange = () => { if (copy.checked) {s.copyIds = new Set(ids);} };
-    for (const [i, label] of ['资料','待办','收藏'].entries()) {
-      const purpose = action(label, () => {
-        s.mode = i;
-        for (const button of options.querySelectorAll('button')) {
-          button.setAttribute('aria-pressed', String(button === purpose));
-        }
-      });
-      purpose.setAttribute('aria-pressed', String(i === s.mode));
-      options.append(purpose);
-    }
+    drop.querySelector('.sj-purpose').classList.add('folder-modes');
     if (sources.length) {
       const choice = ui('label','folder-copy');
       if (ids.length) {choice.append(copy, ids.length === sources.length && !previous.length ? '另存小副本' : '另存小副本 ' + s.copyIds.size);}
-      else {choice.textContent = '仅关联原件';}
+      else {
+        choice.innerHTML = ic('Link2', BUTTON_SYMBOL);
+        choice.append('仅关联原件');
+      }
       choice.title = '默认仅关联 · 只有不超过 1 MB 的纯文本、图片可另存至闪记';
-      options.append(choice);
+      drop.querySelector('.lead .cancel').before(choice);
     }
-    panel.append(input,options,state,list,footer);
+    actions.append(toggle, footer);
+    panel.append(bar,state,list,actions);
     drop.querySelector('.finderMount').after(panel);
     drop.classList.add('folder-mode');
-    const toggle = drop.querySelector('#switchFolders');
-    toggle.textContent = '项目';
+    toggle.innerHTML = ic('PanelsTopLeft', BUTTON_SYMBOL);
+    toggle.append('切到项目');
     window.sjSuggestions.retainImeTarget(input, list, '.folder-choice', value => {s.composing = value;});
     input.oninput = () => { if (!s.loading && !s.busy && current(s) && !s.input.hidden) {draw(s);} };
     input.onkeydown = e => navigate(s,e);
@@ -326,15 +376,24 @@
     const toggle = action('文件夹', () => {
       const panel = drop.querySelector('.folder-panel');
       if (panel) {
+        if (session?.busy) {return;}
+        const input = drop.querySelector('.fsearch input');
+        input.value = panel.querySelector('#folderSearch').value;
         panel.remove();
         drop.classList.remove('folder-mode');
-        toggle.textContent = '文件夹';
-        drop.querySelector('.fsearch input').focus();
-      } else {openFolders();}
+        drop.querySelector('.sj-purpose').classList.remove('folder-modes');
+        drop.querySelector('.folder-copy')?.remove();
+        toggle.innerHTML = ic('Folder', BUTTON_SYMBOL);
+        toggle.append('文件夹');
+        drop.querySelector('.ffoot').append(toggle);
+        input.dispatchEvent(new Event('input'));
+        input.focus();
+      } else {openFolders(drop.querySelector('.fsearch input').value);}
     });
     toggle.id = 'switchFolders';
-    const cancel = drop.querySelector('.lead .cancel');
-    cancel.before(toggle);
+    toggle.innerHTML = ic('Folder', BUTTON_SYMBOL);
+    toggle.append('文件夹');
+    drop.querySelector('.ffoot').append(toggle);
   }
 
   function pick() {

@@ -34,8 +34,8 @@ class ShortcutDrop(SurfaceHarness):
         with tempfile.TemporaryDirectory() as folder, patch.object(self.window, "smoke", False), \
              patch.object(self.window, "focus_import", self.window.view.setFocus), \
              patch("shanji.windows.hook.key", side_effect=lambda k: 0x8000 if k == 18 else 0), \
-             patch("shanji.windows.hook.at", return_value=0), \
-             patch("shanji.windows.hook.owner"), \
+             patch("shanji.windows.hook.external", return_value=True), \
+             patch("shanji.windows.hook.chain", return_value=17), \
              patch("shanji.app.QCursor.pos", return_value=QPoint(point.x, point.y)):
             payload = b"sample for a Windows Qt drop"
             source = Path(folder) / "模拟交付.txt"
@@ -44,14 +44,17 @@ class ShortcutDrop(SurfaceHarness):
             self.wait_for(lambda: not self.window.isVisible(), "panel did not hide")
             home = self.window.actual_pos
 
-            self.assertEqual(hook.mouse(0, 0x201, ctypes.addressof(point)), 1)
-            self.assertEqual(hook.mouse(0, 0x202, ctypes.addressof(point)), 1)
+            self.assertEqual(hook.mouse(0, 0x204, ctypes.addressof(point)), 1)
+            self.assertEqual(hook.mouse(0, 0x205, ctypes.addressof(point)), 1)
             self.wait_for(lambda: self.window.importing and self.window.isVisible(),
                           "shortcut did not wake the hidden window")
             self.assertEqual(self.js("return el('#drop .lead').querySelector('b').textContent"), note)
             coordinates = self.js("""
-              const button = el('#drop [data-to="0"][data-mode="1"]');
+              click('#drop .sj-purpose [data-purpose="1"]');
+              const button = el('#drop [data-to="0"][data-mode="0"]');
               const rect = button.getBoundingClientRect();
+              if (!button.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)))
+                throw Error('Covered project destination');
               return [Math.floor(rect.x+rect.width/2), Math.floor(rect.y+rect.height/2)];
             """)
             position = QPointF(*coordinates)

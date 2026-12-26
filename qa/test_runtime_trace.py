@@ -32,7 +32,10 @@ class RuntimeTrace(SurfaceHarness):
                 if self.window.importing:
                     break
             self.assertTrue(self.window.importing)
-            self.js("""click('#drop [data-to="1"][data-mode="1"]')""")
+            self.js("""
+              click('#drop .sj-purpose [data-purpose="1"]');
+              click('#drop [data-to="1"][data-mode="0"]');
+            """)
             self.wait_items(1)
             self.assertTrue(self.flush())
             controller.tray.detail.setChecked(False)

@@ -41,7 +41,8 @@ class BatchReview(SurfaceHarness):
                            el('#drop .fsearch input').value, selected.t];
           addFiles(['封面.txt','C']);
           const appended = [!!el('#drop .sj-undo'), el('#drop .fsearch input').value];
-          click('#drop [data-to="49"][data-mode="1"]');
+          click('#drop .sj-purpose [data-purpose="1"]');
+          click('#drop [data-to="49"][data-mode="0"]');
           return [collapsed,label,sizes,removed,appended];
         """)
         self.assertTrue(state[0])
@@ -103,9 +104,11 @@ class BatchReview(SurfaceHarness):
           const visible = remove.length===3 && remove.every(hit);
           removeAt(1);
           return [shelf.offsetWidth,shelf.offsetHeight,visible,hit(el('#drop .sj-undo')),
-                  hit(el('#drop .fsearch input')),hit(el('#drop [data-to="0"][data-mode="1"]'))];
+                  hit(el('#drop .fsearch input')),hit(el('#drop .sj-purpose [data-purpose="1"]')),
+                  hit(el('#drop [data-to="0"][data-mode="0"]'))];
         """)
-        self.assertEqual(result, [372, 436, True, True, True, True])
+        # 300 px base, 177 px expanded review, 56 px capture note.
+        self.assertEqual(result, [526, 533, True, True, True, True, True])
         self.js("click('#drop .cancel')")
 
     def test_minimum_panel_scroll_remove_then_undo(self):

@@ -7,6 +7,7 @@ from ..diagnostics import trace_call
 from .native import at, send, user
 
 log = logging.getLogger(__name__)
+_PARENT_LIMIT = 5
 
 
 @trace_call
@@ -23,6 +24,56 @@ def edit_selection(hwnd):
     if send(hwnd, 13, len(buf), c.addressof(buf), 2, 80, c.byref(result)):
         return buf[first.value:last.value].strip()[:8000]
     return ""
+
+
+def _selection_owner(api, uia, label):
+    """A static text child can belong to the document exposing the selection."""
+    process, node = label.CurrentProcessId, label
+    for _ in range(_PARENT_LIMIT):
+        node = api.RawViewWalker.GetParentElement(node)
+        if not node or node.CurrentProcessId != process:
+            break
+        if node.CurrentIsPassword:
+            return None
+        kind = node.CurrentControlType
+        if kind in (uia.UIA_EditControlTypeId, uia.UIA_DocumentControlTypeId):
+            return node
+        if kind in (uia.UIA_WindowControlTypeId, uia.UIA_ListControlTypeId):
+            break
+    return label
+
+
+def _inside_selection(rectangles, point):
+    # UIA returns one (left, top, width, height) tuple per visible run in
+    # physical screen coordinates, including negative monitor coordinates.
+    if not rectangles or len(rectangles) % 4:
+        return False
+    for i in range(0, len(rectangles), 4):
+        left, top, width, height = rectangles[i:i + 4]
+        if left <= point.x < left + width and top <= point.y < top + height:
+            return True
+    return False
+
+
+def _label_excerpt(api, uia, label, point):
+    """None means no matching selection. Empty text aborts an unsafe hit."""
+    node = _selection_owner(api, uia, label)
+    if node is None:
+        return ""
+    raw = node.GetCurrentPattern(uia.UIA_TextPatternId)
+    if not raw:
+        return None
+    ranges = raw.QueryInterface(uia.IUIAutomationTextPattern).GetSelection()
+    if not ranges or ranges.Length != 1:
+        return None
+    selected = ranges.GetElement(0)
+    if not selected or not _inside_selection(selected.GetBoundingRectangles(), point):
+        return None
+    check = api.ElementFromPoint(point)
+    if not check or check.CurrentIsPassword or not api.CompareElements(label, check):
+        return ""
+    log.debug("selection.route method=label_excerpt")
+    return selected.GetText(8000).strip()
 
 
 @trace_call
@@ -64,6 +115,10 @@ def read_point(x, y):
             line = pattern.RangeFromPoint(point)
             line.ExpandToEnclosingUnit(u.TextUnit_Line)
             return line.GetText(2000).strip()
+        if kind in (u.UIA_TextControlTypeId, u.UIA_HyperlinkControlTypeId):
+            excerpt = _label_excerpt(api, u, el, point)
+            if excerpt is not None:
+                return excerpt
         if kind in (u.UIA_TextControlTypeId, u.UIA_ListItemControlTypeId,
                     u.UIA_HyperlinkControlTypeId, u.UIA_DataItemControlTypeId):
             log.debug("selection.route method=control_label")

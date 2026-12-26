@@ -71,7 +71,7 @@
   });
   document.head.append(style, typography);
   const styles = Promise.all([typeReady, loadStyle('menu.css'), loadStyle('icons.css'), loadStyle('flows.css'),
-    loadStyle('media.css'), loadStyle('bindings.css')]);
+    loadStyle('media.css'), loadStyle('bindings.css'), loadStyle('workbench.css'), loadStyle('picker.css'), loadStyle('editguard.css')]);
   new QWebChannel(qt.webChannelTransport, async ({objects: {host, workspace, controls, fileIcons, collection, previews}}) => {
     const artwork = window.mountIcons(fileIcons);
     window.sjMedia = window.mountMedia(previews);
@@ -81,13 +81,22 @@
     }
     await styles;
     const panel = document.querySelector('#shelf');
-    const {measure, finishGesture, pauseEditor} = window.mountFloating(host, panel);
+    function limitPicker(width, height) {
+      const root=document.documentElement.style;
+      root.setProperty('--work-max-height',Math.max(276,height-10)+'px');
+      root.setProperty('--work-max-width',Math.max(336,width-12)+'px');
+    }
+    limitPicker(window.sjWindowConfig.workWidth,window.sjWindowConfig.workHeight);
+    host.pickerArea.connect(limitPicker);
+    const frame = window.mountFloating(host, panel);
+    const {measure, finishGesture, pauseEditor} = frame;
     const folderPicker = window.mountFolders(collection);
     const offered = new Set();
     function releaseDrafts() {
       if (!offered.size || !drop.hidden || !popup.hidden || quickActive) return;
       const kept = new Set([...items, ...history.map(h => h.value)].map(v => v?.sourceRef));
       for (const key of offered) {
+        window.sjReleaseOffer?.(key);
         if (!kept.has(key)) workspace.releaseOffer(key);
       }
       offered.clear();
@@ -119,7 +128,7 @@
       const d = b.dataset;
       const event = d.tab != null ? 'tab'+d.tab : d.pin != null || d.swap != null ? 'projectPin' :
         b.matches('.cancel') ? 'cancel' : d.to != null || d.cmd === 'none' ?
-          (quickActive || !drop.hidden ? 'import'+(d.mode || '0') : 'select') :
+          (quickActive || !drop.hidden ? 'import'+(window.sjPicker?.mode() ?? d.mode ?? '0') : 'select') :
         d.retry != null ? 'retry' :
         b.closest('#toast') ? (b.classList.contains('doit') ? 'purpose' : 'undo') :
         d.act || d.option || d.cmd || b.id;
@@ -235,7 +244,10 @@
         }
         finishGesture();
         appMenu.closeLogs();
-        for (const file of packet.files) offered.add(file.ref);
+        for (const file of packet.files) {
+          offered.add(file.ref);
+          window.sjNoteOffer?.(file);
+        }
         deliver(packet, first => {
           pauseEditor();
           popup.hidden = true;
@@ -281,6 +293,11 @@
     };
     window.mountBindings(host);
     const appMenu = window.mountAppMenu(controls);
+    window.mountWorkbench(host, panel, frame, sync);
+    window.mountPicker(host, panel);
+    window.mountPeek(host, panel);
+    window.mountEditGuard();
+    window.mountIntake();
     window.sjDesktop.showPanel();
     requestAnimationFrame(() => requestAnimationFrame(() => host.ready()));
   });

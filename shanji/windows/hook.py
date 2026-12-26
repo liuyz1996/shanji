@@ -19,6 +19,8 @@ MODIFIER_KEYS = (16, 17, 18, 91, 92)  # Shift, Ctrl, Alt and both Windows keys
 KEY_DOWN = 0x8000
 DRAG_THRESHOLD = 4
 BUTTONS = (1, 2, 4, 5, 6)
+# Extra modifiers (including AltGr) and mouse chords are not shortcuts.
+OTHER_BUTTONS = (1, 4, 5, 6)  # VK_LBUTTON, VK_MBUTTON, VK_XBUTTON1, VK_XBUTTON2
 WM_INPUT = 0xFF
 RID_INPUT = 0x10000003
 RIDEV_INPUTSINK, RIDEV_REMOVE = 0x100, 1
@@ -85,14 +87,17 @@ def _side(packet, wanted):
 
 def _matches_modifier(wanted):
     return bool(key(wanted) & KEY_DOWN) and not any(
-        key(v) & KEY_DOWN for v in MODIFIER_KEYS if v != wanted
+        key(v) & KEY_DOWN for v in MODIFIER_KEYS + OTHER_BUTTONS if v != wanted
     )
 
 
 def external(point):
+    hwnd = at(point)
+    if not hwnd:
+        return False
     pid = w.DWORD()
-    owner(at(point), c.byref(pid))
-    return pid.value != os.getpid()
+    owner(hwnd, c.byref(pid))
+    return bool(pid.value and pid.value != os.getpid())
 
 
 class HotClick(QObject):
@@ -114,7 +119,7 @@ class HotClick(QObject):
         self._enabled, self._probe = True, None
         self._settings = False
         self._await_release = False
-        self._swallow_left_up = False
+        self._swallow_right_up = False
         self._watch_picker = False
         self._press = None
 
@@ -255,8 +260,12 @@ class HotClick(QObject):
             return chain(None, code, message, addr)
         if message != MOVE:
             self._gesture.cancel()
-        if message == RELEASE[LEFT] and self._swallow_left_up:
-            self._swallow_left_up = False
+        if message == RIGHT:
+            # An earlier pair may have lost its up event. Start a fresh pair.
+            self._swallow_right_up = False
+        elif message == RELEASE[RIGHT] and self._swallow_right_up:
+            # The key or the settings can change between down and up.
+            self._swallow_right_up = False
             return 1
         if message in RELEASE:
             if self._handle_press(message, addr):
@@ -271,7 +280,7 @@ class HotClick(QObject):
         probe = self.probe
         wanted = MODIFIERS[probe[1] if probe else self.modifier]
         shortcut = (self.enabled and (not self._settings or probe is not None)
-                    and message == LEFT and _matches_modifier(wanted))
+                    and message == RIGHT and _matches_modifier(wanted))
         if not shortcut and not self._watch_picker:
             return False
         pt = c.cast(addr, c.POINTER(w.POINT)).contents
@@ -282,7 +291,7 @@ class HotClick(QObject):
             self._press = (RELEASE[message], pt.x, pt.y)
             self.outside_pressed.emit()
             return False
-        self._swallow_left_up = True
+        self._swallow_right_up = True
         if probe:
             self.tested.emit(probe[0])
         else:

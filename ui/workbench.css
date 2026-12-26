@@ -1,0 +1,361 @@
+:root {--ui-body:17px;--ui-meta:14px;--ui-action:16px;--ui-title:29px;--ui-control:36px;--jade:#00796c;--ink:#15393d;--muted:#536f73;--rule:#21484215}
+:root[data-reading=standard] {--ui-body:15px;--ui-meta:13px;--ui-action:15px;--ui-title:26px;--ui-control:34px}
+:root[data-reading=large] {--ui-body:19px;--ui-meta:16px;--ui-action:18px;--ui-title:32px;--ui-control:39px}
+/* Real Qt shell, no simulation page elements. Geometry is set by the host. */
+body:not(.importing) #shelf {
+  --inset:17px;--tone:#00796c;--thin:1px solid #204f4614;
+  container:workspace / size;display:flex;flex-direction:column;gap:0;
+  padding:0 var(--inset) 15px;overflow:hidden;color:var(--ink);font-size:var(--ui-body);
+  border-radius:30px;border:1px solid #ffffffc9;
+  background:linear-gradient(160deg,rgba(235,251,245,var(--panel-alpha,.96)),rgba(253,255,254,var(--panel-alpha,.96)) 37%,rgba(247,252,250,var(--panel-alpha,.96)));
+  clip-path:inset(-10px -12px -18px -12px);transition:none
+}
+body.importing #shelf :is(.sj-rail,.sj-tools){display:none}
+body:not(.importing) #shelf:has(#drop:not([hidden])) .sj-tools,
+body:not(.importing) #shelf:has(#drop:not([hidden])) .sj-rail{visibility:hidden}
+body:not(.importing) #shelf :is(button,input,select,textarea){letter-spacing:0}
+body:not(.importing) #shelf :focus-visible{outline:2px solid #209b89;outline-offset:1px}
+body:not(.importing) #shelf :is(input,textarea,select):focus-visible{outline:none}
+body:not(.importing) #shelf header{
+  position:relative;flex:none;min-height:0;height:79px;display:flex;align-items:center;justify-content:flex-start;
+  padding:11px 0 2px;gap:3px;color:var(--ink)
+}
+body:not(.importing) #shelf header:before{width:40px;height:4px;border-radius:8px;background:#234e4c32;top:9px;left:calc(50% - 20px)}
+body:not(.importing) #shelf header:hover:before{background:#2f786d7d}
+body:not(.importing) #shelf #logo{width:37px;height:37px;flex:none;background:none;box-shadow:none;cursor:pointer}
+#shelf .sj-mark,#shelf #logo .sj-mark{display:block;flex:none;width:36px;height:36px;filter:drop-shadow(0 3px 3px #116a6233)}
+body:not(.importing) #shelf header #bar{margin:0 0 0 4px;padding:0;flex:0 1 auto;max-width:none;min-width:0}
+body:not(.importing) #shelf header #bar #pickP{
+  display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:5px;border-radius:12px;
+  padding:3px 2px;min-width:0;height:52px;background:none;color:#143c40
+}
+#shelf .sj-project-name{min-width:0;display:grid;gap:2px;flex:0 1 auto;line-height:1.28;text-align:left;overflow:hidden}
+#shelf .sj-project-name :is(b,small){display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shelf .sj-project-name b{font-size:calc(var(--ui-body) + 1px);font-weight:640}
+#shelf .sj-project-name small{font-size:var(--ui-meta);font-weight:450;color:#507172}
+#shelf #pickP:hover .sj-project-name b{color:var(--jade)}
+body:not(.importing) #shelf header #pickP svg{color:#536f73;flex:none;width:16px;height:16px}
+body:not(.importing) #shelf header .sp{flex:1;min-width:4px}
+body:not(.importing) #shelf header .ic{
+  width:34px;height:36px;color:#35565a;display:flex;align-items:center;justify-content:center;
+  background:transparent;border-radius:50%;flex:none
+}
+#shelf header .ic svg{width:19px;height:19px}
+body:not(.importing) #shelf header .ic:is(:hover,:focus-visible),
+body:not(.importing) #shelf #windowPin[aria-pressed=true] {background:#d1f1e9;color:#006457}
+#shelf #sjType{font-weight:600;font-size:18px}
+#shelf #inboxEntry{position:relative}
+#shelf #inboxEntry .sj-badge{background:#006c60;color:#fff;border:1px solid #fff;border-radius:12px}
+body #shelf #filterChip{display:none}
+body:not(.importing) #shelf nav{
+  display:grid;grid-template-columns:1fr 1.13fr 1fr 1fr;gap:1px;flex:none;align-items:stretch;
+  height:46px;padding:4px;border-radius:17px;background:#184e4510;margin:2px 0 0;
+  width:100%;box-shadow:none;overflow:visible;border:none
+}
+body:not(.importing) #shelf nav button{
+  display:flex;gap:5px;min-width:0;height:100%;width:100%;padding:0;white-space:nowrap;
+  border-radius:13px;font-size:var(--ui-action);line-height:1.25;font-weight:530;
+  background:none;color:#4b696b;box-shadow:none
+}
+body:not(.importing) #shelf nav button:hover{background:#ffffff72;color:#006856}
+body:not(.importing) #shelf nav button.sel{background:white;box-shadow:0 1px 5px #1a41351c,0 2px 8px #15493808;color:#00695d;font-weight:650}
+body:not(.importing) #shelf nav small{font-size:var(--ui-meta);line-height:1.25;font-weight:600;min-width:0}
+body:not(.importing) #shelf .sj-tools{display:flex;flex:none;align-items:center;height:45px;gap:6px;min-width:0;margin-top:6px;border-bottom:var(--thin)}
+#shelf .sj-search{display:flex;align-items:center;gap:1px;flex:1;min-width:0;font-size:var(--ui-action);border-radius:11px;color:#557477}
+#shelf .sj-search:focus-within{background:#fff;box-shadow:inset 0 0 0 1.5px #94cbbd}
+#shelf .sj-search #find{height:32px;width:27px;flex:none}
+#shelf .sj-search #find svg{width:17px;height:17px}
+body:not(.importing) #shelf #search,body:not(.importing) #shelf #search[hidden]{
+  display:flex!important;background:none;align-items:center;flex:1 1 auto;gap:4px;
+  padding:0 4px 0 0;border:none;box-shadow:none;min-width:0;width:auto;margin:0;height:34px
+}
+body:not(.importing) #shelf #search input{font-size:var(--ui-action);height:100%;font-weight:420;min-width:0;width:auto;flex:1;background:none;color:var(--ink)}
+body:not(.importing) #shelf #search input::placeholder{color:#627f82}
+#shelf .sj-search #search button{font-size:var(--ui-meta);height:28px;width:27px;color:#00796c;flex:none}
+#shelf .sj-search #search #searchAllProjects{width:auto;max-width:100px;white-space:nowrap;padding:0 4px}
+#shelf .sj-search #search:has(input:placeholder-shown) button{display:none}
+#shelf .sj-title{display:none}
+#shelf .sj-total{font-size:var(--ui-meta);color:var(--muted);font-weight:440;white-space:nowrap}
+#shelf .sj-source{display:flex;align-items:center;position:relative;flex:none;margin:0 0 0 4px;padding:0 4px;height:34px;border-radius:11px}
+#shelf .sj-source:hover,#shelf .sj-source.active{background:#dff3ee;color:#006257}
+#shelf .sj-source select{
+  appearance:none;white-space:nowrap;font-size:var(--ui-meta);font-family:inherit;
+  padding:0 19px 0 21px;background:transparent;border:0;color:#365d61;cursor:pointer;height:100%
+}
+#shelf .sj-source svg{position:absolute;pointer-events:none;color:#507376}
+#shelf .sj-source svg:first-child{left:4px}
+#shelf .sj-source svg:last-child{right:3px}
+#shelf .sj-tools:has(#search input:not(:placeholder-shown))>.sj-total{display:none}
+#shelf .sj-tools:has(#search input:not(:placeholder-shown)) .sj-source:not(.active){display:none}
+body:not(.importing) #shelf #list{
+  min-width:0;overflow:auto;overscroll-behavior:contain;flex:1 1 0;min-height:0;
+  padding:5px 4px 7px 3px;margin:0 -10px 0 -3px;scrollbar-width:thin;scrollbar-gutter:stable;
+  scrollbar-color:transparent transparent
+}
+body:not(.importing) #shelf #list:hover{scrollbar-color:#aec6c274 transparent}
+body:not(.importing) #shelf #list .head{
+  display:flex;align-items:center;gap:7px;margin:5px 0 0;min-height:20px;line-height:1.4;
+  font-size:var(--ui-meta);color:var(--muted);font-weight:540
+}
+body:not(.importing) #shelf #list .group .head{
+  background:#f8fcfaeb;min-height:36px;margin-top:0;padding:2px;z-index:3
+}
+#shelf #list .group .head button{color:#00796c;min-height:32px;padding-inline:5px;font-size:0}
+#shelf #list .group .head button svg{width:19px;height:19px}
+#shelf #list .group .head strong{font-size:var(--ui-meta);font-weight:500}
+#shelf #list .group{padding-bottom:10px}
+#shelf #list .group.over{background:#ddf6ec;outline:1px solid #57b9a0}
+#shelf #list .item{
+  position:relative;margin:0;box-shadow:none;border:0;padding:7px 2px;min-height:59px;
+  border-radius:14px;background:none;display:flex;flex-direction:column;align-items:stretch;
+  justify-content:center;gap:3px;transition:background .12s;cursor:pointer
+}
+#shelf #list .item:is(:hover,:focus-within,.sj-previewing){background:#e4f4ee}
+#shelf #list .item .row{display:flex;align-items:center;gap:9px;min-width:0;padding:0;margin:0}
+#shelf #list .sj-record .row{padding-right:82px}
+#shelf #list .sj-record .meta{
+  display:flex;position:absolute;inset:50% 2px auto auto;transform:translateY(-50%);gap:4px;margin:0;
+  justify-content:flex-end;align-items:center;height:36px;min-width:0;font-size:var(--ui-meta);
+  color:var(--muted);background:none
+}
+#shelf #list .sj-time{font:450 var(--ui-meta)/1.4 "Segoe UI","Shanji SC",sans-serif;font-variant-numeric:tabular-nums}
+#shelf #list .item .meta button{width:31px;height:33px;color:#637f7e;flex:none}
+#shelf #list .item .meta button svg{width:17px;height:17px}
+#shelf #list .item .meta button.starred{color:#e9a213}
+#shelf #list .item .meta button[data-act=options]{position:absolute;right:35px;opacity:0}
+#shelf #list .item .meta button[data-act=star]:not(.starred){opacity:0}
+#shelf #list .item:is(:hover,:focus-within,.sj-previewing) .meta [data-act=options]{opacity:1}
+#shelf #list .item:is(:hover,:focus-within,.sj-previewing) .meta [data-act=star]{opacity:1}
+#shelf #list .item:is(:hover,:focus-within,.sj-previewing) .sj-time{display:none}
+#shelf #list .item .meta button:hover{color:#00796c;background:#d5ebe4}
+#shelf #list .item .bodytext{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+#shelf #list .item p,#shelf #list .item b{
+  font-size:var(--ui-body);font-weight:530;line-height:1.42;color:#193b40;max-width:100%;margin:0;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:pre-wrap;overflow-wrap:anywhere;
+  text-overflow:ellipsis;overflow:hidden
+}
+#shelf #list .item.done .bodytext b{color:#64817e;text-decoration:line-through;opacity:1}
+#shelf #list .item.done{opacity:1}
+#shelf #list .item .row>:is(.type,.attachmentIcon,.sj-symbol,.photo,.sj-task-thumb){
+  width:38px;height:35px;border-radius:8px;flex:none;object-fit:cover;margin:0
+}
+#shelf #list .sj-symbol,#shelf #list .row .type{
+  display:grid;place-items:center;border-radius:50%;background:#eaf3ff;color:#3272bf
+}
+#shelf #list .sj-symbol[data-tone=green]{background:#dff8e9;color:#0a9563}
+#shelf #list .sj-symbol[data-tone=violet]{background:#efeaff;color:#8655d1}
+#shelf #list .sj-symbol[data-tone=amber]{background:#fff3df;color:#ad6c0e}
+#shelf #list .item .row .photo{box-shadow:0 2px 5px #143b4a1a}
+#shelf #list .sj-byline{display:flex;align-items:center;gap:6px;line-height:1.36;min-width:0}
+#shelf #list .item .sub,#shelf #list .sj-byline .labelP{
+  font:440 var(--ui-meta)/1.36 "Segoe UI","Shanji SC",sans-serif;white-space:nowrap;margin:0;padding:0;
+  overflow:hidden;text-overflow:ellipsis;text-decoration:none;min-width:0;color:var(--muted);height:auto
+}
+#shelf #list .sj-byline .labelP{max-width:65%;display:flex;gap:4px;color:#12695e}
+#shelf #list .sj-byline .labelP span{min-width:0;text-overflow:ellipsis;overflow:hidden}
+#shelf #list .sj-pinned{display:flex;align-items:center;color:var(--jade)}
+#shelf #list .check{
+  width:21px;height:21px;flex:none;margin:0 8px 0 4px;
+  border:1.6px solid #668784;color:white;background:none;box-shadow:none
+}
+#shelf #list .done .check{background:#229081;border-color:#229081}
+#shelf #list .sj-task .tag{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:0}
+#shelf #list .sj-task .tag button{font-size:var(--ui-meta);max-width:100%;line-height:1.4;min-height:19px}
+#shelf #list .sj-task .tag .late{color:#a44718}
+#shelf #list .sj-task .tag .due{color:#81602b}
+#shelf #list .sj-task .tag{flex:none;gap:6px}
+#shelf #list .sj-task .tag [data-act=project],#shelf #list .sj-task .tag [data-act=when]{display:none}
+#shelf #list .sj-task:focus-within .tag [data-act=when]{display:inline-flex}
+#shelf #list .sj-task .tag button.due{color:#536f73}
+#shelf #list .sj-task .tag .late{color:#99431c}
+#shelf #list .sj-task:has(.fileact) .tag{display:flex}
+#shelf #list .item .row>.sj-symbol{width:34px;height:34px;border-radius:50%}
+#shelf #list .sj-time{pointer-events:none}
+#shelf #list .sj-record .row{padding-right:87px}
+#shelf #list .group .head>svg{color:#168276}
+#shelf #list .group[data-group="0"] .head>svg{color:#e39330}
+#shelf #list .group .head{font-size:var(--ui-meta)}
+#shelf #list .group .head button{width:32px}
+#shelf #list .sj-task .row:has(.taskIcon) .check{margin-right:0}
+#shelf #list .sj-task .row .taskIcon{width:24px;height:27px}
+#shelf #list .item .fileact{margin:3px 0 0 35px;flex-wrap:wrap}
+#shelf #list .item .fileact button{font-size:var(--ui-meta);padding:3px;color:#007569}
+#shelf #list .item[data-h] .meta{color:var(--muted);font-size:var(--ui-meta)}
+#shelf #list #blank{color:#567476;font-size:var(--ui-meta);height:auto;min-height:100%;gap:8px;text-align:center;padding:12px}
+#shelf #blank b{font-size:var(--ui-body);color:#234448}
+#shelf #blank>svg{color:#57948f}
+#shelf .sj-first,#shelf .sj-reset-filter{color:#00695d;background:#e0f4eb;padding:8px 13px;border-radius:18px;font-size:var(--ui-action)}
+body:not(.importing) #shelf footer{
+  display:flex;flex:none;align-items:center;gap:9px;padding:12px 0 0;
+  margin:0;border-top:var(--thin);position:relative
+}
+body:not(.importing) #shelf #quick{
+  flex:1;min-width:0;display:flex;align-items:center;gap:4px;height:44px;
+  padding:3px 5px;border-radius:18px;margin:0;background:#eaf2f184;
+  border:1px solid #2463561c;box-shadow:none
+}
+body:not(.importing) #shelf #quick:focus-within{background:white;box-shadow:inset 0 0 0 1px #78bfaf}
+#shelf #quick input{font-size:var(--ui-action);height:34px;min-width:0;flex:1;width:auto;padding:0 2px;color:var(--ink)}
+body #shelf #quick button{flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#007c6d;color:white}
+body #shelf #quick:has(input:placeholder-shown) button{background:#d5e8e3;color:#447c76}
+body #shelf #quick #sjAttach{color:#456965;background:transparent;box-shadow:none}
+body #shelf #quick #sjAttach:hover{color:var(--jade);background:#d5ebe4}
+body:not(.importing) #shelf #sjCollect{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 13px;
+  flex:none;min-width:88px;width:auto;height:44px;border-radius:17px;border:0;background:var(--jade);
+  color:white;font-size:var(--ui-action);font-weight:610;box-shadow:0 5px 12px -6px #006f6270
+}
+body:not(.importing) #shelf #sjCollect:hover{background:#00695e}
+body #shelf .resize-grip[data-edge=se]:after{opacity:.75}
+body #shelf.sj-destination{box-shadow:0 0 0 3px #119b88,inset 0 0 28px #159c8330}
+#shelf #list.sj-destination{background:#d4f6ed52;box-shadow:inset 0 0 0 1.5px #27917e;border-radius:14px}
+#shelf #panelMenu{width:min(295px,calc(100% - 24px));top:61px;max-height:calc(100% - 72px);padding:8px;border-color:#cfdeda;border-radius:21px}
+#shelf #panelMenu :is(button,label){font-size:var(--ui-meta)}
+#shelf #panelMenu button:not([id=quitApp]):not(.danger):hover{background:#e5f4ef;color:#006e60}
+#shelf #panelMenu :is(output,#resetTransparency,#openLogs svg:last-child,.keySymbol){color:#08776b}
+#shelf #panelMenu input[type=range]{accent-color:#008273}
+#shelf #panelMenu .sj-levels{padding:6px 5px 8px}
+#shelf #panelMenu .sj-levels b{display:block;font-size:var(--ui-action);margin:0 0 7px 6px}
+#shelf #panelMenu .sj-options{display:flex;align-items:center;border-radius:22px;padding:3px;background:#e7f2ef}
+#shelf #panelMenu .sj-options button{flex:1;gap:4px;padding:0 5px;min-height:36px;justify-content:center;border-radius:20px;white-space:nowrap}
+#shelf #panelMenu .sj-options button[aria-pressed=true]{background:#00796c;color:#fff}
+#shelf #panelMenu .sj-options button small{font-size:12px;opacity:.9}
+#shelf #panelMenu:has(#quitConfirm:not([hidden])) .sj-levels{display:none}
+body #popup{
+  background:#fcfffe;color:var(--ink);font-size:var(--ui-action);padding:17px;
+  border-radius:24px;box-shadow:0 16px 52px -12px #0a364838,0 2px 10px #123b4612;
+  border:1px solid #d3e6e1
+}
+body #popup>.row:first-child>strong{font-size:calc(var(--ui-body) + 1px);font-weight:650;color:#143c40}
+body #popup :is(.sub,.finder .fgtitle,.finder .fnothing,label,.fine){font-size:var(--ui-meta);color:#506a6c}
+body #popup :is(input,textarea,select,.actionlist button){font-size:var(--ui-action);color:#163a40}
+body #popup :is(.act,.doit,.actionlist button):not(.danger){color:#006f63;background:#e7f5ef}
+body #popup .act.primary,body #popup .primary{background:#00796c;color:#fff}
+body #popup .fsearch{border-radius:14px;min-height:42px;background:#edf5f3}
+body #popup :is(.fsearch:focus-within,textarea:focus,input:not(.fsearch input):focus){outline:2px solid #72bcb0;outline-offset:-1px;box-shadow:none}
+body #popup .finder :is(.frow.current,.frow.focus,.frow:hover){background:#e1f3ee}
+body #popup .finder button[data-mode="0"]{font-size:var(--ui-action);min-height:42px}
+body #popup .finder .fpin,body #popup .finder .ffoot button{color:#087469;font-size:var(--ui-meta)}
+body #toast{border-radius:18px;background:#103c40;color:#fff;font-size:var(--ui-meta);line-height:1.45}
+body #toast button{color:#a0f4df;min-height:25px}
+body #toast .doit{color:white;background:#08796e}
+body #toast button:hover{color:white;background:#246759}
+body #toast:has(.doit){max-width:min(454px,calc(var(--toast-limit,340px) - 14px))!important;
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;padding:9px 13px}
+body #toast[hidden]{display:none!important}
+body #toast button[data-act=view-saved]{order:0}
+body #toast .doit{order:1}
+body #toast button:not([data-act]):not(.doit){order:2}
+body #shelf:not(.sj-destination) #panelMenu{z-index:14}
+
+/* Full manager. Same controls and list nodes, rearranged for a wide surface. */
+body.library-mode:not(.importing) #shelf{
+  --rail:clamp(150px,25%,216px);--sidepad:25px;
+  display:grid;grid-template-columns:var(--rail) minmax(0,1fr);
+  grid-template-rows:65px 56px minmax(0,1fr) 68px;
+  grid-template-areas:"rail top" "rail tools" "rail list" "rail compose";
+  align-items:stretch;padding:0;border-radius:34px;
+  background:linear-gradient(138deg,rgba(252,255,254,var(--panel-alpha)),rgba(246,252,250,var(--panel-alpha)))
+}
+body.library-mode:not(.importing) #shelf .sj-rail{
+  grid-area:rail;display:flex;flex-direction:column;padding:0 14px 10px;
+  min-width:0;min-height:0;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;
+  background:linear-gradient(160deg,#f8f4e58f,#dcf5ede0 65%,#cbefecda)
+}
+#shelf .sj-identity{display:flex;align-items:center;flex:none;height:78px;padding:0 12px;gap:9px;font-size:calc(var(--ui-body) + 6px);color:#153c41;cursor:grab;touch-action:none}
+#shelf .sj-identity b{font-weight:670}
+body.library-mode #shelf .sj-rail nav{display:flex;flex-direction:column;align-items:stretch;height:auto;gap:2px;padding:0;margin:0;background:none;border-radius:0}
+body.library-mode #shelf .sj-rail :is(nav button,.sj-folder,#showProjects,#sjSettings){
+  display:flex;position:relative;align-items:center;justify-content:flex-start;height:45px;
+  width:100%;flex:none;gap:12px;padding:0 13px;border-radius:16px;background:none;
+  box-shadow:none;font-size:var(--ui-action);color:#35565b;min-width:0
+}
+body.library-mode:not(.importing) #shelf #libraryRail nav button.sel{color:#006b60;background:#ffffffcd;font-weight:610}
+body.library-mode #shelf #libraryRail nav button.sel:after{content:"";position:absolute;left:0;width:3px;height:18px;background:#00a28e;border-radius:0 5px 5px 0}
+body.library-mode #shelf .sj-rail button:hover{background:#ffffff99}
+#shelf .sj-rail button>svg{width:20px;height:20px;flex:none}
+#shelf .sj-rail :is(nav button,#showProjects) small{margin-left:auto;color:#517174;font-size:var(--ui-meta)}
+#shelf .sj-frequent{display:flex;align-items:center;justify-content:space-between;margin:17px 0 6px;padding:0 6px 0 13px;font-size:var(--ui-meta);font-weight:540;color:#507174}
+#shelf #newProject{height:36px;width:36px;border-radius:50%}
+#shelf .sj-rail .sj-folder .sj-project-name b{font-size:var(--ui-action);font-weight:530}
+body.library-mode:not(.importing) #shelf #libraryRail .sj-folder{height:60px;margin:1px 0;text-align:left}
+body.library-mode #shelf #libraryRail .sj-folder[aria-pressed=true]{color:#07675c}
+body.library-mode #shelf #libraryRail .sj-folder[aria-pressed=true] b{font-weight:630}
+#shelf .sj-rail .sj-folder[aria-pressed=true]:after{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#039485;margin-left:auto}
+body.library-mode:not(.importing) #shelf #libraryRail .sj-folder.sj-destination{background:#c2efe4;box-shadow:inset 0 0 0 1.5px #168677;color:#005c53}
+#shelf .sj-rail .sj-spacer{min-height:12px;flex:1;cursor:grab;touch-action:none}
+body.library-mode #shelf .sj-rail #showProjects{background:#ffffff66;margin-top:4px;height:41px}
+body.library-mode #shelf .sj-rail #sjSettings{height:42px}
+body.library-mode #shelf .sj-rail .sj-first{width:100%;padding:8px 3px}
+body.library-mode:not(.importing) #shelf header{grid-area:top;margin:0 var(--sidepad);height:64px;padding:0}
+body.library-mode #shelf header:before,body.library-mode #shelf header #logo{display:none}
+body.library-mode #shelf header .sj-project-name{display:flex;align-items:center;gap:7px}
+body.library-mode:not(.importing) #shelf header .sj-project-name b{font-size:var(--ui-action);font-weight:520;color:#4d6f72}
+body.library-mode #shelf header .sj-project-name small{font-size:var(--ui-body);color:var(--ink)}
+body.library-mode #shelf header .sj-project-name small:before{content:'›';padding-right:8px}
+body.library-mode:not(.importing) #shelf .sj-tools{grid-area:tools;margin:0 var(--sidepad);height:54px;border:0;gap:10px}
+body.library-mode #shelf .sj-title{display:flex;align-items:baseline;gap:8px;margin-right:auto}
+body.library-mode #shelf .sj-title h1{color:#16363c;font-size:var(--ui-title);font-weight:660;margin:0;white-space:nowrap}
+body.library-mode #shelf .sj-title .sj-total{font-size:var(--ui-body)}
+body.library-mode #shelf .sj-tools>.sj-total{display:none}
+body.library-mode #shelf .sj-search{margin-left:auto;max-width:145px}
+body.library-mode #shelf .sj-search:is(:focus-within,:has(input:not(:placeholder-shown))){max-width:335px}
+body.library-mode:not(.importing) #shelf #list{grid-area:list;margin:0 calc(var(--sidepad) - 10px) 0 var(--sidepad);padding-top:0}
+body.library-mode #shelf #list>.head:after{content:'';height:1px;flex:1;background:var(--rule)}
+body.library-mode #shelf #list .item{min-height:64px;padding-block:8px}
+body.library-mode #shelf #list .item .row{gap:12px}
+body.library-mode #shelf #list .item .row>:is(.photo,.type,.sj-symbol,.attachmentIcon){width:43px;height:38px}
+body.library-mode:not(.importing) #shelf footer{grid-area:compose;margin:0 var(--sidepad) 13px;padding-top:7px;align-self:end}
+body.library-mode:not(.importing) #shelf #quick{border:none;background:none;padding:0}
+body.library-mode:not(.importing) #shelf #sjCollect{display:none}
+body.library-mode:not(.importing) #shelf #quick input{font-size:var(--ui-body)}
+body.library-mode #shelf #quick .ic svg{width:20px;height:20px}
+@container workspace (max-width:679px){
+  body.library-mode #shelf .sj-rail{padding:0 8px 8px!important}
+  body.library-mode #shelf .sj-rail :is(.sj-folder,#showProjects,#sjSettings,nav button){padding:0 6px;gap:6px}
+  body.library-mode #shelf .sj-title h1{font-size:22px}
+  body.library-mode #shelf .sj-tools:has(.sj-search:focus-within) .sj-title,
+  body.library-mode #shelf .sj-tools:has(input:not(:placeholder-shown)) .sj-title{display:none}
+  body.library-mode #shelf .sj-source{margin:0;padding:0}
+  body.library-mode #shelf .sj-title .sj-total{display:none}
+}
+@container workspace (max-width:348px){
+  body:not(.library-mode) #shelf header .ic{width:30px}
+  body:not(.library-mode) #shelf #logo,body:not(.library-mode) #shelf #logo .sj-mark{width:31px;height:31px}
+  body:not(.library-mode) #shelf nav button{font-size:min(16px,var(--ui-action));gap:4px}
+  body:not(.library-mode) #shelf nav button svg{width:16px;height:16px}
+  #shelf .sj-tools>.sj-total{display:none}
+  #shelf .sj-project-name b{font-size:var(--ui-action)}
+}
+@container workspace (max-width:330px){
+  body:not(.library-mode) #shelf nav button svg{display:none}
+  body:not(.library-mode) #shelf #list .sj-time{display:none}
+  #shelf #list .sj-record .row{padding-right:68px}
+  body:not(.library-mode) #shelf header:has(#inboxEntry:not([hidden])) #logo{display:none}
+}
+@container workspace (max-height:406px){
+  body:not(.importing) #shelf header{height:59px}
+  body:not(.importing) #shelf header:before{top:6px}
+  body:not(.importing) #shelf nav{height:39px;padding:3px}
+  body:not(.importing) #shelf .sj-tools{height:38px;margin-top:2px}
+  body:not(.importing) #shelf footer{padding-top:6px}
+  body:not(.importing) #shelf #list .item{padding-block:4px;min-height:50px}
+  #shelf #list #blank{padding:2px;gap:3px}
+  #shelf #list #blank>svg{display:none}
+  #shelf #list #blank b{font-size:var(--ui-action)}
+  #shelf #list #blank .sj-first{padding:4px 10px;font-size:var(--ui-meta)}
+}
+
+body:not(.library-mode) #shelf #sjPeek{display:none}
+body.library-mode #shelf #sjPeek[aria-pressed=true]{color:#00796c}
+#shelf #sjTogglePeek[aria-pressed=true]{color:#006d5f}
+#shelf #sjTogglePeek[aria-pressed=true]:after{content:'✓';margin-left:auto}
+body.library-mode #shelf #libraryRail nav button.sel{background:#ffffffcc}
+body.library-mode #shelf #libraryRail .sj-folder{height:60px}
+body.library-mode #shelf #libraryRail .sj-folder.sj-destination{background:#c2efe4}
+@container workspace (max-width:640px){
+ body.library-mode #shelf #sjPeek{display:none}
+ body.library-mode #shelf header .sj-search{max-width:45px}
+ body.library-mode #shelf header .sj-search:not(:focus-within):not(:has(input:not(:placeholder-shown))) #search{display:none!important}
+ body.library-mode #shelf header .sj-search:is(:focus-within,:has(input:not(:placeholder-shown))){position:absolute;inset:12px 0;background:white;z-index:4;max-width:none}
+}

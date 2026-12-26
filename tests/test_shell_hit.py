@@ -20,6 +20,8 @@ class FileHit(unittest.TestCase):
                                    UIA_WindowControlTypeId=50032, UIA_DocumentControlTypeId=50030,
                                    UIA_LegacyIAccessibleChildIdPropertyId=30091, UIA_TextControlTypeId=50020,
                                    UIA_HyperlinkControlTypeId=50005, CUIAutomation=None, IUIAutomation=None,
+                                   UIA_SelectionPatternId=10001, IUIAutomationSelectionPattern=None,
+                                   UIA_TextPatternId=10014, IUIAutomationTextPattern=None,
                                    tagPOINT=w.POINT)
         self.api = Mock()
         self.item = self.make_element(50007)
@@ -57,6 +59,54 @@ class FileHit(unittest.TestCase):
         self.classic.assert_not_called()
         self.assertEqual(self.file.read_bytes(), b"test")
 
+    def selected_item_in_list(self):
+        self.element.CurrentControlType = self.uia.UIA_ListControlTypeId
+        self.item.CurrentBoundingRectangle = w.RECT(15, 4, 95, 30)
+        self.item.CurrentIsOffscreen = False
+        pattern = self.element.GetCurrentPattern.return_value.QueryInterface.return_value
+        selected = pattern.GetCurrentSelection.return_value
+        selected.Length = 1
+        selected.GetElement.return_value = self.item
+        return selected
+
+    def test_background_next_to_one_selected_file_requires_second_match(self):
+        selected = self.selected_item_in_list()
+        with patch.object(Path, "open", side_effect=AssertionError):
+            self.assertEqual(self.read(), LocalFile.inspect(self.file))
+        self.assertEqual(selected.GetElement.call_count, 2)
+        self.resolve.assert_called_once_with(101, 2, self.file.name, desktop=False)
+        self.api.CompareElements.return_value = False
+        self.assertEqual(self.read(), "")
+        self.api.CompareElements.return_value = True
+        selected.GetElement.side_effect = [self.item, None]
+        self.assertEqual(self.read(), "")
+
+    def test_distant_ambiguous_and_inaccessible_selection_not_used(self):
+        selected = self.selected_item_in_list()
+        for count in (0, 2, 18):
+            selected.Length = count
+            self.assertEqual(self.read(), "")
+        selected.GetElement.assert_not_called()
+        selected.Length = 1
+        for prop, value in (
+                ("CurrentIsOffscreen", True), ("CurrentIsPassword", True),
+                ("CurrentProcessId", 55), ("CurrentControlType", 50004),
+                ("CurrentBoundingRectangle", w.RECT(105, 0, 118, 32)),
+                ("CurrentBoundingRectangle", w.RECT(0, 10, 95, 30)),
+                ("CurrentBoundingRectangle", w.RECT(14, 0, 14, 32))):
+            with self.subTest(prop=prop), patch.object(self.item, prop, value):
+                self.assertEqual(self.read(), "")
+        with patch.object(self.element, "CurrentBoundingRectangle", w.RECT(14, 0, 100, 32)):
+            self.assertEqual(self.read(), "")
+        self.resolve.assert_not_called()
+
+    def test_direct_item_wins_over_selection_even_within_the_same_view(self):
+        self.api.RawViewWalker.GetParentElement.return_value = self.item
+        self.item.GetCurrentPattern.side_effect = AssertionError
+        self.assertEqual(self.read(), LocalFile.inspect(self.file))
+        self.resolve.assert_called_once_with(101, 2, self.file.name, desktop=False)
+        self.element.GetCurrentPattern.assert_not_called()
+
     def test_read_point_keeps_text_path_outside_shell(self):
         self.element.CurrentControlType = 50020
         self.element.CurrentName = '模拟文字'
@@ -68,6 +118,50 @@ class FileHit(unittest.TestCase):
             self.assertEqual(selection.read_point(12, 9), "模拟文字")
             self.element.CurrentIsPassword = True
             self.assertEqual(selection.read_point(12, 9), "")
+
+    def text_document(self):
+        self.classes[101] = "NotShell"
+        self.element.CurrentControlType = 50020
+        self.element.CurrentName = "请将电源改为 12V，并更新报价"
+        parent = self.make_element(50030)
+        self.api.RawViewWalker.GetParentElement.return_value = parent
+        ranges = parent.GetCurrentPattern.return_value.QueryInterface.return_value.GetSelection.return_value
+        ranges.Length = 1
+        selected = ranges.GetElement.return_value
+        selected.GetBoundingRectangles.return_value = (70, 20, 15, 15, 5, 7, 17, 8)
+        selected.GetText.return_value = "12V"
+        self.enterContext(patch.object(selection, "at", return_value=100))
+        self.enterContext(patch("comtypes.client.GetModule", return_value=self.uia))
+        self.enterContext(patch("comtypes.client.CreateObject", return_value=self.api))
+        return parent, selected
+
+    def test_label_under_cursor_prefers_only_the_selected_excerpt(self):
+        parent, selected = self.text_document()
+        for kind in (self.uia.UIA_TextControlTypeId, self.uia.UIA_HyperlinkControlTypeId):
+            self.element.CurrentControlType = kind
+            with self.assertLogs(selection.log, "DEBUG") as events:
+                self.assertEqual(selection.read_point(12, 9), "12V")
+            self.assertNotIn("12V", str(events.output))
+        selected.GetText.assert_called_with(8000)
+        parent.GetCurrentPattern.assert_called_with(self.uia.UIA_TextPatternId)
+
+    def test_unrelated_selection_never_supplies_the_excerpt(self):
+        parent, selected = self.text_document()
+        selected.GetBoundingRectangles.return_value = (60, 55, 15, 15)
+        self.assertEqual(selection.read_point(12, 9), self.element.CurrentName)
+        parent.CurrentProcessId = 99
+        selected.GetBoundingRectangles.return_value = (0, 0, 100, 100)
+        self.assertEqual(selection.read_point(12, 9), self.element.CurrentName)
+        selected.GetText.assert_not_called()
+
+    def test_protected_parent_and_changed_hit_abort_excerpt(self):
+        parent, selected = self.text_document()
+        with patch.object(parent, "CurrentIsPassword", True):
+            self.assertEqual(selection.read_point(12, 9), "")
+            parent.GetCurrentPattern.assert_not_called()
+        self.api.CompareElements.return_value = False
+        self.assertEqual(selection.read_point(12, 9), "")
+        selected.GetText.assert_not_called()
 
     def test_desktop_legacy_and_msaa_fallback(self):
         self.classes.update({100: "SysListView32", 102: "WorkerW"})

@@ -100,6 +100,8 @@ class FileCollection(SurfaceHarness):
           input('#folderSearch','报价');
           return new Set([...drop.querySelectorAll('.folder-choice')].map(n=>n.title)).size;
         """), 2)
+        self.press('Enter')
+        self.assertTrue(self.js("return !drop.hidden && !el('.folder-choice.focused') && !items.length"))
         self.press('ArrowDown')
         target = self.js("return el('.folder-choice.focused').title")
         self.js("click('.folder-modes button:nth-child(2)')")

@@ -293,6 +293,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
       if (ok && version === noticeVersion && !quickActive &&
           (popup.hidden || !popup.querySelector('#titleTask'))) {
         oldNotice(rows, mode, undo);
+        window.sjCompleteReceipt?.(rows,mode,undo);
         window.sjMedia?.receipt(rows);
       }
     });
@@ -302,15 +303,15 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     menu.hidden = true;
     dialog('使用闪记',
       '<p><b>项目与搜索</b>　点标题切换项目。最多置顶 3 个项目。按 Ctrl+F 可搜标题和导入备注，点「搜全部项目」可跨项目查找。</p>' +
-      '<p><b>快捷导入</b>　按住 ' + modName() + ' 用左键点选内容，选择项目和用途。也可粘贴或拖入文件。松开按键后点空白处取消。</p>' +
+      '<p><b>快捷导入</b>　按住 ' + modName() + ' 用鼠标右键点文件图标、名称或选中的文字，选择项目和用途。也可粘贴或拖入文件。松开按键后点空白处取消。</p>' +
       '<p><b>收下剪贴板</b>　仅主动连按两次收藏键或单独长按半秒松开时读取当前内容。也可使用托盘菜单。打开按键设置可试按和更换方式。</p>' +
       '<p><b>图片预览</b>　点图片放大，按 Esc 返回。剪贴板图片可标为截图。没有原件路径且大于 1 MB 时请先另存，再关联文件。</p>' +
       '<p><b>关联文件夹</b>　点文件后打字搜索。首次使用先选择范围。↑↓ 选择、回车关联，或按提示确认新建空目录。≤1 MB 文本或图片可另存至闪记，不会往目标目录写文件。</p>' +
       '<p><b>批量核对</b>　把多份文件拖到选择器空白处。点「查看清单」可移出错项或撤销，原文件不变。</p>' +
       '<p><b>移动资料</b>　点顶部带数字的「待整理」分配项目，也可点卡片的项目名或「…」移动。主菜单可撤销最近一次移动。</p>' +
       '<p><b>待办</b>　点日期快捷项或手写截止时间，再点「保存任务」。截止时间与处理状态各自独立。</p>' +
-      '<p><b>窗口与日志</b>　点右上角「…」调节背景透明度或打开日志管理。按 Esc 可逐层返回。</p>' +
-      '<p><b>保存与退出</b>　减号收起窗口。选「退出闪记」可保存并退出。本地文件默认只关联。移除卡片不删除原件、已存副本或历史。</p>');
+      '<p><b>悬浮窗口</b>　点斜箭头打开资料管理。在小窗拖入内容后选去向，或点「收取」预览剪贴板。拖顶部移动，右下角调整大小。</p>      <p><b>窗口与日志</b>　点右上角「…」调节字号、背景透明度或打开日志管理。按 Esc 可逐层返回。</p>' +
+      '<p><b>保存与退出</b>　大窗点减号回到小窗，小窗点减号贴边隐藏。选「退出闪记」可保存并退出。本地文件默认只关联。移除卡片不删除原件、已存副本或历史。</p>');
   };
   document.querySelector('#autohide').addEventListener('click', flush);
   document.querySelector('#follow').hidden = true;

@@ -67,7 +67,10 @@ class DesktopMedia(SurfaceHarness):
         self.js("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))")
         self.assertEqual(self.js("""return [!el('.sj-zoom'),quickActive,
             el('#drop .fsearch input').value,el('.sj-media-type').textContent]"""),[True,True,'项目02','截图'])
-        self.js("click('#drop [data-to=\"1\"][data-mode=\"2\"]')")
+        self.js("""
+            click('#drop .sj-purpose [data-purpose="2"]');
+            click('#drop [data-to="1"][data-mode="0"]');
+        """)
         self.wait_items(1)
         self.assertTrue(self.flush())
         item, = self.store.data["items"]
@@ -183,8 +186,13 @@ class DesktopMedia(SurfaceHarness):
 
     def test_photo_task_uses_short_label_and_thumbnail_preserving_source(self):
         self.request()
-        self.js("click('#drop .sj-shot-switch');click('#drop [data-to=\"0\"][data-mode=\"1\"]')")
+        self.js("""
+            click('#drop .sj-shot-switch');click('#drop .sj-purpose [data-purpose="1"]');
+            click('#drop [data-to="0"][data-mode="0"]');
+        """)
         self.wait_items(1)
+        self.assertEqual(self.js("return [project,tab]"), [0,0])
+        self.js("""click('#shelf nav [data-tab="1"]')""")
         self.wait("el('#list .sj-task-thumb')?.naturalWidth===200")
         row, = self.store.data['items']
         self.assertRegex(row['t'], r"^截图 · \d\d:\d\d:\d\d$")
@@ -228,6 +236,9 @@ class DesktopMedia(SurfaceHarness):
         self.request()
         self.js("click('#drop [data-cmd=none]')")
         self.wait_items(1)
+        self.assertEqual(self.js("return [items[0].p,project,tab]"), [-2,0,0])
+        self.js("click('#pickP');click('#projectChooser [data-cmd=none]')")
+        self.wait("project===-2 && el('#list img.photo')?.naturalWidth===200")
         self.assertTrue(self.js("""
           const original=clip;
           let copied=false;
@@ -244,7 +255,8 @@ class DesktopMedia(SurfaceHarness):
           selectP(1);go(0);input('#quick input','青禾样机亮度待测');
           q.focus();q.setSelectionRange(1,4);
           sjDesktop.importText('请把电源改成 12V');
-          click('#drop [data-to="0"][data-mode="1"]');
+          click('#drop .sj-purpose [data-purpose="1"]');
+          click('#drop [data-to="0"][data-mode="0"]');
         """)
         self.wait_items(1)
         self.assertEqual(self.js("""
@@ -261,7 +273,12 @@ class DesktopMedia(SurfaceHarness):
           sjDesktop.importText('B 的消息');click('#drop [data-to="0"][data-mode="0"]');
         """)
         self.wait("!el('#toast').hidden && el('#toast .doit')")
-        self.js("click('#toast .doit');click('[data-purpose=\"1\"]')")
+        self.js("""
+          click('#toast .doit');
+          const task=el('#popup .intentrow [data-purpose="1"]');
+          if(!task.checkVisibility())throw Error('Task action not visible in edit popup');
+          task.click();
+        """)
         self.wait("!el('#toast').hidden && items[0].todo")
         self.js("click('#toast button:not(.doit)')")
         self.assertEqual(self.js("return [project,tab,q.value,!!items[0].todo]"),[1,0,'A 的资料',False])

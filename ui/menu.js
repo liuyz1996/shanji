@@ -73,12 +73,13 @@ window.mountAppMenu = function (controls) {
   }
   $('#quitApp').onclick = () => {
     const editing = editor(), pending = staged();
-    if (!q.value.trim() && !editing && !pending) return exit();
+    const otherDrafts = window.sjOtherDrafts?.() || 0;
+    if (!q.value.trim() && !editing && !pending && !otherDrafts) return exit();
     const destination = projectName(project === -1 ? -2 : project);
-    $('#quitHint').textContent = pending ? '导入内容还未归档，请先选择项目和用途。' :
+    $('#quitHint').textContent = otherDrafts ? '其他项目还有 ' + otherDrafts + ' 条草稿。可继续编辑，或放弃未提交内容。' : pending ? '导入内容还未归档，请先选择项目和用途。' :
       editing ? '请先保存正在编辑的内容，或放弃更改。' :
       '将保存到「' + destination + '」的' + (purposes[tab] || '记忆') + '。';
-    $('#saveAndQuit').hidden = Boolean(editing || pending);
+    $('#saveAndQuit').hidden = Boolean(editing || pending || otherDrafts);
     confirm.hidden = false;
     menu.scrollTop = 0;
     $('#keepEditing').focus();
@@ -106,7 +107,7 @@ window.mountAppMenu = function (controls) {
     async allowExit(request, discard) {
       logs.close();
       if (discard) return true;
-      if (!quickActive && !q.value.trim() && !editor() && !staged()) return true;
+      if (!quickActive && !q.value.trim() && !editor() && !staged() && !window.sjOtherDrafts?.()) return true;
       // Tray commands and second-instance requests can bypass the menu.
       return new Promise(resolve => controls.confirmDiscard(request, resolve));
     }

@@ -29,11 +29,13 @@ window.mountImporting = function (artwork, folderPicker) {
   const draftOrigins = new WeakMap();
   const noteOf = values => draftCaptions.get(values) || values.find(value => value.captureNote)?.captureNote;
 
-  function stage(values, savedQuery) {
+  function stage(values, savedQuery, savedMode) {
+    const purpose = savedMode ?? (drop.hidden ? 0 : window.sjPicker.mode());
     const query = savedQuery ?? (!drop.hidden && drop.querySelector('.fsearch input')?.value);
     const folderField = !drop.hidden && drop.querySelector('#folderSearch');
     const expanded = !drop.hidden && drop.querySelector('.sj-review')?.open;
     zones(values[0]);
+    window.sjPicker.setMode(purpose);
     if (values.length > 1 || isFile(values[0]) || explicitText.has(values[0])) queued = values;
     const lead = drop.querySelector('.lead');
     if (values.length === 1 && isFile(values[0])) {
@@ -140,7 +142,7 @@ window.mountImporting = function (artwork, folderPicker) {
     showDraft();
     const form = projectForm(popup, initialName, mode, () => {
       popup.hidden = true;
-      stage(values, initialName);
+      stage(values, initialName, Number(form.querySelector('select').value));
     }, (p, m) => {
       popup.hidden = true;
       putMany(values, m, p);
@@ -187,9 +189,13 @@ window.mountImporting = function (artwork, folderPicker) {
     };
     // A previous file picker may still hide the project finder. Make it
     // visible before the reference renderer calls input.focus().
-    if (importing) drop.classList.remove('folder-mode');
-    originalChooser(root, importing, select, allowAll, current);
-    if (importing) folderPicker?.setup();
+    if (importing) {
+      drop.classList.remove('folder-mode');
+      window.sjPicker.render(root, select, create, createTyped);
+      folderPicker?.setup();
+    } else {
+      originalChooser(root, false, select, allowAll, current);
+    }
     const finder = root.querySelector('.finder');
     const input = finder.querySelector('.fsearch input');
     function create(mode) {
@@ -226,27 +232,22 @@ window.mountImporting = function (artwork, folderPicker) {
       }
       select(id, mode);
     }
-    window.sjSuggestions.install(finder, importing, select, createTyped);
+    if (importing) return;
+    window.sjSuggestions.install(finder, false, select, createTyped);
+    window.guardProjectChoice(finder);
     finder.addEventListener('click', event => {
       const command = event.target.closest('[data-cmd]')?.dataset.cmd;
-      if (command !== 'new' && !(importing && command === 'create')) return;
-      if (!importing && input.value.trim()) return;
+      if (command !== 'new' || input.value.trim()) return;
       event.stopImmediatePropagation();
       create(0);
-    }, true);
-    input.addEventListener('keydown', event => {
-      if (!importing || event.key !== 'Enter' || event.isComposing || event.keyCode === 229 ||
-          !finder.querySelector('[data-cmd="create"]') || finder.querySelector('.frow')) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      if (!event.repeat) createTyped(event.ctrlKey ? 1 : 0);
     }, true);
   };
 
   // Dragging over a modal must not open another picker behind it.
   for (const type of ['dragenter', 'dragover']) {
     document.addEventListener(type, event => {
-      if (popup.hidden || drag) return;
+      if (drag) return;
+      if (popup.hidden && (!drop.hidden || !window.sjLibraryHover?.(type, event.clientX, event.clientY))) return;
       event.preventDefault();
       event.stopImmediatePropagation();
     }, true);
@@ -279,7 +280,11 @@ window.mountImporting = function (artwork, folderPicker) {
   }
   document.addEventListener('dragleave', event => {
     // Qt reports the last in-window coordinates when dragging leaves its clipped view.
-    if (event.relatedTarget || drag || drop.hidden) return;
+    if (event.relatedTarget || drag) return;
+    if (drop.hidden) {
+      window.sjLibraryHover?.('dragleave', event.clientX, event.clientY);
+      return;
+    }
     event.stopImmediatePropagation();
     drop.querySelector('.incoming-count')?.remove();
     drop.querySelectorAll('.over').forEach(node => node.classList.remove('over'));
@@ -396,16 +401,17 @@ window.mountImporting = function (artwork, folderPicker) {
     const target = event.target.closest('button') ||
       document.elementFromPoint(event.clientX, event.clientY)?.closest('button');
     if (target && drop.contains(target)) {
-      const {to, cmd, mode} = target.dataset;
+      const {to, cmd} = target.dataset;
+      const mode = window.sjPicker.mode();
       if (to != null || cmd === 'none') {
         stop();
-        putMany(batch, Number(mode || 0), to == null ? -2 : Number(to));
+        putMany(batch, mode, to == null ? -2 : Number(to));
         return;
       }
       if (cmd === 'new' || cmd === 'create') {
         const title = drop.querySelector('.fsearch input').value.trim();
         stop();
-        newWithFiles(batch, 0, title);
+        newWithFiles(batch, mode, title);
         return;
       }
     }
@@ -423,7 +429,13 @@ window.mountImporting = function (artwork, folderPicker) {
     if (!popup.hidden) {
       return dropOnDialog(event);
     }
-    return drop.hidden ? originalDrop(event) : dropOnPicker(event);
+    if (!drop.hidden) return dropOnPicker(event);
+    if (!shelf.contains(event.target)) return originalDrop(event);
+    event.preventDefault();
+    const values = incoming(event.dataTransfer);
+    if (!values.length || window.sjLibraryDrop?.(values, event.target)) return;
+    window.sjDesktop.importText('');
+    stage(values);
   };
 
   const originalDetail = detail;
@@ -479,13 +491,15 @@ window.mountImporting = function (artwork, folderPicker) {
     const folders = !drop.hidden && drop.querySelector('#folderSearch');
     const already = !drop.hidden && (quickActive || selected || queued);
     const batch = already ? mergeDraft(rows) : rows;
-    if (!already && !pointed) start(batch[0]);
+    if (!already && pointed && window.sjLibraryDrop?.(rows, target)) return;
+    if (!already) start(batch[0]);
     if (destination && drop.contains(destination) && !folders) {
-      const {to, cmd, mode} = destination.dataset;
+      const {to, cmd} = destination.dataset;
+      const mode = window.sjPicker.mode();
       const query = drop.querySelector('.fsearch input')?.value.trim();
       stop();
-      if (cmd === 'new' || cmd === 'create') newWithFiles(batch, 0, query);
-      else putMany(batch, Number(mode || 0), to == null ? -2 : Number(to));
+      if (cmd === 'new' || cmd === 'create') newWithFiles(batch, mode, query);
+      else putMany(batch, mode, to == null ? -2 : Number(to));
       return;
     }
     stage(batch);
@@ -495,6 +509,7 @@ window.mountImporting = function (artwork, folderPicker) {
   }
 
   function fileHover(type, x, y) {
+    if (window.sjLibraryHover?.(type, x, y)) return;
     if (type === 'dragleave') {
       dismissEmptyPicker();
       drop.querySelectorAll('.over').forEach(node => node.classList.remove('over'));
@@ -502,7 +517,6 @@ window.mountImporting = function (artwork, folderPicker) {
     }
     if (!popup.hidden) return;
     const node = document.elementFromPoint(x, y);
-    if (drop.hidden && node && shelf.contains(node)) zones(null);
     if (drop.hidden) return;
     drop.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('over', b.contains(node)));
     const grid = drop.querySelector('.dgrid');

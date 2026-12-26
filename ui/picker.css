@@ -1,0 +1,231 @@
+/* Compact capture is a temporary single sheet. The native host follows the
+   shelf's bounds, so use the measured content state, never the viewport size. */
+body.importing #shelf {
+  --pick-width:526px; --pick-height:300px; --review-h:0px; --note-h:0px;
+  --more-h:0px; --hint-h:0px; --picker-bg:#f7fcf9;
+  width:min(var(--pick-width),var(--work-max-width,920px))!important;
+  height:min(790px,var(--work-max-height,790px),calc(var(--pick-height) + var(--review-h) + var(--note-h) + var(--more-h) + var(--hint-h)))!important;
+  min-height:0; padding:0; border-radius:29px;
+  background:linear-gradient(145deg,#fcfffd,#f3faf7);border:1px solid #ffffffda;
+}
+:root[data-reading=large] body.importing #shelf {--pick-width:585px; --pick-height:314px}
+body.importing #shelf:has(.sj-review) {--review-h:38px}
+body.importing #shelf:has(.sj-review[open]) {--review-h:177px}
+body.importing #shelf:has(.capture-note) {--note-h:56px}
+body.importing #shelf:has(#importHint) {--hint-h:53px}
+body.importing #shelf:has(#drop:not(.folder-mode) .fbody.many) {--more-h:85px}
+body.importing #shelf:has(#drop:not(.folder-mode) .long-names),
+body.importing #shelf:has(#drop .folder-detail),
+body.importing #shelf:has(#drop .folder-many),
+body.importing #shelf:has(#drop .folder-input[hidden]) {--more-h:184px}
+body.importing #shelf:has(#drop .folder-intro) {--more-h:57px}
+body.importing:has(#popup:not([hidden])) #shelf {min-height:min(410px,var(--work-max-height,790px))}
+body.importing #shelf #drop {
+  inset:11px 12px; border:0; padding:0 5px; gap:0; border-radius:0;
+  background:transparent; color:var(--ink); overflow:hidden
+}
+body.importing #shelf #drop:has(.sj-review[open]) {gap:0;padding:0}
+#shelf #drop {--pick-line:40px;--pick-label:var(--ui-action,16px)}
+:root[data-reading=large] #shelf #drop {--pick-line:44px}
+#shelf #drop button {letter-spacing:0}
+#shelf #drop button:focus-visible {outline:2px solid var(--jade);outline-offset:-2px}
+body.importing #shelf #drop .lead {
+  min-height:40px;flex:none;gap:8px;margin:0;padding:0 1px 0 6px;display:flex;align-items:center
+}
+body.importing #shelf #drop .lead>b, #shelf #drop .lead.sj-media-lead b {
+  color:#38595e;font-size:var(--ui-meta);font-weight:480;max-width:none;
+  line-height:1.36;letter-spacing:0;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+body.importing #shelf #drop .lead>svg {color:var(--jade);flex:none;width:18px;height:18px}
+#shelf #drop .lead #captureSource {order:2}
+#shelf #drop .lead .cancel {
+  order:3;
+  color:var(--muted);background:none;display:grid;place-items:center;flex:none;border-radius:50%;
+  height:32px;width:32px;padding:0;min-height:0
+}
+body.importing #shelf #drop .lead .cancel svg {color:#506e74}
+#shelf #drop .lead .cancel:hover {background:#e1f1eb}
+#shelf #drop .lead .folder-copy {color:var(--muted);font-size:var(--ui-meta);white-space:nowrap;
+  display:flex;align-items:center;gap:4px;flex:none;margin-left:auto}
+#shelf #drop .lead .folder-copy svg {width:14px;height:14px;color:inherit}
+#shelf #drop .folder-copy input {accent-color:var(--jade);width:16px;height:16px;margin:0}
+#shelf #drop #captureSource, #shelf #drop .lead #chooseFile {
+  background:transparent;color:#355b5c;min-width:55px;font-size:var(--ui-meta);font-weight:500;border-radius:10px;
+  line-height:1.4;margin:0;min-height:31px;padding:0 4px
+}
+#shelf #drop .lead:has(input):has(#captureSource:not([hidden])) #chooseFile {display:flex}
+#shelf #drop .lead input[aria-label="导入内容"] {font-size:var(--ui-action)!important}
+#shelf #drop .lead .attachmentIcon {flex:none;width:28px;height:29px;margin:0;box-shadow:none}
+#shelf #drop .lead .attachmentIcon img {width:100%;height:100%;object-fit:contain}
+body.importing #shelf #drop .lead.sj-media-lead {padding:0;min-height:42px}
+#shelf #drop .lead .sj-preview-words {display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+#shelf #drop .lead .sj-kind {order:2;flex:none;margin-left:auto}
+#shelf #drop .lead .sj-media-type, #shelf #drop .lead button.sj-shot-switch {
+  font-size:var(--ui-meta);color:#345c5b;padding:0 2px;border:none;background:none;font-weight:500
+}
+#shelf #drop .lead .sj-kind:has(.sj-shot-switch) .sj-media-type,
+#shelf #drop .lead .sj-dimensions {display:none}
+#shelf #drop .lead button.sj-thumbnail {min-height:0;width:64px;height:40px;background:white;
+  border-color:#cee2de;border-radius:9px}
+#shelf #drop .lead .sj-expand {width:14px;height:14px;font-size:10px}
+#shelf #drop .sj-review {border-color:#deeae6;border-radius:12px;margin:2px 0;background:#ffffffab}
+#shelf #drop .sj-review summary {color:#11685d;font-size:var(--ui-meta)}
+#shelf #drop .sj-review .sj-entry {min-height:34px}
+#shelf #drop .capture-note {color:#3f6062;background:#eaf4f0;font-size:var(--ui-meta);margin:1px 0}
+#shelf #drop .sj-purpose {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;flex:none;
+  margin-top:7px;min-height:52px;padding:3px;border-radius:30px;background:#e6f0ee
+}
+#shelf #drop .sj-purpose button {
+  border:0;min-width:0;width:100%;min-height:46px;padding:0 6px;margin:0;border-radius:26px;
+  display:flex;flex-direction:row;justify-content:center;align-items:center;gap:7px;
+  font-size:var(--ui-action);font-weight:540;color:#365d5b;background:none;white-space:nowrap;
+  transition:background-color .1s ease,color .1s ease
+}
+#shelf #drop .sj-purpose button:hover {background:#d2e8e2}
+#shelf #drop .sj-purpose button[aria-pressed=true] {
+  background:#00796d;color:white;font-weight:600;box-shadow:0 3px 8px -3px #00695e64
+}
+#shelf #drop .sj-purpose button[aria-pressed=true]:focus-visible {outline-color:#bff5ea}
+#shelf #drop .sj-purpose button svg {width:20px;height:20px;flex:none}
+#shelf #drop .finderMount, #shelf #drop .folder-panel {min-height:0;flex:1;min-width:0}
+#shelf #drop .finder, #shelf #drop .folder-panel {
+  display:flex;flex-direction:column;align-items:stretch;gap:0;letter-spacing:0;color:var(--ink);
+  font-size:var(--ui-action);min-height:0;min-width:0;overflow:hidden
+}
+#shelf #drop .finder .fsearch, #shelf #drop .folder-panel .folder-bar {
+  display:flex;align-items:center;gap:8px;min-height:50px;height:50px;flex:none;
+  background:transparent;padding:0 5px;color:var(--jade);box-shadow:none
+}
+#shelf #drop .folder-panel .folder-bar:has([hidden]) {display:none}
+#shelf #drop .fsearch>svg,#shelf #drop .folder-bar>svg {width:18px;height:18px;flex:none}
+#shelf #drop .fsearch input, #shelf #drop #folderSearch {
+  width:0;min-width:0;flex:1;background:transparent;border:none;box-shadow:none;
+  padding:0;min-height:36px;font-size:calc(var(--ui-body) + 1px);
+  line-height:1.45;color:#16363a;outline:none;letter-spacing:0
+}
+#shelf #drop #folderSearch::placeholder,#shelf #drop .fsearch input::placeholder {
+  font-size:var(--ui-body);color:#668288
+}
+#shelf #drop .fsearch [data-cmd=clear] {min-width:32px;height:32px;border-radius:50%}
+#shelf #drop .finder .fbody, #shelf #drop .folder-results {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;
+  grid-auto-rows:minmax(var(--pick-line),max-content);align-items:stretch;align-content:start;
+  gap:0 3px;flex:1;min-height:0;padding:0;overscroll-behavior:contain;
+  overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#92b5ad transparent
+}
+#shelf #drop .sj-pick-row {
+  display:grid;grid-template-columns:25px repeat(3,minmax(0,1fr));align-items:center;
+  gap:0 3px;grid-column:1/-1;min-width:0
+}
+#shelf #drop .sj-list-mark {display:grid;place-items:center;color:var(--jade)}
+#shelf #drop .sj-pick-row:last-child .sj-list-mark {color:#587681}
+#shelf #drop .finder .fgtitle, #shelf #drop .fnothing, #shelf #drop .folder-status {
+  min-height:0;grid-column:1/-1;display:flex;align-items:center;gap:6px;color:#49696d;
+  font-size:var(--ui-meta);line-height:1.45;padding:2px 6px;overflow-wrap:anywhere
+}
+#shelf #drop .sj-pick-row .fnothing {grid-column:2/-1}
+#shelf #drop .finder .frow {
+  display:flex;align-items:center;min-height:calc(var(--pick-line) - 4px);margin:2px 0;
+  padding:0;gap:0;min-width:0;white-space:nowrap;border-radius:18px
+}
+#shelf #drop .finder .frow:is(.focus,:hover,:focus-within):not(:has(.fpin:hover)) {background:#dff2eb;color:var(--jade)}
+#shelf #drop .finder .frow button[data-mode] {
+  display:flex;flex:1 1 0;min-width:0;min-height:calc(var(--pick-line) - 4px);height:auto;
+  border-radius:16px;padding:0 2px 0 0;gap:0;justify-content:flex-start;color:var(--ink);background:none;
+  font-size:var(--pick-label);font-weight:520;line-height:1.35;letter-spacing:0
+}
+#shelf #drop .finder .frow button[data-mode] span {
+  display:block;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden
+}
+#shelf #drop .finder .frow button[data-mode]:is(:hover,.over) {color:var(--jade)}
+#shelf #drop .finder .frow button[data-mode].over {color:white;background:var(--jade)}
+#shelf #drop .finder .frow .fpin {display:grid;place-items:center;width:21px;max-width:21px;padding:0;height:34px;border-radius:12px}
+#shelf #drop .finder .fpin i.dot {width:7px;height:7px;border-radius:50%;display:block}
+#shelf #drop .finder .fpin svg {display:none}
+#shelf #drop .finder .fpin:is(:hover,:focus-visible) {background:#d7eee8;color:var(--jade)}
+#shelf #drop .finder .fpin:is(:hover,:focus-visible) i {display:none}
+#shelf #drop .finder .fpin:is(:hover,:focus-visible) svg {display:block}
+#shelf #drop .finder .long-names {grid-template-columns:1fr}
+#shelf #drop .finder .long-names .sj-pick-row {grid-template-columns:25px minmax(0,1fr)}
+#shelf #drop .finder .long-names .sj-pick-row .frow {grid-column:2}
+#shelf #drop .finder .long-names .frow button[data-mode] span {white-space:normal;overflow-wrap:anywhere}
+#shelf #drop .finder button:is(.fcreate,.swap) {
+  margin:2px 0;background:none;color:var(--jade);min-height:34px;
+  padding:3px 7px;text-align:left;overflow-wrap:anywhere;font-size:var(--ui-meta)
+}
+#shelf #drop .finder button.fcreate {grid-column:1/-1}
+#shelf #drop .finder button:is(.fcreate,.swap):hover {background:#e1f0ea}
+#shelf #drop .folder-status:empty {display:none}
+#shelf #drop .folder-status:not(:empty) {min-height:27px;margin-block:1px;flex:none}
+#shelf #drop .folder-results:not(:has(.folder-choice)) {display:block;overflow-y:auto}
+#shelf #drop .folder-panel:has(.folder-input[hidden]) .folder-results {padding:8px 5px}
+#shelf #drop .folder-results button.folder-choice {
+  display:flex;min-height:calc(var(--pick-line) - 4px);margin:2px 0;gap:5px;padding:0 5px;
+  color:var(--ink);border-radius:18px
+}
+#shelf #drop .folder-results button.folder-choice:is(.focused,:hover) {color:var(--jade);background:#dff2eb}
+#shelf #drop .folder-results .folder-choice .folder-glyph {color:var(--jade);width:15px}
+#shelf #drop .folder-choice .folder-glyph svg {width:15px;height:15px}
+#shelf #drop .folder-results .folder-choice strong {font-size:var(--pick-label);color:inherit;line-height:1.45}
+#shelf #drop .folder-results:not(.folder-detail) button.folder-choice small,
+#shelf #drop .folder-results .folder-choice .folder-enter {display:none}
+#shelf #drop .folder-results.folder-detail {grid-template-columns:1fr;grid-auto-rows:max-content}
+#shelf #drop .folder-results.folder-detail button.folder-choice {min-height:52px;padding:4px 6px}
+#shelf #drop .folder-results.folder-detail .folder-choice small {font-size:var(--ui-meta);color:var(--muted);white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+#shelf #drop .folder-results.folder-detail .folder-choice strong {white-space:normal;overflow-wrap:anywhere}
+#shelf #drop .folder-panel .folder-intro {min-height:35px;font-size:var(--ui-meta);padding:7px;line-height:1.45;margin:0}
+#shelf #drop .folder-panel button.primary, #shelf #drop .folder-panel #confirmChild {
+  background:var(--jade);color:white;font-size:var(--ui-meta);padding:7px 12px;min-height:34px
+}
+#shelf #drop .folder-panel button.primary {margin:6px}
+#shelf #drop .folder-panel .scope-line {font-size:var(--ui-meta)}
+#shelf #drop .folder-panel .scope-line span {user-select:text}
+#shelf #drop .finder .ffoot,#shelf #drop .folder-actions {
+  display:flex;align-items:center;flex:none;justify-content:space-between;
+  border-top:1px solid #203c3919;padding:4px 0 0;gap:2px;height:40px;min-height:40px;margin:4px 0 0
+}
+#shelf #drop .folder-panel .folder-foot {display:flex;gap:6px;border-top:none;padding:0;flex:1;justify-content:flex-end}
+#shelf #drop .finder .ffoot button,#shelf #drop .folder-actions .folder-button {
+  padding:0 6px;min-height:34px;font-size:var(--ui-meta);font-weight:500;
+  color:#416468;border:0;gap:5px;white-space:nowrap;flex:none;flex-direction:row
+}
+#shelf #drop .finder .ffoot button:hover,#shelf #drop .folder-button:hover {background:#def1eb;color:var(--jade)}
+#shelf #drop .folder-actions .folder-button:disabled {opacity:.45}
+#shelf #drop .folder-actions:has(#confirmChild) #switchFolders,
+#shelf #drop .folder-panel:has(.folder-input[hidden]) #switchFolders {display:none}
+#shelf #drop .folder-actions:has(#confirmChild) .folder-foot,
+#shelf #drop .folder-panel:has(.folder-input[hidden]) .folder-foot {justify-content:space-between}
+@container import-sheet (max-width:455px) {
+  #shelf #drop .finder .fbody:not(.long-names), #shelf #drop .folder-results:not(.folder-detail) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #shelf #drop .sj-pick-row {grid-template-columns:20px repeat(2,minmax(0,1fr))}
+  #shelf #drop .sj-pick-row .frow:nth-of-type(3) {grid-column:2}
+  #shelf #drop .finder .ffoot button, #shelf #drop .folder-actions .folder-button {font-size:13px;padding:0 3px}
+  #shelf #drop .finder .ffoot button svg {display:none}
+}
+@container import-sheet (max-width:350px) {
+  #shelf #drop .sj-purpose button {font-size:15px;gap:4px}
+  #shelf #drop .folder-actions .folder-button, #shelf #drop .finder .ffoot button {padding:0 1px;font-size:12px}
+  #shelf #drop .folder-actions .folder-button svg {display:none}
+  #shelf #drop .folder-panel .folder-foot {gap:3px}
+}
+
+/* A native, in-place paste can still open the sheet in the smallest manager.
+   Leave the search, review and all actions reachable without a mode change. */
+body:not(.importing) #shelf #drop:not([hidden]) {
+  inset:10px 8px;padding:0 5px;background:#f8fcfa;z-index:12;border-radius:16px;
+  min-height:0;overflow:hidden;gap:0
+}
+@container import-sheet (max-height:335px) {
+  body:not(.importing) #shelf #drop .lead {min-height:28px;padding:0 4px;flex:none}
+  body:not(.importing) #shelf #drop .sj-review>summary {min-height:26px;padding-block:2px}
+  body:not(.importing) #shelf #drop .sj-review .sj-status {min-height:24px}
+  body:not(.importing) #shelf #drop .sj-review>ul {max-height:38px}
+  body:not(.importing) #shelf #drop .sj-purpose {margin-top:2px;min-height:39px;padding:2px}
+  body:not(.importing) #shelf #drop .sj-purpose button {min-height:35px}
+  body:not(.importing) #shelf #drop .finder .fsearch,
+  body:not(.importing) #shelf #drop .folder-panel .folder-bar {min-height:34px;height:34px}
+  body:not(.importing) #shelf #drop .finder .ffoot,
+  body:not(.importing) #shelf #drop .folder-actions {min-height:32px;height:32px;padding-top:0;margin-top:1px}
+  body:not(.importing) #shelf #drop .capture-note {max-height:26px}
+}

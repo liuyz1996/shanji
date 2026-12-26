@@ -225,7 +225,8 @@ class Resize(SurfaceHarness):
         self.js("msg('模拟提示'); click('#hide')")
         QTest.qWait(150)
         self.assertFalse(self.window.isVisible())
-        self.assertTrue(self.window.region.isEmpty())
+        self.assertTrue(self.window.dock.tab.isVisible())
+        self.assertFalse(self.window.region.isEmpty())
         with patch.object(self.window, "smoke", False), patch.object(self.window, "raise_"), \
              patch.object(self.window, "activateWindow"):
             self.window.reopen()

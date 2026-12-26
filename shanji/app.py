@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
 from .desktop.health import UiWatchdog
+from .desktop.layouts import logical_point
 from .desktop.tray import Tray
 from .desktop.web import URL
 from .desktop.window import Desktop
@@ -41,6 +42,7 @@ class Controller(QObject):
         self.hook.keyboard_failed.connect(self.tray.keyboard_failed)
         self.hook.clipboard_requested.connect(self.collect_clipboard, Qt.QueuedConnection)
         self.tray.paste.triggered.connect(self.collect_clipboard)
+        window.collect_requested.connect(self.collect_clipboard, Qt.QueuedConnection)
         window.settings_visible.connect(self.settings_visible)
         window.mode_requested.connect(self.set_mode)
         self.hook.clicked.connect(self.clicked, Qt.QueuedConnection)
@@ -127,7 +129,8 @@ class Controller(QObject):
         log.info("shortcut.trigger picker=%s closing=%s", self.parent().importing, self._dismissing)
         self._focus_on_ready = True
         self.hook.watch_picker(True)
-        self.capture.request(x, y, QCursor.pos())
+        point = logical_point(x, y, QApplication.screens(), QCursor.pos())
+        self.capture.request(x, y, point)
 
     @Slot()
     def outside_pressed(self):

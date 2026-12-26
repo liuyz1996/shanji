@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QApplication
 
 def check(window):
     def verify(result):
-        passed = result == "356,572,372,436,50,6,6,true,true,true,true,true,true,true,true"
+        passed = result == "410,548,526,300,50,6,6,true,true,true,true,true,true,true,true"
         logging.getLogger(__name__).info("smoke.result passed=%s", passed)
         print("panel, picker, projects, rows, unique, task, feedback, reopened, shortcut, F1-F4:",
               result, flush=True)
@@ -20,7 +20,8 @@ def check(window):
           const rows = [...document.querySelectorAll('#drop .frow')];
           result.push(panel.offsetWidth,panel.offsetHeight,projects.length,rows.length,
                       new Set(rows.map(el => el.dataset.pid)).size);
-          rows[0].querySelector('[data-mode="1"]').click();
+          document.querySelector('#drop [data-purpose="1"]').click();
+          rows[0].querySelector('[data-mode="0"]').click();
           result.push(!!items[0].todo,!document.querySelector('#toast').hidden);
           sjDesktop.showPanel();
           result.push(document.body.classList.contains('open'));

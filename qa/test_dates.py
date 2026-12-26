@@ -47,7 +47,7 @@ class TaskDates(SurfaceHarness):
           const custom=[value(),pressed()];
           click('[data-date=monday]');const chosen=pressed();
           click('[data-date=clear]');const cleared=[value(),pressed(),el('[data-date=clear]').disabled];
-          click('#dismiss');detail(item);
+          click('#dismiss');click('#draftGuard [data-act=draft-discard]');detail(item);
           const restored=value();
           click('[data-date=today]');input('#ed','本周 15:35');const manual=pressed();
           click('#saveT');

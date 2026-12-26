@@ -85,14 +85,16 @@ class ManualPicker(SurfaceHarness):
         state = self.js("""
           sjDesktop.importText('');
           input('#drop .fsearch input','客户');
-          click('#drop [data-to="49"][data-mode="1"]');
+          click('#drop .sj-purpose [data-purpose="1"]');
+          click('#drop [data-to="49"][data-mode="0"]');
           return [manualHintVisible(), quickActive, !drop.hidden,
                   el('#drop .fsearch input').value, projects.length,items.length,history.length];
         """)
         self.assertEqual(state, [True, True, True, "客户", 50, 0, 0])
         self.js("""
           input('#drop .lead input','按时送样');
-          click('#drop [data-to="49"][data-mode="1"]');
+          if(!el('#drop .sj-purpose [data-purpose="1"][aria-pressed=true]'))throw Error('Lost task choice');
+          click('#drop [data-to="49"][data-mode="0"]');
         """)
         self.assertTrue(self.flush())
         row, = self.store.data["items"]

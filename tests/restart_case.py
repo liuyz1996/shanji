@@ -18,7 +18,8 @@ CREATE = """(() => {
   document.querySelector('#projectChooser [data-pin="0"]').click();
   document.querySelector('#dismiss').click();
   sjDesktop.importText('确认合同');
-  document.querySelector('#drop [data-mode="1"]').click();
+  document.querySelector('#drop .sj-purpose [data-purpose="1"]').click();
+  document.querySelector('#drop [data-to="0"]').click();
   sjDesktop.showPanel();
   const task = items[0];
   if (!task.todo || task.p !== 0) return 'task';

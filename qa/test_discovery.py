@@ -102,7 +102,8 @@ class Discovery(SurfaceHarness):
         """)
         self.assertEqual(self.js("return [popup.hidden,el('#titleTask')?.value]"), [False, '未提交的待办'])
         self.js("""
-          click('#dismiss');click('#inboxEntry');click('#popup .sj-route');click('#dismiss');
+          click('#dismiss');click('#draftGuard [data-act=draft-discard]');
+          click('#inboxEntry');click('#popup .sj-route');click('#dismiss');
         """)
         self.assertEqual(self.js("return [items[0].p,el('.sj-badge').textContent]"), [-2, '1'])
 

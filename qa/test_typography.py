@@ -84,6 +84,6 @@ class Typography(SurfaceHarness):
           sjDesktop.importText('模拟交付清单');
         """)
         QTest.qWait(150)
-        self.assert_readable('#drop [data-to="0"]', 3)
-        self.assert_readable('#drop [data-to="0"] span, #drop [data-to="0"] small', 2)
-        self.assert_readable('#drop .ffoot button', 3)
+        self.assert_readable('#drop [data-to="0"]', 1)
+        self.assert_readable('#drop .sj-purpose button', 3)
+        self.assert_readable('#drop .ffoot button', 4)

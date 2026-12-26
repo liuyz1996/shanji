@@ -14,10 +14,12 @@ from ..diagnostics import current_number, operation, trace_call
 from ..storage.references import LocalFile
 from .collection_bridge import CollectionBridge
 from .file_view import FileView
+from .peek import Peek
 from .preview_bridge import PreviewBridge
 from ..services.clipboard import Clip
 from .docking import Dock, EDGES, nearest, place
 from .icon_bridge import IconBridge
+from .layouts import MODES, READING_SIZES, default_size, home_position, picker_position
 from .menu_bridge import MenuBridge
 from .storage_bridge import StorageBridge
 from .web import (DESKTOP_SCRIPTS, MAX_PANEL, MIN_PANEL, PANEL_ORIGIN, SHADOW, SHARED_SEARCH, UI,
@@ -28,6 +30,7 @@ log = logging.getLogger(__name__)
 
 class Desktop(QWidget):
     loaded = Signal()
+    collect_requested = Signal()
     test_requested = Signal(str)
     mode_requested = Signal(str)
     settings_visible = Signal(bool)
@@ -43,7 +46,8 @@ class Desktop(QWidget):
         self.setWindowIcon(QIcon(str(UI / "shanji.svg")))
         self.dock = Dock(self, store.folder if store else None)
         self.picker_pos = self.dock.pos
-        self.panel_size = QSize(356, 572)
+        self.picker_anchor = None
+        self.panel_size = default_size(self.dock.mode, self.dock.reading)
         self.region = QRect()
         self.closed_to_tray = False
         self.drag_edge = ""
@@ -75,6 +79,7 @@ class Desktop(QWidget):
         self.page.setBackgroundColor(Qt.transparent)
         self.channel = QWebChannel(self.page)
         self.bridge = Bridge(self)
+        self.peek = Peek(self)
         self.channel.registerObject("host", self.bridge)
         self.controls = MenuBridge(self, log_dir)
         self.channel.registerObject("controls", self.controls)
@@ -110,15 +115,10 @@ class Desktop(QWidget):
             log.error("bridge.library_missing")
             QApplication.exit(3)
             return
-        size = self.dock.size
-        if not size.isEmpty():
-            screen = QApplication.screenAt(self.dock.pos) or self.screen()
-            size = size.boundedTo(MAX_PANEL).boundedTo(screen.availableSize()).expandedTo(MIN_PANEL)
-        config = dict(width=size.width(), height=size.height(), pinned=self.dock.pinned,
+        config = dict(**self.layout_config(), pinned=self.dock.pinned,
                       transparency=self.dock.transparency,
                       x=PANEL_ORIGIN.x(), y=PANEL_ORIGIN.y(),
                       left=SHADOW.left(), top=SHADOW.top(), right=SHADOW.right(), bottom=SHADOW.bottom(),
-                      minWidth=MIN_PANEL.width(), minHeight=MIN_PANEL.height(),
                       maxWidth=MAX_PANEL.width(), maxHeight=MAX_PANEL.height())
         scripts = [("qwebchannel.js", bytes(lib.readAll()).decode()),
                    ("config.js", "window.sjWindowConfig=" + json.dumps(config))]
@@ -131,6 +131,44 @@ class Desktop(QWidget):
                 return
         self.page.inject_scripts(scripts)
         log.debug("web.scripts_dispatched count=%d", len(scripts))
+
+    def layout_config(self):
+        screen = QApplication.screenAt(self.dock.pos) or self.screen()
+        available = screen.availableGeometry()
+        requested = self.dock.size
+        if requested.isEmpty():
+            requested = default_size(self.dock.mode, self.dock.reading)
+        minimum = QSize(656,440) if self.dock.mode == "library" else MIN_PANEL
+        minimum = minimum.boundedTo(available.size()).expandedTo(MIN_PANEL)
+        size = requested.boundedTo(MAX_PANEL).boundedTo(available.size()).expandedTo(minimum)
+        return dict(width=size.width(), height=size.height(), mode=self.dock.mode, reading=self.dock.reading,
+                    previews=self.dock.previews, minWidth=minimum.width(), minHeight=minimum.height(),
+                    workWidth=available.width(), workHeight=available.height())
+
+    def change_view(self, mode):
+        if (mode in MODES and not self.importing and not self.dock.moving
+                and self.exit_started is None and mode != self.dock.mode):
+            self.compact_timer.stop()
+            self.peek.dismiss()
+            self.dock.switch(mode, self.screen().availableGeometry())
+            log.info("window.mode value=%s", mode)
+        return json.dumps(self.layout_config())
+
+    def change_reading(self, level):
+        if level in READING_SIZES and self.exit_started is None:
+            self.dock.reading = level
+            self.dock.save()
+            log.info("window.reading level=%s", level)
+        return json.dumps(self.layout_config())
+
+    def fold_panel(self):
+        if self.importing or self.dock.moving or self.exit_started is not None or self.region.isEmpty():
+            return
+        self.dock.save()
+        area = self.screen().availableGeometry()
+        side = "left" if self.geometry().center().x() < area.center().x() else "right"
+        self.peek.dismiss()
+        self.dock.show_tab(side)
 
     def load_failed(self):
         log.error("workspace.load_failed")
@@ -150,6 +188,7 @@ class Desktop(QWidget):
         self.exit_approved = False
         self.exit_sequence += 1
         self.exit_started = monotonic()
+        self.peek.dismiss()
         # Keep the event loop and WebChannel running for the final flush, but
         # do not let a late click or key create another unsaved draft.
         self.view.setEnabled(False)
@@ -201,6 +240,7 @@ class Desktop(QWidget):
             QMessageBox.warning(self, "闪记", "有内容尚未保存，已取消退出。请检查磁盘空间后重试。")
 
     def closeEvent(self, event):
+        self.peek.dismiss()
         if self.exit_approved:
             log.info("window.close reason=saved_exit")
             event.accept()
@@ -254,11 +294,12 @@ class Desktop(QWidget):
     def import_text(self, text, pt=None, *, focus=True):
         self.picker_capture = current_number("capture")
         self.picker_started = monotonic()
-        pt = pt or QCursor.pos()
+        pt = pt if pt is not None else QCursor.pos()
+        self.peek.dismiss()
+        self.picker_anchor = QPoint(pt)
         screen = QApplication.screenAt(pt) or self.screen()
-        area = screen.availableGeometry()
-        x = pt.x()+12 if pt.x()+384 <= area.right() else pt.x()-384
-        y = pt.y()+12 if pt.y()+448 <= area.bottom() else pt.y()-448
+        work = screen.availableGeometry()
+        self.bridge.pickerArea.emit(work.width(), work.height())
         if self.picker_return is None or not self.isVisible():
             self.picker_return = ("edge" if self.dock.tab.isVisible() else
                                   "panel" if self.isVisible() else "tray")
@@ -268,7 +309,7 @@ class Desktop(QWidget):
                  self.picker_return, self.importing, focus,
                  screen.devicePixelRatio())
         self.wake()
-        self.picker_pos = QPoint(x, y)
+        self.picker_pos = QPoint(pt)
         self.stop_picker_focus()
         self.focus_requested = bool(focus and not self.smoke)
         self._deliver(text)
@@ -357,7 +398,7 @@ class Desktop(QWidget):
         log.info("window.pin 固定窗口=%s", pinned)
 
     def update_topmost(self):
-        top = bool(self.dock.pinned or self.dock.side or self.importing)
+        top = bool(self.dock.mode == "floating" or self.dock.pinned or self.dock.side or self.importing)
         handle = self.windowHandle()
         if handle and bool(handle.flags() & Qt.WindowStaysOnTopHint) != top:
             handle.setFlag(Qt.WindowStaysOnTopHint, top)
@@ -366,7 +407,8 @@ class Desktop(QWidget):
         self.compact_timer.stop()
         self.dock.size = QSize()
         self.dock.side = ""
-        self.dock.pos = self.screen().availableGeometry().center() - QPoint(178, 286)
+        self.dock.pos = home_position(self.screen().availableGeometry(),
+                                      default_size(self.dock.mode, self.dock.reading), self.dock.mode)
         self.dock.save()
         self.update_topmost()
         self.layout_region()
@@ -387,6 +429,7 @@ class Desktop(QWidget):
             log.debug("window.drag_ignored picker=%s moving=%s empty=%s",
                       self.importing, self.dock.moving, self.region.isEmpty())
             return
+        self.peek.dismiss()
         self.drag_started = monotonic()
         with operation("drag") as self.drag_number:
             log.info("window.drag_start edge=%s size=%dx%d scale=%.2f", edge or "move",
@@ -485,8 +528,13 @@ class Desktop(QWidget):
         previous = self.picker_return
         self.importing = quick
         if quick and not was_quick:
+            self.peek.dismiss()
+            if self.picker_anchor is None:
+                self.picker_anchor = QCursor.pos()
+                self.picker_return = "panel"
             self.picker_watch.emit(not self.closed_to_tray)
         if not quick:
+            self.picker_anchor = None
             self.stop_picker_focus()
             self.picker_return = None
         return was_quick, previous
@@ -502,6 +550,7 @@ class Desktop(QWidget):
             self.compact_timer.stop()
         self.region = panel
         if panel.isEmpty():
+            self.peek.dismiss()
             self.dock.tab.hide()
             self.hide()
             log.info("window.hide 用户收起面板")
@@ -561,11 +610,14 @@ class Desktop(QWidget):
     def layout_region(self):
         if self.region.isEmpty() or self.drag_edge or self.compact_timer.isActive():
             return
+        if self.importing and self.picker_anchor is not None:
+            screen = QApplication.screenAt(self.picker_anchor) or self.screen()
+            self.picker_pos = picker_position(self.picker_anchor, self.region.size(), screen.availableGeometry())
         pos = self.picker_pos if self.importing else self.dock.pos
         rect = QRect(pos, self.region.size())
-        if not self.dock.moving:
-            screen = QApplication.screenAt(rect.center()) or self.screen()
-            rect = place(rect, screen.availableGeometry(), "" if self.importing else self.dock.side)
+        if not self.dock.moving and not self.importing:
+            screen = QApplication.screenAt(rect.center()) or QApplication.screenAt(pos) or self.screen()
+            rect = place(rect, screen.availableGeometry(), self.dock.side)
         self.actual_pos = rect.topLeft()
         self.apply_crop(rect, self.region.topLeft())
 

@@ -9,7 +9,10 @@ class Persistence(SurfaceHarness):
     def test_undo_star_keeps_subsequent_completion(self):
         self.js("""
           sjDesktop.importText('模拟待办');
-          click('#drop [data-to="0"][data-mode="1"]');
+          click('#drop .sj-purpose [data-purpose="1"]');
+          click('#drop [data-to="0"][data-mode="0"]');
+          if(project!==0 || tab!==0)throw Error('Import changed the active project or tab');
+          click('#shelf nav [data-tab="1"]');
           click('#list [data-act="star"]');
           click('#list [data-act="check"]');
         """)

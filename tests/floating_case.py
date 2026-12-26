@@ -23,6 +23,7 @@ def exercise(folder):
     QTest.qWait(300)
     assert window.isVisible()
     home = window.actual_pos
+    assert window.panel_size == QSize(410,548), window.panel_size
     def js(code):
         window.js(code)
         QTest.qWait(240)
@@ -68,11 +69,11 @@ def exercise(folder):
        }
        resizeEvent('pointerdown',0,0); resizeEvent('pointermove',64,-100);
        resizeEvent('pointerup',64,-100); })();""")
-    assert window.dock.size == QSize(420,472), window.dock.size
+    assert window.dock.size == QSize(474,448), window.dock.size
     assert window.panel_size == window.dock.size, window.panel_size
     window.begin_drag('')
     window.move_panel(-home.x(), 0)
-    window.end_drag(420,472)
+    window.end_drag(474,448)
     assert window.dock.side == 'left', window.dock.side
     assert not window.dock.can_fold()
     js("document.querySelector('#windowPin').click()")
@@ -94,7 +95,7 @@ def exercise(folder):
     assert window.isVisible() and not hasattr(window, "resume_opacity") and not window.region.isEmpty()
     from shanji.desktop.docking import Dock
     restored = Dock(window,store.folder)
-    assert restored.size == QSize(420,472) and restored.side == 'left'
+    assert restored.size == QSize(474,448) and restored.side == 'left'
     window.hide()
     store.close()
 

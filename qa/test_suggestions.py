@@ -64,16 +64,17 @@ class Suggestions(SurfaceHarness):
         """)
 
     def test_final_ime_commit_precedes_pointerdown_on_visible_project(self):
+        self.js("""click('#drop .sj-purpose [data-purpose="2"]')""")
         self.commit_ime_before_click()
         QTest.qWait(28)
         self.js("""
-          const b=el('#drop [data-to="49"][data-mode="2"]');
+          const b=el('#drop [data-to="49"][data-mode="0"]');
           b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}));
           b.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true,button:0}));
         """)
         QTest.qWait(180)
         self.js("""
-          const b=el('#drop [data-to="49"][data-mode="2"]');
+          const b=el('#drop [data-to="49"][data-mode="0"]');
           b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,button:0}));
           b.click();
         """)
@@ -83,11 +84,12 @@ class Suggestions(SurfaceHarness):
 
     def test_composition_can_end_after_mouse_down_before_click(self):
         self.assertTrue(self.js("""
+          click('#drop .sj-purpose [data-purpose="1"]');
           projects[49]='远航电器';
           const field=el('#drop .fsearch input');
           field.dispatchEvent(new CompositionEvent('compositionstart'));
           input('#drop .fsearch input',"y'h");
-          const b=el('#drop [data-to="49"][data-mode="1"]');
+          const b=el('#drop [data-to="49"][data-mode="0"]');
           b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,button:0}));
           field.value='优化';
           field.dispatchEvent(new CompositionEvent('compositionend'));
@@ -144,7 +146,7 @@ class Suggestions(SurfaceHarness):
             return el('#drop .frow')?.dataset.pid;
           });
         """), ['0','0','1','1'])
-        self.js("click('#drop [data-to=\"1\"][data-mode=\"2\"]')")
+        self.js("""click('#drop .sj-purpose [data-purpose="2"]');click('#drop [data-to="1"]')""")
         self.wait_items(1)
         item, = self.store.data['items']
         self.assertTrue(item['star'])

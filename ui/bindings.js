@@ -6,12 +6,23 @@
   const FEEDBACK_MS = 1700;
   const functions = [2,4,7,8,9,10,13,14,15,16,17,18,19,20,21,22,23,24];
   const keyName = key => key === 'Control' ? 'Ctrl' : key;
+  const chord = key => keyName(key) + ' + 右键';
   const warnings = {
-    Alt: '部分应用会打开菜单或占用 Alt ＋ 左键。',
-    Control: 'Ctrl ＋ 左键常用于多选或打开链接。',
-    Shift: 'Shift 可能切换输入法，配合左键常用于连续选择。'
+    Alt: '部分应用会打开菜单或占用 Alt ＋ 右键。',
+    Control: '部分应用使用 Ctrl ＋ 右键打开操作菜单。',
+    Shift: 'Shift ＋ 右键可能与 Windows 扩展菜单冲突。'
   };
   const warning = key => warnings[key] || '功能键可能与软件命令冲突。';
+
+  // The archived HTML has its own shortcut and localStorage change handler.
+  // Desktop settings are applied only after the host confirms the new chord.
+  function refreshLabels() {
+    const hint = $('#hint kbd');
+    if (hint) hint.textContent = chord(mod);
+    for (const node of document.querySelectorAll('#sim .simfoot span')) {
+      if (node.textContent.includes('点选导入')) node.textContent = chord(mod) + ' 点选导入';
+    }
+  }
 
   window.sjShortcutHint = () => {
     const empty = list.querySelector('#blank');
@@ -21,7 +32,7 @@
     hint.className = 'sj-quick-hint';
     const key = keyName(mod);
     const action = window.sjCaptureMode === 'hold' ? '长按 ' + key + ' 松开' : '连按两下 ' + key;
-    hint.textContent = key + ' + 左键点选 · ' + action + ' 收剪贴板';
+    hint.textContent = chord(mod) + '点选 · ' + action + ' 收剪贴板';
     hint.title = '查看快捷操作说明';
     hint.onclick = () => $('#help').click();
     if (!hint.isConnected) empty.append(hint);
@@ -57,7 +68,7 @@
       first = pressed = null;
       probe.dataset.state = 'idle';
       const action = mode.value === 'hold' ? '长按半秒松开' : '连按两下';
-      probe.textContent = '试按 · ' + action + ' ' + keyName(choice.value) + '，或按住它左击这里';
+      probe.textContent = '试按 · ' + action + ' ' + keyName(choice.value) + '，或按住它右击这里';
     }
     function mark(text, state = 'waiting') {
       clearTimeout(timer);
@@ -110,9 +121,9 @@
     }
     function pointer(e) {
       if (!active()) return;
-      if (pressed && e.button === 0 && probe.contains(e.target)) {
+      if (pressed && e.button === 2 && e.buttons === 2 && probe.contains(e.target)) {
         e.preventDefault();
-        pass(keyName(choice.value) + ' ＋ 左键');
+        pass(chord(choice.value));
       } else reset();
     }
     document.addEventListener('keydown', press, true);
@@ -128,6 +139,7 @@
   window.mountBindings = function (host) {
     const choice = $('#mod');
     const {mode, probe, check, hint} = createControls(choice);
+    refreshLabels();
     const reset = localTrial(choice, mode, probe);
     let testing = false, requested = false, visible = !menu.hidden, leftDuringTest = false;
     function status(text) {
@@ -177,13 +189,16 @@
       reset();
       if (testing) {
         check.textContent = '取消检测';
-        status('12 秒内按住 ' + keyName(name) + '，左击闪记外的空白处。本次不导入。');
+        status('12 秒内按住 ' + keyName(name) + '，右击闪记外的空白处。本次不导入。');
         return;
       }
       if (state === 'passed') {
         choice.value = name;
-        choice.onchange({target:choice});
+        mod = name;
+        disarm();
+        refreshLabels();
         saveMode();
+        msg('导入快捷键已改为 ' + chord(name));
         status('已收到组合键。' + warning(name));
       } else {
         status(state === 'timeout' ? '未收到组合键，已保留原设置。' :

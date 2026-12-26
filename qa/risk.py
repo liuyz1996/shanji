@@ -69,16 +69,18 @@ class Risk(unittest.TestCase):
                 spy = QSignalSpy(hook.clicked)
                 keys = set() if extra == "absent" else {extra, code}
                 def owner(hwnd, ptr):
-                    ptr._obj.value = os.getpid() if own else 0
+                    ptr._obj.value = os.getpid() if own else os.getpid() + 1
                 with self.subTest(name=name, enabled=enabled, own=own, extra=extra), \
                      patch("shanji.windows.hook.key", side_effect=lambda k: 0x8000 if k in keys else 0), \
                      patch("shanji.windows.hook.at", return_value=1), \
                      patch("shanji.windows.hook.owner", side_effect=owner), \
                      patch("shanji.windows.hook.chain", return_value=0):
                     expected = int(enabled and not own and extra is None)
-                    self.assertEqual(hook.mouse(0, 0x201, addr), expected)
-                    self.assertEqual(hook.mouse(0, 0x202, addr), expected)
+                    self.assertEqual(hook.mouse(0, 0x201, addr), 0)
                     self.assertEqual(hook.mouse(0, 0x202, addr), 0)
+                    self.assertEqual(hook.mouse(0, 0x204, addr), expected)
+                    self.assertEqual(hook.mouse(0, 0x205, addr), expected)
+                    self.assertEqual(hook.mouse(0, 0x205, addr), 0)
                     self.assertEqual(spy.count(), expected)
                     if expected:
                         self.assertEqual(spy.at(0), [-80, 50])

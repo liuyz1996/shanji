@@ -1,0 +1,45 @@
+/* A reversible confirmation temporarily replaces the editor visually.
+   Its original nodes stay mounted so focus, selection and edits survive. */
+body #popup:has(> #draftGuard) > :not(#draftGuard) {display:none!important}
+body #popup:has(> #draftGuard) {scrollbar-gutter:auto}
+body:has(#popup:not([hidden]) > #draftGuard) #toast:not(:has([data-retry])) {display:none}
+#draftGuard {min-width:0;padding:3px 0}
+#draftGuard h2 {
+  margin:0 0 17px;color:var(--ink);font-size:calc(var(--ui-body) + 2px);
+  line-height:1.45;font-weight:640;letter-spacing:0
+}
+#draftGuard > div {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#draftGuard button {
+  flex:1 0 auto;min-height:40px;border:none;border-radius:20px;
+  font-size:var(--ui-meta);font-weight:550;white-space:nowrap;
+  color:#155950;background:#e6f2ee;padding:6px 10px
+}
+#draftGuard button[data-act=draft-save] {background:var(--jade);color:#fff}
+#draftGuard button[data-act=draft-discard] {color:#a63731;background:#fff1ed}
+#draftGuard button:hover {filter:brightness(.96)}
+#draftGuard button:focus-visible {outline:2px solid #42a998;outline-offset:2px}
+body #popup #titleTask,body #popup #memo {
+  display:block;min-height:58px;line-height:1.4;padding:7px 10px;
+  border:1px solid #bcd7d0;border-radius:12px;resize:vertical;margin:8px 0;
+  width:100%;font-size:var(--ui-action);background:white
+}
+body #popup #memo {font-size:var(--ui-meta);margin:6px 0 10px}
+body #popup:has(#titleTask) .opts {margin:6px 0 9px}
+body #popup :is(#edit,#titleTask)[aria-invalid=true] {
+  outline:2px solid #c66042;outline-offset:-1px
+}
+body #popup :is(#update,#saveT) {
+  background:var(--jade);color:white;border-radius:19px;
+  min-height:37px;font-size:var(--ui-meta);font-weight:570;padding:6px 15px
+}
+body #popup .edit-origin {
+  margin-top:11px;border-top:1px solid var(--rule);min-width:0;
+  color:#4b686c;font-size:var(--ui-meta);line-height:1.55
+}
+body #popup .edit-origin summary {
+  cursor:pointer;padding:8px 0 3px;color:#007368;min-height:34px
+}
+body #popup .edit-origin > div {
+  border-left:2px solid #a9d3c7;padding-left:10px;white-space:pre-wrap;
+  overflow-wrap:anywhere;max-height:9em;overflow:auto;user-select:text
+}

@@ -71,8 +71,8 @@ class PickerDismiss(SurfaceHarness):
             self.assertEqual(result, CHAIN_RESULT)
 
     def open_picker(self):
-        self.mouse(LEFT, alt=True, consumed=True)
-        self.mouse(LEFT + 1, consumed=True)
+        self.mouse(RIGHT, alt=True, consumed=True)
+        self.mouse(RIGHT + 1, consumed=True)
         self.wait_for(lambda: self.window.importing and self.window.isVisible(), "picker did not open")
         QTest.qWait(130)
         self.assertEqual(self.js("return [quickActive,!drop.hidden,selected?.t]"),
@@ -89,10 +89,10 @@ class PickerDismiss(SurfaceHarness):
         self.assertEqual(self.store.data["items"], [])
         self.assertEqual(self.store.data["history"], [])
 
-    def test_modified_right_click_does_not_intercept_or_import(self):
+    def test_modified_left_click_does_not_intercept_or_import(self):
         with patch.object(self.controller.capture, "request") as request:
-            self.mouse(RIGHT, alt=True)
-            self.mouse(RIGHT + 1, alt=True)
+            self.mouse(LEFT, alt=True)
+            self.mouse(LEFT + 1, alt=True)
             QTest.qWait(100)
             request.assert_not_called()
         self.assertFalse(self.window.importing)
@@ -103,12 +103,15 @@ class PickerDismiss(SurfaceHarness):
         self.open_picker()
         self.dismiss(LEFT, False)
         self.open_picker()
-        self.js("""click('#drop [data-to="1"][data-mode="1"]')""")
+        self.js("""
+          click('#drop .sj-purpose [data-purpose="1"]');
+          click('#drop [data-to="1"][data-mode="0"]');
+        """)
         self.wait_items(1)
         self.assertEqual(self.store.data["items"][0]["p"], 1)
         self.assertTrue(self.store.data["items"][0]["todo"])
 
-    def test_left_shortcut_then_right_click_restores_visible_panel(self):
+    def test_right_shortcut_then_plain_right_click_restores_visible_panel(self):
         home = self.window.geometry()
         self.open_picker()
         with patch.object(self.window, "raise_") as raised, \
@@ -163,11 +166,11 @@ class PickerDismiss(SurfaceHarness):
             return "追加文字"
 
         with patch.object(self.controller.capture, "reader", read):
-            self.mouse(LEFT, alt=True, consumed=True)
-            self.mouse(LEFT + 1, consumed=True)
+            self.mouse(RIGHT, alt=True, consumed=True)
+            self.mouse(RIGHT + 1, consumed=True)
             try:
                 self.wait_for(started.is_set, "second capture did not start")
-                self.js("click('#drop .lead .sp')")
+                self.assertEqual(self.blank_margin(click=True)[2], "shelf")
                 self.wait_for(lambda: not self.window.importing, "blank click did not dismiss")
             finally:
                 release.set()
@@ -187,8 +190,8 @@ class PickerDismiss(SurfaceHarness):
                      patch.object(self.controller.capture, "request") as request:
                     self.mouse(LEFT)
                     self.mouse(LEFT + 1)
-                    self.mouse(LEFT, alt=True, consumed=True)
-                    self.mouse(LEFT + 1, consumed=True)
+                    self.mouse(RIGHT, alt=True, consumed=True)
+                    self.mouse(RIGHT + 1, consumed=True)
                     self.wait_for(lambda: request.called, "second shortcut was lost")
                     service = self.controller.capture
                     service.active = (42, QPoint(120, 130), 0)
@@ -207,8 +210,8 @@ class PickerDismiss(SurfaceHarness):
     def test_outside_press_while_capture_pending_does_not_take_focus(self):
         with patch.object(self.controller.capture, "request") as request, \
              patch.object(self.window, "focus_import") as focus:
-            self.mouse(LEFT, alt=True, consumed=True)
-            self.mouse(LEFT + 1, consumed=True)
+            self.mouse(RIGHT, alt=True, consumed=True)
+            self.mouse(RIGHT + 1, consumed=True)
             self.wait_for(lambda: request.called, "shortcut not delivered")
             self.mouse(LEFT)
             QTest.qWait(40)
@@ -232,12 +235,12 @@ class PickerDismiss(SurfaceHarness):
 
         with patch.object(self.controller.capture, "reader", read), \
              self.assertLogs("shanji.services.capture", "WARNING") as messages:
-            self.mouse(LEFT, alt=True, consumed=True)
-            self.mouse(LEFT + 1, consumed=True)
+            self.mouse(RIGHT, alt=True, consumed=True)
+            self.mouse(RIGHT + 1, consumed=True)
             try:
                 self.wait_for(started.is_set, "selection not requested")
-                self.mouse(LEFT, alt=True, consumed=True)
-                self.mouse(LEFT + 1, consumed=True)
+                self.mouse(RIGHT, alt=True, consumed=True)
+                self.mouse(RIGHT + 1, consumed=True)
                 self.wait_for(lambda: self.controller.capture.overlap, "overlap not detected")
             finally:
                 release.set()
@@ -248,6 +251,18 @@ class PickerDismiss(SurfaceHarness):
             [True, ["模拟选区", "仍在取词的内容"], True])
         self.dismiss(LEFT, True)
 
+    def blank_margin(self, *, click=False):
+        """Hit the real left margin between the picker and its native crop."""
+        return self.js("""
+          const frame=shelf.getBoundingClientRect(),inner=drop.getBoundingClientRect();
+          const x=Math.round((frame.left+inner.left)/2),y=Math.round(inner.top+inner.height/2);
+          if(!(x>frame.left && x<inner.left))throw Error('Missing picker margin');
+          const target=document.elementFromPoint(x,y);
+          if(target!==shelf)throw Error('Picker margin is covered');
+          if(%s)target.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:x,clientY:y}));
+          return [x,y,target.id];
+        """ % ("true" if click else "false"))
+
     def test_picker_search_keeps_open_but_blank_padding_dismisses(self):
         self.open_picker()
         self.assertTrue(self.js("""
@@ -256,13 +271,7 @@ class PickerDismiss(SurfaceHarness):
           return quickActive && !drop.hidden;
         """))
         # Hit test the actual picker padding, avoiding buttons and input fields.
-        self.assertEqual(self.js("""
-          const r=drop.getBoundingClientRect();
-          const x=r.left+2, y=r.top+r.height/2;
-          const target=document.elementFromPoint(x,y);
-          target.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:x,clientY:y}));
-          return target.id;
-        """), 'drop')
+        self.assertEqual(self.blank_margin(click=True)[2], "shelf")
         self.wait_for(lambda: not self.window.importing, "blank padding did not close picker")
         self.assertTrue(self.window.isVisible())
         self.assertEqual(self.js("return [drop.hidden,items.length,history.length]"), [True,0,0])
@@ -290,12 +299,9 @@ class PickerDismiss(SurfaceHarness):
           return [Math.round(r.left + 12), Math.round(r.top + r.height / 2)];
         """))
         self.assertTrue(self.js("return quickActive && document.activeElement===el('#drop .fsearch input')"))
-        x, y, hit = self.js("""
-          const r = drop.getBoundingClientRect();
-          const x = Math.round(r.left + 3), y = Math.round(r.top + r.height / 2);
-          return [x, y, document.elementFromPoint(x, y).id];
-        """)
-        self.assertEqual(hit, "drop")
+        x, y, hit = self.blank_margin()
+        self.assertEqual(hit, "shelf")
+        self.assertTrue(self.window.rect().contains(self.window.mapFromGlobal(view.mapToGlobal(QPoint(x, y)))))
         click_at(x, y)
         self.wait_for(lambda: not self.window.importing and not self.window.isVisible(),
                       "Qt blank click did not restore tray state")
@@ -312,8 +318,8 @@ class PickerDismiss(SurfaceHarness):
             return "迟到的模拟结果"
 
         with patch.object(self.controller.capture, "reader", read):
-            self.mouse(LEFT, alt=True, consumed=True)
-            self.mouse(LEFT + 1, consumed=True)
+            self.mouse(RIGHT, alt=True, consumed=True)
+            self.mouse(RIGHT + 1, consumed=True)
             try:
                 self.wait_for(started.is_set, "capture did not start")
                 self.mouse(LEFT)

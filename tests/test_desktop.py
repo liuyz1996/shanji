@@ -30,9 +30,10 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.hook.modifier, "Alt")
         pt = wintypes.POINT(1, 2)
         with patch("shanji.windows.hook.key", side_effect=lambda k: 0x8000 if k == 17 else 0), \
-             patch("shanji.windows.hook.at", return_value=0), patch("shanji.windows.hook.owner"):
-            self.assertEqual(self.hook.mouse(0, 0x201, c.addressof(pt)), 1)
-            self.assertEqual(self.hook.mouse(0, 0x202, c.addressof(pt)), 1)
+             patch("shanji.windows.hook.external", return_value=True), \
+             patch("shanji.windows.hook.chain", return_value=17):
+            self.assertEqual(self.hook.mouse(0, 0x204, c.addressof(pt)), 1)
+            self.assertEqual(self.hook.mouse(0, 0x205, c.addressof(pt)), 1)
         app.processEvents()
         self.assertEqual(clicks.count(), 0)
         self.assertEqual(self.hook.modifier, "Control")
@@ -83,14 +84,14 @@ class Tests(unittest.TestCase):
             send(0x201, 0x202)
             external.assert_not_called()
 
-    def test_right_click_never_confirms_a_shortcut_probe(self):
+    def test_left_click_never_confirms_a_shortcut_probe(self):
         self.check.begin("Shift")
         try:
             with patch("shanji.windows.hook.key", side_effect=lambda k: 0x8000 if k == 16 else 0), \
                  patch("shanji.windows.hook.external", return_value=True), \
                  patch("shanji.windows.hook.chain", return_value=17):
                 pt = wintypes.POINT(5, 8)
-                for message in (0x204, 0x205):
+                for message in (0x201, 0x202):
                     self.assertEqual(self.hook.mouse(0, message, c.addressof(pt)), 17)
                 app.processEvents()
                 self.assertIsNotNone(self.hook.probe)

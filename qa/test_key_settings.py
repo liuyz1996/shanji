@@ -38,7 +38,14 @@ class KeySettings(SurfaceHarness):
         self.assertEqual(self.emit_keys("""
           down();
           el('#bindingProbe').dispatchEvent(new PointerEvent('pointerdown',{
-            bubbles:true,cancelable:true,button:0,altKey:true
+            bubbles:true,cancelable:true,button:0,buttons:1,altKey:true
+          }));
+          up();
+        """), ["idle",False,0])
+        self.assertEqual(self.emit_keys("""
+          down();
+          el('#bindingProbe').dispatchEvent(new PointerEvent('pointerdown',{
+            bubbles:true,cancelable:true,button:2,buttons:2,altKey:true
           }));
           up();
         """), ["passed",False,0])
@@ -52,7 +59,7 @@ class KeySettings(SurfaceHarness):
           return [label,!popup.hidden,popup.textContent.includes('收下剪贴板')];
         """)
         self.assertTrue(summary[1] and summary[2])
-        self.assertIn('Alt + 左键',summary[0])
+        self.assertIn('Alt + 右键',summary[0])
         self.assertIn('连按两下 Alt',summary[0])
         self.js("""
           click('#dismiss');click('#pin');sjDesktop.shortcutResult('passed','F8');
@@ -89,6 +96,8 @@ class KeySettings(SurfaceHarness):
           return [el('#mod').value,el('#captureMode').value,el('#mod').disabled];
         """), ["Alt","double",False])
         self.js(choose + "sjDesktop.shortcutResult('passed','F8');")
+        self.assertEqual(self.js("return el('#hint kbd').textContent"), 'F8 + 右键')
+        self.assertIn('F8 + 右键', self.js("return el('#toast').textContent"))
         self.assertTrue(self.flush())
         self.assertEqual(self.store.data['collectionKey'], 'F8')
         self.assertEqual(self.store.data['mod'], 'Alt')

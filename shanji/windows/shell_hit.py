@@ -15,6 +15,7 @@ log = logging.getLogger(__name__)
 _MAX_WINDOW_DEPTH = 20
 _MAX_ELEMENT_DEPTH = 7
 _MAX_INDEX = 0x7fffffff
+_ROW_PADDING_PX = 6
 _FAILURES = (COMError, OSError, ValueError, TypeError, AttributeError, c.ArgumentError)
 _parent = bind(user, "GetAncestor", w.HWND, w.HWND, w.UINT)
 _class_name = bind(user, "GetClassNameW", c.c_int, w.HWND, w.LPWSTR, c.c_int)
@@ -78,11 +79,41 @@ def _classic_id(hwnd, point):
     return child.value if child.vt == 3 else None  # VT_I4; never use a dispatch object as an ID.
 
 
+def _near_selection(listing, uia, point, view):
+    """Some Shell views expose row padding as the list, not its item.
+
+    Only accept a unique visible selection belonging to this specific list.
+    Stay within the item's vertical extent. Never fall back to an arbitrary
+    selected file elsewhere in the window, or search neighboring controls.
+    """
+    bounds = listing.CurrentBoundingRectangle
+    if not (bounds.left <= point.x < bounds.right and bounds.top <= point.y < bounds.bottom):
+        return None
+    raw = listing.GetCurrentPattern(uia.UIA_SelectionPatternId)
+    if not raw:
+        return None
+    selected = raw.QueryInterface(uia.IUIAutomationSelectionPattern).GetCurrentSelection()
+    if not selected or selected.Length != 1:
+        return None
+    item = selected.GetElement(0)
+    if (not item or item.CurrentIsPassword or item.CurrentIsOffscreen
+            or item.CurrentProcessId != view.process or item.CurrentControlType not in
+            (uia.UIA_ListItemControlTypeId, uia.UIA_DataItemControlTypeId)):
+        return None
+    box = item.CurrentBoundingRectangle
+    if (box.left < box.right and box.top <= point.y < box.bottom
+            and box.left - _ROW_PADDING_PX <= point.x < box.right + _ROW_PADDING_PX):
+        return item
+    return None
+
+
 def _item_at(api, uia, element, point, view):
-    for _ in range(_MAX_ELEMENT_DEPTH):
+    for depth in range(_MAX_ELEMENT_DEPTH):
         if not element or element.CurrentIsPassword or element.CurrentProcessId != view.process:
             return None
         kind = element.CurrentControlType
+        if depth == 0 and kind == uia.UIA_ListControlTypeId:
+            return _near_selection(element, uia, point, view)
         if kind in (uia.UIA_ListItemControlTypeId, uia.UIA_DataItemControlTypeId):
             box = element.CurrentBoundingRectangle
             if box.left <= point.x < box.right and box.top <= point.y < box.bottom:
@@ -99,7 +130,7 @@ def _index(item, uia, view, point):
     index = item_index(item)
     if index is not None or not view.list_hwnd:
         return index
-    # Never interpret a group-relative PositionInSet or a selected row as the hit.
+    # Never use group-relative PositionInSet or a selection offset as an index.
     child = item.GetCurrentPropertyValue(uia.UIA_LegacyIAccessibleChildIdPropertyId)
     if type(child) is not int or child <= 0:
         child = _classic_id(view.list_hwnd, point)

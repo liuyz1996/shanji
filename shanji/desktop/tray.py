@@ -55,7 +55,7 @@ class Tray(QSystemTrayIcon):
 
     def keyboard_failed(self, code):
         log.warning("hook.keyboard_failed winerror=%d", code)
-        self.showMessage("闪记", "键盘收藏不可用，可以使用托盘的「收下剪贴板」或按键加左键。")
+        self.showMessage("闪记", "键盘收藏不可用。可按住收取键右击，或从托盘选择「收下剪贴板」。")
 
     def failed(self, code):
         log.error("hook.failed winerror=%d", code)

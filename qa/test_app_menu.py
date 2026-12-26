@@ -256,6 +256,6 @@ class AppMenu(SurfaceHarness):
         self.assertFalse(self.window.restart_requested)
         self.quit.assert_not_called()
         self.assertTrue(self.js("return !drop.hidden && selected.t==='临时附件.txt'"))
-        self.js("click('#drop [data-to=\"1\"][data-mode=\"2\"]')")
+        self.js("click('#drop .sj-purpose [data-purpose=\"2\"]');click('#drop [data-to=\"1\"][data-mode=\"0\"]')")
         self.wait_items(1)
         self.assertTrue(self.store.data['items'][0]['star'])

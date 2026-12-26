@@ -9,8 +9,7 @@ window.mountFloating = function(host, panel) {
     #shelf {backdrop-filter:none;
       box-shadow:0 5px 12px -3px #172b4329,0 1px 4px #10283712,inset 0 0 0 1px #ffffff85;
       clip-path:inset(-${config.top}px -${config.right}px -${config.bottom}px -${config.left}px)}
-    body:not(.importing) #shelf {width:var(--panel-w,356px)!important;height:var(--panel-h,572px)!important}
-    body.importing #shelf {width:372px!important;height:436px!important}
+    body:not(.importing) #shelf {width:var(--panel-w,410px)!important;height:var(--panel-h,548px)!important}
     #popup {box-sizing:border-box;overflow:auto;scrollbar-width:thin}
     #popup .finder .ffoot {flex-wrap:wrap}
     #shelf button:active,#popup button:active,#toast button:active,#drop button:hover,#drop button.over {transform:none!important}
@@ -195,9 +194,11 @@ window.mountFloating = function(host, panel) {
     return (...args) => {
       const form = document.querySelector('#search');
       const writing = !!q.value.trim();
-      if (!writing && !resumeEditor && !(quickActive && !form.hidden)) return action(...args);
+      const preserve = quickActive || window.sjLibrarySaving;
+      if (!preserve && !writing && !resumeEditor) return action(...args);
       const view = {project, tab, origin, query:search.value, hidden:form.hidden,
-        top:list.scrollTop, start:q.selectionStart, end:q.selectionEnd};
+        top:list.scrollTop, start:q.selectionStart, end:q.selectionEnd,
+        focus:resumeField, searchStart:search.selectionStart, searchEnd:search.selectionEnd};
       const result = action(...args);
       if (project !== view.project || tab !== view.tab || origin !== view.origin ||
           search.value !== view.query || form.hidden !== view.hidden) {
@@ -209,7 +210,10 @@ window.mountFloating = function(host, panel) {
         render();
       }
       list.scrollTop = view.top;
-      if (writing && popup.hidden && drop.hidden && !quickActive) {
+      if (preserve && popup.hidden && drop.hidden && !quickActive && view.focus === search) {
+        search.focus({preventScroll:true});
+        search.setSelectionRange(view.searchStart, view.searchEnd);
+      } else if (writing && popup.hidden && drop.hidden && !quickActive && document.activeElement !== search) {
         q.focus({preventScroll:true});
         q.setSelectionRange(view.start, view.end);
       }
@@ -231,7 +235,7 @@ window.mountFloating = function(host, panel) {
     resumeEditor?.();
     resumeField = resumeEditor = null;
   };
-  document.querySelector('#hide').onclick = close;
+  document.querySelector('#hide').onclick = () => close();
   function measure() {
     const rect=panel.getBoundingClientRect();
     const toast=document.querySelector('#toast');
@@ -240,6 +244,7 @@ window.mountFloating = function(host, panel) {
     const retry = !popup.hidden && !toast.hidden && toast.querySelector('[data-retry]');
     const gap = 6;
     toast.style.maxWidth = Math.min(328, rect.width - gap * 2) + 'px';
+    toast.style.setProperty('--toast-limit',rect.width+'px');
     const strip = retry ? toast.offsetHeight + gap : 0;
     toast.style.left=rect.x+rect.width/2+'px';
     toast.style.top = (strip ? rect.top + strip : rect.bottom - 66) + 'px';
@@ -252,5 +257,5 @@ window.mountFloating = function(host, panel) {
     return !popup.hidden || !drop.hidden || !menu.hidden || !toast.hidden ||
       Boolean(panel.querySelector('input:focus,textarea:focus,select:focus'));
   }
-  return {measure, finishGesture, pauseEditor};
+  return {measure, finishGesture, pauseEditor, size, gesture};
 };

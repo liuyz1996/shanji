@@ -38,7 +38,8 @@ class Importing(SurfaceHarness):
             sjDesktop.importText('模拟备注');
             qaDrag('#drop .lead',['A.txt','B.txt']);
             qaText('#drop .lead','单独的段落');
-            qaText('#drop [data-to="1"][data-mode="1"]','https://example.test/','text/uri-list');
+            click('#drop .sj-purpose [data-purpose="1"]');
+            qaText('#drop [data-to="1"][data-mode="0"]','https://example.test/','text/uri-list');
             return [items.length,history.length,quickActive];
         """)
         self.assertEqual(result, [4,4,False])
@@ -61,7 +62,8 @@ class Importing(SurfaceHarness):
             sjDesktop.importText('后来选中的文字');
             const query = el('#drop .fsearch input').value;
             const names = [...drop.querySelectorAll('li')].map(li=>li.textContent);
-            click('#drop [data-to="49"][data-mode="1"]');
+            click('#drop .sj-purpose [data-purpose="1"]');
+            click('#drop [data-to="49"][data-mode="0"]');
             return [query,names,quickActive];
         """)
         self.assertEqual(result, ['客户',['A.txt','B.txt','后来选中的文字'],False])
@@ -146,15 +148,17 @@ class Importing(SurfaceHarness):
             qaText('#projectForm','https://example.test/','text/uri-list');
             const allowed=qaText('#projectName','名称补充','text/plain','paste');
             click('#okProject');
-            return [allowed,projects[project],items.map(v=>v.t).reverse(),items.every(v=>v.star)];
+            return [allowed,projects[items[0].p],items.map(v=>v.t).reverse(),
+                    items.every(v=>v.star && v.p===50),project,tab];
         """)
-        self.assertEqual(result, [True,'混合资料',['独立文字','A.txt','https://example.test/'],True])
+        self.assertEqual(result, [True,'混合资料',['独立文字','A.txt','https://example.test/'],True,0,0])
 
     def test_invalid_data_and_cancel_keep_workspace_empty(self):
         result = self.js("""
             sjDesktop.importText('原备注');
             qaDrag('#drop .lead',['A.txt']);
-            qaText('#drop [data-to="1"][data-mode="1"]','   ');
+            click('#drop .sj-purpose [data-purpose="1"]');
+            qaText('#drop [data-to="1"][data-mode="0"]','   ');
             qaText('#drop .lead','<div>忽略</div>','text/html');
             qaDrag('#drop .lead',[]);
             const before=[quickActive,drop.hidden,selected?.t,selected?.captureNote];
@@ -177,7 +181,7 @@ class Importing(SurfaceHarness):
         """)
         self.assertEqual(result, [[True,False,'临时编辑',0],False,0])
 
-    def test_native_drag_leave_only_closes_temporary_picker(self):
+    def test_native_drag_leave_clears_highlight_without_closing_an_existing_picker(self):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / '模拟文件.txt'
             source.write_bytes(b'sample')
@@ -192,11 +196,16 @@ class Importing(SurfaceHarness):
                     for event in (QDragEnterEvent(*args), QDragMoveEvent(*args)):
                         QApplication.sendEvent(self.window.view, event)
                         QTest.qWait(100)
-                    self.assertTrue(self.js("return !drop.hidden"))
+                    self.assertEqual(self.js("""
+                      return [!drop.hidden, quickActive, shelf.classList.contains('sj-destination'), items.length];
+                    """), [bool(initial), bool(initial), not initial, 0])
                     QApplication.sendEvent(self.window.view, QDragLeaveEvent())
                     QTest.qWait(150)
-                    state = self.js("return [drop.hidden,quickActive,selected?.t ?? '',items.length]")
-                    self.assertEqual(state, [not initial,bool(initial),'A.txt' if 'qaDrag' in initial else '',0])
+                    state = self.js("""
+                      return [drop.hidden,quickActive,selected?.t ?? '',items.length,
+                              shelf.classList.contains('sj-destination')];
+                    """)
+                    self.assertEqual(state, [not initial,bool(initial),'A.txt' if 'qaDrag' in initial else '',0,False])
                     if initial:
                         self.js("click('#drop .cancel')")
 
@@ -253,7 +262,8 @@ class Importing(SurfaceHarness):
         marker = '仅供模拟的 <b>备注</b>'
         result = self.js("""
             sjDesktop.importText('');input('#drop .lead input','仅供模拟的 <b>备注</b>');
-            qaDrag('#drop [data-to="2"][data-mode="1"]',['A.txt']);
+            click('#drop .sj-purpose [data-purpose="1"]');
+            qaDrag('#drop [data-to="2"][data-mode="0"]',['A.txt']);
             detail(items[0]);
             return [items[0].todo,items[0].p,popup.querySelector('.capture-note').textContent,
                     !!popup.querySelector('.capture-note b'),quickActive,isOpen()];
@@ -274,9 +284,9 @@ class Importing(SurfaceHarness):
             click('#drop [data-cmd="create"]');
             const preserved=el('#projectName').value===prefix+'乙';
             click('#okProject');
-            return [preserved,items[0].p,projects[project]===prefix+'乙'];
+            return [preserved,items[0].p,projects[items[0].p]===prefix+'乙',project,tab];
         """)
-        self.assertEqual(result, [True,50,True])
+        self.assertEqual(result, [True,50,True,0,0])
 
     def test_batch_preview_back_and_new_project_purpose(self):
         result = self.js("""
@@ -295,10 +305,11 @@ class Importing(SurfaceHarness):
             const typed=el('#projectName').value;
             el('#projectPurpose').value='2';el('#projectPurpose').dispatchEvent(new Event('change',{bubbles:true}));
             click('#okProject');
-            return [hovering,count,names,back,typed,projects[project],items.every(v=>v.star),quickActive,isOpen()];
+            return [hovering,count,names,back,typed,projects[items[0].p],items.every(v=>v.star),
+                    quickActive,isOpen(),project,tab];
         """)
         self.assertEqual(result, ['2 个文件', '3 项 · 查看清单', ['A.txt','B.txt','C.txt'],
-                                  '3 项 · 查看清单', '客户','客户', True, False, True])
+                                  '3 项 · 查看清单', '客户','客户', True, False, True, 0, 0])
         self.wait_items(3)
         for row in self.store.data['items']:
             self.assertEqual(row['captureNote'], '模拟备注')
@@ -342,7 +353,8 @@ class Importing(SurfaceHarness):
             const staged=[quickActive,items.length,selected?.t,drop.hidden];
             if (!quickActive || drop.hidden) return [staged];
             qaDrag('#drop .lead',['X.txt']);
-            click('#drop [data-to="2"][data-mode="2"]');
+            click('#drop .sj-purpose [data-purpose="2"]');
+            click('#drop [data-to="2"][data-mode="0"]');
             return [staged,encoded];
         """)
         self.assertEqual(result[0], [True,0,'合成截图.png',False])

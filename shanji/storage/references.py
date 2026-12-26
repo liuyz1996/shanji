@@ -192,8 +192,14 @@ class References:
 
     def offer(self, file):
         key = uuid.uuid4().hex
+        # Do not expose a source path to the renderer or reuse an active offer.
+        # A different file with the same name (even at a replaced path) is distinct.
+        related = [row[0] for row in self.db.execute(
+            "SELECT id FROM file_links WHERE identity=? AND path=?", (file.identity, str(file.path)))]
+        related.extend(k for k, other in self.pending.items() if file == other)
         self.pending[key] = file
-        return dict(ref=key, name=file.path.name, size=file.size, canCopy=eligible(file.path.name, file.size))
+        return dict(ref=key, name=file.path.name, size=file.size,
+                    canCopy=eligible(file.path.name, file.size), related=related)
 
     def recover(self, data):
         """Keep the card and existing copy if only the original link is broken."""

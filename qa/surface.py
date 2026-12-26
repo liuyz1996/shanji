@@ -135,8 +135,22 @@ class Surface(SurfaceHarness):
         rows = self.js("""
           for(let p=0;p<3;p++)for(let m=0;m<3;m++){
             sjDesktop.importText('QA-'+p+'-'+m);
-            click('#drop [data-to="'+p+'"][data-mode="'+m+'"]');
+            const purposes=drop.querySelectorAll('.sj-purpose [data-purpose]');
+            const target=el('#drop [data-to="'+p+'"][data-mode="0"]');
+            if(purposes.length!==3 || drop.querySelectorAll('[data-to="'+p+'"]').length!==1)
+              throw Error('Expected a shared purpose selector and one destination per project');
+            if(shelf.offsetWidth!==526 || shelf.offsetHeight!==300)throw Error('Unexpected quick picker dimensions');
+            for(const node of [...purposes,target]){
+              const b=node.getBoundingClientRect();
+              if(!node.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)))
+                throw Error('Unavailable project or purpose control');
+            }
+            click('#drop .sj-purpose [data-purpose="'+m+'"]');
+            if(!quickActive || purposes[m].getAttribute('aria-pressed')!=='true')
+              throw Error('Selecting a purpose must not submit');
+            target.click();
             if(quickActive || !document.body.classList.contains('open'))throw Error('lost panel');
+            if(project!==0 || tab!==0)throw Error('Import changed the active project or tab');
           }
           return items.map(v=>[v.t,v.p,!!v.todo,!!v.star]).reverse();
         """)
@@ -161,7 +175,8 @@ class Surface(SurfaceHarness):
 
     def test_task_edit_delete_undo(self):
         result = self.js("""
-          sjDesktop.importText('初稿');click('#drop [data-to="1"][data-mode="1"]');
+          sjDesktop.importText('初稿');click('#drop .sj-purpose [data-purpose="1"]');
+          click('#drop [data-to="1"][data-mode="0"]');
           detail(items[0]);input('#titleTask','定稿');el('#ew').value='稍后';
           click('#epPick');click('#taskFind [data-to="2"]');click('#saveT');
           const edited=[items[0].t,items[0].p,items[0].later];
@@ -192,7 +207,8 @@ class Surface(SurfaceHarness):
           dt.items.add(new File(['one'],'清单.txt',{type:'text/plain'}));
           dt.items.add(new File(['two'],'清单.txt',{type:'text/plain'}));
           zones(null);
-          el('#drop [data-to="2"][data-mode="1"]').dispatchEvent(
+          click('#drop .sj-purpose [data-purpose="1"]');
+          el('#drop [data-to="2"][data-mode="0"]').dispatchEvent(
             new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}));
         """)
         self.wait_items(2)

@@ -58,7 +58,8 @@ class Usability(SurfaceHarness):
         self.tap("#drop .sj-entry:nth-child(2) .sj-remove")
         self.assertEqual(len(self.actions), 2)
         self.assertEqual(self.js("return [queued.length,items.length,history.length]"), [2, 6, 0])
-        self.tap('#drop [data-to="1"][data-mode="1"]')
+        self.tap('#drop .sj-purpose [data-purpose="1"]')
+        self.tap('#drop [data-to="1"][data-mode="0"]')
         self.assertTrue(self.flush())
         files = [v for v in self.store.data['items'] if v.get('sourceRef')]
         self.assertEqual(len(files), 2)
@@ -171,7 +172,7 @@ class Usability(SurfaceHarness):
         self.assertTrue(row['todo'])
         self.assertEqual(self.store.resolve(row['attachment']).read_bytes(), b'proof')
 
-    def test_third_project_visible_without_part_of_next_heading(self):
+    def test_all_six_common_targets_remain_visible_during_review(self):
         self.js(prepared_draft(self.store))
         QTest.qWait(250)
         self.tap("#drop summary")
@@ -179,14 +180,23 @@ class Usability(SurfaceHarness):
             if removed:
                 self.tap("#drop .sj-entry:nth-child(2) .sj-remove")
             self.assertTrue(self.js("""
-              const last=el('#drop [data-to="2"][data-mode="1"]').getBoundingClientRect();
-              const end=el('#drop .fbody').getBoundingClientRect().bottom;
-              const next=drop.querySelectorAll('.fgtitle')[1].getBoundingClientRect();
-              return last.bottom<=end+1 && next.top>=end-1;
+              const box=el('#drop .fbody').getBoundingClientRect();
+              const groups=[...drop.querySelectorAll('.sj-pick-row')];
+              const visible=node=>{
+                const b=node.getBoundingClientRect();
+                return b.top>=box.top-1 && b.bottom<=box.bottom+1 && b.left>=box.left-1 &&
+                  b.right<=box.right+1 && node.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+              };
+              return groups.length===2 && groups.every(group=>{
+                const targets=[...group.querySelectorAll('[data-to][data-mode="0"]')];
+                return targets.length===3 && targets.every(visible);
+              });
             """))
-        self.tap('#drop [data-to="2"][data-mode="1"]')
+        self.tap('#drop .sj-purpose [data-purpose="1"]')
+        self.tap('#drop [data-to="2"][data-mode="0"]')
         self.assertTrue(self.flush())
         self.assertEqual([v["p"] for v in self.store.data["items"][:2]], [2, 2])
+        self.assertTrue(all(v["todo"] for v in self.store.data["items"][:2]))
 
     def test_ctrl_f_chinese_input_expand_and_open(self):
         # Smoke windows never activate themselves. Establish the same initial
@@ -244,4 +254,6 @@ class Usability(SurfaceHarness):
           return [el('#titleTask').value,el('#ed').value,document.activeElement.dataset.date];
         """), before)
         self.key(Qt.Key_Escape)
+        self.assertTrue(self.js("return !popup.hidden && !!el('#draftGuard') && !items[2].due"))
+        self.tap('#draftGuard [data-act="draft-discard"]')
         self.assertTrue(self.js("return popup.hidden && !items[2].due && items.length===6"))
