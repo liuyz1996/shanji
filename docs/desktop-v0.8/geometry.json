@@ -1,0 +1,720 @@
+{
+  "blank": {
+    "desktop": {
+      "frame": [
+        596,
+        510,
+        410,
+        548
+      ],
+      "controls": {}
+    }
+  },
+  "floating": {
+    "prototype": {
+      "frame": [
+        986,
+        137,
+        410,
+        548
+      ],
+      "controls": {
+        "project": {
+          "rect": [
+            18,
+            19,
+            140,
+            52
+          ],
+          "font": 14,
+          "hit": true
+        },
+        "data": {
+          "rect": [
+            22,
+            86,
+            88,
+            38
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "tasks": {
+          "rect": [
+            111,
+            86,
+            99,
+            38
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "first": {
+          "rect": [
+            18,
+            209,
+            370,
+            59
+          ],
+          "font": 14,
+          "hit": true
+        },
+        "body": {
+          "rect": [
+            68,
+            216,
+            232,
+            24
+          ],
+          "font": 17,
+          "hit": true
+        },
+        "input": {
+          "rect": [
+            60,
+            493,
+            194,
+            34
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "collect": {
+          "rect": [
+            304,
+            488,
+            88,
+            44
+          ],
+          "font": 16,
+          "hit": true
+        }
+      }
+    },
+    "desktop": {
+      "frame": [
+        596,
+        510,
+        410,
+        548
+      ],
+      "controls": {
+        "project": {
+          "rect": [
+            62,
+            19,
+            97,
+            52
+          ],
+          "font": 17,
+          "hit": true
+        },
+        "data": {
+          "rect": [
+            22,
+            86,
+            88,
+            38
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "tasks": {
+          "rect": [
+            111,
+            86,
+            99,
+            38
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "first": {
+          "rect": [
+            18,
+            209,
+            370,
+            59
+          ],
+          "font": 17,
+          "hit": true
+        },
+        "body": {
+          "rect": [
+            67,
+            216,
+            232,
+            24
+          ],
+          "font": 17,
+          "hit": true
+        },
+        "input": {
+          "rect": [
+            60,
+            493,
+            194,
+            34
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "collect": {
+          "rect": [
+            304,
+            488,
+            88,
+            44
+          ],
+          "font": 16,
+          "hit": true
+        }
+      }
+    }
+  },
+  "tasks": {
+    "prototype": {
+      "frame": [
+        986,
+        137,
+        410,
+        548
+      ],
+      "controls": {
+        "project": {
+          "rect": [
+            18,
+            19,
+            140,
+            52
+          ],
+          "font": 14,
+          "hit": true
+        },
+        "data": {
+          "rect": [
+            22,
+            86,
+            88,
+            38
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "tasks": {
+          "rect": [
+            111,
+            86,
+            99,
+            38
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "first": {
+          "rect": [
+            18,
+            224,
+            370,
+            59
+          ],
+          "font": 14,
+          "hit": true
+        },
+        "body": {
+          "rect": [
+            60,
+            231,
+            240,
+            24
+          ],
+          "font": 17,
+          "hit": true
+        },
+        "input": {
+          "rect": [
+            60,
+            493,
+            194,
+            34
+          ],
+          "font": 16,
+          "hit": true
+        }
+      }
+    },
+    "desktop": {
+      "frame": [
+        596,
+        510,
+        410,
+        548
+      ],
+      "controls": {
+        "project": {
+          "rect": [
+            62,
+            19,
+            97,
+            52
+          ],
+          "font": 17,
+          "hit": true
+        },
+        "data": {
+          "rect": [
+            22,
+            86,
+            88,
+            38
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "tasks": {
+          "rect": [
+            111,
+            86,
+            99,
+            38
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "first": {
+          "rect": [
+            18,
+            221,
+            370,
+            60
+          ],
+          "font": 17,
+          "hit": true
+        },
+        "body": {
+          "rect": [
+            62,
+            228,
+            237,
+            24
+          ],
+          "font": 17,
+          "hit": true
+        },
+        "input": {
+          "rect": [
+            60,
+            493,
+            194,
+            34
+          ],
+          "font": 16,
+          "hit": true
+        }
+      }
+    }
+  },
+  "library": {
+    "prototype": {
+      "frame": [
+        531,
+        61,
+        865,
+        701
+      ],
+      "controls": {
+        "project": {
+          "rect": [
+            243,
+            18,
+            144,
+            24
+          ],
+          "font": 13.5,
+          "hit": true
+        },
+        "data": {
+          "rect": [
+            14,
+            78,
+            188,
+            45
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "tasks": {
+          "rect": [
+            14,
+            125,
+            188,
+            45
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "first": {
+          "rect": [
+            243,
+            147,
+            589,
+            64
+          ],
+          "font": 14,
+          "hit": true
+        },
+        "body": {
+          "rect": [
+            306,
+            155,
+            406,
+            24
+          ],
+          "font": 17,
+          "hit": true
+        },
+        "input": {
+          "rect": [
+            289,
+            644,
+            502,
+            39
+          ],
+          "font": 17,
+          "hit": true
+        },
+        "folder": {
+          "rect": [
+            14,
+            323,
+            188,
+            60
+          ],
+          "font": 14,
+          "hit": true
+        }
+      }
+    },
+    "desktop": {
+      "frame": [
+        596,
+        510,
+        865,
+        701
+      ],
+      "controls": {
+        "project": {
+          "rect": [
+            246,
+            7,
+            144,
+            52
+          ],
+          "font": 17,
+          "hit": true
+        },
+        "data": {
+          "rect": [
+            15,
+            79,
+            188,
+            45
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "tasks": {
+          "rect": [
+            15,
+            126,
+            188,
+            45
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "first": {
+          "rect": [
+            245,
+            147,
+            590,
+            64
+          ],
+          "font": 17,
+          "hit": true
+        },
+        "body": {
+          "rect": [
+            302,
+            156,
+            444,
+            24
+          ],
+          "font": 17,
+          "hit": true
+        },
+        "input": {
+          "rect": [
+            278,
+            648,
+            526,
+            34
+          ],
+          "font": 17,
+          "hit": true
+        },
+        "folder": {
+          "rect": [
+            15,
+            325,
+            188,
+            60
+          ],
+          "font": 16,
+          "hit": true
+        }
+      }
+    }
+  },
+  "settings": {
+    "desktop": {
+      "frame": [
+        596,
+        510,
+        865,
+        701
+      ],
+      "controls": {}
+    }
+  },
+  "switch": {
+    "desktop": {
+      "frame": [
+        596,
+        510,
+        865,
+        701
+      ],
+      "controls": {}
+    }
+  },
+  "import": {
+    "prototype": {
+      "frame": [
+        9,
+        262,
+        526,
+        299
+      ],
+      "controls": {
+        "data": {
+          "rect": [
+            21,
+            62,
+            159,
+            46
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "todo": {
+          "rect": [
+            184,
+            62,
+            159,
+            46
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "star": {
+          "rect": [
+            346,
+            62,
+            159,
+            46
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "query": {
+          "rect": [
+            48,
+            120,
+            459,
+            36
+          ],
+          "font": 18,
+          "hit": true
+        }
+      }
+    },
+    "desktop": {
+      "frame": [
+        596,
+        510,
+        526,
+        300
+      ],
+      "controls": {
+        "data": {
+          "rect": [
+            21,
+            62,
+            159,
+            46
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "todo": {
+          "rect": [
+            183,
+            62,
+            159,
+            46
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "star": {
+          "rect": [
+            346,
+            62,
+            159,
+            46
+          ],
+          "font": 16,
+          "hit": true
+        },
+        "query": {
+          "rect": [
+            49,
+            118,
+            454,
+            36
+          ],
+          "font": 18,
+          "hit": true
+        }
+      }
+    }
+  },
+  "image": {
+    "prototype": {
+      "frame": [
+        9,
+        262,
+        526,
+        299
+      ],
+      "controls": {
+        "task": {
+          "rect": [
+            184,
+            62,
+            159,
+            46
+          ],
+          "font": 16,
+          "hit": true
+        }
+      }
+    },
+    "desktop": {
+      "frame": [
+        596,
+        510,
+        526,
+        300
+      ],
+      "controls": {
+        "task": {
+          "rect": [
+            183,
+            64,
+            159,
+            46
+          ],
+          "font": 16,
+          "hit": true
+        }
+      }
+    }
+  },
+  "scope": {
+    "desktop": {
+      "frame": [
+        596,
+        510,
+        526,
+        357
+      ],
+      "controls": {}
+    }
+  },
+  "file": {
+    "prototype": {
+      "frame": [
+        9,
+        262,
+        526,
+        299
+      ],
+      "controls": {
+        "query": {
+          "rect": [
+            48,
+            120,
+            459,
+            36
+          ],
+          "font": 18,
+          "hit": true
+        }
+      }
+    },
+    "desktop": {
+      "frame": [
+        596,
+        510,
+        526,
+        300
+      ],
+      "controls": {
+        "query": {
+          "rect": [
+            49,
+            118,
+            454,
+            36
+          ],
+          "font": 18,
+          "hit": true
+        }
+      }
+    }
+  },
+  "draft": {
+    "desktop": {
+      "frame": [
+        596,
+        510,
+        410,
+        548
+      ],
+      "controls": {}
+    }
+  },
+  "large": {
+    "desktop": {
+      "frame": [
+        596,
+        510,
+        438,
+        584
+      ],
+      "controls": {}
+    }
+  }
+}

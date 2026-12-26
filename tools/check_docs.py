@@ -122,7 +122,9 @@ class Reader:
     def handbook(self):
         self.open("index.html")
         assert self.js("""
-          return document.querySelectorAll('article').length===27 &&
+          return document.querySelectorAll('article').length===29 &&
+            document.querySelectorAll('#s-17-desktop img').length>=4 &&
+            document.querySelectorAll('#s-18-desktop-tests img').length>=1 &&
             document.querySelectorAll('#s-15-same-key-images img').length>=4 &&
             document.querySelectorAll('#s-16-usability img').length===2 &&
             document.querySelectorAll('.diagram').length===2 &&
@@ -138,7 +140,7 @@ class Reader:
             rect.top>=0 && rect.top<155 &&
             [...document.querySelectorAll('#s-14-validation .table-scroll')].every(n=>n.scrollWidth<=n.clientWidth+1);
         """)
-        print("27 chapters, 2 diagrams, image collection examples and narrow-screen table of contents passed")
+        print("29 chapters, 2 diagrams, image collection examples and narrow-screen table of contents passed")
 
 
 def main():

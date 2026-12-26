@@ -12,15 +12,18 @@
   <header class="top">
     <a class="brand" href="#start"><img src="../ui/shanji.svg" alt="">闪记 <span>项目手册</span></a>
     <div><button id="contents" aria-controls="outline" aria-expanded="false">目录</button>
-      <a class="compare" href="compare.html">原型对照</a>
-      <a class="try" href="../prototype/intent/index.html">体验原型 <span aria-hidden="true">↗</span></a>
+      <a class="compare" href="desktop-v0.8/index.html">原型对照</a>
+      <a class="try" href="../prototype/light-desk/index.html">体验原型 <span aria-hidden="true">↗</span></a>
     </div>
   </header>
   <div class="layout">
     <aside id="outline">
       <nav aria-label="手册目录">
         <a class="home" href="#start">交付概览</a>
-        <h2>v0.7.0 同键收藏</h2>
+        <h2>v0.8.0 桌面端</h2>
+<a href="#s-17-desktop">悬浮窗口与右键收取</a>
+<a href="#s-18-desktop-tests">桌面端验收与架构</a>
+<h2>v0.7.0 同键收藏</h2>
 <a href="#s-15-same-key-images">快捷收取与图片预览</a>
 <a href="#s-16-usability">电脑易用性测试</a>
 <h2>v0.6.0 手动收集</h2>
@@ -57,26 +60,217 @@
     </aside>
     <main>
       <section id="start">
-        <p class="edition">WINDOWS　 /　0.7.0　 ·　 项目手册</p>
+        <p class="edition">WINDOWS　 /　0.8.0　 ·　 项目手册</p>
         <h1>收下眼前的消息，<br>继续手头的工作。</h1>
-        <p class="lead">按住 Alt 左击选区或文件，连按两下 Alt 收刚复制的图片。输入几个字找到项目，确认后保存。临时切到别的项目，正在写的草稿仍留在原处。</p>
+        <p class="lead">按住 Alt 右击选区或文件，连按两下 Alt 收刚复制的图片。输入几个字找到项目，确认后保存。临时切到别的项目，正在写的草稿仍留在原处。</p>
         <div class="links">
-          <a href="#s-15-same-key-images"><b>试试同键收藏</b><span>快捷键、缩略图与联想</span></a>
-          <a href="#s-09-collection"><b>试一次真实收集</b><span>选定范围、搜索和关联</span></a>
-          <a href="#s-16-usability"><b>电脑易用性测试</b><span>测试证据与未验证范围</span></a>
+          <a href="#s-17-desktop"><b>桌面端入门</b><span>悬浮窗口、资料管理、按键收取</span></a>
+          <a href="desktop-v0.8/index.html"><b>原型和实测对照</b><span>六个场景并排、叠图比较</span></a>
+          <a href="#s-18-desktop-tests"><b>桌面端验收</b><span>测试证据与未验证范围</span></a>
         </div>
         <div class="collection-pair">
-          <a href="#s-15-same-key-images"><img src="media-v0.7/clipboard.png" alt="桌面收取图片时显示六个常用项目"></a>
-          <a href="#s-16-usability"><img src="media-v0.7/suggestion.png" alt="输入近音字后可用 Tab 接受建议"></a>
+          <a href="#s-17-desktop"><img src="desktop-v0.8/import-desktop.png" alt="收取文字时确认用途与项目"></a>
+          <a href="#s-18-desktop-tests"><img src="desktop-v0.8/image-desktop.png" alt="图片收取与缩略图"></a>
         </div>
         <div class="how">
           <h2>第一次使用</h2>
           <p>运行包请完整解压，打开 <code>Shanji.exe</code>。从源码运行请用 <code>run.cmd</code>。若旧版仍在托盘，请先保存并退出。只有浏览器时可以直接打开上方原型。</p>
-          <p>按住 Alt 点文件，首次选择一个真实项目的上级目录。输入名称后核对完整路径，回车确认。除明确新建空目录外，闪记不往目标目录写入任何文件。回查备注按 <kbd>Ctrl</kbd> + <kbd>F</kbd> 输入当初那句话。</p>
+          <p>按住 Alt 右击文件，首次选择一个真实项目的上级目录。输入名称后核对完整路径，回车确认。除明确新建空目录外，闪记不往目标目录写入任何文件。回查备注按 <kbd>Ctrl</kbd> + <kbd>F</kbd> 输入当初那句话。</p>
         </div>
-        <p class="note">前两章记录新版的操作方法和验证范围。其他阶段可以在<a href="../prototype/stages.html">五阶段原型</a>中体验。正文和图片可离线阅读，外部参考与源码链接需要网络。</p>
+        <p class="note">前两章记录新版的操作方法和验证范围。旧版文档保留当时的快捷键。其他阶段可以在<a href="../prototype/stages.html">五阶段原型</a>中体验。正文和图片可离线阅读，外部参考与源码链接需要网络。</p>
       </section>
-      <article id="s-15-same-key-images">
+      <article id="s-17-desktop">
+<h1>闪记 v0.8.0 · Windows 桌面端</h1>
+<p><a href="desktop-v0.8/index.html">原型与桌面端截图对照</a> · <a href="#s-18-desktop-tests">测试结果</a> · <a href="../prototype/light-desk/index.html">交互原型</a></p>
+<h2>先试收一份文件</h2>
+<ol>
+<li>完整解压运行包，保留 <code>Shanji.exe</code> 和旁边的 <code>_internal</code> 文件夹。如果旧版仍在托盘，先保存并退出旧版。启动 <code>Shanji.exe</code>。</li>
+<li>在资源管理器或桌面，把鼠标放到目标文件图标或文件名上。按住 <strong>Alt</strong>，单击 <strong>鼠标右键</strong>，再松开 Alt。快捷窗口会在点击位置附近出现。左键仍可选择、打开和拖动文件。</li>
+<li>首次使用真实文件夹时，选择一个包含客户项目的上级目录作为搜索范围。之后可以输入名称或首拼。例如在「宏达科技」下有「门禁」时，输入「宏达门禁」，核对路径后按回车。也可点「切到项目」，只关联闪记里的项目。</li>
+<li>文件默认只保存关联。打开「查看」可定位原件。找不到目标时，可预览待创建的完整路径，确认后才创建真实空文件夹。闪记不会向目标文件夹写入原件、快捷方式或整理记录。</li>
+</ol>
+<p><img alt="文件夹首次使用" src="desktop-v0.8/scope-desktop.png" /></p>
+<p>示例中的项目和客户仅用于测试。新工作区不会自动填入这些资料。第一次可以点「新建第一个项目」，也可先放进「未分类」。</p>
+<h2>三个界面</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>界面</th>
+<th>用途</th>
+<th>关键动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>悬浮窗口</td>
+<td>写文档时直接回查、记事和处理待办</td>
+<td>点标题切项目，拖顶部空白移动，右下角缩放，减号贴边</td>
+</tr>
+<tr>
+<td>快速导入</td>
+<td>收下其他窗口的文件或选段</td>
+<td>默认 Alt 加右键，输入归属，回车确认，Esc 取消</td>
+</tr>
+<tr>
+<td>资料管理</td>
+<td>集中查看和整理已经收下的资料</td>
+<td>点小窗斜箭头打开，在左侧目录切换或移动，大窗点减号回小窗</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="悬浮窗口" src="desktop-v0.8/floating-desktop.png" /></p>
+<p><strong>悬浮窗口</strong>默认常驻，移出鼠标不会收回列表。拖到屏幕边缘松手后，未固定的窗口可自动隐藏。点图钉防止自动隐藏，点边签可唤回。小窗和大窗各自记住摆放位置、停靠边和手动尺寸。可从「…」或大窗的「Aa」切换标准 15、舒适 17、大字 19 三档字号。</p>
+<p>把内容拖进悬浮窗口，确认去向后才收取。点「＋ 收取」主动读取系统剪贴板。普通复制和普通截图不会弹窗。截图后也可快速连按两次同侧收取键，再核对缩略图和用途。支持在设置里把双按改成长按松开。</p>
+<p><img alt="收取图片并设为待办" src="desktop-v0.8/image-desktop.png" /></p>
+<p><strong>快速导入</strong>只显示一组「资料、待办、收藏」。确认去向之前可自由切换，保留输入。置顶和最近使用各显示最多三个项目。其他项目按名称、拼音或首拼查找。相似联想可以按 Tab 采纳后回车。虚拟项目在明确提示创建时，直接回车按输入原字创建。重名客户或多条同名目录要先补全或用方向键点明目标，不能用空回车默认选第一家。</p>
+<p>文件快捷键依赖 Windows 提供的命中信息。对于文件旁极小的偏差，只有能复核同一列表中的唯一选中项时才放宽。选择含糊或应用没有提供可读选区时，使用「关联本地文件」、拖入、粘贴或手工输入。应用不会静默读取微信聊天记录，也不会在后台抓取剪贴板历史。</p>
+<p><img alt="完整资料管理窗口" src="desktop-v0.8/library-desktop.png" /></p>
+<p><strong>资料管理</strong>保留现有项目目录和连续列表。将新资料拖到项目名可直接归入该项目，拖到打开的项目资料列表可放入当前项目。拖已有记录到另一个项目仅更改归属，可撤销。鼠标停在资料或常用项目上会打开独立预览，拖预览标题可固定，Esc 可关闭。需要长时间对照时，可以在预览窗点「固定」。</p>
+<h2>防止收错或丢失修改</h2>
+<ul>
+<li>正在编辑 A 项目时，收取 B 项目的资料后返回原项目。底部的输入草稿按项目和栏目分别保留。搜索文本、光标和编辑器会在临时导入结束后恢复。</li>
+<li>同一项目、同一用途的相同来源文字或同一原件链接会检查重复。只按文件名无法判定重复。不同文件夹里的同名文件分别保留。</li>
+<li>已保存的文字可以直接点开编辑。第一次修改前的文字可以展开核对。待办可以保存备注。编辑中按 Esc、Alt+C、关闭或删除时须明确处理未保存内容。</li>
+<li>保存后可从回执「查看」「改归属」或「撤销」。移动记录不会移动、改写或删除磁盘原件。</li>
+<li>多条文件支持展开清单、移除和恢复。实际文件没有内置客户标签，多客户分组核对仍需依靠用户提供的项目和文件夹信息。</li>
+</ul>
+<p><img alt="编辑离开保护" src="desktop-v0.8/draft-desktop.png" /></p>
+<h2>本地数据、门槛与排错</h2>
+<p>工作区保存在 <code>%LOCALAPPDATA%\Shanji</code>。程序可直接使用已有数据库。关闭应用后可备份整个工作区，包括 SQLite、附件、窗口设置。打包文件不包含个人工作区。数据在本机以明文保存，没有接入云端或 AI。</p>
+<p>原件默认只关联。用户明确勾选后，只有不超过 1,000,000 字节且通过格式检查的文本或图片可以额外保留副本。其他文件只能保留关联。无原件路径的大图或大段文字需先另存为文件，再进行关联。移动、替换或删除原件后，原件定位可能失效。</p>
+<p>在「…」里更换收取键，按照提示在应用外按住新键并点右键，检测成功才提交。该检查验证闪记能否收到组合，不保证其他应用完全不会响应。每次启动生成新的带日期时间的日志。排错时从「日志管理」查看本次操作、错误和调用位置，无需发送原件。</p>
+</article>
+<article id="s-18-desktop-tests">
+<h1>桌面端实现与验收记录</h1>
+<p>2026 年 12 月 26 日，Windows、Python 3.13.2、PySide6 6.12.1、PyInstaller 6.22.3。对照基准为<a href="../prototype/light-desk/index.html">悬浮窗口版 HTML</a>，测试资料使用随项目提供的模拟消息、图片以及单独生成的临时文件。</p>
+<p><a href="desktop-v0.8/index.html">并排与叠图比较</a> · <a href="desktop-v0.8/geometry.json">坐标与字号</a> · <a href="#s-17-desktop">操作说明</a></p>
+<h2>结果</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>检查</th>
+<th style="text-align: right;">通过</th>
+<th>覆盖内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python 单元与集成</td>
+<td style="text-align: right;">110</td>
+<td>本地工作区、附件、日志、点选、选段、释放配对、退出及重启</td>
+</tr>
+<tr>
+<td>风险及主界面</td>
+<td style="text-align: right;">22</td>
+<td>操作顺序、输入、错误恢复、卡片和用途</td>
+</tr>
+<tr>
+<td>桌面端自动化</td>
+<td style="text-align: right;">226</td>
+<td>真实 WebChannel、Qt 指针与键盘、拖放、编辑保护、目录查询、批处理和窗口稳定性</td>
+</tr>
+<tr>
+<td>总计</td>
+<td style="text-align: right;">358</td>
+<td>三组 unittest，独立运行的图像对照和打包自检另计</td>
+</tr>
+</tbody>
+</table></div>
+<p>额外运行了隔离的 Windows Shell 文件夹视图。通过受控窗口匹配报价清单、设计图和项目说明三份临时原件。文件关联测试确认目标目录没有新增文件，源文件的内容保持不变，同名但不同位置的文件不会被合并。</p>
+<p>在实际交付目录运行 EXE，核对桌面图标、合成快捷方式、Qt WebEngine、35 个界面资源和两个搜索模块。普通、文件关联、图片三项隔离自检均通过，包含重启后的原件关联以及图片回读。用例使用独立数据目录，不触碰正式资料库。</p>
+<h2>对照截图后做了哪些修改</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>修复与复测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常用客户全名过长，导入窗从两行候选变成六行</td>
+<td>仅当客户简称唯一才缩写，保留完整路径。测试场景高度从 484 降到 300，歧义时须点选或补全</td>
+</tr>
+<tr>
+<td>在另一页复用临时图像 URL 导致样例缩略图失效</td>
+<td>仅在测试装置里传入同一张已解码的内置图片，两边各自渲染，不读取真实附件</td>
+</tr>
+<tr>
+<td>拉伸经过窄窗分界时底部输入栏横跳 14 像素</td>
+<td>收取按钮保持固定占位，连续拉伸和快速反向都检查原生几何与可见内容</td>
+</tr>
+<tr>
+<td>导入完成后焦点回到错误的输入框</td>
+<td>在打开选择器前保存原编辑框，确认与取消都恢复当前搜索词、选区、项目和草稿</td>
+</tr>
+<tr>
+<td>旧版列表空回车可能移动到第一个客户</td>
+<td>快速导入、移动资料和任务选择器都要求明确的去向</td>
+</tr>
+<tr>
+<td>关闭编辑器会丢失未保存文字</td>
+<td>增加继续、保存、放弃。覆盖关闭按钮、Esc、Alt+C、删除、任务字段、编辑期间插入快捷收取</td>
+</tr>
+<tr>
+<td>重复收取、新旧文字混淆</td>
+<td>在指定项目和用途下核对来源。真实文件依据原件身份和路径，原名相同仍独立。修改文字后可展开最初的原文</td>
+</tr>
+<tr>
+<td>固定预览与关闭操作冲突</td>
+<td>预览独立于主窗口，Esc 先关闭预览，退出前关闭并阻止修改</td>
+</tr>
+</tbody>
+</table></div>
+<h2>原型与程序的尺寸</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>原型</th>
+<th>桌面端</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>悬浮窗口、待办</td>
+<td>410 × 548</td>
+<td>410 × 548</td>
+</tr>
+<tr>
+<td>资料管理</td>
+<td>865 × 701</td>
+<td>865 × 701</td>
+</tr>
+<tr>
+<td>文字、文件和图片导入</td>
+<td>526 × 299</td>
+<td>526 × 300</td>
+</tr>
+<tr>
+<td>快速导入三个用途按钮</td>
+<td>各 159 × 46</td>
+<td>各 159 × 46</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="真实桌面端导入图片" src="desktop-v0.8/image-desktop.png" /></p>
+<p>尺寸按逻辑像素计，截图来自本机缩放下的窗口区域。程序和原型分别渲染，未用原型截图代替可操作的控件。收取按钮、主分类和资料首行在悬浮窗口中的位置相符，导入按钮位置差异在两像素内。项目图标与名称在桌面端是两个入口，原型将二者作为一个按钮。桌面端使用系统窗口阴影、独立预览窗、真实目录范围管理和手动来源选择，图标、透明背景和部分可点击范围有差异。</p>
+<h2>架构与数据边界</h2>
+<p>Python 管理 Win32 收取事件、Qt 窗口位置、托盘、日志、缩略图和 SQLite。PySide6 的 WebEngine 加载本地界面，通过受限的 WebChannel 接口操作数据，悬停预览使用单独的 Qt 工具窗。程序不需要网络服务。现有 SQLite 工作区沿用原格式，窗口几何和字号保存在本机的 window.ini，位置按视图分开。</p>
+<p>快捷导入使用捕获当时的指针位置，按目标显示器的逻辑比例换算，避免用户随后移动鼠标导致窗口跟错位置。只处理用户触发的点选、显式剪贴板操作和拖入。磁盘原件以不透明标识交给界面。显式要求小副本时检查大小、类型和内容。离开编辑前由页面保留原有表单控件，避免覆盖未保存的任务和备注。</p>
+<p><strong>验证边界</strong>　快捷键和取词主要通过受控事件、测试控件与真实 Shell 文件夹组件验证。没有在真实微信、个人文档或生产资料库上测试，没有抢占用户的键鼠或访问真实系统剪贴板。混合 DPI 做了坐标计算测试，未进行两块物理显示器的跨屏操作。第三方应用是否公开选区、是否拦截组合键仍取决于其行为。桌面端不包含自动 AI 总结或预测。</p>
+<h2>复测命令</h2>
+<p>在工程目录、已安装项目依赖的隔离环境中运行。</p>
+<pre><code class="language-powershell">python -B -m unittest discover -s tests -v
+python -B -m unittest qa.risk qa.surface -v
+python -B -m unittest discover -s qa -p &quot;test_*.py&quot; -v
+python -B -m qa.shell_fixture
+python -B -m qa.desktop_parity 新的对照输出目录
+python -B tools/check_bundle.py 交付目录下的Shanji文件夹
+</code></pre>
+<p>项目代码检查还通过了 Python AST、JavaScript 语法、Lizard、Ruff、Pylint、ESLint、历史原型校验与空白检查。</p>
+</article>
+<article id="s-15-same-key-images">
 <h1>同一个键收消息、图片和截图</h1>
 <p>闪记 v0.7.0 · Windows 桌面端</p>
 <p>你正在做青禾的方案，宏达客户临时发来一句「电源改成 12V，请重新报价」。选中这句话，按住 Alt 左击，在「宏达商务」那行点「待办」。如果青禾的记录框还留着草稿，底部会显示宏达的收取回执，光标回到青禾的草稿里。</p>
