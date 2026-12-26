@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="ribbon" x1="59" y1="55" x2="59" y2="71" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff5a8"/><stop offset="0.5" stop-color="#ffc832"/><stop offset="1" stop-color="#f69410"/></linearGradient>
+  </defs>
+  <g id="part-sash">
+    <rect x="3" y="56" width="122" height="16" rx="6" fill="url(#ribbon)" stroke="#fff5a8" stroke-width="0.8" stroke-opacity="0.72" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M10 56.8H118" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.75" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

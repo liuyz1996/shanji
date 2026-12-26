@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="flash" x1="66" y1="26" x2="67" y2="103" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd65f"/><stop offset="1" stop-color="#ffd13b"/></linearGradient>
+  </defs>
+  <g id="part-ray">
+    <path d="M64 27C71 55 73 58 101 65C73 72 71 75 64 103C57 75 55 72 27 65C55 58 57 55 64 27Z" fill="url(#flash)"/>
+  </g>
+</svg>

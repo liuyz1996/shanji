@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="book" x1="26" y1="8" x2="49" y2="119" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffbd4a"/><stop offset="1" stop-color="#eb4f2f"/></linearGradient>
+  </defs>
+  <g id="part-file">
+    <path d="M34 16Q34 10 40 10H47Q52 10 52 15V66Q52 100 30 117Q26 120 23 117L16 111Q13 108 17 105Q34 90 34 66Z" fill="url(#book)" stroke="#eb4f2f" stroke-width="0.65" stroke-opacity="0.45" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M35.2 63V17Q35.2 11.2 41 11.2H46" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-opacity="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

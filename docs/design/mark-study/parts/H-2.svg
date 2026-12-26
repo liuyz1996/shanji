@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="outer" x1="32" y1="6" x2="98" y2="111" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff9d56"/><stop offset="0.333" stop-color="#ff4d4c"/><stop offset="0.667" stop-color="#ed3357"/><stop offset="1" stop-color="#97083b"/></linearGradient>
+    <linearGradient id="core" x1="43" y1="30" x2="61" y2="88" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff8f1"/><stop offset="0.5" stop-color="#fff9cb"/><stop offset="1" stop-color="#ffcf79"/></linearGradient>
+  </defs>
+  <g id="part-speech">
+    <path d="M26 43Q26 28 41 28H86Q102 28 102 43V74Q102 89 87 89H41Q26 89 26 74Z" fill="url(#core)"/>
+    <path d="M39 51Q39 39 51 39H78Q89 39 89 51V63Q89 75 78 75H51Q39 75 39 63Z" fill="url(#outer)" stroke="#97083b" stroke-width="0.5" stroke-opacity="0.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="53" y="52" width="22" height="10" rx="3.5" fill="#fff9cb"/>
+  </g>
+</svg>

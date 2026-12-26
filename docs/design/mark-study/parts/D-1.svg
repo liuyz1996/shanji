@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="cover" x1="44" y1="36" x2="66" y2="109" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff8950"/><stop offset="0.5" stop-color="#fb512f"/><stop offset="1" stop-color="#ce1431"/></linearGradient>
+    <linearGradient id="paper" x1="63" y1="49" x2="65" y2="91" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffdcf"/><stop offset="1" stop-color="#ffc47a"/></linearGradient>
+  </defs>
+  <g id="part-folio">
+    <path d="M18 54Q18 36 36 36H92Q110 36 110 54V91Q110 99 103 95L69 76Q64 73 59 76L25 95Q18 99 18 91Z" fill="url(#paper)"/>
+    <path d="M18 54Q18 36 36 36H92Q110 36 110 54V90Q110 98 103 94L93 88V53H35V88L24 94Q18 97 18 90Z" fill="url(#cover)"/>
+    <path d="M18.6 88V55Q18.6 36.7 37 36.7H91Q109.4 36.7 109.4 55V88" fill="none" stroke="#fffdcf" stroke-width="1" stroke-opacity="0.53" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

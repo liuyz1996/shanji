@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="accent" x1="64" y1="20" x2="65" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffcde"/><stop offset="0.5" stop-color="#c4fff0"/><stop offset="1" stop-color="#ffce63"/></linearGradient>
+    <linearGradient id="right" x1="90" y1="21" x2="90" y2="97" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c4fff0"/><stop offset="0.5" stop-color="#fffcde"/><stop offset="1" stop-color="#c4fff0"/></linearGradient>
+  </defs>
+  <g id="part-slips">
+    <path d="M24 44Q24 28 40 28H57.5V55Q57.5 84 27.4 93C25 93.7 23.5 90.7 25.5 89Q37 79 37.5 66H30Q24 66 24 60Z" fill="url(#accent)" stroke="#fffcde" stroke-width="0.7" stroke-opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M69 44Q69 28 85 28H102.5V55Q102.5 84 72.4 93C70 93.7 68.5 90.7 70.5 89Q82 79 82.5 66H75Q69 66 69 60Z" fill="url(#right)" stroke="#fffcde" stroke-width="0.7" stroke-opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M24.7 43Q25.2 28.7 40 28.7H57.2" fill="none" stroke="#fffcde" stroke-width="1.3" stroke-opacity="0.76" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M69.7 43Q70 28.7 85 28.7H101.5" fill="none" stroke="#fffcde" stroke-width="1.3" stroke-opacity="0.76" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="pointer" x1="52" y1="50" x2="102" y2="110" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffffc"/><stop offset="1" stop-color="#b8dfff"/></linearGradient>
+    <linearGradient id="ridge" x1="60" y1="53" x2="65" y2="105" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b8dfff"/><stop offset="1" stop-color="#fffffc"/></linearGradient>
+  </defs>
+  <g id="part-fold">
+    <path d="M55 52L116 79Q120 81 116 83L93 88L109.5 107Q112 110 109 113L102 119Q99 122 96 119L80 99L70 118Q68 122 66 117Z" fill="url(#pointer)" stroke="#fffffc" stroke-width="0.8" stroke-opacity="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M55 52L80 99L70 118Q68 122 66 117Z" fill="url(#ridge)"/>
+    <path d="M55 53L78 96" fill="none" stroke="#fffffc" stroke-width="1" stroke-opacity="0.7" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

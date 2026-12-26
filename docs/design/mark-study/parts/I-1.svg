@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="rear" x1="31" y1="57" x2="95" y2="16" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0b41be"/><stop offset="0.5" stop-color="#04cabc"/><stop offset="1" stop-color="#8affec"/></linearGradient>
+    <linearGradient id="under" x1="18" y1="85" x2="75" y2="63" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#08729a"/><stop offset="0.5" stop-color="#1b82fb"/><stop offset="1" stop-color="#0b41be"/></linearGradient>
+    <linearGradient id="chest" x1="92" y1="46" x2="83" y2="78" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#04cabc"/><stop offset="0.5" stop-color="#08729a"/><stop offset="1" stop-color="#0b41be"/></linearGradient>
+    <linearGradient id="fold" x1="33" y1="64" x2="64" y2="113" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0b41be"/><stop offset="1" stop-color="#07246f"/></linearGradient>
+    <linearGradient id="tail" x1="52" y1="90" x2="13" y2="116" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0b41be"/><stop offset="0.5" stop-color="#1b82fb"/><stop offset="1" stop-color="#61dafa"/></linearGradient>
+  </defs>
+  <g id="part-rear">
+    <path d="M59 73L80 35Q83 28 91 24L122 7Q126 5 123 11L88 80Z" fill="url(#rear)"/>
+    <path d="M122 9 89 75 68 69Z" fill="#08729a" opacity=".48"/>
+  </g>
+  <g id="part-feathers">
+    <path d="M46 71L5 106Q3 109 7 108L47 99 39 122Q39 125 42 122L75 92Z" fill="url(#tail)"/>
+    <path d="M47 99L36 82 55 67 76 92Z" fill="url(#under)"/>
+    <path d="M47 99L73 90 41 122Z" fill="url(#fold)"/>
+    <path d="M60 59L103 46Q107 45 110 47L125 56 109 59 93 83Q90 88 83 90L66 95Z" fill="url(#chest)"/>
+    <path d="M77 69 109 59 93 83Q90 88 83 90Z" fill="url(#fold)"/>
+    <path d="M104 46 125 56 109 59Z" fill="#07246f"/>
+  </g>
+</svg>

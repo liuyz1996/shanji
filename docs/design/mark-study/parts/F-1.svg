@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="roll" x1="51" y1="10" x2="51" y2="122" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#94affc"/><stop offset="0.29" stop-color="#795df6"/><stop offset="0.54" stop-color="#3c21ab"/><stop offset="0.81" stop-color="#795df6"/><stop offset="1" stop-color="#94affc"/></linearGradient>
+    <linearGradient id="highlight" x1="75" y1="18" x2="68" y2="91" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0.58"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g id="part-ribbon" transform="translate(2.56 2.56) scale(.96) rotate(36 64 64)">
+    <path d="M20 77V39C20 20 32 8 50 8S80 20 80 39V76C80 88 73 95 62 95S43 87 43 76V45Q43 41 47 41H52Q56 41 56 46V76C56 83 66 83 66 76V39C66 29 59 23 50 23S35 29 35 39V77C35 93 46 104 62 104Q84 104 86 82Q84 108 64 120H62C37 120 20 102 20 77Z" fill="url(#roll)"/>
+    <path d="M21 57V39C21 21 33 9 50 9S79 21 79 39" fill="none" stroke="url(#highlight)" stroke-width="1.6" stroke-opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

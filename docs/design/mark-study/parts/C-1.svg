@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="back" x1="34" y1="9" x2="48" y2="55" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#05c3a9"/><stop offset="0.333" stop-color="#009281"/><stop offset="0.667" stop-color="#00605a"/><stop offset="1" stop-color="#003835"/></linearGradient>
+    <linearGradient id="lid" x1="35" y1="35" x2="78" y2="119" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5df8d8"/><stop offset="0.333" stop-color="#05c3a9"/><stop offset="0.667" stop-color="#009281"/><stop offset="1" stop-color="#00605a"/></linearGradient>
+    <linearGradient id="edge" x1="28" y1="34" x2="40" y2="110" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0.72"/><stop offset="0.32" stop-color="#c4fff0" stop-opacity="0.26"/><stop offset="1" stop-color="#05c3a9" stop-opacity="0.25"/></linearGradient>
+  </defs>
+  <g id="part-cover">
+    <path d="M9 94V32Q9 12 29 12H46C53 12 56 14 60 18L63 21Q66 24 72 24H99Q119 24 119 44V95Q119 114 100 114H28Q9 114 9 94Z" fill="url(#back)" stroke="#009281" stroke-width="0.6" stroke-opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="part-jacket">
+    <path d="M5 59Q5 39 25 39H103Q123 39 123 59V94Q123 117 100 117H28Q5 117 5 94Z" fill="url(#lid)" stroke="url(#edge)" stroke-width="1.2" stroke-opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

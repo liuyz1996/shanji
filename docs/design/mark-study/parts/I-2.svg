@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="wing" x1="19" y1="21" x2="60" y2="79" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ccf9ff"/><stop offset="0.5" stop-color="#61dafa"/><stop offset="1" stop-color="#1b82fb"/></linearGradient>
+    <linearGradient id="crease" x1="25" y1="27" x2="82" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#61dafa"/><stop offset="0.5" stop-color="#1b82fb"/><stop offset="1" stop-color="#0b41be"/></linearGradient>
+  </defs>
+  <g id="part-wing">
+    <path d="M4 13C25 18 45 23 55 32Q61 37 65 45L86 89Q55 84 37 70Q18 55 4 13Z" fill="url(#wing)"/>
+    <path d="M4 13Q16 38 48 54L66 84Q47 80 34 67C25 58 12 36 4 13Z" fill="url(#crease)"/>
+    <path d="M4 13L48 54L86 89L65 45Q61 37 55 32Q45 23 4 13Z" fill="url(#wing)"/>
+    <path d="M5 14L48 54L84.7 88" fill="none" stroke="#ccf9ff" stroke-width="0.9" stroke-opacity="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>

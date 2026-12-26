@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="paper" x1="28" y1="6" x2="81" y2="111" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#69d9ff"/><stop offset="0.333" stop-color="#2684ff"/><stop offset="0.667" stop-color="#1749dd"/><stop offset="1" stop-color="#1327a3"/></linearGradient>
+    <linearGradient id="light" x1="33" y1="19" x2="47" y2="81" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffffc"/><stop offset="1" stop-color="#b9f8ff"/></linearGradient>
+    <linearGradient id="shine" x1="11" y1="10" x2="102" y2="95" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff" stop-opacity="0.92"/><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="1" stop-color="#b9f8ff" stop-opacity="0.03"/></linearGradient>
+  </defs>
+  <g id="part-sheet">
+    <path d="M13 33Q13 7 39 7H84Q110 7 110 33V77L55 52L66 117H39Q13 117 13 91Z" fill="url(#paper)" stroke="url(#shine)" stroke-width="1.1" stroke-opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M14 89V32Q14 8 39 8H84Q109 8 109 31V39C102 28 79 29 55 42C37 51 25 68 14 89Z" fill="#ffffff" opacity=".11"/>
+    <rect x="30" y="25" width="51" height="9" rx="4.5" fill="url(#light)"/>
+    <rect x="30" y="43" width="16" height="9" rx="4.5" fill="url(#light)"/>
+  </g>
+</svg>

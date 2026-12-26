@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="outer" x1="32" y1="6" x2="98" y2="111" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff9d56"/><stop offset="0.333" stop-color="#ff4d4c"/><stop offset="0.667" stop-color="#ed3357"/><stop offset="1" stop-color="#97083b"/></linearGradient>
+    <linearGradient id="cavity" x1="55" y1="19" x2="73" y2="110" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#97083b"/><stop offset="0.5" stop-color="#ed3357"/><stop offset="1" stop-color="#ff4d4c"/></linearGradient>
+    <linearGradient id="bevel" x1="28" y1="7" x2="64" y2="98" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff8f1" stop-opacity="0.7"/><stop offset="1" stop-color="#fff8f1" stop-opacity="0"/></linearGradient>
+    <linearGradient id="turn" x1="48" y1="103" x2="23" y2="59" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#97083b"/><stop offset="1" stop-color="#ed3357"/></linearGradient>
+    <linearGradient id="blush" x1="32" y1="6" x2="72" y2="72" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff8f1" stop-opacity="0.45"/><stop offset="1" stop-color="#fff9cb" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g id="part-body">
+    <path d="M8 38Q8 9 38 9H89Q120 9 120 39V78Q120 106 93 106H56C47 106 36 118 18 120Q12 121 15 115C23 102 17 99 13 92Q8 84 8 73Z" fill="url(#outer)" stroke="url(#bevel)" stroke-width="1.2" stroke-opacity="1" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M25 41Q25 26 40 26H87Q103 26 103 41V74Q103 89 88 89H40Q25 89 25 74Z" fill="url(#cavity)"/>
+    <path d="M15 115Q24 105 37 105H57Q49 106 40 111Q24 121 17 120Q12 120 15 115Z" fill="url(#turn)"/>
+    <path d="M10 39Q10 10 38 10H87Q112 10 116 30Q99 20 56 45L12 57Z" fill="url(#blush)"/>
+  </g>
+</svg>

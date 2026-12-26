@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="top" x1="12" y1="8" x2="114" y2="25" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff8950"/><stop offset="0.5" stop-color="#fb512f"/><stop offset="1" stop-color="#ce1431"/></linearGradient>
+    <linearGradient id="bottom" x1="62" y1="69" x2="50" y2="117" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8f102c"/><stop offset="0.5" stop-color="#ce1431"/><stop offset="1" stop-color="#fb512f"/></linearGradient>
+    <linearGradient id="end" x1="86" y1="89" x2="106" y2="113" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8f102c"/><stop offset="0.5" stop-color="#ce1431"/><stop offset="1" stop-color="#fb512f"/></linearGradient>
+  </defs>
+  <g id="part-cap">
+    <path d="M54 17H72l-9.3 25H44Z" fill="#8f102c"/>
+    <rect x="9" y="9" width="110" height="15" rx="7.5" fill="url(#top)"/>
+    <path d="M19 10H110" fill="none" stroke="#fffdcf" stroke-width="1" stroke-opacity="0.44" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g id="part-feet">
+    <path d="M57 69Q57 64 62 64H69Q74 64 74 70C75 98 54 111 23 120Q18 121 17 117L15 111Q13 105 19 104C45 97 57 87 57 69Z" fill="url(#bottom)"/>
+    <path d="M80 98Q82 94 87 96L111 105Q116 107 114 112L111 118Q109 122 104 120L78 109Q74 107 76 104Z" fill="url(#end)"/>
+  </g>
+</svg>
