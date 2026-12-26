@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>闪记设计研究 · 从牛肉面招牌到 RustyFiles</title>
+<style>
+:root{--bg:#f9f8f4;--ink:#172725;--quiet:#51625f;--edge:#d8ddd7;--orange:#a74619;--jade:#00665d;--tint:#e4f2ed;--paper:#fffefa;color:var(--ink);background:var(--bg);font:17px/1.75 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif}
+*{box-sizing:border-box}body,h1,h2,h3,p,blockquote,figure,dl,dd{margin:0}body{max-width:1220px;padding:0 clamp(18px,4.5vw,64px) 40px;margin:auto}
+a{color:var(--jade);text-underline-offset:4px;text-decoration-color:#75a49e}
+a:hover{text-decoration-color:currentColor}a:focus-visible,button:focus-visible{outline:3px solid #216cb6;outline-offset:4px}
+button{cursor:pointer;background:none;border:0;border-radius:8px;font:inherit;color:inherit}button[aria-pressed=true]{background:#164940;color:#fff}
+header,nav,.line,.sources,.steps,.selector,.pairs,.toggles,footer{display:flex;align-items:center}
+header,footer,.line{justify-content:space-between;gap:14px}
+header{padding:21px 0 17px;border-bottom:1px solid var(--edge);font-size:15px;color:var(--quiet)}
+header b{color:var(--ink);font-size:17px}header b span{color:var(--jade)}nav{gap:20px}
+nav a{font-weight:500;text-decoration:none}nav a:hover{text-decoration:underline}
+.intro{padding:44px 0 30px;max-width:1050px}
+.overline,.num{font-size:14px;font-weight:700;color:var(--orange);letter-spacing:.06em}
+h1{font-size:clamp(31px,3.75vw,48px);letter-spacing:-.03em;line-height:1.3;margin:10px 0 13px;font-weight:700}
+.intro p{font-size:clamp(17px,1.65vw,21px);color:var(--quiet)}
+.intro strong{color:var(--jade)}section{padding:36px 0 41px;border-top:1px solid var(--edge);scroll-margin:8px}
+#mark{padding-top:0;border:0}
+h2{font-size:clamp(24px,2.25vw,31px);line-height:1.42;letter-spacing:-.012em}
+h3{font-size:20px;line-height:1.48;font-weight:650}h2+ p,h3 +p{margin-top:8px}
+p{overflow-wrap:anywhere}p+p{margin-top:11px}.small,figcaption,footer{color:var(--quiet);font-size:14.5px}
+.twin,.scene,.proof,.studies,.notes{display:grid;gap:clamp(20px,3vw,40px)}
+.twin{grid-template-columns:1.06fr 1fr;align-items:stretch;gap:16px}
+.twin article{border:1px solid var(--edge);border-radius:21px;display:flex;flex-direction:column;padding:clamp(18px,2.3vw,30px);background:var(--paper)}
+.twin .line{min-height:38px}.twin h2{font-size:clamp(21px,1.9vw,25px);margin-top:4px}
+.twin article:last-child{color:#f8faf7;background:#202423;border-color:#202423}
+.twin article:last-child .num,.twin article:last-child a{color:#ffbd8a;text-decoration-color:#98623c}
+.twin article:last-child p{color:#e2e6df}
+.twin .sources{margin-top:auto;padding-top:17px}
+.sources{gap:9px 15px;flex-wrap:wrap;font-size:14px}
+.steps{justify-content:space-between;gap:1px;text-align:center;min-height:164px;margin:7px 0 12px}
+.steps>span{width:30%;color:var(--quiet);font-size:14px}
+.steps svg{display:block;margin:0 auto 5px;width:min(108px,95%);overflow:visible}
+.steps i{font-style:normal;color:#9ba69e}
+.steps path{stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:7}
+.steps .hint{stroke:#cb541d}
+#plain{font-size:14px;color:#84502d;padding:6px 11px;border:1px solid #dac4b1}
+#plain[aria-pressed=true]{background:#f8eddd;color:#733f28}
+#mark.flat .hint{stroke:var(--ink)}
+.equation{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;min-height:164px;margin:7px 0 12px}
+.equation b{font-size:clamp(25px,2.8vw,35px);display:block;letter-spacing:.01em;line-height:1.45;margin-bottom:8px}
+.equation i{font-size:27px;color:#899892;font-style:normal}.equation span{color:#bcc8c2;font-size:15px}
+.equation div:last-child b{color:#ffb273}
+.note{border-left:3px solid #7da899;margin-top:26px;padding-left:20px;color:#334440}
+.chapter{margin:0 0 22px}.chapter .num{display:block;margin-bottom:6px}
+.scene{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}
+.map{font-size:14px;color:#253835;line-height:1.4;display:grid;gap:4px;border-radius:14px;padding:9px;background:#dfe5e3;grid-template-columns:26% 1fr 24%;grid-template-rows:auto 41px 140px auto}
+.map strong{font-size:15px}.map>div{border-radius:7px;padding:11px 9px;min-width:0}
+.map>.path{grid-column:1/-1;background:#fcfdfa;display:flex;gap:9px;align-items:center}
+.map .side{background:#f2f4ee;grid-row:2/4}.side strong,.preview strong{display:block;margin-bottom:10px}
+.side span{display:block;line-height:1.6;margin-top:4px}
+.map .tools{background:#f2f4ee;grid-column:2/4}.map .objects{background:white}
+.objects .rows{display:flex;gap:10px;flex-direction:column;margin-top:13px}
+.rows i{height:10px;border-radius:2px;background:linear-gradient(to right,#bfc8c2 7%,transparent 7% 11%,#d8dedb 11% 63%,transparent 63% 76%,#dae0de 76% 98%)}
+.rows i:nth-child(2){background:#90cbbc;box-shadow:0 0 0 4px #cae8e0}
+.map .preview{background:#f0f3ed}
+.map .status{padding:5px 10px;font-size:13px;grid-column:1/-1}
+.map[data-focus="0"] :is(.path,.side),.map[data-focus="1"] .objects,.map[data-focus="2"] .preview{background:#cce8df;box-shadow:inset 0 0 0 2px #438476}
+figure figcaption{margin-top:9px}.selector,.toggles{gap:5px;flex-wrap:wrap}
+.selector button,.toggles button{font-size:16px;padding:7px 13px;white-space:nowrap}
+.selector button[aria-pressed=false],.toggles button[aria-pressed=false]{background:#e6ebe8}
+.explanation{margin:18px 0;min-height:121px}
+.proof{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;margin-top:20px}
+.artboard{background:#e1ebe7;border-radius:17px;padding:14px;display:grid;place-items:center;min-height:360px}
+.artboard img{max-width:100%;max-height:398px;height:auto;filter:drop-shadow(0 5px 8px #13343118)}
+.takeaway{border-top:1px solid var(--edge);margin-top:18px;padding-top:16px}
+.pairs{gap:18px;flex-wrap:wrap;margin-top:12px;font-size:15px}
+.pairs span{display:inline-flex;align-items:center;gap:6px}.swatch{height:14px;width:14px;border-radius:50%}
+.rail{background:#119f91}.picker{background:#577af0}
+.studies,.notes{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 38px}
+.studies article,.notes article{border-top:1px solid var(--edge);padding-top:15px}
+.studies p,.notes p{font-size:16px}.studies .sources{margin-top:9px}
+summary{cursor:pointer;font-weight:650;color:var(--jade)}
+kbd{border:1px solid #cbd6cf;box-shadow:0 1px 0 #bdcbc4;background:#fffefa;font:500 .89em "Segoe UI",sans-serif;border-radius:5px;padding:1px 5px;white-space:nowrap}
+blockquote{margin-top:18px;padding:24px 27px;background:var(--tint);border-radius:14px;color:#064f44}
+blockquote b{font-size:20px}footer{border-top:1px solid var(--edge);padding-top:16px;align-items:flex-start}
+.print-content{display:none}
+@media(max-width:900px){.twin,.scene,.proof{grid-template-columns:1fr}.scene,.proof{gap:15px}.steps,.equation{min-height:130px}.intro{padding:30px 0 24px}.explanation{min-height:auto}.twin article{padding:23px}.artboard{min-height:0}.steps svg{width:min(81%,102px)}.studies{gap:22px}.notes{gap:20px}}
+@media(max-width:580px){header,footer{align-items:flex-start;flex-direction:column;gap:8px}nav{gap:16px;flex-wrap:wrap}header{padding-top:12px;font-size:14px}.studies,.notes{grid-template-columns:1fr}.intro p{font-size:17px}.twin article{padding:16px}section{padding:28px 0}h1{font-size:29px}.line #plain{font-size:13px}.map{font-size:13px;grid-template-columns:26% 1fr 25%;padding:5px}.map>div{padding:9px 5px}.map strong{font-size:14px}.map .path{gap:6px}.selector button,.toggles button{padding:7px 10px;font-size:15px}.steps>span{font-size:13px}.explanation{margin-top:13px}.pairs{gap:8px}.artboard{padding:10px}.equation b{font-size:24px}.steps{min-height:105px}blockquote{padding:18px 15px}}
+@media print{body{padding:0;max-width:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}header,nav,button,.toggles,.selector,.live,.artboard,.evidence-shot{display:none!important}.twin,.studies,.notes{grid-template-columns:1fr 1fr}.twin article{padding:14px}section{break-inside:auto;padding:18px 0}h2,h3{break-after:avoid}article,figure,blockquote{break-inside:avoid}html:root{font-size:13px}.print-content{display:block}.print-content p{margin:6px 0}.scene,.proof{display:block}.map{max-width:550px} .sources{font-size:12px}}
+</style>
+</head>
+<body id="top">
+<header><b><span>闪记</span>　设计研究</b><nav aria-label="章节"><a href="#mark">字与图</a><a href="#reference">RustyFiles</a><a href="#audit">闪记现状</a><a href="#evidence">心理学依据</a></nav></header>
+<main>
+<div class="intro">
+<div class="overline">从牛肉面招牌到 RustyFiles</div>
+<h1>一眼看懂，资料去了哪里。</h1>
+<p>你还在写 A 项目的文档，B 项目的客户临时说要改成 12V。<br>闪记要让你确信，<strong>这句话已记到 B 项目，可以安心接着写 A。</strong></p>
+</div>
+<section id="mark" aria-label="图形表达的两种办法">
+<div class="twin">
+<article>
+<div class="line"><div class="num">01　字图同构</div><button id="plain" type="button" aria-pressed="false">去掉强调色</button></div>
+<h2>让同一笔表达两个意思</h2>
+<div class="steps" role="img" aria-label="一组教学示意，保留牛字主干，让上横的两端上翘形成牛角，下横成为碗沿">
+<span><svg viewBox="0 0 128 114" aria-hidden="true"><path d="M42 15Q37 32 23 46 M64 12V103"/><path d="M36 32H103"/><path d="M13 61H115"/></svg>读出「牛」</span><i>→</i><span><svg viewBox="0 0 128 114" aria-hidden="true"><path d="M42 15Q37 32 23 46 M64 12V103"/><path class="hint" d="M13 13Q17 32 36 32H92Q111 32 115 13"/><path d="M13 61H115"/></svg>上横见牛角</span><i>→</i><span><svg viewBox="0 0 128 114" aria-hidden="true"><path d="M42 15Q37 32 23 46 M64 12V103"/><path class="hint" d="M13 13Q17 32 36 32H92Q111 32 115 13"/><path class="hint" d="M13 61H115 M17 62Q23 90 54 94 M111 62Q105 90 74 94"/></svg>下横当碗沿</span>
+</div>
+<p>这里按你举的例子画了笔画示意。真实案例「艺典红牛肉面」选了「红」字，用两横表现筷子和碗沿，弯曲的竖笔让人想到被挑起的面条。</p>
+<div class="sources"><a target="_blank" rel="noopener noreferrer" href="https://www.3wen.com/wenzhang/id/7956.html">查看面馆案例 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://admissions.ssti.net.cn/uploads/1/file/public/202304/20230411090106_ldmcb05rr5.pdf#page=25">刘有泉 · 文字同构 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.boc.cn/aboutboc/bi1/201110/t20111014_1556052.html">中国银行行徽 ↗</a></div>
+</article>
+<article>
+<div class="line"><div class="num">02　视觉隐喻</div><span style="font-size:14px;color:#c9d0cc">结构示意</span></div>
+<h2>用外形说对象，用细节说特点</h2>
+<div class="equation">
+<div><svg width="82" height="67" viewBox="0 0 88 72" aria-hidden="true"><path fill="#e3e6df" d="M6 58V14Q6 8 13 8H35L45 18H75Q82 18 82 25V58Q82 64 75 64H13Q6 64 6 58Z"/><path fill="#a6b1ae" d="M6 29H82V25H6Z"/></svg><br><b>文件夹</b><span>它管什么</span></div>
+<i>+</i>
+<div><svg width="82" height="67" viewBox="0 0 88 72" aria-hidden="true"><path fill="#ffb273" d="M55 4 19 41h21l-7 27 36-38H48Z"/></svg><br><b>闪电</b><span>它的特点</span></div>
+</div>
+<p>RustyFiles 用深色文件夹做外形，橙色闪电最醒目。结合官网对响应速度的强调，我读到的是「快速管理文件」。这是对实图的解读。</p>
+<div class="sources"><a target="_blank" rel="noopener noreferrer" href="https://rustyfiles.com/logo.svg">打开原版图标 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://rustyfiles.com/">RustyFiles 官网 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://learn.microsoft.com/zh-cn/windows/apps/design/iconography/app-icon-design">Windows 图标指南 ↗</a></div>
+</article>
+</div>
+<p class="note"><strong>带回闪记。</strong> 前两轮的「闪电」说明快，「便签」说明能记。它们都少说了一层意思，即这条记录属于哪个项目。值得探索的是「把一段原话夹进指定项目」这个动作。图标可以暗示动作，界面应该明确显示结果。</p>
+</section>
+<section id="reference">
+<div class="chapter"><span class="num">03　参考软件的界面</span><h2>RustyFiles 怎样让人知道自己在哪里？</h2><p>浅色列表和深色网格用不同的方式展示内容，却保留相同的位置线索。点击三个问题，观察相应区域。</p></div>
+<div class="scene">
+<figure>
+<div class="map" data-focus="0" id="map" role="img" aria-label="布局示意。左侧为固定位置，顶部为当前路径，中央为文件列表，右侧为可选的预览区。">
+<div class="path"><span>⌂</span>　<span>上级位置</span><span>›</span><strong>当前文件夹</strong></div>
+<div class="side"><strong>固定位置</strong><span>项目</span><span>照片</span><span>文档</span></div>
+<div class="tools">常用命令　　　视图</div>
+<div class="objects"><strong>内容列表</strong><div class="rows"><i></i><i></i><i></i><i></i></div></div>
+<div class="preview"><strong>预览</strong>选中项<br>与属性</div>
+<div class="status">状态栏　·　当前选择</div>
+</div>
+<figcaption>按两张官方图片归纳的布局，右栏可按需显示。</figcaption>
+</figure>
+<div>
+<div class="selector" id="areas" role="group" aria-label="定位区域"></div>
+<div class="live explanation" id="reason" aria-live="polite"></div><div class="print-content" id="mapText"></div>
+<div class="sources"><a target="_blank" rel="noopener noreferrer" href="https://rustyfiles.com/shots/projects-light.webp">浅色列表原图 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/gelenmedya/rustyfiles/blob/main/docs/readme/grid.png">深色网格原图 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://rustyfiles.com/#directlook">试用空格预览 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/gelenmedya/rustyfiles/blob/main/README.zh-CN.md">中文说明 ↗</a></div>
+</div></div>
+<p class="note"><strong>颜色各有分工。</strong> 官网图标用暖色闪电表现个性。真实列表里的大部分操作按钮却是低调的线条，文件和图片保留自己的颜色。对闪记而言，品牌色可以表示当前操作，项目颜色只帮助核对归属，文件缩略图保留原貌。</p>
+</section>
+<section id="audit">
+<div class="chapter"><span class="num">04　对照闪记的三种界面</span><h2>常用项目可以换顺序，项目身份应当保持稳定</h2><p>下图来自闪记 v0.8.0 的模拟数据截图。切换视图，比较同一个项目在三个入口里的表达。</p></div>
+<div class="toggles" id="views" role="group" aria-label="闪记原版截图"></div>
+<div class="proof">
+<figure class="evidence-shot"><div class="artboard"><img id="shot" alt="闪记现有界面，模拟数据"></div><figcaption id="caption"></figcaption></figure>
+<div>
+<div class="live" id="judgement" aria-live="polite"></div><div id="viewText" class="print-content"></div>
+<div class="takeaway">
+<h3>同一个「宏达 › 门禁」，两套颜色</h3>
+<div class="pairs"><span><i class="swatch rail"></i>管理页的第一个常用项目</span><span><i class="swatch picker"></i>导入页的第一个项目编号</span></div>
+<p>管理页按当前排序给文件夹配色。导入窗按项目编号循环分配圆点色。同一项目跨窗会变色，改变置顶顺序还可能再次变色。</p>
+<p><strong>建议</strong>　两处读取同一份项目标记，保留客户与子项目的完整名称。颜色可以重复，文字必须能区分「宏达 › 商务」和「恒大 › 商务」。</p>
+<div class="sources" style="margin-top:12px"><a target="_blank" rel="noopener noreferrer" href="https://github.com/liuyz1996/shanji/blob/3dc7ca55bc4e364336f8238d95755daabf4bca22/ui/workbench.js#L79-L94">管理页配色 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/liuyz1996/shanji/blob/3dc7ca55bc4e364336f8238d95755daabf4bca22/ui/picker.js#L61-L72">导入行 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/liuyz1996/shanji/blob/3dc7ca55bc4e364336f8238d95755daabf4bca22/ui/reference.html#L102-L118">圆点配色 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/liuyz1996/shanji/tree/3dc7ca55bc4e364336f8238d95755daabf4bca22/docs/desktop-v0.8">原版截图 ↗</a></div>
+</div>
+</div>
+</div>
+</section>
+<section id="evidence">
+<div class="chapter"><span class="num">05　认知心理学与使用习惯</span><h2>图标可以有巧思，按钮要让人敢按</h2></div>
+<div class="studies">
+<article><h3>第一眼，能从图形猜到操作吗？</h3>
+<p>Isherwood 等人的图标学习实验发现，初次学习时，图形与功能之间的意义关联最能预测识别表现。熟练后，对功能本身的熟悉程度更重要。</p>
+<p><b>在闪记里</b>　星形旁保留「收藏」，空框打勾旁保留「待办」。尤其是收取、发送与关联原件，文字应讲清操作对象。</p>
+<div class="sources"><a target="_blank" rel="noopener noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/19363173/">图标识别实验 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG2/supplemental/patterns/o1p07-icons-used/">W3C 图标建议 ↗</a></div></article>
+<article><h3>第二眼，能发现多少额外含义？</h3>
+<p>以 FedEx 隐藏箭头为原型的注意实验中，研究者没有发现隐藏方向能稳定引导注意，显式突出箭头时才出现相应效应。另有实验发现，处理图标是否顺畅会影响好感。</p>
+<p><b>在闪记里</b>　可以探索让「闪」的门框像项目夹入口，但就算没看出藏义，用户也应能独立完成一次收取。这还需要识别测试。</p>
+<div class="sources"><a target="_blank" rel="noopener noreferrer" href="https://link.springer.com/article/10.1186/s41235-023-00494-x">隐藏箭头实验 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/26995046/">流畅性与图标好感 ↗</a></div></article>
+<article><h3>已有经验会带来哪些预期？</h3>
+<p>看到文件夹时，有人可能会以为存入资料会移动原件。图形、文字和反馈共同塑造这种预期。颜色可以提示选择，仍需提供独立的文字或形状线索。</p>
+<p><b>在闪记里</b>　关联原件时显示「已关联原文件 · 原位置不变」。只有确实复制了内容，才显示「已复制」。项目归属和本地路径应能分别核对。</p>
+<div class="sources"><a target="_blank" rel="noopener noreferrer" href="https://jnd.org/affordance-conventions-and-design-part-2/">Norman · 惯例与反馈 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html">颜色的使用 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/consistent-identification.html">一致识别 ↗</a></div></article>
+<article><h3>收下之后，多久能继续原来的事？</h3>
+<p>Monk 等人的实验发现，更久、更费脑的打断会拖慢恢复原任务。这是实验任务中的结果，办公软件需要另做验证。</p>
+<p><b>在闪记里</b>　保留主动唤起，普通复制和截图保持安静。确认成功后短暂呈现去向，提供撤销机会。不自动打开管理页，也不擅自切到另一份文档。</p>
+<div class="sources"><a target="_blank" rel="noopener noreferrer" href="https://gregtrafton.com/papers/effect_of_interruption.pdf#page=10">任务恢复实验 ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html">W3C 状态消息 ↗</a></div></article>
+</div>
+</section>
+<section>
+<div class="chapter"><span class="num">06　用原来的工作场景检验</span><h2>同一句「改成 12V」，交给不同项目</h2>
+<p>以下是设计建议和验证办法。尚未做真人测试，也没有把这些建议写入应用。</p></div>
+<div class="notes"><article><h3>① 先让用户看清下一次回车</h3>
+<p>精确选中时，显示「收至 宏达 › 商务 · 资料」。仅有模糊候选时，分别写清 <kbd>Tab</kbd> 接受联想、<kbd>Enter</kbd> 按原文新建。不能让一个尚未选定的候选看起来像最终去向。</p>
+<div class="sources" style="margin-top:10px"><a target="_blank" rel="noopener noreferrer" href="https://github.com/liuyz1996/shanji/blob/3dc7ca55bc4e364336f8238d95755daabf4bca22/ui/picker.js#L251-L267">现有键盘逻辑 ↗</a></div></article>
+<article><h3>② 再看能否回到原任务</h3>
+<p>准备 50 个虚构项目，其中两个客户各有一个名为「商务」的子项目。分别测试文字、截图和原件链接。统计归错项目、误新建以及从确认到正确续写 A 文档的时间。最后在 B 项目检索原话，记录能否找到。</p></article></div>
+<blockquote><b>下一版只先验证一个判断</b><br>收取前，用户能说出「这条将去哪里」。收取后，用户能说出「记下了什么、原件有没有动」。再次打开项目，用户能找回那句原话。</blockquote>
+</section>
+</main>
+<footer><span>研究范围为公开资料、RustyFiles 官方网页演示与闪记现有测试界面。没有安装被研究的软件。</span><a href="#top">回到页首 ↑</a></footer>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const areas = [
+  ['我在哪', '左侧是捷径，顶部是当前位置', '固定位置帮人快速进入常去的地方。顶部路径交代层级。放在闪记里，置顶项目适合做捷径，当前客户与子项目则始终有文字可见。'],
+  ['我选了什么', '中间给内容留出连续的空间', '列表用对齐的名称、日期和类型支持逐行比较，网格让图片自身成为识别线索。闪记可以把原话放在首行、来源放在次行，截图优先看缩略图。'],
+  ['我想核对', '临时看一眼，或连续核对多条', '官方深色截图把选中内容放到右侧。官网演示可以用空格展开预览，Esc 收起。闪记的大窗可以按需预览，悬浮窗保留小范围查看，右侧不再重复分类。']
+];
+const views = [
+  ['资料管理', '我正在整理哪个项目？', '「宏达科技 › 门禁」用小号字显示在顶部，下面的大标题写着「项目资料」。多客户场景下，建议让客户和项目名成为最醒目的标题，保留左侧常用项目和中间连续列表。', '../desktop-v0.8/library-desktop.png','顶部项目路径、左侧常用项目和中间资料列表'],
+  ['悬浮窗口', '刚才那句话收进来了吗？', '小窗保留项目名、当前类别、查找和最近几条记录，已经可以快速核对。跨项目收取时，可以短暂显示实际去向，保留之前浏览的项目和滚动位置。', '../desktop-v0.8/floating-desktop.png','缩小后仍可查看项目、搜索和最近的资料'],
+  ['快速导入', '回车后，这句话会去哪里？', '现有界面最醒目的是绿色的「资料」。当两个客户都有「商务」时，最需要辨认的是完整去向。建议保持用途按钮足够大，把最明确的选中标记给已接受的项目路径。', '../desktop-v0.8/import-desktop.png','现有截图中绿色选中项表示用途，项目分别列在下方']
+];
+function explain(id, entry) {
+  const title = document.createElement('h3');
+  title.textContent = entry[1];
+  const p = document.createElement('p');
+  p.textContent = entry[2];
+  get(id).replaceChildren(title,p);
+}
+function install(id, text, items, render) {
+  const menu = get(id);
+  function select(index) {
+    [...menu.children].forEach((button,i)=>button.setAttribute('aria-pressed',String(index===i)));
+    render(items[index], index);
+  }
+  items.forEach((entry,index)=>{
+    const button = document.createElement('button');
+    button.type='button';
+    button.textContent=entry[0];
+    button.onclick=()=>select(index);
+    menu.append(button);
+    const info=document.createElement('p');
+    info.textContent=entry[0]+'｜'+entry[1]+' '+entry[2];
+    get(text).append(info);
+  });
+  select(0);
+}
+install('areas', 'mapText', areas, (entry,index)=>{
+  get('map').dataset.focus=index;
+  explain('reason',entry);
+});
+install('views', 'viewText', views, entry=>{
+  const img = get('shot');
+  img.src=entry[3];
+  img.alt='闪记 · '+entry[0]+'。'+entry[4];
+  get('caption').textContent=entry[4];
+  explain('judgement',entry);
+});
+get('plain').onclick=()=>{
+  const turnedOff=get('mark').classList.toggle('flat');
+  get('plain').textContent=turnedOff?'恢复强调色':'去掉强调色';
+  get('plain').setAttribute('aria-pressed',String(turnedOff));
+};
+</script>
+</body>
+</html>
