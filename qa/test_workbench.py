@@ -87,14 +87,22 @@ class Workbench(SurfaceHarness):
         self.assertEqual(self.js("return document.documentElement.dataset.reading"),'large')
         self.tap('#pin')
         self.tap('#hide')
+        # Qt may still be delivering the release event on a software renderer.
+        # Wait for both the mode and its frame, then check the exact dimensions.
+        self.wait(lambda: self.window.dock.mode == 'floating' and self.window.panel_size.width() < 656,
+                  'floating layout after changing text size')
         self.assertEqual(self.window.dock.mode,'floating')
         self.assertEqual(self.window.panel_size,QSize(438,584))
         self.window.dock.pos=small-QPoint(88,30)
         self.window.dock.size=QSize(375,474)
         self.window.dock.save()
         self.tap('#sjSwitch')
+        self.wait(lambda: self.window.dock.mode == 'library' and self.window.panel_size.width() >= 656,
+                  'library layout after saving custom floating size')
         self.assertGreaterEqual(self.window.panel_size.width(),656)
         self.tap('#hide')
+        self.wait(lambda: self.window.dock.mode == 'floating' and self.window.panel_size.width() < 656,
+                  'restored floating layout')
         self.assertEqual(self.window.panel_size,QSize(375,474))
         restored=Dock(self.window,self.store.folder)
         restored.poll.stop()

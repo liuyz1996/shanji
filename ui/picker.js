@@ -2,7 +2,7 @@
 // Each destination has one click target. Do not infer a save from focus alone.
 window.mountPicker = function () {
   const labels = ['资料', '待办', '收藏'];
-  const symbols = ['Inbox', 'CircleCheck', 'Star'];
+  const symbols = ['Library', 'Task', 'Star'];
   const pageSize = 6;
   function element(tag, className, text = '') {
     const node = document.createElement(tag);
@@ -189,7 +189,7 @@ window.mountPicker = function () {
       const full = browse || !!raw || conflict !== null;
       toggle.dataset.cmd = full ? 'back' : 'all';
       toggle.textContent = conflict !== null ? '取消替换' : full ? '返回常用' : '全部项目 ' + projects.length;
-      if (!full) toggle.insertAdjacentHTML('afterbegin', ic('PanelsTopLeft', 15));
+      if (!full) toggle.insertAdjacentHTML('afterbegin', ic('AllProjects', 15));
       add.hidden = unspecified.hidden = conflict !== null;
       if (conflict !== null) replacement();
       else if (full) matches(raw, composing || event?.isComposing);

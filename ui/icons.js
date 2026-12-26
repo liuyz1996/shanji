@@ -75,6 +75,11 @@ window.mountIcons = function (native) {
     else visible.observe(node);
   }
 
+  const badges = new Set(['word','sheet','slides','pdf','text','code','archive']);
+  function labelSuffix(node, kind, ext) {
+    if (ext && ext.length <= 4 && badges.has(kind)) node.dataset.suffix = ext.toUpperCase();
+  }
+
   function mark(item) {
     const name = item.original || item.t;
     const ext = /\.([a-z0-9-]{1,12})$/i.exec(name)?.[1].toLowerCase();
@@ -84,6 +89,7 @@ window.mountIcons = function (native) {
     const node = document.createElement('span');
     node.className = 'attachmentIcon';
     node.dataset.kind = kind;
+    labelSuffix(node,kind,ext);
     node.setAttribute('role', 'img');
     node.setAttribute('aria-label', label);
     node.title = label + (ext ? ' · ' + ext.toUpperCase() : '');
@@ -92,7 +98,7 @@ window.mountIcons = function (native) {
       const glyph = ext === 'url' || ext === 'webloc' ? ic('Globe',24) : svg(shapes.app);
       node.innerHTML = '<span class="appGlyph">' + glyph + '</span>' + (kind === 'shortcut' ? shortcutBadge : '');
     } else {
-      const glyph = kind === 'image' ? ic('Image',24) : kind === 'pdf' ? '' : svg(shapes[kind]);
+      const glyph = kind === 'image' ? ic('Image',24) : svg(shapes[kind] || shapes.text);
       node.innerHTML = '<span class="docGlyph">' + glyph + '</span>';
     }
     if (native && ['lnk', 'exe', 'ico'].includes(ext)) {

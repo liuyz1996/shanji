@@ -1,0 +1,84 @@
+/* Shared icon states. The hit boxes and type scale are set by the views. */
+#shelf .sj-mark, #shelf #logo .sj-mark{
+  width:36px;height:36px;object-fit:contain;pointer-events:none;user-select:none;
+  filter:drop-shadow(0 2px 2px #143f4b26)
+}
+.sj-glyph{stroke-width:1.92;pointer-events:none}
+.sj-glyph .sj-form{fill:currentColor;fill-opacity:.09}
+.sj-glyph.sj-glyph-more circle{stroke:none!important}
+.sj-glyph:is(.sj-glyph-plus,.sj-glyph-minus,.sj-glyph-close,.sj-glyph-chevron,.sj-glyph-collect,.sj-glyph-send,.sj-glyph-check){stroke-width:2.15}
+.sj-glyph:is(.sj-glyph-library,.sj-glyph-task) .sj-detail{stroke-width:2.25}
+.sj-glyph.sj-glyph-history .sj-detail{stroke-width:2.1}
+#shelf .sj-purpose button[aria-pressed=true] .sj-glyph .sj-form,
+#shelf nav button.sel .sj-glyph .sj-form,
+#shelf #windowPin[aria-pressed=true] .sj-glyph .sj-form,
+.fpin.filled .sj-glyph .sj-form{fill-opacity:1}
+#shelf nav button.sel .sj-glyph .sj-detail{stroke:#fff}
+#shelf .sj-purpose button[aria-pressed=true] .sj-detail{stroke:#00796c}
+#shelf nav .sj-glyph,#shelf .sj-purpose .sj-glyph{stroke-width:1.85}
+#shelf nav button svg{flex:none;width:20px;height:20px}
+#shelf .sj-glyph.sj-glyph-library .sj-detail{stroke-width:1.85}
+#shelf .sj-glyph.sj-glyph-library{stroke-width:2}
+#shelf .sj-glyph.sj-glyph-pin{stroke-width:1.85}
+#shelf #windowPin[aria-pressed=true] .sj-glyph-pin{color:#006256}
+#shelf #list .sj-pinned .sj-glyph-pin .sj-form{fill-opacity:1}
+#shelf .sj-glyph.sj-glyph-collect{stroke-width:2.25}
+#shelf #list .meta .starred .sj-glyph-star .sj-form{fill:#ffb637;fill-opacity:1;stroke:#da8b14;stroke-width:1.25}
+#shelf #list .item .meta button svg{width:19px;height:19px}
+#shelf #list .sj-folder-icon,#shelf .sj-rail .sj-folder .sj-folder-icon{
+  display:block;flex:none;width:21px;height:21px;color:var(--folder-color);
+  filter:drop-shadow(0 1px 1px #18403d19)
+}
+#shelf header .ic .sj-glyph.sj-glyph-open{stroke-width:2.04}
+#shelf #list .sj-symbol,#shelf #list .row .type{
+  color:#2470c9;background:#e2f0ff;border-radius:12px
+}
+body.library-mode #shelf #list .item .row>.sj-symbol,
+#shelf #list .item .row>.sj-symbol{width:34px;height:34px}
+#shelf #list .sj-symbol svg{width:21px;height:21px;display:block}
+#shelf #list .sj-symbol[data-tone=green]{color:#079c62;background:#d9f6e8}
+#shelf #list .sj-symbol[data-tone=amber]{color:#ad6307;background:#fff0d5}
+#shelf #list .sj-symbol[data-tone=violet]{color:#8057cf;background:#eee5fc}
+#shelf #list .sj-symbol .sj-form{fill-opacity:1}
+#shelf #list .sj-symbol .sj-glyph-web .sj-form{fill-opacity:.1}
+#shelf #list .sj-symbol .sj-glyph-image circle{fill:white}
+#shelf #list .sj-symbol .sj-detail{stroke:#fff;stroke-width:1.85}
+#shelf #list .sj-symbol .sj-glyph-mail .sj-detail{stroke-width:1.75}
+#shelf #list .sj-symbol .sj-glyph-scan .sj-form{stroke:none}
+body #shelf #sjCollect svg{width:20px;height:20px}
+#shelf .sj-tools .sj-source>svg:first-child{width:16px;height:16px}
+#shelf .sj-source .sj-filter{stroke-width:2.05}
+
+/* Readable type markers at list size; use the pictogram alone in 22px titles. */
+.attachmentIcon[data-suffix] .docGlyph{
+  width:73%;height:90%;border:0;border-radius:calc(var(--size) * .105);
+  background:linear-gradient(137deg,color-mix(in srgb,var(--ink) 9%,white),color-mix(in srgb,var(--ink) 21%,white));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 18%,transparent)
+}
+.attachmentIcon[data-suffix] .docGlyph:before{background:color-mix(in srgb,var(--ink) 60%,white)}
+.attachmentIcon[data-suffix] .docGlyph svg{width:53%;height:auto;position:absolute;top:14%;left:14%;margin:0}
+.attachmentIcon[data-kind=pdf] .docGlyph:after{display:none}
+#shelf #list .sj-record .row>.attachmentIcon[data-suffix]:not(.taskIcon){
+  --size:38px;width:38px;height:38px;flex:none;filter:drop-shadow(0 1px 1px #163b3917);
+  overflow:visible
+}
+#shelf #list .sj-record .row>.attachmentIcon[data-suffix]:not(.taskIcon):after{
+  content:attr(data-suffix);display:block;position:absolute;bottom:3px;left:0;
+  min-width:24px;padding:0 3px;line-height:14px;font-size:9.8px;
+  font-family:"Segoe UI",sans-serif;font-weight:750;text-align:center;letter-spacing:.07px;
+  background:var(--ink);color:white;border-radius:4px;box-shadow:0 1px 3px #27434e24
+}
+#shelf #list .sj-record .row>.attachmentIcon[data-suffix]:not(.taskIcon) .docGlyph svg{top:12%;width:48%;left:13%}
+:is(#drop,#popup) .attachmentIcon[data-suffix] .docGlyph svg,.taskIcon[data-suffix] .docGlyph svg{
+  position:static;margin-top:19%;width:71%
+}
+:is(#drop,#popup) .attachmentIcon[data-kind=pdf] .docGlyph svg,.taskIcon[data-kind=pdf] .docGlyph svg{display:none}
+:is(#drop,#popup) .attachmentIcon[data-kind=pdf] .docGlyph:after,.taskIcon[data-kind=pdf] .docGlyph:after{
+  display:block;font-size:calc(var(--size)*.246);padding:.1em .16em;letter-spacing:0
+}
+#shelf #drop .lead .attachmentIcon[data-suffix]{--size:29px;filter:drop-shadow(0 1px 1px #1a483812)}
+#shelf #list .attachmentIcon[data-kind=sheet]{--ink:#087957!important}
+#shelf #list .attachmentIcon[data-kind=pdf]{--ink:#cb3345!important}
+@container workspace (max-width:348px){
+  body:not(.library-mode) #shelf nav button svg{width:17px;height:17px}
+}

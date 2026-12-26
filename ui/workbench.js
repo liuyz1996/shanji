@@ -9,7 +9,7 @@ window.mountWorkbench = function (host, panel, frame, sync) {
   const compose = $('#quick');
   const sizes = {standard:['标准',15], comfort:['舒适',17], large:['大字',19]};
   const names = ['资料','待办','收藏','记忆'];
-  const symbols = ['Inbox','CircleCheck','Star','History'];
+  const symbols = ['Library','Task','Star','History'];
   const tones = ['#119f91','#8a7ac8','#eb9758','#578ec4'];
   const drafts = new Map();
   const scroll = new Map();
@@ -32,12 +32,6 @@ window.mountWorkbench = function (host, panel, frame, sync) {
     b.onclick = action;
     return b;
   }
-  Object.assign(icons,{
-    OpenManager:'<path d="M14 4h6v6m0-6-7 7M4 14v6h6m-6 0 7-7"/>',
-    Mini:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M14 4v16M6 8h5"/>',
-    Sliders:'<path d="M4 6h5m5 0h6M4 17h9m5 0h2"/><circle cx="11" cy="6" r="2.3"/><circle cx="15" cy="17" r="2.3"/>',
-    AllProjects:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>'
-  });
   const chooseProjects = browse => {
     if (!popup.hidden || !drop.hidden) return;
     picker();
@@ -48,12 +42,7 @@ window.mountWorkbench = function (host, panel, frame, sync) {
     } else popup.querySelector('strong').textContent='全部项目';
   };
   function buildRail() {
-    const logo = '<svg viewBox="0 0 42 42" class="sj-mark" aria-hidden="true">' +
-      '<path d="M5 28C0 12 12 0 29 2c8 1 12 8 11 18-2 13-10 21-22 20C11 40 7 35 5 28Z" fill="url(#sj-jade)"/>' +
-      '<path d="M6 29C12 20 25 30 39 14c-1 14-9 27-22 26Q9 39 6 29" fill="#00665f" opacity=".27"/>' +
-      '<path d="M23 9q3-2 2 1l-2 8h6q3 0 1 2L18 33q-3 2-2-1l2-8h-6q-3 0-1-2Z" fill="white"/></svg>';
-    body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' +
-      '<linearGradient id="sj-jade" x2=".7" y2=".9"><stop stop-color="#58e7cc"/><stop offset=".54" stop-color="#00a58d"/><stop offset="1" stop-color="#007673"/></linearGradient></defs></svg>');
+    const logo = '<img class="sj-mark" src="shanji.svg" alt="" draggable="false">';
     $('#logo').innerHTML = logo;
     $('#logo').onclick = () => $('#pickP').click();
     const title = node('div','sj-title');
@@ -103,9 +92,11 @@ window.mountWorkbench = function (host, panel, frame, sync) {
       entry.title = projectName(id);
       entry.setAttribute('aria-pressed',String(project===id));
       entry.style.setProperty('--folder-color',tones[index%tones.length]);
-      entry.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="var(--folder-color)" aria-hidden="true">'+
-        '<path d="M2 6Q2 4 4 4h5l3 3h8q2 0 2 2v10H2Z"/><path d="M3.5 8.5h17V14h-17Z" fill="white"/>'+
-        '<path d="M1 12q0-2 2-2h18q2 0 2 2l-1 6q0 2-2 2H4q-2 0-2-2Z"/></svg>';
+      entry.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="sj-folder-icon">'+
+        '<path fill="currentColor" d="M2 6.2C2 4.6 3 3.6 4.6 3.6h4.2c1.5 0 1.9.6 3.6 2.5H19q3 0 3 3v8.4H2Z"/>'+
+        '<path fill="white" opacity=".94" d="M3.8 8.2h16.4V17H3.8Z"/>'+
+        '<path fill="currentColor" d="M1.3 12.6Q1 10.4 3.6 10.4h16.8q2.5 0 2.2 2.2l-.9 5.5q-.3 2.1-2.7 2.1H5q-2.4 0-2.7-2.1Z"/>'+
+        '<path fill="white" opacity=".18" d="M1.3 12.6Q1 10.4 3.6 10.4h16.8q2.5 0 2.2 2.2l-.8 4.9-20.1-2.8Z"/></svg>';
       entry.append(projectLabel(id));
       entry.onclick = () => {
         if (id===project) picker();
@@ -146,7 +137,7 @@ window.mountWorkbench = function (host, panel, frame, sync) {
       else window.sjDesktop.importText('');
     });
     compose.prepend(attach);
-    const collect=button('sjCollect','收取剪贴板','Plus',()=>{
+    const collect=button('sjCollect','收取剪贴板','CaptureIn',()=>{
       if (popup.hidden && !quickActive && drop.hidden && menu.hidden) host.collectClipboard();
     });
     collect.append(node('span','','收取'));
@@ -283,7 +274,7 @@ window.mountWorkbench = function (host, panel, frame, sync) {
     for (const [i,b] of [...nav.children].entries()) {
       const badge=b.querySelector('small');
       const label = node('span','',names[i]);
-      b.innerHTML=ic(symbols[i],18);
+      b.innerHTML=ic(symbols[i],20);
       b.append(label);
       if (badge && badge.textContent!=='0') b.append(badge);
       b.setAttribute('aria-pressed',String(i===tab));
@@ -324,7 +315,7 @@ window.mountWorkbench = function (host, panel, frame, sync) {
     const [symbol,colour]=({微信:['MessagesSquare','green'],邮件:['Mail','blue'],截图:['ScanLine','violet'],
       网页:['Globe','blue'],文档:['Files','blue'],图片:['Image','violet']})[tag]||['Pencil','amber'];
     mark.dataset.tone=colour;
-    mark.innerHTML=ic(symbol,17);
+    mark.innerHTML=ic(symbol,20);
     mark.setAttribute('aria-hidden','true');
     return mark;
   }

@@ -22,8 +22,9 @@ def render(icon, size):
     return bytes(out.data())
 
 
-def build():
-    icon = QSvgRenderer(str(UI / "shanji.svg"))
+def encode(source):
+    """Render the app or an alternate SVG using the exact same Windows sizes."""
+    icon = QSvgRenderer(str(source))
     if not icon.isValid():
         raise RuntimeError("Cannot read the vector mark")
     sizes = (16, 20, 24, 32, 40, 48, 64, 128, 256)
@@ -35,7 +36,11 @@ def build():
         table.extend(pack("<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, len(data), offset))
         body.extend(data)
         offset += len(data)
-    (UI / "shanji.ico").write_bytes(table + body)
+    return bytes(table + body)
+
+
+def build():
+    (UI / "shanji.ico").write_bytes(encode(UI / "shanji.svg"))
 
 
 if __name__ == "__main__":

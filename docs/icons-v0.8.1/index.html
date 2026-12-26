@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>闪记 · 图标试装 · 第二轮</title>
+<style>
+:root{font-family:"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;color:#173b40;background:#f3f7f7;--accent:#007c70;--muted:#4d686f;--line:#dbe7e6}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}button,a{font:inherit;color:inherit;cursor:pointer}button{padding:0;border:0;background:none}a{text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid #266bbb;outline-offset:3px}
+body{max-width:1520px;margin:auto;padding:clamp(16px,2.6vw,38px);font-size:16px}
+header,header>div,.tools,.downloads,.caption,.info,.tray,.tray div,nav,.bar{display:flex;align-items:center}
+header{justify-content:space-between;gap:8px 18px;flex-wrap:wrap;margin-bottom:22px}
+header>div{gap:13px}h1{font-size:25px;line-height:1.3;letter-spacing:.3px}h1 strong{color:var(--accent);margin-right:13px}
+header p,.caption,.tools{font-size:15px;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(515px,1.08fr) minmax(410px,1fr);gap:clamp(16px,2vw,34px);align-items:start}
+#catalog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,.78vw,13px)}
+.choice{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 2px;min-width:0}
+.choice b{position:absolute;top:8px;left:11px;color:#567175;font-size:14px}
+.choice img{display:block;margin:8px auto 6px;width:clamp(53px,5.2vw,78px);height:auto;filter:drop-shadow(0 4px 4px #122b4014)}
+.choice span{font-size:clamp(14px,1.16vw,16px);font-weight:600;line-height:24px}
+.choice:hover{border-color:#70b5ab;box-shadow:0 4px 13px #0c625d12}
+.choice[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#e3f8f1;color:#005b51}
+.choice[aria-pressed=true] b{color:#00695f}
+.info{margin:24px 0 20px;gap:16px;min-height:100px}
+#art{width:clamp(82px,7vw,111px);height:auto;filter:drop-shadow(0 5px 7px #11394018)}
+h2{font-size:23px;line-height:1.35}.info p{margin-top:8px;font-size:16px;line-height:1.66;color:var(--muted)}
+.sizes{border-radius:15px;overflow:hidden;box-shadow:0 0 0 1px #1936430d}
+.tray{justify-content:space-between;background:white;height:66px;padding:0 16px;gap:18px}
+.tray div{gap:clamp(16px,2vw,32px);justify-content:flex-end}
+.tray span{font-size:15px;font-weight:600}.tray:last-child{background:#1e2c34;color:#ecf5fa}
+.bar{margin:16px 0 2px;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.downloads{gap:10px;font-size:15px;color:#006e63;font-weight:600}
+.downloads a,.tools button{display:block;padding:8px 14px;border-radius:11px;background:white;border:1px solid #c9ddda}
+.downloads a:hover,.tools button:hover{background:#e1f1ed}
+.preview{border-radius:24px;border:1px solid var(--line);background:#fff;padding:13px}
+nav{background:#f0f4f5;border-radius:14px;padding:4px;gap:4px}
+nav button{flex:1;font-size:16px;line-height:40px;border-radius:11px;color:#435f66}
+nav button[aria-pressed=true]{color:var(--accent);box-shadow:0 1px 5px #243b4421;background:white;font-weight:650}
+#stage{border-radius:17px;background:linear-gradient(138deg,#dfefef,#e9eef6 62%,#e5e4f0);margin-top:13px;display:grid;place-items:center;min-height:clamp(390px,calc(100vh - 257px),617px);padding:16px;width:100%;cursor:zoom-in}
+#stage img{max-width:100%;max-height:clamp(358px,calc(100vh - 289px),585px);width:auto;height:auto;filter:drop-shadow(0 10px 16px #1f35451c)}
+#stage[data-view=floating] img{max-width:min(100%,410px)}
+#stage[data-view=filetypes] img{border-radius:14px}
+.caption{padding:13px 3px 0;justify-content:space-between;gap:9px;min-height:47px;line-height:1.5;font-size:14px}
+#previous{font-size:15px;color:#006a61;white-space:nowrap;font-weight:650;padding:5px 8px;border-radius:9px}#previous:hover{background:#e4f3f0}
+#previous[aria-pressed=true]{background:#006d63;color:white}
+dialog{border:none;background:transparent;padding:0;overflow:visible;width:max-content;max-width:95vw;max-height:94vh;text-align:right}
+dialog::backdrop{background:#14262feb}dialog img{display:block;margin:auto;max-width:94vw;max-height:calc(92vh - 56px)}
+dialog button{padding:7px 15px;border-radius:10px;font-weight:600;background:white;margin:0 2px 12px}
+@media(max-width:1030px){main{grid-template-columns:minmax(0,1fr)}body{max-width:780px}.choice img{width:68px}#stage,#stage img{max-height:none;min-height:0}#stage{min-height:240px}.choice span{font-size:16px}.info{margin:16px 0}.preview{grid-row:2}.sizes,.bar{margin-top:12px}}
+@media(max-width:560px){body{padding:14px}.choice{border-radius:12px;padding:10px 2px 7px}.choice b{position:static;display:block;line-height:1;font-size:13px}.choice img{width:80%;max-width:64px;margin:5px auto 2px}.choice span{display:none}.info{gap:9px}.info p{font-size:14px;margin-top:3px}.info h2{font-size:19px}#art{width:68px}h1{font-size:21px}header{margin-bottom:15px}header p{font-size:14px}#stage{margin-top:8px;padding:10px}.tray{height:58px;padding:0 10px;gap:6px}.tray span{font-size:14px}.tray div{gap:12px}nav{gap:2px}nav button{font-size:14px;line-height:37px}.preview{padding:7px;border-radius:18px}.caption{padding:7px 5px 1px}.downloads a{padding:7px 9px}.bar{font-size:13px}}
+
+#refs{padding-top:22px;margin-top:26px;border-top:1px solid #d4e1e1}
+#refs h2{font-size:20px;display:inline-block;margin-right:18px}
+#refs p{color:#4b656a;font-size:15px;line-height:1.6}
+#refs>p{display:inline-block}
+.references{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:18px;margin-top:19px}
+.references a,.guides a{display:inline-block;font-weight:650;color:#007668}
+.references a{font-size:18px}
+.references h3{font-size:16px;margin:7px 0}
+#refs a:hover,a#idea:hover{text-decoration:underline}
+.guides{display:flex;gap:19px;font-size:14px;margin-top:22px;flex-wrap:wrap}
+a#idea{color:#067266;font-size:14px;display:inline-block;font-weight:500;margin-left:16px}
+.tray img:last-child{border-left:1px solid #8a9d9f77;padding-left:18px;box-sizing:content-box}
+.tray:last-child img:last-child{filter:brightness(0) invert(1)}
+.tray div{gap:clamp(12px,1.7vw,26px)}
+.choice b{font-weight:550;top:6px;left:10px}
+.choice img{filter:none;margin-top:11px}
+.info p{min-height:52px}
+[hidden]{display:none!important}
+@media(max-width:560px){
+  .downloads{gap:6px}.downloads a{font-size:13px}
+  .tray img:last-child{padding-left:10px}
+  .tray div{gap:10px}.choice img{margin-top:4px}
+  .info p{min-height:43px}.info h2{line-height:1.4}a#idea{display:block;margin-left:0}
+}
+@media(max-width:370px){.tray div{gap:7px}.tray{padding:0 8px}.tray span{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <h1><strong>闪记</strong>应用图标试装</h1>
+  <p>点图标或按 ← → 切换　·　仅预览，不改变软件设置</p>
+</header>
+<main>
+  <section aria-label="图标候选">
+    <div id="catalog" role="group" aria-label="应用图标"></div>
+    <div class="info" aria-live="polite"><img id="art" alt=""><div><h2><span id="name"></span><a id="idea" target="_blank" rel="noopener noreferrer"></a></h2><p id="detail"></p></div></div>
+    <div class="sizes">
+      <div class="tray"><span>浅色任务栏</span><div></div></div>
+      <div class="tray"><span>深色任务栏</span><div></div></div>
+    </div>
+    <div class="bar"><span>彩色 16 / 24 / 32 / 48 px　·　单色 24 px</span><div class="downloads">
+      <a id="ico" download>下载 ICO</a><a id="svg" download>下载 SVG</a><a id="mono" download>单色 SVG</a></div></div>
+  </section>
+  <section class="preview" aria-label="桌面端试装效果">
+    <nav aria-label="界面选择">
+      <button data-scene="floating">悬浮窗</button>
+      <button data-scene="library">资料管理</button>
+      <button data-scene="quick">快速导入</button>
+      <button data-scene="filetypes">文件图标</button>
+    </nav>
+    <button id="stage" type="button" aria-label="放大界面截图"><img id="sample" alt=""></button>
+    <div class="caption"><span id="hint" aria-live="polite"></span>
+      <button id="previous" aria-pressed="false">对照原版</button></div>
+  </section>
+</main>
+<aside id="refs">
+  <h2>设计参考</h2><p>点击产品名可联网查看官方原图。这里的闪记候选均为重新绘制。</p>
+  <div class="references">
+    <article><a href="https://apps.apple.com/cn/app/things-3/id904280696?mt=12" target="_blank" rel="noopener noreferrer">Things ↗</a>
+      <h3>一个动作</h3><p>蓝色外框只围着一个勾。闪记的 01、02、07 也各自只讲一个动作。</p></article>
+    <article><a href="https://apps.apple.com/cn/app/dropover-%E6%9B%B4%E5%8A%A0%E5%AE%B9%E6%98%93%E6%8B%96%E6%94%BE%E6%96%87%E4%BB%B6/id1355679052?mt=12" target="_blank" rel="noopener noreferrer">Dropover ↗</a>
+      <h3>重叠的纸页</h3><p>图标用两张错开的卡片暗示临时收取。04 试着用三张纸表现并行的项目。</p></article>
+    <article><a href="https://apps.apple.com/ua/app/bear-markdown-notes-journal/id1091189122?mt=12" target="_blank" rel="noopener noreferrer">Bear ↗</a>
+      <h3>轮廓</h3><p>几个转折就能认出熊的侧脸。05 和 06 也用外轮廓表达个性。</p></article>
+    <article><a href="https://linear.app/brand" target="_blank" rel="noopener noreferrer">Linear ↗</a>
+      <h3>留白</h3><p>有规律的切口让图形在单色下也能辨认。08 和 10 用两块图形之间的空隙、线条之间的间隔来做识别。</p></article>
+    <article><a href="https://obsidian.md/blog/new-obsidian-icon/" target="_blank" rel="noopener noreferrer">Obsidian ↗</a>
+      <h3>折面</h3><p>紫色石头保留独特外形，再用不同明度划分折面。03 和 09 也先确定外形，再加厚度。</p></article>
+  </div>
+  <div class="guides"><a href="https://developer.apple.com/design/human-interface-guidelines/app-icons/" target="_blank" rel="noopener noreferrer">Apple 应用图标指南 ↗</a>
+    <a href="https://learn.microsoft.com/en-us/windows/apps/design/iconography/app-icon-design" target="_blank" rel="noopener noreferrer">Windows 应用图标指南 ↗</a></div>
+</aside>
+<dialog id="zoom" aria-label="放大的界面截图">
+  <button id="close">关闭　Esc</button><img id="large" alt="">
+</dialog>
+<script>
+'use strict';
+const references = {
+  "Things": "https://apps.apple.com/cn/app/things-3/id904280696?mt=12",
+  "Dropover": "https://apps.apple.com/cn/app/dropover-%E6%9B%B4%E5%8A%A0%E5%AE%B9%E6%98%93%E6%8B%96%E6%94%BE%E6%96%87%E4%BB%B6/id1355679052?mt=12",
+  "Bear": "https://apps.apple.com/ua/app/bear-markdown-notes-journal/id1091189122?mt=12",
+  "Linear": "https://linear.app/brand",
+  "Obsidian": "https://obsidian.md/blog/new-obsidian-icon/"
+};
+const designs = [
+  {
+    "id": "01",
+    "name": "选段",
+    "desc": "两个框角留出一个开口，中间只放一段高亮。对应选中内容、按键收下。",
+    "inspired": "Things"
+  },
+  {
+    "id": "02",
+    "name": "落点",
+    "desc": "一个点落进弧形口袋。把一闪而过的信息，收回到自己的项目里。",
+    "inspired": "Things"
+  },
+  {
+    "id": "03",
+    "name": "快捷键",
+    "desc": "用一枚立体的键帽表现收取键。侧面压低，缩小后仍能看见两层。",
+    "inspired": "Obsidian"
+  },
+  {
+    "id": "04",
+    "name": "叠卡",
+    "desc": "三张卡片从同一处展开，代表同时处理的几个项目。正面不再放文件名或折角。",
+    "inspired": "Dropover"
+  },
+  {
+    "id": "05",
+    "name": "飞燕",
+    "desc": "用长翼和分叉的尾羽表现一掠而过，适合强调收下信息后立刻继续工作。",
+    "inspired": "Bear"
+  },
+  {
+    "id": "06",
+    "name": "松鼠",
+    "desc": "松鼠会把东西藏好，需要时再取回。只留下卷尾和耳朵的轮廓。",
+    "inspired": "Bear"
+  },
+  {
+    "id": "07",
+    "name": "摘引",
+    "desc": "用一对引号代表客户说过的原话，让它和写笔记、编辑文档区分开。",
+    "inspired": "Things"
+  },
+  {
+    "id": "08",
+    "name": "闪隙",
+    "desc": "两块深色形状之间留出一道闪电。留白本身就是图案。",
+    "inspired": "Linear"
+  },
+  {
+    "id": "09",
+    "name": "折带",
+    "desc": "一条带子翻过纸页，下端自然形成书签。折面保留闪记现在的青绿色。",
+    "inspired": "Obsidian"
+  },
+  {
+    "id": "10",
+    "name": "回形针",
+    "desc": "用一条连续的线把资料与项目夹在一起，强调保留原文件和关联。",
+    "inspired": "Linear"
+  }
+];
+const embedded = {};
+const src = path => embedded[path] || path;
+const $ = id => document.getElementById(id);
+const scenes = Array.from(document.querySelectorAll('nav button'));
+const zoom = $('zoom');
+let view = 'floating', previous = false, chosen = 0;
+designs.forEach(({id, name}, index) => {
+  const button = document.createElement('button');
+  button.className = 'choice';
+  button.setAttribute('aria-label', id + ' ' + name);
+  button.title = id + ' ' + name;
+  button.innerHTML = '<b>' + id + '</b><img alt=""><span>' + name + '</span>';
+  button.querySelector('img').src = src(id + '.svg');
+  button.addEventListener('click', () => {
+    if (!['floating','library'].includes(view)) view = 'floating';
+    choose(index);
+  });
+  $('catalog').appendChild(button);
+});
+function updatePreview() {
+  const design = designs[chosen];
+  const hasLogo = view === 'floating' || view === 'library';
+  const old = hasLogo && previous;
+  const current = scenes.find(b => b.dataset.scene === view);
+  scenes.forEach(b => b.setAttribute('aria-pressed', String(b === current)));
+  $('previous').hidden = !hasLogo;
+  $('previous').setAttribute('aria-pressed', String(old));
+  $('previous').textContent = old ? '返回 ' + design.id + ' 款' : '对照原版';
+  const path = old ? '../desktop-v0.8/' + view + '-desktop.png' :
+    view + (hasLogo ? '-' + design.id : '') + '.png';
+  $('stage').dataset.view = view;
+  const caption = hasLogo ? (old ? '原版 v0.8.0' : design.id + ' · ' + design.name) : '共用功能图标';
+  $('hint').textContent = caption + '　·　点击截图放大';
+  $('sample').alt = caption + '，' + current.textContent;
+  $('sample').src = src(path);
+  if (zoom.open) loadLarge();
+}
+function choose(index) {
+  chosen = index;
+  previous = false;
+  const {id, name, desc, inspired} = designs[index];
+  $('idea').textContent = '参考 ' + inspired + ' ↗';
+  $('idea').href = references[inspired];
+  $('name').textContent = id + '　' + name;
+  $('detail').textContent = desc;
+  $('art').src = src(id + '.svg');
+  [...$('catalog').children].forEach((b,i) => b.setAttribute('aria-pressed', String(i === index)));
+  document.querySelectorAll('.tray div').forEach(tray => {
+    tray.replaceChildren(...[16,24,32,48].map(size => {
+      const icon = new Image(size, size);
+      icon.src = src(id + '.svg');
+      icon.alt = name + ' ' + size + ' px';
+      return icon;
+    }));
+    const plain = new Image(24,24);
+    plain.src = src(id + '-mono.svg');
+    plain.alt = name + ' 单色';
+    tray.append(plain);
+  });
+  $('mono').href = src(id + '-mono.svg');
+  $('mono').download = '闪记-' + id + '-' + name + '-单色.svg';
+  for (const ext of ['ico','svg']) {
+    $(ext).href = src(id + '.' + ext);
+    $(ext).download = '闪记-' + id + '-' + name + '.' + ext;
+  }
+  updatePreview();
+}
+function loadLarge() {
+  $('large').src = $('sample').src;
+  $('large').alt = $('sample').alt;
+}
+scenes.forEach(b => b.onclick = () => {
+  view = b.dataset.scene;
+  previous = false;
+  updatePreview();
+});
+$('previous').onclick = () => {previous = !previous; updatePreview();};
+$('stage').onclick = () => {loadLarge();zoom.showModal();};
+$('close').onclick = () => zoom.close();
+zoom.addEventListener('click', e => {if(e.target === zoom) zoom.close();});
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.metaKey || e.ctrlKey || e.isComposing) return;
+  const delta = {ArrowRight:1, ArrowLeft:-1}[e.key];
+  const index = delta ? (chosen + delta + designs.length) % designs.length :
+    (/^[0-9]$/.test(e.key) ? (Number(e.key) + 9) % 10 : -1);
+  if(index < 0) return;
+  e.preventDefault();
+  if (!['floating','library'].includes(view)) view = 'floating';
+  choose(index);
+  if(!zoom.open && $('catalog').contains(document.activeElement)) $('catalog').children[index].focus();
+});
+const requested = location.hash.slice(1);
+choose(Math.max(0, designs.findIndex(d => d.id === requested)));
+</script>
+</body>
+</html>

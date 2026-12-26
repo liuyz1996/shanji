@@ -1,9 +1,4 @@
 /* Keep artwork independent of device scaling and of the attachment's title. */
-#shelf #logo {
-  background: center / contain no-repeat url("shanji.svg");
-  flex: 0 0 28px;
-}
-#shelf #logo svg {display:none}
 .attachmentIcon {
   --size: 40px;
   position: relative;

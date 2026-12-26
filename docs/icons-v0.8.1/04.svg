@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="back" x1="13" y1="5" x2="27" y2="49" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffba19"/>
+      <stop offset="0.5" stop-color="#fe810f"/>
+      <stop offset="1" stop-color="#fb5d15"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="28" y1="5" x2="42" y2="49" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffdf51"/>
+      <stop offset="0.5" stop-color="#ffae13"/>
+      <stop offset="1" stop-color="#f67c00"/>
+    </linearGradient>
+    <linearGradient id="front" x1="40" y1="9" x2="43" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffbbd"/>
+      <stop offset="0.5" stop-color="#ffe95a"/>
+      <stop offset="1" stop-color="#ffba08"/>
+    </linearGradient>
+    <linearGradient id="light" x1="27" y1="23" x2="42" y2="53" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffdd2"/>
+      <stop offset="1" stop-color="#fff270"/>
+    </linearGradient>
+  </defs>
+  <rect x="7" y="5" width="33" height="46" rx="7" fill="url(#back)" transform="rotate(-14 23 28)"/>
+  <rect x="19" y="8" width="32" height="48" rx="7" fill="url(#amber)" transform="rotate(4 35 32)"/>
+  <rect x="26" y="15" width="31" height="45" rx="7" fill="url(#front)" transform="rotate(20 41.5 37.5)"/>
+  <path d="M30.6 19c1.6-4.5 5.2-6.1 9.6-4.5L50 18l-2.6 31.3q-.6 8-8.6 7.4l-13.4-1q-7.6-.5-5.7-7.2Z" fill="url(#light)" opacity=".22"/>
+</svg>
