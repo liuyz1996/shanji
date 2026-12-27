@@ -117,6 +117,10 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
           previous[i].style.getPropertyValue('--folder-color') === window.sjProjectColor(id))) {
       for (const entry of previous) {
         entry.setAttribute('aria-pressed', String(Number(entry.dataset.project) === project));
+        const id=Number(entry.dataset.project);
+        if (entry.querySelector('.sj-folder-art').hasAttribute('data-saved')!==window.sjFolderStars.has(id)) {
+          window.sjFolderStars.placeMarker(entry,id,true);
+        }
       }
       return;
     }
@@ -133,11 +137,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
       entry.title = projectName(id);
       entry.setAttribute('aria-pressed',String(project===id));
       entry.style.setProperty('--folder-color',window.sjProjectColor(id));
-      entry.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="sj-folder-icon">'+
-        '<path fill="currentColor" d="M2 6.2C2 4.6 3 3.6 4.6 3.6h4.2c1.5 0 1.9.6 3.6 2.5H19q3 0 3 3v8.4H2Z"/>'+
-        '<path fill="white" opacity=".94" d="M3.8 8.2h16.4V17H3.8Z"/>'+
-        '<path fill="currentColor" d="M1.3 12.6Q1 10.4 3.6 10.4h16.8q2.5 0 2.2 2.2l-.9 5.5q-.3 2.1-2.7 2.1H5q-2.4 0-2.7-2.1Z"/>'+
-        '<path fill="white" opacity=".18" d="M1.3 12.6Q1 10.4 3.6 10.4h16.8q2.5 0 2.2 2.2l-.8 4.9-20.1-2.8Z"/></svg>';
+      entry.append(window.sjFolderStars.icon(id));
       entry.append(projectLabel(id));
       entry.onclick = () => {
         if (id===project) picker();
@@ -302,9 +302,11 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     if (projectBtn) {
       projectBtn.replaceChildren(projectLabel(project));
       if (project >= 0) projectBtn.insertAdjacentHTML('afterbegin',dot(project));
+      window.sjFolderStars.placeMarker(projectBtn,project);
       projectBtn.insertAdjacentHTML('beforeend',ic('ChevronDown',15));
     }
-    const localCount=records.total() ?? list.querySelectorAll('article').length;
+    const localCount=(records.total() ?? list.querySelectorAll('article').length) +
+      window.sjFolderStars.section();
     const total=tab===1 && !search.value ? items.filter(v=>scope(v)&&v.todo&&!v.done).length : localCount;
     title.querySelector('h1').textContent=tab===0?'项目资料':names[tab];
     title.querySelector('span').textContent=String(total);
@@ -418,6 +420,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     // The photo path only uses the local thumbnail, never a linked original.
     artwork.decorateCard(article, item);
     window.sjMedia.decorateTask(article, item);
+    artwork.decoratePhoto(article,item);
     prepareRow(article, item);
   }
   function paintRows() {

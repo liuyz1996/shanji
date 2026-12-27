@@ -8,6 +8,8 @@ import base64
 import binascii
 import json
 import logging
+from functools import lru_cache
+
 from PySide6.QtCore import (
     QAbstractAnimation,
     QEasingCurve,
@@ -18,7 +20,7 @@ from PySide6.QtCore import (
     Qt,
     QTimer,
 )
-from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap
+from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QFrame,
@@ -32,6 +34,7 @@ from PySide6.QtWidgets import (
 
 from .docking import place
 from .edge import project_color
+from .web import UI
 
 log = logging.getLogger(__name__)
 
@@ -113,7 +116,28 @@ def _fit(label, text, width):
     label.setText(label.fontMetrics().elidedText(text, Qt.ElideRight, max(1, width)))
 
 
-def _folder(color):
+@lru_cache(maxsize=2)
+def _ribbon(width):
+    """Share the desktop's bundled SVG. Render each of the two sizes only once."""
+    return QIcon(str(UI / "bookmark.svg")).pixmap(width, round(width * 1.2))
+
+
+def _marked(image, side):
+    """Compose on a fresh square, leaving the original thumbnail untouched."""
+    size = side * 2
+    canvas = QPixmap(size, size)
+    canvas.fill(Qt.transparent)
+    base = image.scaled(QSize(size, size), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+    base.setDevicePixelRatio(1)
+    tag = _ribbon(round(size * 0.43))
+    with QPainter(canvas) as painter:
+        painter.drawPixmap((size - base.width()) // 2, (size - base.height()) // 2, base)
+        painter.drawPixmap(size - tag.width(), 0, tag)
+    canvas.setDevicePixelRatio(2)
+    return canvas
+
+
+def _folder(color, saved=False):
     """Small scalable folder mark, rendered in memory without shell lookups."""
     pix = QPixmap(88, 88)
     pix.fill(Qt.transparent)
@@ -133,6 +157,37 @@ def _folder(color):
         painter.drawRoundedRect(11, 17, 22, 13, 2, 2)
         painter.setBrush(ink)
         painter.drawRoundedRect(9, 20, 28, 13, 3, 3)
+    return _marked(pix, 44) if saved else pix
+
+
+@lru_cache(maxsize=64)
+def _document(accent, suffix, saved):
+    """Compact companion to the file chip. The WebEngine registry supplies its type."""
+    pix = QPixmap(58, 58)
+    pix.fill(Qt.transparent)
+    pix.setDevicePixelRatio(2)
+    with QPainter(pix) as painter:
+        painter.setRenderHint(QPainter.Antialiasing)
+        ink = QColor(accent)
+        paper = QColor(ink)
+        if not saved:
+            paper.setAlpha(34)
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(paper)
+        painter.drawRoundedRect(3, 1, 22, 27, 4, 4)
+        painter.setPen(QPen(Qt.white if saved else ink, 1.4))
+        painter.drawLine(7, 7, 16, 7)
+        painter.drawLine(7, 11, 13, 11)
+        painter.setBrush(Qt.white if saved else ink)
+        painter.setPen(QPen(ink, 0.7))
+        box = QRect(1, 15, 26, 12)
+        painter.drawRoundedRect(box, 3, 3)
+        font = QFont("Segoe UI")
+        font.setPixelSize(8 if len(suffix) == 4 else 9)
+        font.setBold(True)
+        painter.setFont(font)
+        painter.setPen(ink.darker(115) if saved else Qt.white)
+        painter.drawText(box, Qt.AlignCenter, suffix)
     return pix
 
 
@@ -203,16 +258,25 @@ class ProjectLine(QPushButton):
         self.setAccessibleName(text)
         _fit(self.time, _text(entry, "time", 8), 64)
         _fit(self.title, text, width - 91 - self.time.sizeHint().width())
+        saved = entry.get("star") is True
         image = _decoded_thumbnail(entry.get("thumbnail"))
+        cue = entry.get("fileCue")
+        suffix = cue.get("suffix") if isinstance(cue, dict) else None
         if not image.isNull():
-            self.icon.setPixmap(image.scaled(QSize(29, 29), Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            if not saved:
+                image = image.scaled(QSize(29, 29), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        elif isinstance(suffix, str) and len(suffix) <= 4 and suffix.isascii() and suffix.isalnum():
+            image = _document(project_color(cue), suffix.upper(), saved)
         else:
-            self.icon.setPixmap(_badge(_text(entry, "source", 8), task))
+            image = _badge(_text(entry, "source", 8), task)
+        self.setAccessibleDescription("已收藏" if saved else "")
+        self.icon.setPixmap(_marked(image, 29) if saved else image)
         self.show()
 
     def clear(self):
         self.setProperty("entryId", None)
         self.setAccessibleName("")
+        self.setAccessibleDescription("")
         self.hide()
         for label in (self.icon, self.title, self.time):
             label.clear()
@@ -338,7 +402,7 @@ class Peek(QWidget):
             "#projectTile {border-radius:15px;background:rgba("
             f"{color.red()},{color.green()},{color.blue()},24)}}"
         )
-        self.folder.setPixmap(_folder(color))
+        self.folder.setPixmap(_folder(color, data.get("star") is True))
         _fit(self.name, _text(data, "caption", 120).replace(" / ", " › "), width - 119)
         counts = []
         for index, section in enumerate(("recent", "tasks")):

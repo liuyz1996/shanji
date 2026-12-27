@@ -62,6 +62,29 @@ class FileCollection(SurfaceHarness):
         self.wait_for("drop.hidden && !quickActive")
         self.assertTrue(self.flush())
 
+    def test_favorite_linked_directory_marks_only_matching_target_and_never_writes(self):
+        self.capture()
+        self.js("input('#folderSearch','青禾门店报价')")
+        self.confirm()
+        row, = self.store.data['items']
+        project = row['p']
+        self.assertEqual(self.store.data['folderRefs'][str(project)]['path'], str(self.first))
+        self.js(f"selectP({project});go(0);click('#pickP')")
+        self.js(f"""click('#projectChooser [data-folder-id="{project}"]');click('#dismiss')""")
+        self.assertTrue(self.flush())
+        self.assertEqual(self.store.data['folderStars'], [project])
+        self.assertFalse(self.store.data['items'][0].get('star'))
+        self.capture(root=False)
+        self.js("input('#folderSearch','报价')")
+        self.assertEqual(self.js("""
+          return [...drop.querySelectorAll('.folder-choice')].filter(b=>
+            b.querySelector('.sj-ticket')?.getBoundingClientRect().width>0).map(b=>b.title);
+        """), [str(self.first)])
+        self.js("click('#drop .cancel');sjFolderStars.load([]);render()")
+        self.assertEqual(self.original.read_bytes(), b'%PDF-synthetic')
+        self.assertFalse(list(self.first.iterdir()))
+        self.assertFalse(list(self.second.iterdir()))
+
     def test_ime_initials_match_parent_and_child_without_writing(self):
         self.capture()
         values = self.js("""

@@ -91,6 +91,12 @@ window.sjChanges = (() => {
   }
   const actOn=act;
   act=(row,action)=>{
+    if (action==='star' && row && items.includes(row)) {
+      const before=!!row.star;
+      const result=actOn(row,action);
+      if (before!==!!row.star) window.sjFavoriteAction?.(row);
+      return result;
+    }
     if (action!=='check' || !row?.todo || !items.includes(row)) return actOn(row,action);
     const before={...row};
     actOn(row,action);

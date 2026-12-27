@@ -75,6 +75,15 @@
   new QWebChannel(qt.webChannelTransport, async ({objects: {host, workspace, controls, fileIcons, collection, previews}}) => {
     const records = window.mountRecordViewport();
     const artwork = window.mountIcons(fileIcons);
+    window.sjArtwork = artwork;
+    window.sjFolderStars = window.mountFolderStars(artwork,state=>host.controlState('folderStar',state));
+    window.sjFavoriteAction = row => {
+      const file=row.k==='file' || row.k==='img';
+      host.controlState(file?'fileStar':'recordStar',!!row.star);
+      if (!row.star || !file) return;
+      const art=list.querySelector('article[data-id="'+row.id+'"] :is(.attachmentIcon,.sj-photo-art)');
+      if (art?.hasAttribute('data-saved')) artwork.saved(art,true,true);
+    };
     window.sjMedia = window.mountMedia(previews);
     let browse = action => action();
     if (workspace) {
@@ -287,6 +296,12 @@
     };
     window.mountBindings(host);
     const appMenu = window.mountAppMenu(controls);
+    let menuShown=!menu.hidden;
+    new MutationObserver(()=>{
+      if (menuShown===!menu.hidden) return;
+      menuShown=!menu.hidden;
+      host.controlState('menu',menuShown);
+    }).observe(menu,{attributeFilter:['hidden']});
     window.mountWorkbench(host, panel, frame, sync, records, artwork, browse);
     window.mountPicker(host, panel);
     window.mountPeek(host, panel);

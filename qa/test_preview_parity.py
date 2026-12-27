@@ -73,6 +73,31 @@ class PreviewParity(SurfaceHarness):
         self.assertFalse(self.window.isVisible())
         self.assertTrue(self.window.screen().availableGeometry().contains(self.edge.geometry()))
 
+    def test_project_preview_marks_only_the_saved_file_and_folder(self):
+        self.manager()
+        self.js("""
+          Object.assign(items[0],{k:'file',t:'对照样张.pdf',src:'文件'});
+          Object.assign(items[1],{k:'file',t:'清单.xlsx',src:'文件'});
+          render();
+        """)
+        self.hover('.sj-folder[data-project="0"]')
+        folder = self.peek.folder.pixmap().toImage()
+        original = self.peek.rows[0].icon.pixmap().toImage()
+        sibling = self.peek.rows[1].icon.pixmap().toImage()
+        self.assertNotEqual(original, sibling)
+        self.peek.dismiss()
+        self.js("""
+          items[0].star=true;
+          sjFolderStars.load([0]);render();
+        """)
+        self.hover('.sj-folder[data-project="0"]')
+        self.assertNotEqual(folder, self.peek.folder.pixmap().toImage())
+        self.assertNotEqual(original, self.peek.rows[0].icon.pixmap().toImage())
+        self.assertEqual(sibling, self.peek.rows[1].icon.pixmap().toImage())
+        self.assertEqual(self.peek.rows[0].accessibleDescription(), "已收藏")
+        self.assertEqual(self.peek.rows[1].accessibleDescription(), "")
+        self.js("sjFolderStars.load([]); render()")
+
     def test_project_shows_two_materials_and_two_open_tasks(self):
         self.manager()
         self.hover('.sj-folder[data-project="0"]')

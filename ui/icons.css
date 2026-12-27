@@ -1,53 +1,90 @@
-/* Keep artwork independent of device scaling and of the attachment's title. */
+/* The page has a colored spine and an angled title tab. A collected page
+   turns solid and the corner receives the same ticket as a project folder. */
 .attachmentIcon {
-  --size: 40px;
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  vertical-align: middle;
-  width: var(--size);
-  height: var(--size);
-  flex: 0 0 var(--size);
-  color: var(--ink);
-  user-select: none;
-  pointer-events: none;
+  --size:40px;
+  position:relative;display:inline-grid;place-items:center;vertical-align:middle;
+  width:var(--size);height:var(--size);flex:0 0 var(--size);overflow:visible;
+  user-select:none;pointer-events:none;color:var(--ink);
 }
-.attachmentIcon > :is(.docGlyph, .appGlyph) {
-  display: grid;
-  place-items: center;
-  position: relative;
-  box-sizing: border-box;
+.attachmentIcon > :is(.docGlyph,.appGlyph) {
+  display:grid;place-items:center;position:relative;box-sizing:border-box;
 }
 .attachmentIcon .docGlyph {
-  width: 78%;
-  height: 96%;
-  background: linear-gradient(155deg, white, color-mix(in srgb,var(--ink) 13%,white));
-  border: 1px solid color-mix(in srgb,var(--ink) 27%,white);
-  border-radius: calc(var(--size) * .12);
-  clip-path: polygon(0 0,70% 0,100% 24%,100% 100%,0 100%);
+  width:80%;height:96%;isolation:isolate;overflow:hidden;
+  border-radius:calc(var(--size)*.145);
+  background:linear-gradient(150deg,color-mix(in srgb,var(--ink) 12%,white),color-mix(in srgb,var(--ink) 24%,white));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 25%,transparent);
 }
 .attachmentIcon .docGlyph::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  right: -1px;
-  width: 31%;
-  height: 25%;
-  border-bottom-left-radius: calc(var(--size) * .09);
-  background: color-mix(in srgb,var(--ink) 40%,white);
+  content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,#ffffffa1,#ffffff1a);
+  clip-path:polygon(0 0,100% 0,100% 19%,0 66%);
 }
-.attachmentIcon .docGlyph svg {width:72%;height:auto;margin-top:20%}
-.attachmentIcon[data-kind=pdf] .docGlyph::after {
-  content:"PDF";
-  margin-top:22%;
-  background:var(--ink);
-  border-radius:calc(var(--size) * .08);
-  padding:.12em .24em;
-  font:700 calc(var(--size) * .25)/1.35 "Segoe UI",sans-serif;
-  color:white;
+.attachmentIcon .docGlyph::after {
+  content:"";position:absolute;top:0;right:0;width:32%;height:25%;border-bottom-left-radius:38%;
+  background:linear-gradient(45deg,color-mix(in srgb,var(--ink) 31%,white) 48%,white 52%);
 }
-.attachmentIcon[data-kind=archive] .docGlyph {background:#fff1cd;border-color:#e9c481}
-.attachmentIcon[data-kind=archive] .docGlyph svg {margin:0;width:78%}
+.attachmentIcon .docGlyph svg {width:73%;height:auto;margin-top:10%;stroke-width:2}
+.attachmentIcon[data-saved] .docGlyph {
+  background:linear-gradient(145deg,color-mix(in srgb,var(--ink) 77%,white),var(--ink) 76%);
+  color:white;box-shadow:inset 0 0 0 1px #0000000d
+}
+.attachmentIcon[data-saved] .docGlyph::before {background:linear-gradient(135deg,#ffffff32,#ffffff05)}
+.attachmentIcon[data-saved] .docGlyph::after {display:none}
+.attachmentIcon[data-saved] .docGlyph svg {transform:translateX(-7%)}
+.attachmentIcon:is([data-kind=pdf],[data-kind=text]) .docGlyph svg {stroke-width:2.2}
+#shelf #list .sj-record .row>.attachmentIcon[data-suffix]:not(.taskIcon) {
+  --size:38px;width:38px;height:38px;flex:none;filter:drop-shadow(0 1px 1px #163b3915);
+}
+#shelf #list .attachmentIcon[data-suffix]:not(.taskIcon) .docGlyph svg {
+  width:51%;height:auto;position:absolute;top:12%;left:14%;margin:0;
+}
+#shelf #list .sj-record .row>.attachmentIcon[data-suffix]:not(.taskIcon)::after {
+  content:attr(data-suffix);position:absolute;bottom:2px;left:0;display:grid;place-items:center;
+  min-width:24px;height:14px;box-sizing:border-box;padding-inline:4px 5px;
+  background:linear-gradient(113deg,var(--ink),color-mix(in srgb,var(--ink) 79%,#081e36));
+  border-radius:4px 5px 5px 4px;box-shadow:0 1px 3px #23425326;
+  font:750 9.6px/1 "Segoe UI",sans-serif;letter-spacing:.1px;color:white
+}
+#shelf #list .sj-record .row>.attachmentIcon[data-saved][data-suffix]:not(.taskIcon)::after{
+  background:#fff;color:color-mix(in srgb,var(--ink) 88%,#182842);border:1px solid color-mix(in srgb,var(--ink) 20%,transparent)
+}
+:is(.sj-folder-art,.sj-photo-art) {
+  position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;
+  vertical-align:middle;user-select:none
+}
+.sj-folder-art {width:26px;height:26px;--ticket-size:12px;color:var(--folder-color)}
+.sj-folder-art .sj-folder-icon {
+  display:block;flex:none;width:100%;height:100%;color:var(--folder-color);
+  filter:drop-shadow(0 1px 1px #18403d1a)
+}
+.sj-folder-art[data-saved] .sj-cover-sheet {
+  transform:translateY(-3px);fill:#ffd36e;opacity:1
+}
+.sj-folder-art[data-saved] .sj-paper {transform:translateY(-1px)}
+body :is(.attachmentIcon,.sj-folder-art,.sj-photo-art,.sj-detail-picture) > i.sj-ticket {
+  display:block;position:absolute;right:-1px;top:-2px;z-index:1;
+  width:var(--ticket-size,calc(var(--size,36px)*.43));height:auto;overflow:visible;
+  background:transparent url("bookmark.svg") center/contain no-repeat;aspect-ratio:5/6;
+  pointer-events:none;transform-origin:center top;
+  filter:drop-shadow(0 1px 1px #72410940)
+}
+body .attachmentIcon > i.sj-ticket {right:-2px;top:-1px}
+body .sj-photo-art > i.sj-ticket {right:-3px;top:-2px}
+body .sj-folder-art > i.sj-ticket {top:-2px;right:-2px}
+#shelf #list .sj-photo-art {
+  width:38px;height:35px;border-radius:8px;--ticket-size:16px;
+  box-shadow:0 0 0 1px #cb8c2590,0 2px 5px #67410a1a;background:#fff8e7
+}
+#shelf #list .sj-photo-art > :is(.photo,.sj-task-thumb) {
+  display:block;object-fit:contain;width:100%;height:100%;margin:0;border:0;
+  border-radius:inherit;box-shadow:none;flex:none;
+}
+#popup .sj-detail-picture {position:relative}
+#popup .sj-detail-picture > i.sj-ticket {--ticket-size:24px;top:6px;right:12px}
+body.library-mode #shelf #list .sj-photo-art {width:43px;height:38px}
+@container workspace (max-width:679px){
+  #shelf .sj-rail .sj-folder-art {width:22px;height:22px;--ticket-size:10px}
+}
 .attachmentIcon .appGlyph {
   width:90%;
   height:90%;
@@ -77,7 +114,7 @@
   --size:22px;
   margin-right:6px;
 }
-#drop .lead .attachmentIcon {margin-right:0}
+#drop .lead .attachmentIcon {--size:29px;margin-right:0}
 #shelf .item .sub {color:#677589}
 #shelf .meta {color:#687587}
 #shelf header .ic, #shelf .meta button:not(.labelP) {
@@ -98,3 +135,66 @@
 #shelf #windowPin[aria-pressed=true] svg {fill:#cde2ff}
 #shelf #quick button {width:28px;height:28px;flex:none}
 #shelf #quick button svg {width:17px;height:17px;stroke-width:2.1}
+
+/* Folder stars never share the hit area of the pin or project selector. */
+#popup .finder .frow > button[data-to] > .sj-folder-art,
+#shelf #pickP .sj-folder-art {
+  display:inline-flex;justify-content:center;align-items:center;box-sizing:border-box;
+  line-height:1;padding:0;overflow:visible;width:22px;height:22px;--ticket-size:10px
+}
+#popup .finder .frow > button[data-to] > .sj-folder-art ~ .dot,
+#shelf #pickP .sj-folder-art ~ .dot,
+#shelf #drop .finder .fpin:has(.sj-folder-art) i.dot {display:none}
+#popup .finder .frow > button[data-to] > .sj-folder-art .sj-folder-icon,
+#shelf header #pickP .sj-folder-art .sj-folder-icon {width:100%;height:100%;color:var(--folder-color)}
+#shelf #pickP .sj-folder-art {width:19px;height:19px;--ticket-size:9px}
+#shelf #drop .finder .frow .fpin .sj-folder-art,
+#shelf #drop .folder-choice .folder-glyph .sj-folder-art {
+  display:grid;place-items:center;position:relative;overflow:visible;
+  width:18px;height:19px;padding:0;--ticket-size:9px
+}
+#shelf #drop .folder-choice .sj-folder-art .sj-folder-icon,
+#shelf #drop .finder .frow .fpin .sj-folder-art .sj-folder-icon {
+  display:block;width:100%;height:100%;transform:none;rotate:none
+}
+#shelf #drop .finder .frow .fpin:has(.sj-folder-art) {margin-right:3px}
+#popup #receiptRoute .route-common .frow .sj-folder-art {flex:none;width:19px;height:19px;overflow:visible}
+#popup #receiptRoute .route-common .frow .sj-folder-art .sj-folder-icon {display:block}
+#shelf #drop .finder .frow .fpin .sj-folder-art > i.sj-ticket,
+#shelf #drop .folder-choice .folder-glyph .sj-folder-art > i.sj-ticket {
+  display:block;width:var(--ticket-size);height:auto;right:-2px;top:-1px
+}
+#shelf #drop .finder .frow .fpin:is(:hover,:focus-visible) .sj-folder-art {display:none}
+#popup #projectChooser .sj-star-folder,#shelf #list .sj-star-folder {
+  display:grid;flex:0 0 34px;place-items:center;min-height:34px;width:34px;
+  padding:0;border-radius:16px;color:#78908c;background:none;cursor:pointer
+}
+#popup .sj-star-folder[aria-pressed=true] svg,#shelf #list .sj-star-folder[aria-pressed=true] svg {
+  color:#bf6a04;stroke-width:1.55
+}
+.sj-star-folder[aria-pressed=true] svg .sj-form {fill:#ffbd34;fill-opacity:1}
+#popup #projectChooser .sj-star-folder:hover,#shelf #list .sj-star-folder:hover{
+  color:#945310;background:#fff0d3
+}
+#popup .sj-view-folders {
+  min-height:32px;border-radius:16px;padding:5px 11px;font-weight:580;
+  font-size:var(--ui-meta);background:#fff1d1;color:#89500a;white-space:nowrap
+}
+#popup .sj-view-folders[hidden],#popup:has(#projectForm) .sj-view-folders {display:none}
+#shelf #list .sj-saved-folders {margin-bottom:8px}
+#shelf #list .sj-saved-folder-row {display:flex;align-items:center;gap:4px;padding:1px 4px;border-radius:15px}
+#shelf #list .sj-saved-folder-row:hover{background:#e4f4ee}
+#shelf #list .sj-saved-folder-row button[data-folder-open] {
+  flex:1;display:flex;align-items:center;justify-content:flex-start;text-align:left;
+  gap:10px;min-width:0;padding:6px 2px;min-height:48px;color:#193d40;font-size:var(--ui-action);
+  font-weight:560;background:none
+}
+#shelf #list .sj-saved-folder-row .sj-folder-art {width:32px;height:32px;--ticket-size:14px}
+#shelf #list .sj-saved-folder-row [data-folder-open] > span:not(.sj-folder-art) {
+  min-width:0;overflow-wrap:anywhere;line-height:1.4
+}
+#shelf #list .sj-saved-folder-row small {
+  font-weight:420;font-size:var(--ui-meta);color:var(--muted);white-space:nowrap;margin-left:auto
+}
+#shelf #list .sj-more-folders {margin-left:41px;color:var(--jade);min-height:33px;font-size:var(--ui-meta)}
+#shelf #list .sj-more-folders[hidden] {display:none}

@@ -19,7 +19,7 @@ SHARED_SEARCH = {
     "pinyin.js": UI.parent / "prototype/quickpick/vendor/pinyin-pro.min.js",
     "matcher.js": UI.parent / "prototype/quickpick/search.js",
 }
-DESKTOP_SCRIPTS = (*SHARED_SEARCH, "suggestions.js", "floating.js", "symbols.js", "icons.js", "viewport.js", "workspace.js", "review.js", "discovery.js",
+DESKTOP_SCRIPTS = (*SHARED_SEARCH, "suggestions.js", "floating.js", "symbols.js", "icons.js", "folderstars.js", "viewport.js", "workspace.js", "review.js", "discovery.js",
                    "folders.js", "importing.js", "navigation.js", "dates.js", "logs.js", "menu.js",
                    "bindings.js", "media.js", "workbench.js", "peek.js", "picker.js", "changes.js", "intake.js", "editor.js", "editguard.js", "motion.js", "desktop.js")
 SCRIPTS = {"qwebchannel.js", "config.js", *DESKTOP_SCRIPTS}
@@ -125,6 +125,7 @@ class Bridge(QObject):
         dock.preview_delay = delay
         dock.preview_follow = follow
         dock.save()
+        log.debug("preview.preferences delay_ms=%d follow=%s", delay, follow)
 
     @Slot(int, bool, int, int)
     def followPreview(self, uid, project, dx, dy):
@@ -147,6 +148,7 @@ class Bridge(QObject):
         parent = self.parent()
         parent.dock.previews = enabled
         parent.dock.save()
+        log.debug("preview.enabled value=%s", enabled)
         if not enabled:
             parent.peek.dismiss()
 
@@ -222,6 +224,11 @@ class Bridge(QObject):
     def holdFrame(self, hold):
         self.parent().hold_frame(hold)
 
+    @Slot(str, bool)
+    def controlState(self, control, enabled):
+        if control in {"menu", "folderStar", "fileStar", "recordStar"}:
+            log.debug("web.control name=%s enabled=%s", control, enabled)
+
     @Slot(str)
     def activity(self, event):
         if event in EVENTS:
@@ -259,6 +266,8 @@ EVENTS = dict(switchView="切换管理视图", collect="主动收取", reading="
               folderPick="选择文件夹", folderLink="确认文件夹关联", chooseFile="选择原件",
               folderScope="管理搜索目录", locateOriginal="定位原件", setDueDate="设置截止时间", makeTask="附件转为待办",
               discardAndQuit="放弃未提交内容并退出")
-EVENTS.update({"draft-save":"保存草稿", "draft-continue":"继续编辑", "draft-discard":"放弃修改",
+EVENTS.update({"folderStar": "切换文件夹收藏", "showStarredFolders": "查看收藏文件夹",
+               "recordStar": "编辑收藏状态", "openStarredFolder": "打开已收藏的文件夹",
+               "sjPeekSettings": "切换预览选项", "draft-save":"保存草稿", "draft-continue":"继续编辑", "draft-discard":"放弃修改",
                "view-saved":"查看刚收记录", "correct":"改归属", "sjSwitch":"切换管理窗口",
                "sjCollect":"收取剪贴板", "sjAttach":"关联本地文件"})

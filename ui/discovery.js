@@ -186,7 +186,7 @@
     const info = popup.querySelector(':scope > .sub');
     const localPrefix = '本地文件 · ';
     if (info && value.sub?.startsWith(localPrefix)) {
-      const type = popup.querySelector('.attachmentIcon')?.getAttribute('aria-label');
+      const type = popup.querySelector('.attachmentIcon')?.dataset.label;
       const source = value.src === '文件' && type ? type : value.src;
       info.textContent = [projectName(value.p), source, value.sub.slice(localPrefix.length)]
         .filter(Boolean).join(' · ');

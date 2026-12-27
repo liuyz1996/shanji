@@ -60,7 +60,9 @@ window.sjEditor = (() => {
     function show() {
       const name = field.value.startsWith(DRAFT)
         ? '保存时新建 · '+field.value.slice(DRAFT.length) : projectName(Number(field.value));
-      pick.innerHTML = ic('Folder',17);
+      const projectId=Number(field.value);
+      if (window.sjFolderStars?.has(projectId)) pick.replaceChildren(window.sjFolderStars.icon(projectId));
+      else pick.innerHTML = ic('Folder',17);
       pick.append(make('span','',name));
       pick.insertAdjacentHTML('beforeend',ic('ChevronDown',15));
       pick.title = '归属项目 · ' + name;
@@ -99,6 +101,9 @@ window.sjEditor = (() => {
       star.setAttribute('aria-pressed',String(value.value==='1'));
       star.title=value.value==='1'?'取消收藏':'加入收藏';
       star.setAttribute('aria-label',star.title);
+      for (const mark of popup.querySelectorAll('.attachmentIcon, .sj-detail-picture')) {
+        window.sjArtwork?.saved(mark,value.value==='1',true);
+      }
     };
     star.onclick=()=>{value.value=value.value==='1'?'0':'1';paint();};
     paint();
@@ -275,6 +280,7 @@ window.sjEditor = (() => {
       go(item.todo?1:0);
       reveal(item);
     } else render();
+    if (!!before.star!==!!item.star) window.sjFavoriteAction?.(item);
     window.sjChanges.notify(item,before,'edit',moved?label+' · '+projectName(item.p):label);
   }
 

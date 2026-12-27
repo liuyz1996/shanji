@@ -339,6 +339,7 @@ window.mountImporting = function (artwork, folderPicker) {
     if (importing) return;
     window.sjSuggestions.install(finder, false, select, createTyped);
     window.guardProjectChoice(finder);
+    window.sjFolderStars.attachChooser(root,allowAll);
     finder.addEventListener('click', event => {
       const command = event.target.closest('[data-cmd]')?.dataset.cmd;
       if (command !== 'new' && command !== 'create') return;
@@ -546,7 +547,7 @@ window.mountImporting = function (artwork, folderPicker) {
   const originalDetail = detail;
   detail = value => {
     originalDetail(value);
-    if (value.k === 'file') {
+    if (value.k === 'file' || (value.k === 'img' && (value.todo || !value.img))) {
       popup.querySelector('.row strong')?.prepend(artwork.mark(value));
     }
     window.sjMedia.detailImage(value);

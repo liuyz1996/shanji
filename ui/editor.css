@@ -4,7 +4,7 @@ body #popup .record-heading {min-height:34px;gap:7px;margin:0 0 4px}
 body #popup .record-heading strong {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #recordStar {width:35px;height:35px;display:grid;place-items:center;color:#506b67;border-radius:18px}
 #recordStar[aria-pressed=true] {color:#945309;background:#fff1cf}
-#recordStar[aria-pressed=true] svg {fill:#ffc85b}
+#recordStar[aria-pressed=true] .sj-form {fill:#ffbd34;fill-opacity:1;stroke:#bf6a04;stroke-width:1.55}
 #recordFields {display:flex;flex-direction:column;min-width:0;gap:8px;margin:9px 0}
 body #popup #recordFields :is(#titleTask,#edit,#memo) {
   min-width:0;margin:0;width:100%;height:60px;min-height:52px;line-height:1.45;
@@ -19,7 +19,8 @@ body #popup #recordFields .record-project {
   padding:7px 12px;min-height:40px;background:#edf5f2;color:#066b60;border:0;
   border-radius:13px;font-size:var(--ui-action)
 }
-#recordFields .record-project span {flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#recordFields .record-project span:not(.sj-folder-art) {flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#recordFields .record-project .sj-folder-art {width:21px;height:21px;--ticket-size:10px}
 #recordFields .record-project svg {flex:none}
 #recordFields .record-purpose {display:flex;gap:4px;border-radius:14px;background:#e9f2ef;padding:3px}
 #recordFields .record-purpose button {

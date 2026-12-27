@@ -69,6 +69,7 @@ window.mountPicker = function () {
     pin.title = pinnedIds.includes(id) ? '取消置顶' : '置顶';
     pin.setAttribute('aria-label', pin.title + ' ' + name);
     pin.insertAdjacentHTML('afterbegin', dot(id));
+    window.sjFolderStars.placeMarker(pin,id);
     const pick = button('');
     pick.dataset.to = id;
     pick.dataset.mode = '0';

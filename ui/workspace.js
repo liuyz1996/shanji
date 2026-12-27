@@ -11,6 +11,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     Object.hasOwn(previews,item.attachment) && previews[item.attachment]===url && item.img===url;
   seedProjects.length = 0;
   projects = data?.projects ?? [];
+  window.sjFolderStars.load(data?.folderStars);
   items = data?.items ?? [];
   for (const row of items) window.sjChanges.restoreText(row);
   history = data?.history ?? [];
@@ -107,7 +108,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     version: 1, projects, pinnedIds, usedIds, items, history, project, tab, serial,
     mod:['Alt','Control','Shift'].includes(mod) ? mod : legacyKey,
     collectionKey:mod, captureMode:window.sjCaptureMode, autoHide, paper:paper.value,
-    folderRefs:window.sjFolderRefs
+    folderRefs:window.sjFolderRefs, folderStars:window.sjFolderStars.snapshot()
   }, (k, v) => k === 'img' ? undefined : v);
   let saved = snapshot(), pending = null, dirty = false;
   // Only one persist loop runs at a time. Qt receives these markers in the

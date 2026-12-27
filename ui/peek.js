@@ -39,7 +39,7 @@ window.mountPeek = function (host, panel) {
     const adjust = document.createElement('button');
     adjust.type = 'button';
     adjust.id = 'sjPeekSettings';
-    adjust.dataset.cmd = 'preview';
+    adjust.dataset.cmd = 'sjPeekSettings';
     adjust.title = '预览设置';
     adjust.setAttribute('aria-label',adjust.title);
     adjust.setAttribute('aria-controls','sjPreviewOptions');
@@ -100,7 +100,9 @@ window.mountPeek = function (host, panel) {
     return '';
   }
   function shortRow(item, includeImage) {
-    const value = {id:item.id,text:item.t.slice(0,110),time:item.time,source:source(item)};
+    const value = {id:item.id,text:item.t.slice(0,110),time:item.time,source:source(item),
+      star:!!item.star && (item.k==='file' || item.k==='img')};
+    if (item.k==='file') value.fileCue=window.sjArtwork.cue(item);
     if (includeImage && item.k==='img') {
       const row = list.querySelector('article[data-id="'+item.id+'"]');
       value.thumbnail = thumbnail(row,item,52,52,18000);
@@ -110,7 +112,7 @@ window.mountPeek = function (host, panel) {
   function projectSummary(id, includeImage) {
     if (id<0 || !projects[id]) return null;
     const data = {id,project:true,caption:projectName(id).slice(0,150),
-      accent:window.sjProjectColor?.(id),recent:[],tasks:[],recentCount:0,tasksCount:0};
+      accent:window.sjProjectColor?.(id),star:window.sjFolderStars.has(id),recent:[],tasks:[],recentCount:0,tasksCount:0};
     for (const item of items) {
       if (item.p!==id || (item.todo && item.done)) continue;
       const key = item.todo?'tasks':'recent';
@@ -253,7 +255,12 @@ window.mountPeek = function (host, panel) {
   for (const layer of [menu,popup,drop]) layers.observe(layer,{attributeFilter:['hidden']});
   host.previewVisible.connect(value=>{
     visible = value;
-    if (!value) mark(null);
+    if (!value) {
+      // A native dismissal may leave the mouse in the same folder row.
+      // Allow a fresh hover there without cancelling a different pending row.
+      if (candidate===anchor) candidate=null;
+      mark(null);
+    }
   });
   host.previewAction.connect(action);
   window.sjClosePreview = () => {

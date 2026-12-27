@@ -219,7 +219,10 @@
       button.className = 'folder-choice';
       button.title = item.path;
       const symbol = ui('span', 'folder-glyph');
-      symbol.innerHTML = ic('FolderOpen', SYMBOL);
+      const linked = indexFor(item);
+      if (linked !== undefined && window.sjFolderStars.has(Number(linked))) {
+        symbol.append(window.sjFolderStars.icon(Number(linked)));
+      } else {symbol.innerHTML = ic('FolderOpen', SYMBOL);}
       const description = ui('span', 'folder-desc');
       description.append(ui('strong', '', item.label), ui('small', '', item.path));
       button.setAttribute('aria-label', item.path);

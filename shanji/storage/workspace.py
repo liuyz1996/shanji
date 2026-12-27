@@ -34,7 +34,21 @@ def validate(data, *, recover=False):
     _validate_projects(data, count)
     _validate_cards(data, count)
     repairs = _validate_history_and_attachments(data, recover)
-    return repairs + _validate_folder_refs(data, count, recover)
+    return repairs + _validate_folder_refs(data, count, recover) + _validate_folder_stars(data, count, recover)
+
+
+def _validate_folder_stars(data, count, recover):
+    """Optional project IDs are independent of the ordered three-pin list."""
+    raw = data.get("folderStars", [])
+    cleaned = list(dict.fromkeys(
+        uid for uid in raw if type(uid) is int and 0 <= uid < count
+    )) if isinstance(raw, list) else []
+    if isinstance(raw, list) and len(raw) == len(cleaned):
+        return 0
+    if not recover:
+        raise ValueError("Invalid folder favorite list")
+    data["folderStars"] = cleaned
+    return 1
 
 
 def _folder_entry_valid(key, entry, count):
@@ -176,6 +190,7 @@ class Workspace:
             with self.db:
                 links = self.references.commit(data)
                 self.db.execute("INSERT OR REPLACE INTO workspace VALUES (1, ?)", (body,))
+            committed = monotonic()
             for token in links:
                 self.references.pending.pop(token, None)
         except Exception:
@@ -184,9 +199,12 @@ class Workspace:
                         stage, (monotonic() - started) * 1000)
             raise
         self.data = data
+        if log.isEnabledFor(logging.DEBUG):
+            marked = sum(bool(card.get("star")) for card in data["items"] if card.get("k") in ("file", "img"))
+            log.debug("workspace.favorites file_items=%d folders=%d", marked, len(data.get("folderStars", [])))
         log.info("workspace.commit 本地保存成功 项目=%d 卡片=%d check_ms=%.2f sql_ms=%.2f",
                  len(data["projects"]), len(data["items"]), (writing - started) * 1000,
-                 (monotonic() - writing) * 1000)
+                 (committed - writing) * 1000)
 
     @trace_call
     def start_file(self, name):
