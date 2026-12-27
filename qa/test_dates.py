@@ -36,6 +36,31 @@ class TaskDates(SurfaceHarness):
             ["2024-01-01", "2024-01-02", "2024-01-08"], 0,
         ])
 
+    def test_sunday_keeps_one_active_shortcut_for_the_same_date(self):
+        result = self.js("""
+          const Clock=window.Date;
+          const sunday=new Clock(2026,11,27,12,0);
+          try {
+            window.Date=class extends Clock {
+              constructor(...args){super(...(args.length?args:[sunday.getTime()]))}
+            };
+            go(1);click('[data-new="0"]');
+            const read=()=>[el('#ed').value,
+              [...popup.querySelectorAll('.sj-dates [aria-pressed=true]')].map(n=>n.dataset.date)];
+            input('#ed','2026-12-28');const typed=read();
+            click('[data-date=monday]');const fromMonday=read();
+            click('[data-date=tomorrow]');const fromTomorrow=read();
+            click('[data-date=clear]');
+            return [typed,fromMonday,fromTomorrow,read()];
+          } finally {
+            window.Date=Clock;
+          }
+        """)
+        self.assertEqual(result, [
+            ['2026-12-28', ['tomorrow']], ['2026-12-28', ['monday']],
+            ['2026-12-28', ['tomorrow']], ['', []],
+        ])
+
     def test_custom_text_clear_cancel_and_resave(self):
         result = self.js("""
           add({...asText('截止日期确认'),due:'展会结束前 17:00',star:true,priority:'重要'},1,true);

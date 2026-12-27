@@ -30,14 +30,19 @@ window.mountDates = function () {
       button.textContent = label;
       group.append(button);
     }
+    let preferred;
     function updateSelection() {
       const dates = localDates(new Date());
+      // On Sunday two buttons name the same day. Prefer the one just used.
+      if (dates[preferred] !== field.value) {
+        preferred = OPTIONS.find(([key]) => dates[key] === field.value)?.[0];
+      }
       for (const button of group.children) {
         const key = button.dataset.date;
         const clear = key === 'clear';
         button.title = clear ? '清空截止时间' : dates[key];
         button.disabled = clear && !field.value;
-        button.setAttribute('aria-pressed', String(!clear && field.value === dates[key]));
+        button.setAttribute('aria-pressed', String(!clear && key === preferred));
       }
     }
     group.onclick = event => {
@@ -46,7 +51,8 @@ window.mountDates = function () {
         return;
       }
       // Recompute at click time in case the form was open over midnight.
-      field.value = localDates(new Date())[button.dataset.date];
+      preferred = button.dataset.date;
+      field.value = localDates(new Date())[preferred];
       field.dispatchEvent(new Event('input', {bubbles:true}));
       popup.querySelector('#saveT').scrollIntoView({block:'nearest'});
     };

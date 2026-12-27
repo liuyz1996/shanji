@@ -135,20 +135,13 @@ window.mountMedia = function (bridge) {
     if (v.fromClipboard && time) v.task = (mark(v) === '截图' ? '截图' : '剪贴板图片') + ' · ' + time;
   }
 
-  function decorateTasks() {
-    // Reuse the already loaded small image. Never fetch linked originals
-    // just because the user opened the task list.
-    const photos = new Map(items.filter(v => v.todo && v.k === 'img' && v.img).map(v => [v.id,v]));
-    if (!photos.size) return;
-    for (const card of list.querySelectorAll('article[data-id]')) {
-      const item = photos.get(Number(card.dataset.id));
-      if (!item || card.querySelector('.sj-task-thumb')) continue;
-      const thumb = node('img','sj-task-thumb');
-      thumb.alt = mark(item);
-      thumb.draggable = false;
-      thumb.src = item.img;
-      card.querySelector('.row .bodytext')?.before(thumb);
-    }
+  function decorateTask(article, item) {
+    if (!item.todo || item.k !== 'img' || !item.img || article.querySelector('.sj-task-thumb')) return;
+    const thumb = node('img','sj-task-thumb');
+    thumb.alt = mark(item);
+    thumb.draggable = false;
+    thumb.src = item.img;
+    article.querySelector('.row .bodytext')?.before(thumb);
   }
 
   function category(v) {
@@ -252,5 +245,5 @@ window.mountMedia = function (bridge) {
   for (const parent of [drop,popup]) {
     observer.observe(parent,{childList:true,attributes:true,attributeFilter:['hidden']});
   }
-  return {header,thumbnail,detailImage,receipt,isImage,collapse,labelTask,decorateTasks};
+  return {header,thumbnail,detailImage,receipt,isImage,collapse,labelTask,decorateTask};
 };

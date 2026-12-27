@@ -133,7 +133,9 @@
   function install(finder, importing, choose, createTyped) {
     const input = finder.querySelector('.fsearch input');
     const body = finder.querySelector('.fbody');
-    const search = index();
+    // Reuse the same name-index cache as quick capture. The lookup rechecks
+    // every name and refreshes priorities on each invocation.
+    const search = match;
     let composing = false, fuzzy = false, rows = [], cursor = 0;
     function highlight() {
       rows.forEach((r,i) => r.classList.toggle('focus', i === cursor));

@@ -110,6 +110,19 @@ body:not(.importing) #shelf #list .group .head{
   border-radius:14px;background:none;display:flex;flex-direction:column;align-items:stretch;
   justify-content:center;gap:3px;transition:background .12s;cursor:pointer
 }
+#shelf #list .sj-page{display:flow-root}
+#shelf #list .sj-page:empty{
+  --estimate:62px;height:calc(var(--rows) * var(--estimate));overflow:hidden;contain:strict
+}
+body.library-mode #shelf #list .sj-page:empty{--estimate:66px}
+#shelf #list .sj-page:empty:not([data-lines]){
+  background:linear-gradient(transparent 36%,#e3efec 36% 47%,transparent 47% 56%,#e8f1ee 56% 64%,transparent 64%)
+    44px 0 / 55% var(--preview-line,var(--estimate)) repeat-y
+}
+#shelf #list .sj-page[data-lines]:empty::before{
+  content:attr(data-lines);display:block;white-space:pre;overflow:hidden;text-overflow:ellipsis;
+  line-height:var(--preview-line,var(--estimate));padding:0 25px 0 44px;color:#4a676a;font-size:var(--ui-body)
+}
 #shelf #list .item:is(:hover,:focus-within,.sj-previewing){background:#e4f4ee}
 #shelf #list .item .row{display:flex;align-items:center;gap:9px;min-width:0;padding:0;margin:0}
 #shelf #list .sj-record .row{padding-right:82px}
@@ -301,7 +314,7 @@ body.library-mode #shelf .sj-tools>.sj-total{display:none}
 body.library-mode #shelf .sj-search{margin-left:auto;max-width:145px}
 body.library-mode #shelf .sj-search:is(:focus-within,:has(input:not(:placeholder-shown))){max-width:335px}
 body.library-mode:not(.importing) #shelf #list{grid-area:list;margin:0 calc(var(--sidepad) - 10px) 0 var(--sidepad);padding-top:0}
-body.library-mode #shelf #list>.head:after{content:'';height:1px;flex:1;background:var(--rule)}
+body.library-mode #shelf #list .sj-page>.head:after,body.library-mode #shelf #list>.head:after{content:'';height:1px;flex:1;background:var(--rule)}
 body.library-mode #shelf #list .item{min-height:64px;padding-block:8px}
 body.library-mode #shelf #list .item .row{gap:12px}
 body.library-mode #shelf #list .item .row>:is(.photo,.type,.sj-symbol,.attachmentIcon){width:43px;height:38px}

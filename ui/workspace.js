@@ -26,10 +26,11 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   const imageMissing = v => v.k === 'img' && !v.img;
   const missingImageText = '本地图片副本缺失';
   const originalCard = card;
-  card = v => {
-    if (!imageMissing(v)) return originalCard(v);
+  // Preserve the grouped Array.map arguments used by the desktop list window.
+  card = (v, index, group) => {
+    if (!imageMissing(v)) return originalCard(v, index, group);
     return originalCard({...v, k: v.todo ? v.k : 'file',
-      sub: [v.sub, missingImageText].filter(Boolean).join(' · ')});
+      sub: [v.sub, missingImageText].filter(Boolean).join(' · ')}, index, group);
   };
   syncKeys(); paintKey(); render();
   const staged = new WeakMap();
@@ -180,7 +181,22 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     if (toast.querySelector('[data-retry]')) msg('已保存');
     return true;
   }
+  // Only a literal click on an existing project or tab can use this path.
+  // An edit, import, retry or exit always calls flush and includes the last view.
+  let browsing = false, viewTimer = 0;
+  function onChange() {
+    if (!browsing) return flush();
+    clearTimeout(viewTimer);
+    viewTimer = setTimeout(flush, 150);
+  }
+  function browse(action) {
+    const previous = browsing;
+    browsing = true;
+    try { return action(); }
+    finally { browsing = previous; }
+  }
   function flush() {
+    clearTimeout(viewTimer);
     dirty = true;
     if (!pending) {
       pending = Promise.resolve().then(persist).catch(error => {
@@ -207,9 +223,9 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     if (tab === 3 && !search.value && list.querySelector('.head')) {
       list.querySelector('.head').textContent = '操作记录';
     }
-    flush();
+    if (!args[0]?.filterOnly) onChange();
   };
-  syncKeys = () => { syncProjects(); flush(); };
+  syncKeys = () => { syncProjects(); onChange(); };
   log = (...args) => {
     record(...args);
     history[0].time = new Date().toLocaleDateString('zh-CN') + ' ' + history[0].time;
@@ -333,4 +349,5 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     input.focus();
   };
   help.before(notes);
+  return browse;
 };

@@ -1,5 +1,5 @@
 // Project navigation and search in the desktop panel.
-window.mountNavigation = function () {
+window.mountNavigation = function (browse) {
   const form = document.querySelector('#search');
   const clear = form.querySelector('button');
   const expand = document.createElement('button');
@@ -34,8 +34,19 @@ window.mountNavigation = function () {
     list.scrollTop = 0;
     open();
   }
-  expand.onclick = () => { switchScope(-1); search.focus(); };
-  clear.onclick = () => { search.value = ''; render(); search.focus(); };
+  // Opening an empty search field changes focus, not the collection.
+  document.querySelector('#find').onclick = () => {
+    form.hidden = !form.hidden;
+    if (search.value) {
+      search.value = '';
+      render({filterOnly:true});
+    } else if (!form.hidden) {
+      updateScope();
+    }
+    if (!form.hidden) search.focus();
+  };
+  expand.onclick = () => { browse(() => switchScope(-1)); search.focus(); };
+  clear.onclick = () => { search.value = ''; render({filterOnly:true}); search.focus(); };
 
   // Protect an editor even on a wide panel where the underlying header and
   // list are still clickable. Window, log and exit commands remain available.
@@ -184,11 +195,13 @@ window.mountNavigation = function () {
   }
   window.sjMoveRecord = moveItem;
   picker = item => {
+    const previousCount = projects.length;
     dialog(item ? '移动到项目' : '切换项目', '<div id="projectChooser"></div>');
     renderChooser(document.querySelector('#projectChooser'), false, next => {
       popup.hidden = true;
       if (item) moveItem(item, next);
-      else switchScope(next);
+      else if (projects.length !== previousCount) switchScope(next);
+      else browse(() => switchScope(next));
     }, !item, item ? item.p : project);
   };
 

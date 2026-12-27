@@ -1,10 +1,12 @@
 // Desktop only. The manager and floating window are views of one workspace.
 // All document mutations go through the original save and undo functions.
-window.mountWorkbench = function (host, panel, frame, sync) {
+window.mountWorkbench = function (host, panel, frame, sync, records, artwork, browse) {
   const config = window.sjWindowConfig;
   const body = document.body;
   const header = panel.querySelector('header');
   const nav = panel.querySelector('nav');
+  const selectTab = nav.onclick;
+  nav.onclick = event => browse(() => selectTab.call(nav, event));
   const searchForm = $('#search');
   const compose = $('#quick');
   const sizes = {standard:['标准',15], comfort:['舒适',17], large:['大字',19]};
@@ -79,6 +81,15 @@ window.mountWorkbench = function (host, panel, frame, sync) {
     const targets = [...new Set([...pinnedIds,...usedIds])].filter(id=>projects[id]).slice(0,3);
     if (project!==-1 && !targets.includes(project)) targets.push(project);
     const group = rail.querySelector('.sj-projects');
+    const previous = [...group.children];
+    all.querySelector('small').textContent = projects.length;
+    if (targets.length && previous.length === targets.length &&
+        targets.every((id,i) => previous[i].dataset.project === String(id) && previous[i].title === projectName(id))) {
+      for (const entry of previous) {
+        entry.setAttribute('aria-pressed', String(Number(entry.dataset.project) === project));
+      }
+      return;
+    }
     group.replaceChildren();
     if (!targets.length) {
       const create = node('button','sj-first','新建第一个项目');
@@ -100,11 +111,10 @@ window.mountWorkbench = function (host, panel, frame, sync) {
       entry.append(projectLabel(id));
       entry.onclick = () => {
         if (id===project) picker();
-        else {selectP(id); searchForm.hidden=true;}
+        else {browse(() => selectP(id)); searchForm.hidden=true;}
       };
       group.append(entry);
     }
-    all.querySelector('small').textContent = projects.length;
   }
 
   function prepareQueries() {
@@ -259,7 +269,7 @@ window.mountWorkbench = function (host, panel, frame, sync) {
       projectBtn.replaceChildren(projectLabel(project));
       projectBtn.insertAdjacentHTML('beforeend',ic('ChevronDown',15));
     }
-    const localCount=list.querySelectorAll('article').length;
+    const localCount=records.total() ?? list.querySelectorAll('article').length;
     const total=tab===1 && !search.value ? items.filter(v=>scope(v)&&v.todo&&!v.done).length : localCount;
     title.querySelector('h1').textContent=tab===0?'项目资料':names[tab];
     title.querySelector('span').textContent=String(total);
@@ -297,14 +307,17 @@ window.mountWorkbench = function (host, panel, frame, sync) {
     const first=headers.find(n=>n.textContent==='最近收纳');
     if (!first) return;
     let label='';
-    for(let el=first.nextElementSibling;el;el=el.nextElementSibling) {
-      const v=itemsById.get(Number(el.dataset.id));
-      if (!v) continue;
+    function visit(v, insertHeading) {
       const day=days.indexOf(v.created);
       const currentLabel=day<0?'较早收下':day?'昨天':'今天';
       if(!label) first.textContent=currentLabel;
-      else if(currentLabel!==label) el.before(node('div','head',currentLabel));
+      else if(currentLabel!==label) insertHeading(node('div','head',currentLabel));
       label=currentLabel;
+    }
+    for(let el=first.nextElementSibling;el;el=el.nextElementSibling) {
+      if (records.deferredDays(el,visit)) continue;
+      const entry=itemsById.get(Number(el.dataset.id));
+      if (entry) visit(entry, heading=>el.before(heading));
     }
     if (label==='较早收下' &&
         first.textContent==='较早收下') first.textContent='最近收下';
@@ -362,10 +375,23 @@ window.mountWorkbench = function (host, panel, frame, sync) {
       meta.append(b);
     }
   }
-  let itemsById=new Map();
+  const itemsById=new Map();
+  function decorateRow(article, item) {
+    // Use the same model and decorators for the first screen and later pages.
+    // The photo path only uses the local thumbnail, never a linked original.
+    artwork.decorateCard(article, item);
+    window.sjMedia.decorateTask(article, item);
+    prepareRow(article, item);
+  }
   function paintRows() {
-    itemsById=new Map(items.map(v=>[v.id,v]));
-    for(const el of list.querySelectorAll('article[data-id]')) prepareRow(el,itemsById.get(Number(el.dataset.id)));
+    itemsById.clear();
+    for (const item of items) itemsById.set(item.id,item);
+    artwork.resetRows();
+    for (const el of list.querySelectorAll('article[data-id]')) {
+      const item=itemsById.get(Number(el.dataset.id));
+      if (item) decorateRow(el,item);
+    }
+    records.watch(decorateRow, artwork.releaseRows);
     updateDays();
     const empty=$('#blank');
     if (empty && (origin || search.value.trim())) {
@@ -379,13 +405,36 @@ window.mountWorkbench = function (host, panel, frame, sync) {
     }
   }
   const redraw=render;
+  let lastQuery = '', lastSource, beforeQuery;
+  function readingPosition() {
+    return {top:list.scrollTop, anchor:records.remember()};
+  }
+  function capturePosition(changed) {
+    const query=search.value.trim();
+    const same=!changed && lastSource===origin;
+    let position=null;
+    if (!same) beforeQuery=null;
+    if (same && !lastQuery && query) beforeQuery=readingPosition();
+    if (same && lastQuery===query) position={anchor:records.remember()};
+    else if (same && !query) position=beforeQuery;
+    if (!query) beforeQuery=null;
+    lastQuery=query;
+    lastSource=origin;
+    return position;
+  }
   render = function (...args) {
     const changed=changeDraft();
+    const position=capturePosition(changed);
     redraw(...args);
     paintRows();updateHeading();
     if(changed) list.scrollTop=scroll.get(current)||0;
+    else if (!position) list.scrollTop=0;
+    else {
+      if (position.top != null) list.scrollTop=position.top;
+      records.restore(position.anchor);
+    }
   };
-  search.oninput=()=>render();
+  search.oninput=()=>render({filterOnly:true});
   // A normal click inspects a record. Only an explicit copy action writes
   // to the clipboard. Keep the existing editing and media paths.
   list.addEventListener('click',event=>{

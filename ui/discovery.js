@@ -67,7 +67,7 @@
     return button;
   }
 
-  function addNoteMatches() {
+  function addNoteMatches(records) {
     const query = search.value.trim();
     if (!query) {
       return;
@@ -80,37 +80,18 @@
       }
       const match = findLiteral(item.captureNote, literal);
       if (match) {
-        hits.set(item.id, createHit(item, item.captureNote, match));
+        hits.set(item.id, match);
       }
     }
     if (!hits.size) {
       return;
     }
-    const existing = new Map();
-    for (const node of list.querySelectorAll('article[data-id]')) {
-      existing.set(Number(node.dataset.id), node);
-    }
-    const results = document.createDocumentFragment();
-    const header = document.createElement('div');
-    header.className = 'head';
-    header.textContent = '搜索结果';
-    results.append(header);
-    const template = document.createElement('template');
-    for (const item of items) {
-      let node = existing.get(item.id);
+    records.mergeSearch(hits, (row, item) => {
       const hit = hits.get(item.id);
-      if (!node && hit) {
-        template.innerHTML = card(item);
-        node = template.content.firstElementChild;
+      if (hit) {
+        row.append(createHit(item, item.captureNote, hit));
       }
-      if (node) {
-        if (hit) {
-          node.append(hit);
-        }
-        results.append(node);
-      }
-    }
-    list.replaceChildren(results);
+    });
   }
 
   function createRoute(item, artwork) {
@@ -227,7 +208,7 @@
     move.focus({preventScroll:true});
   };
 
-  window.mountDiscovery = function (artwork) {
+  window.mountDiscovery = function (artwork, records) {
     const button = document.createElement('button');
     button.id = 'inboxEntry';
     button.className = 'sj-inbox ic';
@@ -257,7 +238,7 @@
       button.title = '待整理 · ' + count + ' 条未分类';
       button.setAttribute('aria-label', button.title);
       badge.textContent = count > MAX_BADGE ? '99+' : String(count);
-      addNoteMatches();
+      addNoteMatches(records);
     };
   };
 })();

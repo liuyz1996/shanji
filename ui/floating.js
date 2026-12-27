@@ -1,5 +1,5 @@
 // Qt crops a stable WebEngine viewport to the panel's current bounds.
-window.mountFloating = function(host, panel) {
+window.mountFloating = function(host, panel, records) {
   const config = window.sjWindowConfig;
   const css = document.createElement('style');
   css.textContent = `
@@ -173,9 +173,10 @@ window.mountFloating = function(host, panel) {
   }
   // The picker and editor share #popup. Move the existing form out of the way
   // so a new-project dialog cannot overwrite its controls and save handlers.
-  let resumeEditor = null, resumeField = null;
+  let resumeEditor = null, resumeField = null, resumePosition = null;
   function pauseEditor() {
     if (quickActive) return;
+    resumePosition = records.remember();
     resumeField = [q,search].includes(document.activeElement) ? document.activeElement : null;
     if (popup.hidden || !popup.querySelector('#titleTask,#edit,#projectForm,#localNote')) return;
     const controls = [...popup.childNodes], focused = document.activeElement, scroll = popup.scrollTop;
@@ -190,6 +191,9 @@ window.mountFloating = function(host, panel) {
   }
   // The reference picker opens the destination on save. An interrupted draft
   // must retain the original quick-entry project, purpose, search and caret.
+  function recallPosition() {
+    return quickActive ? resumePosition : records.remember();
+  }
   function keepDraft(action) {
     return (...args) => {
       const form = document.querySelector('#search');
@@ -197,6 +201,7 @@ window.mountFloating = function(host, panel) {
       const preserve = quickActive || window.sjLibrarySaving;
       if (!preserve && !writing && !resumeEditor) return action(...args);
       const view = {project, tab, origin, query:search.value, hidden:form.hidden,
+        anchor:recallPosition(),
         top:list.scrollTop, start:q.selectionStart, end:q.selectionEnd,
         focus:resumeField, searchStart:search.selectionStart, searchEnd:search.selectionEnd};
       const result = action(...args);
@@ -210,6 +215,7 @@ window.mountFloating = function(host, panel) {
         render();
       }
       list.scrollTop = view.top;
+      records.restore(view.anchor);
       if (preserve && popup.hidden && drop.hidden && !quickActive && view.focus === search) {
         search.focus({preventScroll:true});
         search.setSelectionRange(view.searchStart, view.searchEnd);
@@ -233,7 +239,7 @@ window.mountFloating = function(host, panel) {
       resumeField.focus({preventScroll:true});
     }
     resumeEditor?.();
-    resumeField = resumeEditor = null;
+    resumeField = resumeEditor = resumePosition = null;
   };
   document.querySelector('#hide').onclick = () => close();
   function measure() {

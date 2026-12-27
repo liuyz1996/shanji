@@ -112,32 +112,29 @@ window.mountIcons = function (native) {
     return node;
   }
 
-  function decorateList() {
-    visible.disconnect();
-    const files = new Map(items.filter(v => v.k === 'file' || (v.k === 'img' && !v.img))
-                              .map(v => [v.id, v]));
-    if (!files.size) return;
-    for (const card of list.querySelectorAll('article[data-id]')) {
-      const item = files.get(Number(card.dataset.id));
-      if (!item) continue;
-      const row = card.querySelector('.row');
-      const icon = mark(item);
-      if (item.todo) {
-        icon.classList.add('taskIcon');
-        row.querySelector('.bodytext').before(icon);
-      } else {
-        row.querySelector('.file')?.replaceWith(icon);
-      }
-      const meta = row.querySelector('.sub');
-      if (meta?.textContent.startsWith('本地文件 · ') && icon.dataset.kind !== 'generic') {
-        meta.textContent = meta.textContent.replace('本地文件', icon.getAttribute('aria-label'));
-      }
+  function decorateCard(article, item) {
+    if (item.k !== 'file' && !(item.k === 'img' && !item.img)) return;
+    const row = article.querySelector('.row');
+    const icon = mark(item);
+    if (item.todo) {
+      icon.classList.add('taskIcon');
+      row.querySelector('.bodytext').before(icon);
+    } else {
+      row.querySelector('.file')?.replaceWith(icon);
+    }
+    const meta = row.querySelector('.sub');
+    if (meta?.textContent.startsWith('本地文件 · ') && icon.dataset.kind !== 'generic') {
+      meta.textContent = meta.textContent.replace('本地文件', icon.getAttribute('aria-label'));
     }
   }
 
   return {
     mark,
-    decorateList,
+    decorateCard,
+    resetRows() { visible.disconnect(); },
+    releaseRows(parent) {
+      for (const icon of parent.querySelectorAll('[data-icon-token]')) visible.unobserve(icon);
+    },
     transferred(token) { uploading.add(token); },
     committed() {
       uploading.clear();

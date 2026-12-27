@@ -73,10 +73,12 @@
   const styles = Promise.all([typeReady, loadStyle('menu.css'), loadStyle('icons.css'), loadStyle('flows.css'),
     loadStyle('media.css'), loadStyle('bindings.css'), loadStyle('workbench.css'), loadStyle('picker.css'), loadStyle('editguard.css'), loadStyle('symbols.css')]);
   new QWebChannel(qt.webChannelTransport, async ({objects: {host, workspace, controls, fileIcons, collection, previews}}) => {
+    const records = window.mountRecordViewport();
     const artwork = window.mountIcons(fileIcons);
     window.sjMedia = window.mountMedia(previews);
+    let browse = action => action();
     if (workspace) {
-      try { await window.connectWorkspace(workspace, error => report('workspace', error), artwork); }
+      try { browse = await window.connectWorkspace(workspace, error => report('workspace', error), artwork); }
       catch (error) { report('workspace', error); host.loadFailed(); return; }
     }
     await styles;
@@ -88,7 +90,7 @@
     }
     limitPicker(window.sjWindowConfig.workWidth,window.sjWindowConfig.workHeight);
     host.pickerArea.connect(limitPicker);
-    const frame = window.mountFloating(host, panel);
+    const frame = window.mountFloating(host, panel, records);
     const {measure, finishGesture, pauseEditor} = frame;
     const folderPicker = window.mountFolders(collection);
     const offered = new Set();
@@ -104,24 +106,16 @@
     const releaseObserver = new MutationObserver(releaseDrafts);
     for (const node of [drop, popup]) releaseObserver.observe(node, {attributeFilter:['hidden']});
     const {appendSelection, deliver, fileHover, tagSource, deliverImage} = window.mountImporting(artwork, folderPicker);
-    window.mountNavigation();
+    window.mountNavigation(browse);
     window.mountDates();
-    // Enrich results only after the reference list and workspace decorators
-    // have run. Icons must see both original and note-only matches.
-    const refreshDiscovery = window.mountDiscovery(artwork);
+    // Include note-only matches before the workbench decorates visible rows.
+    const refreshDiscovery = window.mountDiscovery(artwork, records);
     const draw = render;
-    function decorateList() {
+    render = (...args) => {
+      draw(...args);
       refreshDiscovery();
-      artwork.decorateList();
-      window.sjMedia.decorateTasks();
       window.sjShortcutHint();
-    }
-    render = () => {
-      draw();
-      decorateList();
     };
-    search.oninput = () => render();
-    decorateList();
     document.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) { if(e.target.closest('article')) host.activity('detail'); return; }
@@ -293,7 +287,7 @@
     };
     window.mountBindings(host);
     const appMenu = window.mountAppMenu(controls);
-    window.mountWorkbench(host, panel, frame, sync);
+    window.mountWorkbench(host, panel, frame, sync, records, artwork, browse);
     window.mountPicker(host, panel);
     window.mountPeek(host, panel);
     window.mountEditGuard();
