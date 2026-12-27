@@ -186,6 +186,24 @@ class LogManager(SurfaceHarness):
         self.wait("el('#logDetail').getAttribute('aria-checked')==='false' && "
                   "el('#logRows').textContent.includes('detail=False')")
 
+    def test_initial_detail_on_can_be_disabled_for_the_session(self):
+        self.addCleanup(LOG.setLevel, LOG.level)
+        LOG.setLevel(logging.DEBUG)
+        tray = Tray(self.window, self.root, lambda _: None)
+        self.addCleanup(tray.deleteLater)
+        self.show()
+        self.wait("!el('#logDetail').disabled && el('#logDetail').getAttribute('aria-checked')==='true'")
+        self.assertTrue(tray.detail.isChecked())
+        self.js("click('#logDetail')")
+        self.wait("el('#logDetail').getAttribute('aria-checked')==='false'")
+        self.assertFalse(tray.detail.isChecked())
+        self.js("click('#dismiss')")
+        self.wait("!el('#logManager')")
+        self.show()
+        self.wait("!el('#logDetail').disabled && el('#logDetail').getAttribute('aria-checked')==='false'")
+        tray.detail.setChecked(True)
+        self.wait("el('#logDetail').getAttribute('aria-checked')==='true'")
+
     def test_pending_search_cannot_append_an_old_page(self):
         with self.current.open('a', encoding='utf-8') as stream:
             stream.write(line("workspace.commit") * 70)

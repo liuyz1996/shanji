@@ -197,7 +197,10 @@ window.mountLogs = function (controls) {
     if (result.more) { v.more.disabled = false; v.list.append(v.more); }
   });
   function syncDetail(enabled) {
-    current?.detail.setAttribute('aria-checked', String(enabled));
+    if (!current) return;
+    current.detail.setAttribute('aria-checked', String(enabled));
+    current.detail.disabled = false;
+    current.detail.removeAttribute('aria-busy');
   }
   controls.detailChanged.connect(enabled => {
     syncDetail(enabled);
@@ -243,7 +246,8 @@ window.mountLogs = function (controls) {
         </div>
       </section>`);
     $('#dismiss').insertAdjacentHTML('beforebegin',
-      '<button id="logDetail" role="switch" aria-checked="false" title="仅本次运行生效">详细记录<span></span></button>');
+      '<button id="logDetail" role="switch" disabled aria-busy="true" aria-checked="false" ' +
+      'title="仅影响本次运行，重启后恢复默认设置">详细记录<span></span></button>');
     shelf.inert = true;
     popup.setAttribute('role', 'dialog');
     popup.setAttribute('aria-label', '日志管理');
@@ -262,7 +266,8 @@ window.mountLogs = function (controls) {
     v.more.onclick = () => load(false, true);
     v.session.onchange = () => { v.status.textContent = ''; load(); };
     v.detail.onclick = () => controls.setDetail(v.detail.getAttribute('aria-checked') !== 'true');
-    controls.detailed(enabled => { if (current === v) syncDetail(enabled); });
+    // A newer tray signal may have already supplied the current level.
+    controls.detailed(enabled => { if (current === v && v.detail.disabled) syncDetail(enabled); });
     $('#refreshLogs').onclick = () => { v.status.textContent = ''; load(true); };
     v.search.oninput = e => {
       collapseEntry();
