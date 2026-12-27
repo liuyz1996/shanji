@@ -43,7 +43,8 @@
     button.type = 'button';
     button.className = 'sj-hit';
     button.dataset.cmd = 'noteHit';
-    button.title = note === item.memo ? '查看完整备注' : '查看完整导入备注';
+    const isOriginal = note === item.originalText || note === item.previousTaskText;
+    button.title = isOriginal ? '查看原文' : note === item.memo ? '查看完整备注' : '查看完整导入备注';
     const text = document.createElement('span');
     const mark = document.createElement('mark');
     const {start, end} = match;
@@ -57,11 +58,22 @@
       sample.length > MAX_HIGHLIGHT || end - start > 2 * MAX_HIGHLIGHT ? '…' : '',
       suffix.slice(0, CONTEXT_AFTER).join(''),
       suffix.length > CONTEXT_AFTER ? '…' : '');
+    if (isOriginal) {
+      text.prepend(note === item.previousTaskText ? '旧标题 · ' : '原文 · ');
+    }
     button.append(text);
     button.onclick = event => {
       event.stopPropagation();
       if (popup.hidden && items.includes(item)) {
         detail(item);
+        if (isOriginal) {
+          for (const section of popup.querySelectorAll('.edit-origin')) {
+            if (section.querySelector('div')?.textContent === note) {
+              section.open = true;
+              section.scrollIntoView({block:'nearest'});
+            }
+          }
+        }
       }
     };
     return button;
@@ -83,8 +95,17 @@
           return true;
         }
       }
-      return [item.t, item.sub, item.original, item.originalText, projectName(item.p)]
-        .join(' ').toLowerCase().includes(literal);
+      if ([item.t, item.sub, projectName(item.p)].join(' ').toLowerCase().includes(literal)) {
+        return true;
+      }
+      for (const note of [item.originalText, item.previousTaskText]) {
+        const hit = typeof note === 'string' && findLiteral(note, literal);
+        if (hit) {
+          hits.set(item.id, {note, hit});
+          return true;
+        }
+      }
+      return typeof item.original === 'string' && item.original.toLowerCase().includes(literal);
     });
     function annotate(row, item) {
       const match = hits.get(item.id);

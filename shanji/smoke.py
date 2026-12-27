@@ -38,7 +38,12 @@ def check(window):
           sample.p = -2;
           selectP(-1);go(0);click('#find');
           search.value='检查文字';search.dispatchEvent(new Event('input'));
-          result.push(document.querySelector('.sj-hit mark')?.textContent==='检查文字');
+          // The imported record is a task. It must stay out of the
+          // material search and still be reachable from the task tab.
+          const excluded = !document.querySelector('.sj-hit');
+          go(1);click('#find');
+          search.value='检查文字';search.dispatchEvent(new Event('input'));
+          result.push(excluded && document.querySelector('.sj-hit mark')?.textContent==='检查文字');
           click('#inboxEntry');
           result.push(!!popup.querySelector('.sj-route[data-id="'+sample.id+'"]'));
           click('#dismiss');detail(sample);click('[data-date=tomorrow]');

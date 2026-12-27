@@ -63,3 +63,50 @@ body #popup:has(#recordFields) .sj-detail-picture img {max-height:128px}
   body #popup #recordFields {gap:6px}
   body #popup #recordFields :is(#titleTask,#edit) {height:53px}
 }
+
+body #popup:has(#receiptRoute) {padding:14px;container:correction / inline-size}
+#popup:has(#receiptRoute)>.row {gap:8px}
+#popup:has(#receiptRoute)>.row strong {flex:none}
+#popup:has(#receiptRoute) .sj-excerpt {
+  flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  font-size:var(--ui-meta);color:#456561
+}
+body #receiptRoute .intentrow {background:#e6f0ee;padding:3px;border-radius:27px}
+body #receiptRoute .intentrow button {border-radius:25px;background:transparent;min-height:43px}
+body #receiptRoute .intentrow button[aria-pressed=true]{background:#00796c;color:white}
+#receiptRoute .route-status {font-size:var(--ui-meta);line-height:1.3}
+body #receiptRoute .fbody.route-common {
+  display:grid;grid-template-columns:20px repeat(3,minmax(0,1fr));gap:3px;
+  align-items:center;grid-auto-rows:minmax(38px,auto);overflow:visible;padding:3px 0
+}
+body #receiptRoute .route-common .fgtitle {
+  grid-column:1;min-width:0;margin:0;padding:0;display:grid;place-items:center;color:#087568
+}
+body #receiptRoute .route-common .fnothing {grid-column:2 / -1;margin:0;padding:4px}
+body #receiptRoute .route-common .frow {
+  display:flex;min-width:0;align-items:center;min-height:39px;
+  max-width:100%;padding:0;border:0;border-radius:15px
+}
+body #receiptRoute .route-common .frow button[data-to] {
+  min-width:0;min-height:39px;flex:1;gap:5px;padding:3px 6px;
+  font-size:var(--ui-meta);border:0;overflow:hidden
+}
+body #receiptRoute .route-common .frow :is(.fpin,svg){display:none}
+body #receiptRoute .route-common .frow span {
+  white-space:nowrap;overflow:hidden;min-width:0;text-overflow:ellipsis;font-weight:550;
+}
+body #receiptRoute .route-common .frow span[title] {text-align:left}
+@container correction (max-width:440px) {
+  body #receiptRoute .route-common .frow button[data-to] {
+    padding-inline:3px;min-height:47px;align-items:center;gap:5px
+  }
+  body #receiptRoute .route-common .frow span[title] {
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    white-space:normal;overflow-wrap:anywhere;line-height:1.35;text-wrap:balance
+  }
+}
+@container correction (max-width:330px) {
+  body #receiptRoute .route-common .frow button[data-to] {font-size:13px;padding-inline:4px}
+  body #receiptRoute .route-common .frow span[title] {white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+  body #receiptRoute .fbody.route-common {overflow:auto}
+}

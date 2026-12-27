@@ -5,6 +5,10 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   if (!raw) throw new Error('workspace unavailable');
   const {data, previews} = JSON.parse(raw);
   window.sjFolderRefs = data?.folderRefs || {};
+  // Only a copy already resolved by this workspace may use a file URL.
+  // The web page must not turn arbitrary paths or linked originals into previews.
+  window.sjStoredImage=(item,url)=>item?.k==='img' && !!item.attachment &&
+    Object.hasOwn(previews,item.attachment) && previews[item.attachment]===url && item.img===url;
   seedProjects.length = 0;
   projects = data?.projects ?? [];
   items = data?.items ?? [];

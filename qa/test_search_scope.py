@@ -118,6 +118,19 @@ class SearchScope(SurfaceHarness):
             result, [[[4], "共享", False], "12v", [5], ["h2"], True, True, False]
         )
 
+    def test_search_by_old_wording_shows_why_matched_but_not_future_snapshots(self):
+        result = self.js("""
+          items=[{id:12,k:'text',src:'手动',t:'最终要求 3.3V',originalText:'原要求 5V',p:0}];
+          history=[{p:0,src:'保存修改',time:'11:00',t:'最终要求 3.3V',value:{...items[0]}},
+            {p:0,src:'收取',time:'10:00',t:'原要求 5V',value:{...items[0],t:'原要求 5V'}}];
+          render();click('#find');input('#search input','5V');
+          const marked=el('.sj-hit').innerText.includes('原文');click('.sj-hit');
+          const open=el('.edit-origin').open;click('#dismiss');
+          go(3);click('#find');input('#search input','5V');
+          return [marked,open,scopeRows()];
+        """)
+        self.assertEqual(result, [True, True, ["h1"]])
+
     def test_filtered_history_pages_address_real_snapshot(self):
         result = self.js("""
           history=Array.from({length:250},(_,i)=>({t:(i%2?'旧记录 ':'无关 ')+i,p:i%3?0:1,time:'10:00',src:'更新'}));

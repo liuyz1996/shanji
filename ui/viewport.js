@@ -76,7 +76,10 @@ window.mountRecordViewport = function () {
       if (project !== -1 && record.p !== project) return;
       // Search a snapshot even if its live card was moved, renamed, or removed.
       const copy = record.value;
-      if (query && ![record.t, copy?.t, copy?.sub, copy?.original, copy?.originalText,
+      // Plain-text history searches the wording at this point in time.
+      // Its first version is already represented by a separate snapshot.
+      const fileName=copy?.k==='text' ? '' : copy?.original;
+      if (query && ![record.t, copy?.t, copy?.sub, fileName,
           copy?.captureNote, copy?.memo, projectName(record.p)].join(' ').toLowerCase().includes(query)) return;
       const entry = {record, index};
       html.push(++count <= firstRows ? eventRow(entry) : reserve(entry, count, true));

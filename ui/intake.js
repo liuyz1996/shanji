@@ -97,6 +97,29 @@ window.mountIntake = function () {
       putNotice(rows,receipt.mode,receipt.undo,receipt.info);
     },{correction:true});
   }
+  // In the default view the same six destinations are arranged in two rows
+  // as in quick capture. Keep the complete list for searches and paging.
+  function compactRoutes(form) {
+    const list=form.querySelector('.fbody');
+    function layout() {
+      const common=!!form.querySelector('[data-cmd=all]') && !list.querySelector('.swap');
+      list.classList.toggle('route-common',common);
+      if (!common) return;
+      const labels=window.sjSuggestions.projectLabels();
+      list.querySelectorAll('.fgtitle').forEach((heading,i)=>{
+        heading.title=i?'最近使用':'置顶';
+        heading.setAttribute('aria-label',heading.title);
+        heading.innerHTML=ic(i?'Clock3':'Pin',16);
+      });
+      for (const b of list.querySelectorAll('.frow [data-to]')) {
+        const title=b.querySelector('span[title]');
+        if (title) title.textContent=labels[Number(b.dataset.to)];
+      }
+    }
+    new MutationObserver(layout).observe(list,{childList:true});
+    layout();
+  }
+
   function routeForm(receipt, cancel) {
     const {rows}=receipt;
     let mode=receipt.mode;
@@ -109,7 +132,10 @@ window.mountIntake = function () {
       '<div class="route-status" role="status">选择其他项目后直接保存</div>'+
       '<div id="projectChooser"></div></div>');
     const form=$('#receiptRoute'), stay=$('#confirmRoute');
-    form.querySelector('.sj-excerpt').textContent=title.slice(0,150);
+    const excerpt=form.querySelector('.sj-excerpt');
+    excerpt.textContent=name+' · '+title.slice(0,150);
+    excerpt.title=excerpt.textContent;
+    popup.querySelector(':scope > .row .sp').replaceWith(excerpt);
     const current=()=>!popup.hidden && form.isConnected;
     const stop=()=>{
       if (!current()) return;
@@ -147,6 +173,7 @@ window.mountIntake = function () {
     stay.onclick=()=>commit(rows[0].p);
     $('#dismiss').onclick=stop;
     renderChooser($('#projectChooser'),false,commit,false,rows[0].p);
+    compactRoutes(form);
     popup.scrollTop=0;
   }
   window.addEventListener('keydown',event=>{

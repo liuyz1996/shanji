@@ -32,20 +32,41 @@ window.mountImporting = function (artwork, folderPicker) {
   // A narrowed selection is a draft, not a commit. Retain the actual rows
   // (including pending file offers) until the picker is cancelled or filed.
   const parked = new WeakMap();
-  function customerOptions(values) {
-    const owners = new Set(projects.map(label => label.split(/[/\\›>＞]/)[0].trim()).filter(Boolean));
-    return {owners, take:(subset,who) => {
-      if (!subset.length || subset.length===values.length || drop.hidden) return;
+  function prepareOptions(values) {
+    const owner = label => label.split(/[/\\›>＞]/)[0].trim();
+    const pins = [...pinnedIds,...usedIds].filter(id=>projects[id]).map(id=>owner(projects[id]));
+    const defaults = [...new Set([...pins,...projects.map(owner)])].filter(Boolean);
+    function clientHints(query) {
+      if (!query) return defaults.slice(0,3);
+      const {ids}=window.sjSuggestions.projectMatches(query,false);
+      return [...new Set(ids.map(id=>owner(projects[id])))].filter(Boolean).slice(0,3);
+    }
+    function plan(subset,who) {
+      if (!subset.length || subset.length===values.length || drop.hidden) return values;
       const previous = parked.get(values);
-      const rest = values.filter(value=>!subset.includes(value));
+      const chosen=new Set(subset);
+      const rest = values.filter(value=>!chosen.has(value));
       const pending = [...rest, ...(previous?.rest || [])];
       const order = [...new Set([...(previous?.order || []),...values])];
       parked.set(subset,{rest:pending,order,who});
-      // A separate customer should not inherit the previous destination.
+      return subset;
+    }
+    function selectGroup(subset) {
+      queued=plan(subset,'已选');
+      selected=queued[0];
+      folderPicker?.selectionChanged();
+      const lead=drop.querySelector('.lead b');
+      if (lead && !parked.has(values)) {
+        lead.textContent=queued===values?'选择项目和用途':'仅收取已勾选的 '+subset.length+' 条';
+      }
+    }
+    function take(subset,who) {
+      if (plan(subset,who)===values) return;
       stage(subset);
       const review=drop.querySelector('.sj-review');
       if (review) review.open=false;
-    }};
+    }
+    return {clientHints,selectGroup,take};
   }
   function returnButton(values,lead) {
     const group = parked.get(values);
@@ -121,7 +142,7 @@ window.mountImporting = function (artwork, folderPicker) {
       title.title = title.textContent;
     }
     if (values.length > 1) {
-      const review = window.createBatchReview(values, artwork, updateSelection, customerOptions(values));
+      const review = window.createBatchReview(values, artwork, updateSelection, prepareOptions(values));
       review.open = Boolean(expanded);
       lead.after(review);
     }

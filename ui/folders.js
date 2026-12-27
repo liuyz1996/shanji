@@ -52,11 +52,14 @@
       return;
     }
     const batch = queued || [selected];
-    const keep = s.copy.checked;
+    const approved = s.copy.checked ? new Set(s.copyIds) : new Set();
+    const review = drop.querySelector('.sj-review');
+    if (review) {review.inert = true;}
     s.busy = true;
     s.state.textContent = '正在核对文件夹…';
     bridge.selectFolder(row.id, child, reply => {
       s.busy = false;
+      if (review) {review.inert = false;}
       const target = JSON.parse(reply);
       if (child && !target.error) {cache = null;}
       if (!current(s)) {return;}
@@ -65,10 +68,8 @@
         return;
       }
       if (next) {next(target);return;}
-      if (keep) {
-        for (const item of batch) {
-          if (s.copyIds.has(item.sourceRef)) {window.sjKeepSmall(item);}
-        }
+      for (const item of batch) {
+        if (approved.has(item.sourceRef)) {window.sjKeepSmall(item);}
       }
       const p = assignFolder(target);
       stop();
@@ -237,7 +238,11 @@
       s.state.textContent = folderHint(s, raw, 0);
     } else {
       s.state.textContent = '没有匹配项 · 回车可预览新建位置';
-      s.list.append(action('新建「' + s.input.value.trim().slice(0,MAX_LABEL) + '」…', () => create(s)));
+      const leaf = raw.split(/[\\/›>＞]/).filter(Boolean).pop() || raw;
+      const title = leaf.length > MAX_LABEL ? leaf.slice(0, MAX_LABEL) + '…' : leaf;
+      const add = action('新建「' + title + '」…', () => create(s));
+      add.title = raw;
+      s.list.append(add);
     }
     s.footer.replaceChildren(action('管理范围', () => manage(s), 'folderScope'),
       action('刷新', () => load(s)), action('＋ 新建文件夹', () => create(s)));
@@ -310,6 +315,11 @@
       if (e.repeat) {return;}
       s.input.value = s.visible[Math.max(0, s.cursor)].path;
       draw(s);
+      // Chromium can retain the old scroll offset after IME completion.
+      // Keep the selected customer and leaf directory visible.
+      const field = s.input;
+      field.setSelectionRange(field.value.length, field.value.length);
+      field.scrollLeft = field.scrollWidth;
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (!e.repeat) {acceptFolder(s, e.ctrlKey);}
@@ -322,6 +332,47 @@
     else if (row) {submit(s, row, '', task ? 1 : window.sjPicker.mode());}
     else if (!s.input.value.trim()) {s.input.placeholder = '请先选择文件夹或输入名称';}
     else if (!s.shared && !s.visible.length && s.rows.length) {create(s, task);}
+  }
+
+  // Selection is allowed to narrow after the folder tab is already open.
+  // Never transfer copy permission from one offered file to a different one.
+  function updateCopyChoice(s, prior) {
+    const copy = s.copy;
+    const sources = (queued || [selected]).filter(v => v?.sourceRef);
+    const ids = sources.filter(v => v.canCopy).map(v => v.sourceRef);
+    const approved = prior?.copy.checked ? ids.filter(id => prior.copyIds.has(id)) : [];
+    s.copyIds = new Set(approved);
+    drop.querySelector('.folder-copy')?.remove();
+    copy.checked = approved.length > 0;
+    if (!sources.length) {return;}
+    const choice = ui('label','folder-copy');
+    if (ids.length) {
+      const text = ui('span','folder-copy-label');
+      const explain = () => {
+        const count = s.copyIds.size;
+        const mixed = count > 0 && count < ids.length;
+        copy.indeterminate = mixed;
+        const amount = mixed ? ' ' + count + '/' + ids.length :
+          ids.length === sources.length ? '' : ' ' + ids.length;
+        text.textContent = '另存小副本' + amount;
+      };
+      copy.onchange = () => {
+        s.copyIds = new Set(copy.checked ? ids : []);
+        explain();
+      };
+      explain();
+      choice.append(copy, text);
+    } else {
+      choice.innerHTML = ic('Link2', BUTTON_SYMBOL);
+      choice.append('仅关联原件');
+    }
+    choice.title = '默认仅关联 · 只有不超过 1 MB 的纯文本、图片可另存至闪记';
+    drop.querySelector('.lead .cancel').before(choice);
+  }
+  function selectionChanged() {
+    if (session && current(session) && !session.busy) {
+      updateCopyChoice(session,session);
+    }
   }
 
   function openFolders(query = '', prior = null) {
@@ -357,23 +408,8 @@
     copy.id = 'keepSmall';
     const s = {input, panel, state, list, footer, copy, rows:[], visible:[], roots:[], cursor:-1};
     session = s;
-    const sources = (queued || [selected]).filter(v => v.sourceRef);
-    const ids = sources.filter(v => v.canCopy).map(v => v.sourceRef);
-    const previous = prior?.copy.checked ? ids.filter(id => prior.copyIds.has(id)) : [];
-    s.copyIds = new Set(previous.length ? previous : ids);
-    copy.checked = previous.length > 0;
-    copy.onchange = () => { if (copy.checked) {s.copyIds = new Set(ids);} };
     drop.querySelector('.sj-purpose').classList.add('folder-modes');
-    if (sources.length) {
-      const choice = ui('label','folder-copy');
-      if (ids.length) {choice.append(copy, ids.length === sources.length && !previous.length ? '另存小副本' : '另存小副本 ' + s.copyIds.size);}
-      else {
-        choice.innerHTML = ic('Link2', BUTTON_SYMBOL);
-        choice.append('仅关联原件');
-      }
-      choice.title = '默认仅关联 · 只有不超过 1 MB 的纯文本、图片可另存至闪记';
-      drop.querySelector('.lead .cancel').before(choice);
-    }
+    updateCopyChoice(s,prior);
     actions.append(toggle, footer);
     panel.append(bar,state,list,actions);
     drop.querySelector('.finderMount').after(panel);
@@ -439,7 +475,7 @@
     toolbar.id = 'collectFile';
     toolbar.innerHTML = ic('FolderOpen',BUTTON_SYMBOL) + '关联本地文件…';
     menu.querySelector('#help').before(toolbar);
-    return {setup, openFolders, manual, sourceDetail, previous:() => session};
+    return {setup, openFolders, manual, sourceDetail, selectionChanged, previous:() => session};
   };
 
   function sourceDetail(item) {

@@ -13,6 +13,11 @@ body.importing #shelf:has(.sj-review) {--review-h:38px}
 body.importing #shelf:has(.sj-review[open]) {--review-h:177px}
 body.importing #shelf:has(.capture-note) {--note-h:56px}
 body.importing #shelf:has(#importHint) {--hint-h:53px}
+body.importing #shelf:has(#batchProgress) {--hint-h:44px}
+body.importing #shelf:has(.sj-review.by-client[open]) {--review-h:208px}
+#shelf #drop :is(button.sj-clients, button.batch-only, button#batchBack, button[data-act=retry-batch]) {
+  border:0;box-shadow:none
+}
 body.importing #shelf:has(#drop:not(.folder-mode) .fbody.many) {--more-h:85px}
 body.importing #shelf:has(#drop:not(.folder-mode) .long-names),
 body.importing #shelf:has(#drop .folder-detail),

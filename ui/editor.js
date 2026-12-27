@@ -129,6 +129,8 @@ window.sjEditor = (() => {
         title.value=titles[Number(next)];
       }
       current=next;
+      const heading=popup.querySelector(':scope > .row strong');
+      if (heading?.lastChild?.nodeType===3) heading.lastChild.textContent=next?'任务详情':'资料详情';
       kind.value=Number(next);
       task.setAttribute('aria-pressed',String(next));
       data.setAttribute('aria-pressed',String(!next));
@@ -156,10 +158,23 @@ window.sjEditor = (() => {
     form.titles=titles;
   }
 
+  function describeSource(item) {
+    const hint=popup.querySelector(':scope > .sub');
+    if (hint) {
+      const caption = [item.src,item.sub].filter(Boolean);
+      if (item.sub && (item.sub===item.src || item.sub.startsWith(item.src+' · '))) caption.shift();
+      hint.textContent=[...caption,item.time].filter(Boolean).join('　');
+    }
+    const sourceBox=popup.querySelector('.srcbox');
+    if (sourceBox && item.sub?.startsWith(item.src+' · ') && sourceBox.firstChild?.nodeType===3) {
+      sourceBox.firstChild.textContent=item.sub+'　'+item.time;
+    }
+  }
   function prepare(item,task) {
     const file=item.k==='file'||item.k==='img';
     const root=make('div','recordFields');
     const head=popup.querySelector(':scope > .row');
+    describeSource(item);
     const actions=popup.querySelector('#saveT,#copy').closest('.row');
     const title=popup.querySelector('#titleTask,#edit')||make('textarea','edit');
     if (!task && file) {

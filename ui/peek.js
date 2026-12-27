@@ -80,24 +80,30 @@ window.mountPeek = function (host, panel) {
     };
     paint();
   }
-  function thumbnail(row, maxWidth=530, maxHeight=320, limit=380000) {
+  function thumbnail(row, item, maxWidth=530, maxHeight=320, limit=380000) {
     const image = row?.querySelector('img.photo,img.sj-task-thumb');
-    if (!image?.naturalWidth || !image.complete || !/^(blob:|data:image\/)/.test(image.src)) return '';
-    const scale = Math.min(1,maxWidth/image.naturalWidth,maxHeight/image.naturalHeight);
+    if (!image?.naturalWidth || !image.complete) return '';
+    const src=image.getAttribute('src');
+    if (!/^(blob:|data:image\/)/.test(src) && !window.sjStoredImage?.(item,src)) return '';
+    let scale = Math.min(1,maxWidth/image.naturalWidth,maxHeight/image.naturalHeight);
     const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1,Math.round(image.naturalWidth*scale));
-    canvas.height = Math.max(1,Math.round(image.naturalHeight*scale));
     try {
-      canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
-      const data = canvas.toDataURL('image/png').split(',')[1];
-      return data.length < limit ? data : '';
+      for (let i=0;i<3;i++) {
+        canvas.width = Math.max(1,Math.round(image.naturalWidth*scale));
+        canvas.height = Math.max(1,Math.round(image.naturalHeight*scale));
+        canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+        const data = canvas.toDataURL('image/png').split(',')[1];
+        if (data.length < limit) return data;
+        scale *= 0.65;
+      }
     } catch { return ''; }
+    return '';
   }
   function shortRow(item, includeImage) {
     const value = {id:item.id,text:item.t.slice(0,110),time:item.time,source:source(item)};
     if (includeImage && item.k==='img') {
       const row = list.querySelector('article[data-id="'+item.id+'"]');
-      value.thumbnail = thumbnail(row,52,52,18000);
+      value.thumbnail = thumbnail(row,item,52,52,18000);
     }
     return value;
   }
@@ -125,7 +131,7 @@ window.mountPeek = function (host, panel) {
     if (!item) return null;
     const extra = [item.captureNote,item.due,item.memo,item.sub].filter(Boolean);
     return {id,caption:[source(item),item.time].filter(Boolean).join(' · '),
-      text:[item.t,...extra].join('\n\n').slice(0,400),thumbnail:thumbnail(row),
+      text:[item.t,...extra].join('\n\n').slice(0,400),thumbnail:thumbnail(row,item),
       todo:!!item.todo,done:!!item.done,star:!!item.star};
   }
   function ready() {

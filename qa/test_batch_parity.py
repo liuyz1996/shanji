@@ -46,6 +46,57 @@ class BatchParity(SurfaceHarness):
         """)
         self.group()
 
+    def test_checked_subset_goes_straight_to_selected_project(self):
+        self.js("""
+          sjDesktop.importText('一');sjDesktop.importText('二');sjDesktop.importText('三');
+          el('#drop .sj-review').open=true;click('.sj-clients');
+          click('.sj-entry:nth-child(1) .sj-pick-entry');
+          click('.sj-entry:nth-child(3) .sj-pick-entry');
+        """)
+        self.assertEqual(self.js("return queued.map(v=>v.t)"), ["一", "三"])
+        self.js("""click('#drop [data-to="2"]')""")
+        self.assertTrue(self.flush())
+        self.assertEqual(
+            self.js(
+                "return [selected.t, items.map(v=>v.t).sort(),!!el('#batchProgress')]"
+            ),
+            ["二", sorted(["一", "三"]), True],
+        )
+        self.js("click('#drop .cancel')")
+
+    def test_first_click_after_typing_keeps_the_same_group_button(self):
+        state = self.js("""
+          sjDesktop.importText('第一个客户');sjDesktop.importText('另一个客户');
+          el('#drop .sj-review').open=true;click('.sj-clients');
+          const field=el('.sj-client');field.focus();
+          input('.sj-client','宏达');
+          const b=el('.batch-only');
+          b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
+          field.dispatchEvent(new Event('change'));
+          const stable=b===el('.batch-only');
+          b.click();
+          return [stable,selected.t,queued.length,!!el('#batchBack')];
+        """)
+        self.assertEqual(state, [True, "第一个客户", 1, True])
+        self.js("click('#drop .cancel')")
+
+    def test_optional_customer_label_lists_only_a_few_pinyin_matches(self):
+        self.js("""
+          for(let i=4;i<52;i++)projects.push('测试客户 '+i);
+          syncKeys();
+          sjDesktop.importText('一');sjDesktop.importText('二');
+          el('#drop .sj-review').open=true;click('.sj-clients');
+          el('.sj-client').focus();
+        """)
+        self.assertEqual(self.js("return el('#sjClientHints').options.length"), 3)
+        self.js("input('.sj-client','hdkj')")
+        self.assertTrue(
+            self.js("""return el('#sjClientHints').options.length<=3 &&
+          [...el('#sjClientHints').options].some(node=>node.value==='宏达科技')""")
+        )
+        self.assertFalse(self.js("return !!items.length"))
+        self.js("click('#drop .cancel')")
+
     def test_collect_one_company_then_another(self):
         self.texts()
         self.assertEqual(
@@ -103,6 +154,65 @@ class BatchParity(SurfaceHarness):
         self.js("click('#toast button:not(.doit)')")
         self.assertTrue(self.flush())
         self.assertEqual([v["t"] for v in self.store.data["items"]], ["甲"])
+
+    def test_copy_authorization_stays_with_explicitly_selected_file(self):
+        folder = Path(self.enterContext(TemporaryDirectory()))
+        target = folder / "仅关联目录"
+        target.mkdir()
+        self.store.references.add_root(target)
+        files = []
+        for name in ("项目甲.txt", "项目乙.txt", "合同.pdf"):
+            file = folder / name
+            file.write_bytes(b"%PDF-test" if file.suffix == ".pdf" else name.encode())
+            files.append(self.store.references.offer(LocalFile.inspect(file)))
+        self.js(
+            "sjDesktop.importFiles({shortcut:true,files:" + json.dumps(files) + "})"
+        )
+        self.wait_for(
+            "!!el('#folderSearch') && !!el('.folder-choice') && !!el('.sj-review')"
+        )
+        self.js("""
+          click('#switchFolders');el('.sj-review').open=true;click('.sj-clients');
+          click('.sj-entry:nth-child(1) .sj-pick-entry');
+          click('#switchFolders');
+        """)
+        self.wait_for("!!el('#keepSmall') && !!el('.folder-choice')")
+        self.js("""
+          click('#keepSmall');
+          click('.sj-entry:nth-child(2) .sj-pick-entry');
+          click('.sj-entry:nth-child(1) .sj-pick-entry');
+        """)
+        self.assertEqual(
+            self.js("return [el('#keepSmall').checked,selected.t]"),
+            [False, "项目乙.txt"],
+        )
+        self.js("""
+          click('.sj-entry:nth-child(3) .sj-pick-entry');
+          click('.sj-entry:nth-child(2) .sj-pick-entry');
+        """)
+        self.assertTrue(
+            self.js(
+                "return !el('#keepSmall') && el('.folder-copy').innerText.includes('仅关联')"
+            )
+        )
+        self.js("""
+          click('.sj-entry:nth-child(2) .sj-pick-entry');
+          click('.sj-entry:nth-child(3) .sj-pick-entry');
+        """)
+        self.assertFalse(self.js("return el('#keepSmall').checked"))
+        self.js("click('#keepSmall');click('.folder-choice')")
+        self.wait_for("!!el('#batchProgress')")
+        self.assertTrue(self.flush())
+        (row,) = self.store.data["items"]
+        self.assertEqual(row["t"], "项目乙.txt")
+        self.assertEqual(
+            self.store.resolve(row["attachment"]).read_bytes(), "项目乙.txt".encode()
+        )
+        self.assertFalse(list(target.iterdir()))
+        self.assertTrue(
+            self.js("return !el('#keepSmall') || !el('#keepSmall').checked")
+        )
+        self.js("click('#drop .cancel')")
 
     def test_pending_file_offers_survive_customer_split(self):
         folder = Path(self.enterContext(TemporaryDirectory()))

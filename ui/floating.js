@@ -265,7 +265,8 @@ window.mountFloating = function(host, panel, records) {
     toast.style.left=rect.x+rect.width/2+'px';
     toast.style.top = (strip ? rect.top + strip : rect.bottom - 66) + 'px';
     if (!popup.hidden) {
-      popup.style.width=(popup.querySelector('.sj-peek-image') ? rect.width-12 : Math.min(408,rect.width-12))+'px';
+      const formWidth=popup.querySelector('#receiptRoute')?526:popup.querySelector('#recordFields')?502:408;
+      popup.style.width=(popup.querySelector('.sj-peek-image') ? rect.width-12 : Math.min(formWidth,rect.width-12))+'px';
       popup.style.maxHeight=(rect.height-12-strip)+'px';
       popup.style.left=rect.x+rect.width/2+'px';
       popup.style.top=rect.y+(rect.height+strip)/2+'px';

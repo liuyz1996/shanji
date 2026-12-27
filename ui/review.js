@@ -43,18 +43,92 @@
     return labels.get(row) ?? (typeof row.customer === 'string' ? row.customer.trim() : '');
   }
 
+  function addClient(row, value, index, hints, options, update) {
+    const field = document.createElement('input');
+    field.type = 'text';
+    field.autocomplete = 'off';
+    field.className = 'sj-client';
+    field.placeholder = '客户（选填）';
+    field.setAttribute('list', hints.id);
+    field.setAttribute('aria-label', '第 ' + (index + 1) + ' 项客户');
+    field.value = clientOf(value);
+    const suggest = () => {
+      const matches = options.clientHints(field.value.trim());
+      hints.replaceChildren(...matches.map(name => new Option(name, name)));
+      return matches;
+    };
+    // A blur-triggered change can occur between pointerdown and click.
+    // Preserve the actual group button when its label has not changed.
+    function storeLabel() {
+      const name = field.value.trim();
+      if (clientOf(value) === name) {
+        return;
+      }
+      labels.set(value, name);
+      update();
+    }
+    field.onfocus = suggest;
+    field.oninput = event => {
+      if (event.isComposing) {
+        return;
+      }
+      suggest();
+      storeLabel();
+    };
+    field.onchange = field.oncompositionend = storeLabel;
+    field.onkeydown = event => {
+      if (event.isComposing || event.repeat || event.shiftKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+      if (event.key === 'Tab' && field.value.trim()) {
+        const names = suggest();
+        if (names.length === 1 && field.value !== names[0]) {
+          event.preventDefault();
+          field.value = names[0];
+          field.onchange();
+        }
+      }
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        event.stopPropagation();
+        field.onchange();
+        drop.querySelector('.fsearch input:not([hidden])')?.focus();
+      }
+    };
+    row.querySelector('.sj-remove').before(field);
+  }
+  function addCheck(row, value, index, marked, update) {
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.className = 'sj-pick-entry';
+    check.checked = marked.has(value);
+    check.setAttribute('aria-label', '只选第 ' + (index + 1) + ' 项 ' + value.t);
+    check.onchange = () => {
+      if (check.checked) {
+        marked.add(value);
+      } else {
+        marked.delete(value);
+      }
+      update();
+    };
+    row.prepend(check);
+  }
+
   function clientTools(review, rows, values, options) {
     if (!options) {
       return () => {};
     }
     const toggle = document.createElement('button');
     const groups = document.createElement('div');
+    const hints = document.createElement('datalist');
+    hints.id = 'sjClientHints';
+    const marked = new WeakSet();
     toggle.type = 'button';
     toggle.className = 'sj-clients';
     toggle.textContent = '按客户分';
     groups.className = 'sj-client-groups';
     groups.setAttribute('aria-label', '选一组收取，保留其他资料');
-    review.append(toggle, groups);
+    review.append(toggle, groups, hints);
     let enabled = values.some(clientOf);
 
     function updateGroups() {
@@ -68,11 +142,17 @@
       }
       groups.replaceChildren();
       groups.hidden = !enabled;
+      const chosen = enabled ? values.filter(row => marked.has(row)) : [];
+      options.selectGroup(chosen);
       if (!enabled) {
         return;
       }
+      if (chosen.length) {
+        groups.textContent = '已选 ' + chosen.length + ' 条，直接选择项目收取';
+        return;
+      }
       if (owners.size < 2) {
-        groups.textContent = '为不同客户指定标签后，可以分开收取';
+        groups.textContent = '勾选要一起收的资料，或输入客户标签';
         return;
       }
       for (const [name, members] of owners) {
@@ -91,26 +171,18 @@
       toggle.textContent = enabled ? '合收整批' : '按客户分';
       toggle.setAttribute('aria-pressed', String(enabled));
       toggle.hidden = values.length < 2;
-      const choices = new Set([...options.owners, ...values.map(clientOf)].filter(Boolean));
+      if (enabled) {
+        hints.replaceChildren(...options.clientHints('').map(name => new Option(name, name)));
+      }
       values.forEach((value, index) => {
         const row = rows.children[index];
         row.querySelector('.sj-client')?.remove();
+        row.querySelector('.sj-pick-entry')?.remove();
         if (!enabled) {
           return;
         }
-        const field = document.createElement('select');
-        field.className = 'sj-client';
-        field.setAttribute('aria-label', '第 ' + (index + 1) + ' 项客户');
-        field.add(new Option('未标记', ''));
-        for (const name of choices) {
-          field.add(new Option(name, name));
-        }
-        field.value = clientOf(value);
-        field.onchange = () => {
-          labels.set(value, field.value);
-          updateGroups();
-        };
-        row.querySelector('.sj-remove').before(field);
+        addCheck(row, value, index, marked, updateGroups);
+        addClient(row, value, index, hints, options, updateGroups);
       });
       updateGroups();
     }
