@@ -57,7 +57,34 @@ class ReceiptParity(SurfaceHarness):
             return [row.t,row.originalText || ''];
           });
         """)
-        self.assertEqual(result, [["5V", "12V"], ["3V", ""], ["12V", ""], ["12V", ""]])
+        self.assertEqual(
+            result, [["5V", "12V"], ["3V", "12V"], ["12V", ""], ["12V", ""]]
+        )
+        self.assertEqual(
+            self.js("""
+          const row={k:'text',t:'3V',original:'12V',savedTitle:'5V'};
+          sjChanges.restoreText(row);return row.previousTaskText;
+        """),
+            "5V",
+        )
+
+    def test_restored_text_can_be_edited_back_to_the_original_and_reopened(self):
+        self.js("""
+          add({...asText('12V'),original:'12V',savedTitle:'5V'},0,true);
+          sjChanges.restoreText(items[0]);detail(items[0]);
+        """)
+        self.assertEqual(self.js("return el('#edit').value"), "5V")
+        self.js("input('#edit','12V');click('#update')")
+        self.assertTrue(self.flush())
+        other = Workspace(self.store.folder)
+        self.addCleanup(other.close)
+        (row,) = other.data["items"]
+        self.assertNotIn("savedTitle", row)
+        self.assertNotIn("original", row)
+        self.assertEqual(row["t"], "12V")
+        self.assertEqual(
+            self.js("sjChanges.restoreText(items[0]);return items[0].t"), "12V"
+        )
 
     def test_attachment_names_are_distinct_from_the_task(self):
         values = self.js("""

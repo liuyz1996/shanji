@@ -71,7 +71,7 @@
   });
   document.head.append(style, typography);
   const styles = Promise.all([typeReady, loadStyle('menu.css'), loadStyle('icons.css'), loadStyle('flows.css'),
-    loadStyle('media.css'), loadStyle('bindings.css'), loadStyle('workbench.css'), loadStyle('picker.css'), loadStyle('editguard.css'), loadStyle('symbols.css')]);
+    loadStyle('media.css'), loadStyle('bindings.css'), loadStyle('workbench.css'), loadStyle('picker.css'), loadStyle('editguard.css'), loadStyle('symbols.css'), loadStyle('peek.css'), loadStyle('editor.css')]);
   new QWebChannel(qt.webChannelTransport, async ({objects: {host, workspace, controls, fileIcons, collection, previews}}) => {
     const records = window.mountRecordViewport();
     const artwork = window.mountIcons(fileIcons);

@@ -156,6 +156,7 @@ body.importing #shelf #drop .lead.sj-media-lead {padding:0;min-height:42px}
 }
 #shelf #drop .finder button.fcreate {grid-column:1/-1}
 #shelf #drop .finder button:is(.fcreate,.swap):hover {background:#e1f0ea}
+#shelf #projectForm .sj-project-plan {color:var(--jade);font-size:var(--ui-meta);overflow-wrap:anywhere}
 #shelf #drop .folder-status:empty {display:none}
 #shelf #drop .folder-status:not(:empty) {min-height:27px;margin-block:1px;flex:none}
 #shelf #drop .folder-results:not(:has(.folder-choice)) {display:block;overflow-y:auto}

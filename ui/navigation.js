@@ -50,7 +50,7 @@ window.mountNavigation = function (browse) {
 
   // Protect an editor even on a wide panel where the underlying header and
   // list are still clickable. Window, log and exit commands remain available.
-  const editing = '#titleTask, #edit, #projectForm, #localNote';
+  const editing = '#titleTask, #edit, #projectForm, #localNote, #receiptRoute';
   const replacesDraft = '#pickP, #list, #inboxEntry, #menuInbox, #notes, #help, #libraryRail, #sjCollect, #sjSwitch';
   let hintTimer;
   function guardDraft(event) {

@@ -1,0 +1,65 @@
+/* A single sheet for notes, linked files and follow-up tasks. */
+body #popup:has(#recordFields) {scrollbar-gutter:stable;padding:14px 16px;container:details / inline-size}
+body #popup .record-heading {min-height:34px;gap:7px;margin:0 0 4px}
+body #popup .record-heading strong {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#recordStar {width:35px;height:35px;display:grid;place-items:center;color:#506b67;border-radius:18px}
+#recordStar[aria-pressed=true] {color:#945309;background:#fff1cf}
+#recordStar[aria-pressed=true] svg {fill:#ffc85b}
+#recordFields {display:flex;flex-direction:column;min-width:0;gap:8px;margin:9px 0}
+body #popup #recordFields :is(#titleTask,#edit,#memo) {
+  min-width:0;margin:0;width:100%;height:60px;min-height:52px;line-height:1.45;
+  display:block;resize:vertical;padding:9px 11px;box-sizing:border-box;
+  border:1px solid #c8dfd8;background:#fff;border-radius:13px;overflow-wrap:anywhere;
+  font-size:var(--ui-action);color:#15393c
+}
+body #popup #recordFields #edit:read-only {height:43px;min-height:43px;background:#eef5f3;resize:none}
+body #popup #recordFields #memo {min-height:42px;height:46px;font-size:var(--ui-meta)}
+body #popup #recordFields .record-project {
+  margin:0;display:flex;width:100%;align-items:center;gap:9px;max-width:100%;
+  padding:7px 12px;min-height:40px;background:#edf5f2;color:#066b60;border:0;
+  border-radius:13px;font-size:var(--ui-action)
+}
+#recordFields .record-project span {flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#recordFields .record-project svg {flex:none}
+#recordFields .record-purpose {display:flex;gap:4px;border-radius:14px;background:#e9f2ef;padding:3px}
+#recordFields .record-purpose button {
+  flex:1;min-height:35px;font-size:var(--ui-action);justify-content:center;
+  background:none;color:#3d6260;border-radius:11px
+}
+body #popup #recordFields #taskAttachment:not([aria-pressed=true]) {color:#3d6260;background:none}
+body #popup #recordFields #taskAttachment:hover {background:#d2e8e1}
+#recordFields .record-purpose button[aria-pressed=true] {
+  background:#fff;color:#076e63;box-shadow:0 1px 4px #184d4526;font-weight:600
+}
+#recordFields button:focus-visible,#recordStar:focus-visible {outline:2px solid #399e90;outline-offset:1px}
+body #popup #recordFields .opts {display:grid;grid-template-columns:1fr 1fr;margin:0;gap:6px 9px;min-width:0}
+#recordFields .opts label {min-width:0;margin:0}
+#recordFields .opts label:has(#ed) {grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:12px}
+#recordFields #ed {min-width:0;flex:1}
+#recordFields .sj-dates {margin:0}
+body #popup #recordFields [hidden] {display:none!important}
+body #popup .record-actions {
+  display:flex;align-items:center;gap:5px 7px;flex-wrap:wrap;min-height:39px;
+  position:sticky;bottom:-10px;z-index:1;padding-block:4px;background:#fcfffe;
+  box-shadow:0 -8px 7px -4px #fcfffe
+}
+body #popup:has(#recordFields) {scroll-padding-bottom:82px}
+body #popup:has(#recordFields) .srcbox {margin-block:5px 0;padding:5px 8px}
+body #popup:has(#recordFields) .sub {margin-block:3px}
+body #popup .record-actions #update:not(:hover), body #popup .record-actions #saveT:not(:hover) {
+  color:#fff;background:#00796c
+}
+body #popup .record-actions .act {font-size:var(--ui-meta);line-height:1.35;padding:6px 10px;min-height:34px;border-radius:17px}
+body #popup .record-actions :is(#saveT,#update) {padding:6px 14px;color:white;background:#00796c;font-weight:580}
+body #popup .record-actions :is(#remove,#delT) {margin-left:auto}
+body #popup:has(#recordFields) #taskChooser {background:#fbfffe;inset:0;padding:16px;z-index:5}
+body #popup:has(#recordFields) .sj-detail-picture {margin-block:7px}
+body #popup:has(#recordFields) .sj-detail-picture img {max-height:128px}
+@container details (max-width:340px) {
+  body #popup .record-actions {gap:4px;bottom:-12px}
+  body #popup .record-actions :is(#copy,#write) {font-size:0;padding:5px 7px;gap:0}
+  body #popup .record-actions [data-compact]::after {content:attr(data-compact);font-size:var(--ui-meta)}
+  body #popup .record-actions :is(#saveT,#update) {padding-inline:10px}
+  body #popup #recordFields {gap:6px}
+  body #popup #recordFields :is(#titleTask,#edit) {height:53px}
+}

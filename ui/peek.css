@@ -1,0 +1,30 @@
+/* The manual eye belongs to the full manager. Reserve room even while hidden
+   so that entering a row never changes its height or moves a hit target. */
+#shelf #list .meta .sj-eye{display:none}
+@container workspace (min-width:700px) {
+  body.library-mode #shelf #list .sj-record .row{padding-right:116px}
+  body.library-mode #shelf #list .item .meta .sj-eye{
+    position:absolute;right:70px;display:flex;align-items:center;justify-content:center;
+    border-radius:50%;visibility:hidden
+  }
+  body.library-mode #shelf #list .item:is(:hover,:focus-within,.sj-previewing) .meta .sj-eye{
+    visibility:visible;color:#14766e;background:#d9efe9
+  }
+}
+#shelf #panelMenu #sjFoldNow{display:none}
+body.library-mode #shelf #panelMenu:not(:has(#quitConfirm:not([hidden]))) #sjFoldNow{display:flex}
+#shelf #panelMenu:not(:has(#quitConfirm:not([hidden]))) .sj-preview-line{display:flex;align-items:center}
+#shelf #panelMenu #sjTogglePeek{min-width:0;flex:1}
+#shelf #panelMenu #sjPeekSettings{width:36px;flex:none;padding:0;justify-content:center}
+#shelf #panelMenu #sjPeekSettings[aria-expanded=true]{background:#dff2ec;color:#00796c}
+#shelf #panelMenu #sjPreviewOptions[hidden]{display:none}
+#shelf #panelMenu .sj-preview-options{background:#eef7f4;border-radius:12px;margin:2px 2px 4px}
+#shelf #panelMenu .sj-preview-options label{display:flex;justify-content:space-between;gap:6px}
+#shelf #panelMenu .sj-preview-options input{width:18px;height:18px;accent-color:#00796c}
+#shelf #panelMenu .sj-preview-options select{
+  min-width:104px;border-radius:8px;height:29px;padding-inline:6px;font:inherit;
+  background:white;color:#13544d;border:1px solid #b8dcd3
+}
+#shelf #panelMenu .sj-preview-options:has(input:disabled){opacity:.7}
+body #popup:has(.sj-peek-image){height:calc(100% - 34px);max-height:calc(100% - 34px)}
+body #popup:has(.sj-peek-image) .sj-zoom img{max-height:none;max-width:100%;border-radius:8px}

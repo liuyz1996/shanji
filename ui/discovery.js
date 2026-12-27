@@ -127,7 +127,8 @@
   }
 
   function showQueue(artwork) {
-    if (!drop.hidden || quickActive || (!popup.hidden &&
+    const plainAttachment = popup.querySelector('#edit:read-only') && !window.sjDirtyEditor?.();
+    if (!drop.hidden || quickActive || (!popup.hidden && !plainAttachment &&
         popup.querySelector('#titleTask,#edit,#projectForm,#localNote,#logManager'))) {
       return;
     }
@@ -155,8 +156,7 @@
     queue.firstElementChild.focus({preventScroll:true});
   }
 
-  // Offer the same two routes from an attachment detail as from its card.
-  // Reuse the existing project picker, purpose change and save queue.
+  // Keep direct copy and location actions alongside the common editor.
   window.addAttachmentActions = function (value) {
     const secondary = popup.querySelector('#copy')?.closest('.row');
     if (!secondary || value.todo) {
@@ -170,32 +170,6 @@
       info.textContent = [projectName(value.p), source, value.sub.slice(localPrefix.length)]
         .filter(Boolean).join(' · ');
     }
-    const main = document.createElement('div');
-    main.className = 'sj-file-actions';
-    const move = document.createElement('button');
-    move.type = 'button';
-    move.id = 'moveAttachment';
-    move.dataset.cmd = 'project';
-    move.textContent = '移动到项目';
-    move.onclick = () => {
-      if (items.includes(value)) {
-        picker(value);
-      }
-    };
-    const convert = document.createElement('button');
-    convert.type = 'button';
-    convert.id = 'taskAttachment';
-    convert.dataset.cmd = 'makeTask';
-    convert.textContent = '转为待办';
-    convert.onclick = () => {
-      if (!items.includes(value) || value.todo) {
-        return;
-      }
-      act(value, 'todo');
-      detail(value);
-      popup.scrollTop = 0;
-    };
-    main.append(move, convert);
     const caption = popup.querySelector('.capture-note');
     if (caption) {
       secondary.before(caption);
@@ -205,8 +179,7 @@
       secondary.querySelector('#remove').before(locate);
     }
     secondary.classList.add('sj-file-secondary');
-    secondary.before(main);
-    move.focus({preventScroll:true});
+    // The record editor adds a common project and purpose selector.
   };
 
   window.mountDiscovery = function (artwork, records) {

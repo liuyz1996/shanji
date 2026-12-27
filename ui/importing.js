@@ -29,6 +29,74 @@ window.mountImporting = function (artwork, folderPicker) {
   const draftOrigins = new WeakMap();
   const noteOf = values => draftCaptions.get(values) || values.find(value => value.captureNote)?.captureNote;
 
+  // A narrowed selection is a draft, not a commit. Retain the actual rows
+  // (including pending file offers) until the picker is cancelled or filed.
+  const parked = new WeakMap();
+  function customerOptions(values) {
+    const owners = new Set(projects.map(label => label.split(/[/\\›>＞]/)[0].trim()).filter(Boolean));
+    return {owners, take:(subset,who) => {
+      if (!subset.length || subset.length===values.length || drop.hidden) return;
+      const previous = parked.get(values);
+      const rest = values.filter(value=>!subset.includes(value));
+      const pending = [...rest, ...(previous?.rest || [])];
+      const order = [...new Set([...(previous?.order || []),...values])];
+      parked.set(subset,{rest:pending,order,who});
+      // A separate customer should not inherit the previous destination.
+      stage(subset);
+      const review=drop.querySelector('.sj-review');
+      if (review) review.open=false;
+    }};
+  }
+  function returnButton(values,lead) {
+    const group = parked.get(values);
+    if (!group) return;
+    const undo=document.createElement('button');
+    undo.type='button';
+    undo.id='batchBack';
+    undo.textContent='返回整批';
+    undo.title=group.who+' · 暂留 '+group.rest.length+' 条';
+    undo.onclick=()=>{
+      const retained=new Set([...values,...group.rest]);
+      const all=[...new Set([...group.order,...values])].filter(v=>retained.has(v));
+      stage(all);
+      const review=drop.querySelector('.sj-review');
+      if (review) review.open=true;
+    };
+    lead.querySelector('.cancel')?.before(undo);
+    const title=lead.querySelector('b');
+    title.textContent=group.who+' · '+values.length+' 条，暂留 '+group.rest.length+' 条';
+    title.title=values.map(v=>v.t).join('、').slice(0,256);
+  }
+  window.sjNextCustomer = values => {
+    const group=parked.get(values);
+    if (!group?.rest.length) return null;
+    return () => {
+      parked.delete(values);
+      stage(group.rest,'',0);
+      const status=document.createElement('div');
+      status.id='batchProgress';
+      status.setAttribute('role','status');
+      status.textContent='正在保存 · 还有 '+group.rest.length+' 条待收取';
+      drop.querySelector('.lead').after(status);
+      const remaining=group.rest.length;
+      return (added,skipped,invalid=0,ok=true)=>{
+        if (!status.isConnected || drop.hidden) return false;
+        if (!ok) {
+          const retry=document.createElement('button');
+          retry.type='button';
+          retry.dataset.act='retry-batch';
+          retry.textContent='重试保存';
+          retry.onclick=()=>window.flushWorkspace();
+          status.replaceChildren('上一组尚未保存　',retry);
+          return true;
+        }
+        const extra=(skipped?'，跳过重复 '+skipped+' 条':'')+(invalid?'，无效 '+invalid+' 条':'');
+        status.textContent='已收 '+added+' 条'+extra+' · 还有 '+remaining+' 条待收取';
+        return true;
+      };
+    };
+  };
+
   function stage(values, savedQuery, savedMode) {
     const purpose = savedMode ?? (drop.hidden ? 0 : window.sjPicker.mode());
     const query = savedQuery ?? (!drop.hidden && drop.querySelector('.fsearch input')?.value);
@@ -36,7 +104,7 @@ window.mountImporting = function (artwork, folderPicker) {
     const expanded = !drop.hidden && drop.querySelector('.sj-review')?.open;
     zones(values[0]);
     window.sjPicker.setMode(purpose);
-    if (values.length > 1 || isFile(values[0]) || explicitText.has(values[0])) queued = values;
+    if (values.length > 1 || isFile(values[0]) || explicitText.has(values[0]) || parked.has(values)) queued = values;
     const lead = drop.querySelector('.lead');
     if (values.length === 1 && isFile(values[0])) {
       lead.querySelector('svg')?.replaceWith(artwork.mark(values[0]));
@@ -53,12 +121,13 @@ window.mountImporting = function (artwork, folderPicker) {
       title.title = title.textContent;
     }
     if (values.length > 1) {
-      const review = window.createBatchReview(values, artwork, updateSelection);
+      const review = window.createBatchReview(values, artwork, updateSelection, customerOptions(values));
       review.open = Boolean(expanded);
       lead.after(review);
     }
     updateSelection();
     if (values.length === 1) window.sjMedia.header(lead, values[0]);
+    returnButton(values,lead);
     if (folderField) folderPicker.openFolders(folderField.value, folderPicker.previous());
     if (query) {
       const input = drop.querySelector('.fsearch input');
@@ -68,11 +137,22 @@ window.mountImporting = function (artwork, folderPicker) {
   }
 
   // Both Enter and the confirmation button submit the explicitly named project.
+  // In a detail sheet, a proposed route stays in the editor until Save.
+  // A cancelled edit must leave neither an item change nor an empty project.
+  function draftProject(root, title) {
+    if (!root.proposeProject) return false;
+    const plan=window.sjSuggestions.projectPlan(title);
+    if (plan.id>=0 || !plan.additions?.length) return false;
+    root.proposeProject(plan.label);
+    return true;
+  }
+
   function projectForm(root, initialName, initialMode, back, submit) {
     const form = document.createElement('form');
     form.id = 'projectForm';
-    form.innerHTML = '<label>项目名称<input id="projectName" placeholder="输入新项目名称" ' +
-      'maxlength="32" autocomplete="off" required></label>' +
+    form.innerHTML = '<label>项目名称<input id="projectName" placeholder="项目名称，或客户 / 项目 / 子项目" ' +
+      'maxlength="180" autocomplete="off" required></label>' +
+      '<small class="sj-project-plan" role="status" hidden></small>' +
       (initialMode == null ? '' : '<label>收为<select id="projectPurpose">' +
         purposes.map((name, i) => '<option value="' + i + '">' + name + '</option>').join('') +
         '</select></label>') +
@@ -82,13 +162,17 @@ window.mountImporting = function (artwork, folderPicker) {
     const name = form.querySelector('#projectName');
     const mode = form.querySelector('select');
     const ok = form.querySelector('#okProject');
-    const existing = () => projects.findIndex(p => norm(p) === norm(name.value.trim()));
-    name.value = initialName.slice(0, name.maxLength);
+    const preview = form.querySelector('.sj-project-plan');
+    name.value = initialName;
     if (mode) mode.value = String(initialMode);
     function update() {
-      const found = existing() >= 0;
+      const plan = window.sjSuggestions.projectPlan(name.value);
+      const found = plan.id >= 0;
+      ok.disabled = !!plan.error;
+      preview.textContent = plan.error || plan.preview;
+      preview.hidden = !preview.textContent;
       ok.textContent = mode ? (found ? '加入已有项目' : '创建并' + ['收下资料','加入待办','加入收藏'][mode.value]) :
-        (found ? '选择已有项目' : '创建项目');
+        (found ? '选择已有项目' : root.proposeProject ? '随记录保存' : '创建项目');
     }
     form.oninput = update;
     form.onchange = update;
@@ -97,14 +181,15 @@ window.mountImporting = function (artwork, folderPicker) {
       event.preventDefault();
       const title = name.value.trim();
       if (!title) { name.focus(); return; }
-      let p = existing();
-      if (p < 0) { p = projects.length; projects.push(title); }
+      if (draftProject(root,title)) return;
+      const p = window.sjSuggestions.ensureProject(title);
+      if (p < 0) { update(); name.focus(); return; }
       submit(p, mode ? Number(mode.value) : 0);
     };
     name.onkeydown = event => {
       if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
       event.preventDefault();
-      form.requestSubmit();
+      if (!event.repeat && !ok.disabled) form.requestSubmit();
     };
     update();
     name.focus();
@@ -219,17 +304,15 @@ window.mountImporting = function (artwork, folderPicker) {
     }
     function createTyped(mode) {
       const title = input.value.trim();
-      // Only a submitted material can create a virtual project in a single Enter.
-      // Creating a real disk directory still requires a path preview and confirmation.
-      if (!importing || !title || (!selected && !queued?.length)) {
+      // The import path needs content before creating virtual levels directly.
+      // The desktop chooser can create a project without importing an item.
+      if (!title || (importing && !selected && !queued?.length)) {
         create(mode);
         return;
       }
-      let id = projects.findIndex(name => norm(name) === norm(title));
-      if (id < 0) {
-        id = projects.length;
-        projects.push(title);
-      }
+      if (draftProject(root,title)) return;
+      const id = window.sjSuggestions.ensureProject(title);
+      if (id < 0) { input.setAttribute('aria-invalid', 'true'); return; }
       select(id, mode);
     }
     if (importing) return;
@@ -237,9 +320,9 @@ window.mountImporting = function (artwork, folderPicker) {
     window.guardProjectChoice(finder);
     finder.addEventListener('click', event => {
       const command = event.target.closest('[data-cmd]')?.dataset.cmd;
-      if (command !== 'new' || input.value.trim()) return;
+      if (command !== 'new' && command !== 'create') return;
       event.stopImmediatePropagation();
-      create(0);
+      createTyped(0);
     }, true);
   };
 
@@ -321,10 +404,11 @@ window.mountImporting = function (artwork, folderPicker) {
   function mergeDraft(rows, draft = queued || (selected ? [selected] : [])) {
     const first = draft[0];
     // Only the original shortcut selection or manual caption can become a note.
-    const caption = isFile(rows[0]) && quickActive && first && !isFile(first) && !explicitText.has(first);
+    const caption = !parked.has(draft) && isFile(rows[0]) && quickActive && first && !isFile(first) && !explicitText.has(first);
     const capture = caption ? first.t : noteOf(draft);
     const originLabel = caption ? first.origin : draftOrigins.get(draft);
     const combined = [...(caption ? draft.slice(1) : draft), ...rows];
+    if (parked.has(draft)) parked.set(combined,parked.get(draft));
     if (capture) {
       draftCaptions.set(combined, capture);
       if (originLabel) draftOrigins.set(combined, originLabel);

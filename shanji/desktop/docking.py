@@ -1,9 +1,10 @@
 """Screen-relative docking. Only explicit user drags change the saved position."""
 import logging
-from PySide6.QtCore import QPoint, QRect, QSize, QSettings, Qt, QTimer
+from PySide6.QtCore import QPoint, QRect, QSize, QSettings, QTimer
 from PySide6.QtGui import QCursor
-from PySide6.QtWidgets import QApplication, QPushButton
+from PySide6.QtWidgets import QApplication
 
+from .edge import DELAYS, EdgeTab
 from .layouts import MODES, READING_SIZES, default_size, home_position
 
 EDGES = ("left", "right", "top", "bottom")
@@ -31,30 +32,6 @@ def place(rect, area, side=""):
     return r
 
 
-class EdgeTab(QPushButton):
-    def __init__(self, window):
-        super().__init__(window)
-        self.setWindowFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
-        self.setAttribute(Qt.WA_ShowWithoutActivating)
-        self.setAccessibleName("展开闪记")
-        self.setStyleSheet("QPushButton{background:#00796c;border:1px solid #bff1de;border-radius:4px;}")
-        self.clicked.connect(window.reopen)
-        self.reveal = QTimer(self, singleShot=True, interval=100)
-        self.reveal.timeout.connect(window.reopen)
-
-    def enterEvent(self, event):
-        self.reveal.start()
-        super().enterEvent(event)
-
-    def leaveEvent(self, event):
-        self.reveal.stop()
-        super().leaveEvent(event)
-
-    def hideEvent(self, event):
-        self.reveal.stop()
-        super().hideEvent(event)
-
-
 class Dock:
     def __init__(self, window, folder):
         self.window = window
@@ -66,11 +43,14 @@ class Dock:
             self.reading = "comfort"
         self.pinned = self.get("pinned", False)
         self.previews = self.get("previews", True)
+        delay = self.get("previewDelay", 210)
+        self.preview_delay = delay if delay in DELAYS else 210
+        self.preview_follow = self.get("previewFollow", True)
         self.transparency = self.get("transparency", 4)
         if not 0 <= self.transparency <= 80:
             self.transparency = 4
         self._load_position(QApplication.primaryScreen().availableGeometry())
-        self.tab = EdgeTab(window)
+        self.tab = EdgeTab(window, place)
         self.busy = False
         self.moving = False
         self.timer = QTimer(window, singleShot=True, interval=700)
@@ -108,6 +88,7 @@ class Dock:
             for key, value in ((prefix+"position", self.pos), (prefix+"size", self.size),
                                (prefix+"side", self.side), ("pinned", self.pinned),
                                ("reading", self.reading), ("previews", self.previews),
+                               ("previewDelay", self.preview_delay), ("previewFollow", self.preview_follow),
                                ("transparency", self.transparency)):
                 self.settings.setValue(key, value)
             self.settings.sync()
@@ -135,11 +116,7 @@ class Dock:
         if side not in EDGES:
             return
         self.timer.stop()
-        area = self.window.screen().availableGeometry()
-        size = QSize(10, 74) if side in ("left", "right") else QSize(74, 10)
-        tab = QRect(QPoint(), size)
-        tab.moveCenter(self.window.geometry().center())
-        self.tab.setGeometry(place(tab, area, side))
+        self.tab.anchor_to(side, self.window.geometry().center())
         logging.getLogger(__name__).info("window.fold 贴边收起 side=%s", side)
         self.window.hide()
         self.tab.show()

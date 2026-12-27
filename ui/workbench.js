@@ -5,16 +5,19 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
   const body = document.body;
   const header = panel.querySelector('header');
   const nav = panel.querySelector('nav');
-  // A project switch within a search keeps its source. A category change
-  // starts a fresh filter, including programmatic navigation to another tab.
-  const openTab = go, openProject = selectP;
-  go = id => {
-    if (id !== tab) origin = '';
-    return navigate(openTab, id);
-  };
-  selectP = id => navigate(openProject, id);
-  const selectTab = nav.onclick;
-  nav.onclick = event => browse(() => selectTab.call(nav, event));
+  function installNavigation() {
+    // A project switch within a search keeps its source. A category change
+    // starts a fresh filter, including programmatic navigation to another tab.
+    const openTab = go, openProject = selectP;
+    go = id => {
+      if (id !== tab) origin = '';
+      return navigate(openTab, id);
+    };
+    selectP = id => navigate(openProject, id);
+    const selectTab = nav.onclick;
+    nav.onclick = event => browse(() => selectTab.call(nav, event));
+  }
+  installNavigation();
   const searchForm = $('#search');
   const compose = $('#quick');
   const sizes = {standard:['标准',15], comfort:['舒适',17], large:['大字',19]};

@@ -2,13 +2,24 @@
 // separate task title, so their original name stays available on conversion.
 window.sjChanges = (() => {
   const editable = row => row.k === 'text' && !row.sourceRef && !row.attachment;
+  function retireLegacyTitle(row) {
+    if (!editable(row) || row.todo || !row.savedTitle) return;
+    if (row.original && row.original!==row.t) row.originalText ??= row.original;
+    if (row.savedTitle!==row.t && row.savedTitle!==row.originalText) {
+      row.previousTaskText ??= row.savedTitle;
+    }
+    delete row.original;
+    delete row.savedTitle;
+  }
   function restoreText(row) {
     // Earlier builds left a new task title behind the old body. Only adopt
     // it if the body still exactly matches the stale, pre-conversion value.
-    if (!editable(row) || row.todo || !row.savedTitle || row.t !== row.original) return;
-    if (row.savedTitle === row.t) return;
-    row.originalText ??= row.t;
-    row.t = row.savedTitle;
+    if (!editable(row) || row.todo || !row.savedTitle) return;
+    if (row.t === row.original && row.savedTitle !== row.t) {
+      row.originalText ??= row.t;
+      row.t=row.savedTitle;
+    }
+    retireLegacyTitle(row);
   }
   const referencePurpose = asPurpose;
   asPurpose = (row, mode) => {
@@ -16,6 +27,7 @@ window.sjChanges = (() => {
       referencePurpose(row, mode);
       return;
     }
+    retireLegacyTitle(row);
     const title = row.t;
     if (row.todo && row.original && row.original !== title) row.originalText ??= row.original;
     referencePurpose(row, mode);
@@ -49,5 +61,40 @@ window.sjChanges = (() => {
       return true;
     };
   }
-  return {editable, restoreText, reversal};
+  function notify(item, before, type, label) {
+    const rollback=reversal([item],[before],type==='edit'?'撤销编辑':'撤销完成状态');
+    const prior=window.sjPriorReceipt?.([item]);
+    msg(label,()=>{
+      if (!rollback()) {
+        queueMicrotask(()=>msg('记录已变化，保留后续修改'));
+        return;
+      }
+      if (prior?.unchanged()) putNotice(prior.rows,prior.mode,prior.undo,prior.info);
+      else queueMicrotask(()=>msg(type==='edit'?'已撤销编辑':'已恢复处理状态'));
+    });
+    const button=document.querySelector('#toast button');
+    if (!button) return;
+    button.dataset.act='undo-'+type;
+    if (!prior?.info?.favorite || item.star!==before.star) return;
+    // A favorite toggle is independent of a text or completion change.
+    // Keep its action labelled, so either operation can be reversed alone.
+    button.textContent=type==='edit'?'撤销编辑':'撤销勾选';
+    const alternate=document.createElement('button');
+    alternate.dataset.act='undo-favorite';
+    alternate.textContent=item.star?'撤销收藏':'恢复收藏';
+    alternate.onclick=()=>{
+      if (!alternate.isConnected || !popup.hidden || quickActive) return;
+      document.querySelector('#toast').hidden=true;
+      prior.undo();
+    };
+    button.after(alternate);
+  }
+  const actOn=act;
+  act=(row,action)=>{
+    if (action!=='check' || !row?.todo || !items.includes(row)) return actOn(row,action);
+    const before={...row};
+    actOn(row,action);
+    notify(row,before,'check',row.done?'已完成待办':'已恢复待办');
+  };
+  return {editable, restoreText, retireLegacyTitle, reversal, notify};
 })();

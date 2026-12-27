@@ -36,7 +36,92 @@
     return row;
   }
 
-  window.createBatchReview = function (values, artwork, onChange) {
+  // Labels exist only in the current import session. Never derive them
+  // from a chat, a window title, a file name or an attachment's contents.
+  const labels = new WeakMap();
+  function clientOf(row) {
+    return labels.get(row) ?? (typeof row.customer === 'string' ? row.customer.trim() : '');
+  }
+
+  function clientTools(review, rows, values, options) {
+    if (!options) {
+      return () => {};
+    }
+    const toggle = document.createElement('button');
+    const groups = document.createElement('div');
+    toggle.type = 'button';
+    toggle.className = 'sj-clients';
+    toggle.textContent = '按客户分';
+    groups.className = 'sj-client-groups';
+    groups.setAttribute('aria-label', '选一组收取，保留其他资料');
+    review.append(toggle, groups);
+    let enabled = values.some(clientOf);
+
+    function updateGroups() {
+      const owners = new Map();
+      for (const row of values) {
+        const key = clientOf(row);
+        if (!owners.has(key)) {
+          owners.set(key, []);
+        }
+        owners.get(key).push(row);
+      }
+      groups.replaceChildren();
+      groups.hidden = !enabled;
+      if (!enabled) {
+        return;
+      }
+      if (owners.size < 2) {
+        groups.textContent = '为不同客户指定标签后，可以分开收取';
+        return;
+      }
+      for (const [name, members] of owners) {
+        const only = document.createElement('button');
+        only.type = 'button';
+        only.className = 'batch-only';
+        const who = name || '未标记';
+        only.textContent = who + ' · ' + members.length + (name ? '　只收这家' : '　只收此组');
+        only.title = '只收「' + who + '」的 ' + members.length + ' 条，保留其他勾选';
+        only.onclick = () => options.take(members, who);
+        groups.append(only);
+      }
+    }
+    function showLabels() {
+      review.classList.toggle('by-client', enabled);
+      toggle.textContent = enabled ? '合收整批' : '按客户分';
+      toggle.setAttribute('aria-pressed', String(enabled));
+      toggle.hidden = values.length < 2;
+      const choices = new Set([...options.owners, ...values.map(clientOf)].filter(Boolean));
+      values.forEach((value, index) => {
+        const row = rows.children[index];
+        row.querySelector('.sj-client')?.remove();
+        if (!enabled) {
+          return;
+        }
+        const field = document.createElement('select');
+        field.className = 'sj-client';
+        field.setAttribute('aria-label', '第 ' + (index + 1) + ' 项客户');
+        field.add(new Option('未标记', ''));
+        for (const name of choices) {
+          field.add(new Option(name, name));
+        }
+        field.value = clientOf(value);
+        field.onchange = () => {
+          labels.set(value, field.value);
+          updateGroups();
+        };
+        row.querySelector('.sj-remove').before(field);
+      });
+      updateGroups();
+    }
+    toggle.onclick = () => {
+      enabled = !enabled;
+      showLabels();
+    };
+    return showLabels;
+  }
+
+  window.createBatchReview = function (values, artwork, onChange, options) {
     const review = document.createElement('details');
     const summary = document.createElement('summary');
     const rows = document.createElement('ul');
@@ -52,11 +137,13 @@
     status.className = 'sj-status';
     status.setAttribute('role', 'status');
     review.append(summary, rows, status);
+    const showLabels = clientTools(review, rows, values, options);
 
     function renderEntries() {
       summary.textContent = values.length + ' 项 · 查看清单';
       const offset = rows.scrollTop;
       rows.replaceChildren(...values.map((value, i) => makeEntry(value, i, values.length, artwork)));
+      showLabels();
       rows.scrollTop = offset;
       status.replaceChildren();
       status.hidden = !removed;

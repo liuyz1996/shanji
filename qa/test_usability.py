@@ -131,9 +131,11 @@ class Usability(SurfaceHarness):
         self.js("click('#find');input('#search input','蓝底')")
         self.tap(".sj-hit")
         self.tap("#moveAttachment")
-        self.tap('#projectChooser [data-to="2"]')
+        self.tap('#taskFind [data-to="2"]')
+        self.assertEqual(self.js("return [items[0].p,el('#ep').value]"), [1, "2"])
+        self.tap("#update")
         self.assertEqual(self.js("return [items[0].p,items[0].todo||false,items.length]"), [2, False, 6])
-        self.tap("#toast button")
+        self.tap("#toast [data-act=undo-edit]")
         self.tap(".sj-hit")
         self.tap("#taskAttachment")
         self.assertTrue(self.flush())
@@ -167,6 +169,8 @@ class Usability(SurfaceHarness):
             ['#copy','#write','#remove','#taskAttachment','#moveAttachment'].every(s=>!!el(s));
         """))
         self.tap("#taskAttachment")
+        self.assertFalse(self.js("return !!items[0].todo"))
+        self.tap("#saveT")
         self.assertTrue(self.flush())
         row = self.store.data['items'][0]
         self.assertTrue(row['todo'])

@@ -116,6 +116,7 @@ class Desktop(QWidget):
             QApplication.exit(3)
             return
         config = dict(**self.layout_config(), pinned=self.dock.pinned,
+                      previewDelay=self.dock.preview_delay, previewFollow=self.dock.preview_follow,
                       transparency=self.dock.transparency,
                       x=PANEL_ORIGIN.x(), y=PANEL_ORIGIN.y(),
                       left=SHADOW.left(), top=SHADOW.top(), right=SHADOW.right(), bottom=SHADOW.bottom(),

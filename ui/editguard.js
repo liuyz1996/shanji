@@ -19,11 +19,14 @@ window.mountEditGuard = function () {
     const legacy = item.todo ? item.original : null;
     if (legacy) popup.querySelector('.srcbox > p')?.remove();
     const original = item.originalText ?? legacy;
-    if (typeof original !== 'string' || original === item.t) return;
-    const disclosure = make('details');
-    disclosure.className = 'edit-origin';
-    disclosure.append(make('summary','查看原文'), make('div', original));
-    popup.append(disclosure);
+    const sources = [['查看原文',original],['查看旧版待办标题',item.previousTaskText]];
+    for (const [label, text] of sources) {
+      if (typeof text !== 'string' || text === item.t) continue;
+      const disclosure = make('details');
+      disclosure.className = 'edit-origin';
+      disclosure.append(make('summary',label), make('div',text));
+      popup.append(disclosure);
+    }
   }
 
   function attachNote(item) {
@@ -115,11 +118,13 @@ window.mountEditGuard = function () {
   }
 
   function attach(item, task, fresh) {
-    const title = popup.querySelector(task ? '#titleTask' : '#edit');
+    if (fresh) window.sjEditor.bindRoute(popup.querySelector('#ep'), popup.querySelector('#epPick'));
+    const form = fresh ? null : window.sjEditor.mount(item,task);
+    const title = form?.title || popup.querySelector('#titleTask');
     if (!title || editors.has(title)) return;
-    const save = popup.querySelector(task ? '#saveT' : '#update');
-    const memo = task ? attachNote(item) : null;
-    const fields = [...popup.querySelectorAll('#titleTask,#edit,#memo,#ep,#ew,#ed,#ei')];
+    const save = form?.save || popup.querySelector('#saveT');
+    const memo = form?.memo || attachNote(item);
+    const fields = [...popup.querySelectorAll('#titleTask,#edit,#memo,#ep,#ew,#ed,#ei,#recordMode,#recordFavorite')];
     const state = {title, item, save, focus:title, fields:fields.map(field => [field, field.value])};
     editors.set(title, state);
     if (!fresh) displayOriginal(item);
@@ -137,12 +142,8 @@ window.mountEditGuard = function () {
         title.focus();
         return;
       }
-      // The old handler logs and flushes synchronously. Stage these two
-      // fields only on a valid submission, just before it takes the snapshot.
-      if (!fresh && (item.k === 'text' || item.k === 'link') && item.t !== name) {
-        item.originalText ??= (item.todo && item.original) || item.t;
-      }
-      if (memo && (memo.value || item.memo)) item.memo = memo.value;
+      if ((!fresh && !items.includes(item)) || !window.sjEditor.commitRoute()) return;
+      if (fresh && memo.value) item.memo = memo.value;
       submit.call(save, event);
     };
     title.addEventListener('input', () => {
@@ -151,6 +152,7 @@ window.mountEditGuard = function () {
     });
   }
 
+  window.sjDirtyEditor = () => { const state=editor(); return state && dirty(state); };
   const openTask = editTask, openRecord = detail;
   editTask = (item, fresh = false) => {
     openTask(item, fresh);
@@ -158,7 +160,7 @@ window.mountEditGuard = function () {
   };
   detail = item => {
     openRecord(item);
-    if (!item.todo) attach(item, false, false);
+    if (!item.todo && items.includes(item)) attach(item, false, false);
   };
   popup.addEventListener('focusin', event => {
     const state = editor();

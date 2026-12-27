@@ -11,9 +11,6 @@
   const MAX_LABEL = 24;
   const SYMBOL = 17;
   const BUTTON_SYMBOL = 16;
-  const EXACT = -4;
-  const PREFIX = -3;
-  const BY_NAME = -2;
   const PARENT_SEGMENT = -2;
   const ui = (tag, cls, text = '') => {
     const node = document.createElement(tag);
@@ -48,7 +45,7 @@
     return p;
   }
 
-  function submit(s, row, child = '', mode = window.sjPicker.mode()) {
+  function submit(s, row, child = '', mode = window.sjPicker.mode(), next = null) {
     if (!current(s) || s.busy || !row) {return;}
     if (!selected) {
       s.state.textContent = '请先输入内容或选择原件';
@@ -60,18 +57,19 @@
     s.state.textContent = '正在核对文件夹…';
     bridge.selectFolder(row.id, child, reply => {
       s.busy = false;
-      if (!current(s)) {return;}
       const target = JSON.parse(reply);
+      if (child && !target.error) {cache = null;}
+      if (!current(s)) {return;}
       if (target.error) {
         s.state.textContent = target.error;
         return;
       }
+      if (next) {next(target);return;}
       if (keep) {
         for (const item of batch) {
           if (s.copyIds.has(item.sourceRef)) {window.sjKeepSmall(item);}
         }
       }
-      if (child) {cache = null;}
       const p = assignFolder(target);
       stop();
       putMany(batch, mode, p);
@@ -111,9 +109,16 @@
   }
 
   function create(s, task = false) {
-    if (!current(s) || s.busy) {return;}
+    if (!current(s) || s.busy || s.loading || s.composing) {return;}
     if (!s.rows.length) {
       s.state.textContent = '请先添加一个本地搜索目录';
+      return;
+    }
+    const raw = s.input.value.trim();
+    const plan = window.sjSuggestions.folderPlan(s.directory, raw);
+    if (plan.error) {
+      s.state.textContent = plan.error;
+      s.input.focus();
       return;
     }
     // Ctrl+Enter applies to this confirmation only. Keep the shared selector
@@ -122,45 +127,62 @@
       s.beforeTask = window.sjPicker.mode();
       window.sjPicker.setMode(1);
     }
+    const active = !s.fuzzy && s.visible[s.cursor];
+    const found = active && (active.path === raw || active.name === raw);
+    createStep(s, found ? active : plan.parent, found ? [] : plan.levels);
+  }
+
+  function createStep(s, base, names, continuing = false) {
+    const [first = '', ...remaining] = names;
     const field = ui('input', 'folder-input');
     field.id = 'childName';
     field.placeholder = '新文件夹名称';
     field.autocomplete = 'off';
     field.maxLength = 100;
-    field.value = s.input.value.trim();
+    field.value = first;
     const parent = ui('select', 'folder-parent');
     parent.setAttribute('aria-label', '选择上级文件夹');
-    for (const item of s.rows) {parent.add(new Option(item.path, item.id));}
-    if (s.visible[s.cursor]) {parent.value = s.visible[s.cursor].id;}
+    const options = continuing ? [base] : s.rows;
+    if (!base) {parent.add(new Option('请选择上级文件夹', ''));}
+    for (const item of options) {parent.add(new Option(item.path, item.id));}
+    if (base) {parent.value = base.id;}
     const preview = ui('div', 'folder-path');
-    const update = () => {
-      preview.textContent = parent.selectedOptions[0].text + '\\' + field.value.trim();
-    };
+    const ok = action(remaining.length ? '确认新建这一层' : '确认新建并关联', confirm, 'folderLink');
+    ok.id = 'confirmChild';
+    function update() {
+      preview.textContent = parent.value ? parent.selectedOptions[0].text + '\\' + field.value.trim() : '';
+      ok.disabled = !field.value.trim() || !parent.value;
+    }
     field.oninput = parent.onchange = update;
     update();
-    const confirm = () => {
+    function confirm() {
+      if (!field.isConnected || s.busy) {return;}
       const name = field.value.trim();
-      if (!name) {
-        field.focus();
+      if (!parent.value || !name) {
+        (parent.value ? field : parent).focus();
         return;
       }
-      submit(s, s.rows.find(item => item.id === parent.value), name);
-    };
+      // One explicit confirmation creates at most one real directory. Only
+      // the final step can link originals and submit the staged records.
+      const next = remaining.length ? target => createStep(s, target, remaining, true) : null;
+      submit(s, options.find(item => item.id === parent.value), name, window.sjPicker.mode(), next);
+    }
     field.onkeydown = event => {
       if (event.key === 'Enter' && !event.isComposing && event.keyCode !== IME_KEY) {
         event.preventDefault();
+        event.stopPropagation();
         if (!event.repeat) {confirm();}
       }
     };
     s.input.hidden = true;
-    s.state.textContent = '确认后会在磁盘新建空文件夹，关联仅保存在闪记中';
-    const ok = action('确认新建并关联', confirm, 'folderLink');
-    ok.id = 'confirmChild';
+    s.state.textContent = remaining.length ? '仅新建当前目录，下一层需单独确认' :
+      '确认后会在磁盘新建空文件夹，关联仅保存在闪记中';
     s.list.replaceChildren(ui('small', '', '上级文件夹'), parent, field, preview);
     s.footer.replaceChildren(action('返回搜索', () => {
       if (s.busy) {return;}
       restorePurpose(s);
-      draw(s);
+      if (continuing) {load(s);}
+      else {draw(s);}
     }), ok);
     field.focus();
     field.select();
@@ -173,35 +195,20 @@
     }
   }
 
-  function matchFolders(s) {
-    const q = norm(window.sjSuggestions.composingQuery(s.input.value, s.composing));
-    const rank = row => {
-      if (!q) {return row.recent;}
-      if (norm(row.path) === q || norm(row.name) === q || row.joined === q) {return EXACT;}
-      if (norm(row.name).startsWith(q)) {return PREFIX;}
-      if (norm(row.name).includes(q) || row.initials.startsWith(q)) {return BY_NAME;}
-      if (row.joined.startsWith(q) || row.abbreviation.startsWith(q) ||
-          row.alias.startsWith(q) || row.shortKey.startsWith(q)) {return BY_NAME;}
-      return norm(row.path).includes(q) ? -1 : Infinity;
-    };
-    return s.rows.map(row => ({row, score:rank(row)})).filter(v => Number.isFinite(v.score))
-      .sort((a,b) => a.score - b.score || a.row.recent - b.row.recent).map(v => v.row);
-  }
-
   function draw(s) {
     s.input.hidden = false;
     s.input.focus({preventScroll:true});
     const raw = s.input.value.trim();
-    const matches = matchFolders(s);
+    const query = window.sjSuggestions.composingQuery(raw, s.composing);
+    const {matches, fuzzy, shared, exact} = window.sjSuggestions.folderSearch(s.directory, query);
     const limit = raw ? maxRows : commonRows;
     s.visible = matches.slice(0, limit);
     s.list.replaceChildren();
-    const exact = matches.filter(row => norm(row.name) === norm(raw) ||
-      norm(row.path) === norm(raw) || row.joined === norm(raw));
-    // A recent folder is a hint, not authorisation to use it. Ambiguous
-    // names also require a direction key or pointer selection.
-    s.shared = !!raw && window.sjSuggestions.ownerConflict(s.owners, raw);
-    const unique = exact.length === 1 || (!s.shared && matches.length === 1);
+    s.shared = !!shared;
+    s.fuzzy = !!fuzzy;
+    // A recent folder is only a suggestion. A shared short name needs Tab
+    // or an explicit choice even when only one customer has that child.
+    const unique = !shared && (exact || matches.length === 1 || fuzzy);
     s.cursor = raw && !s.composing && unique ? 0 : -1;
     const long = s.visible.some(item => item.detail);
     s.list.classList.toggle('folder-detail', long);
@@ -226,8 +233,8 @@
       const choose = action('选择搜索目录', () => browse(s), 'folderScope');
       choose.classList.add('primary');
       s.list.append(choose);
-    } else if (s.composing) {
-      s.state.textContent = '正在输入 · 选字后确认';
+    } else if (s.composing || s.shared) {
+      s.state.textContent = folderHint(s, raw, 0);
     } else {
       s.state.textContent = '没有匹配项 · 回车可预览新建位置';
       s.list.append(action('新建「' + s.input.value.trim().slice(0,MAX_LABEL) + '」…', () => create(s)));
@@ -242,7 +249,10 @@
   function folderHint(s, raw, count) {
     const prefix = s.partial ? '部分目录未列出 · ' : '';
     if (s.composing) {return '输入中 · 选字后确认';}
-    if (s.shared && s.cursor < 0) {return '客户简称相同 · 请补全公司名或点选';}
+    if (s.shared && s.cursor < 0) {
+      return count === 1 ? '客户简称相同 · Tab 补全后回车确认' : '客户简称相同 · 请补全公司名或点选';
+    }
+    if (s.fuzzy) {return '相似目录 · Tab 采纳，回车按原字新建';}
     if (raw && count > maxRows) {return prefix + '仅显示前 60 项，请细化搜索';}
     if (raw && s.cursor < 0) {return prefix + count + ' 个匹配 · 点选或用 ↑ ↓ 选择后回车';}
     return s.partial ? '部分目录未列出，请检查搜索范围' : '';
@@ -271,24 +281,11 @@
     const ids = [...pinnedIds, ...usedIds];
     s.roots = data.roots;
     s.partial = data.partial;
-    const roots = new Set(s.roots.map(folder => folder.path));
-    s.owners = new Set(data.rows.map(row => row.path.split('\\').at(PARENT_SEGMENT) || ''));
-    const shorten = window.sjSuggestions.ownerAliases(s.owners);
-    const counts = new Map();
-    s.rows = data.rows.map(row => {
-      const order = ids.indexOf(Number(indexFor(row)));
-      const parent = row.path.split('\\').at(PARENT_SEGMENT) || '';
-      const joined = norm(parent + row.name);
-      const alias = norm(parent.replace(/(科技|电子|电器|制造|光电|电气|技术|实业|智能|照明)$/, '') + row.name);
-      const owner = row.path.slice(0, row.path.lastIndexOf('\\'));
-      const label = !parent || roots.has(owner) || roots.has(row.path)
-        ? row.name : shorten(parent) + ' › ' + row.name;
-      counts.set(label, (counts.get(label) || 0) + 1);
-      return {...row, recent:order < 0 ? ids.length : order, initials:initials(row.name), label,
-        joined, abbreviation:initials(joined), alias, shortKey:initials(alias)};
-    });
+    s.directory = window.sjSuggestions.folderDirectory(data);
+    s.rows = s.directory.rows;
     for (const row of s.rows) {
-      row.detail = counts.get(row.label) > 1 || window.sjSuggestions.wideLabel(row.label);
+      const order = ids.indexOf(Number(indexFor(row)));
+      row.recent = order < 0 ? ids.length : order;
     }
     s.loading = false;
     draw(s);
@@ -308,9 +305,10 @@
       const step = e.key === 'ArrowDown' ? 1 : -1;
       s.cursor = s.cursor < 0 ? (step > 0 ? 0 : n-1) : (s.cursor + n + step) % n;
       highlight(s);
-    } else if (e.key === 'Tab' && s.input.value.trim() && s.visible[s.cursor]) {
+    } else if (e.key === 'Tab' && s.input.value.trim() && (s.visible[s.cursor] || s.visible.length === 1)) {
       e.preventDefault();
-      s.input.value = s.visible[s.cursor].path;
+      if (e.repeat) {return;}
+      s.input.value = s.visible[Math.max(0, s.cursor)].path;
       draw(s);
     } else if (e.key === 'Enter') {
       e.preventDefault();
@@ -320,9 +318,10 @@
 
   function acceptFolder(s, task) {
     const row = s.visible[s.cursor];
-    if (row) {submit(s, row, '', task ? 1 : window.sjPicker.mode());}
+    if (s.fuzzy && !s.shared) {create(s, task);}
+    else if (row) {submit(s, row, '', task ? 1 : window.sjPicker.mode());}
     else if (!s.input.value.trim()) {s.input.placeholder = '请先选择文件夹或输入名称';}
-    else if (!s.visible.length && s.rows.length) {create(s, task);}
+    else if (!s.shared && !s.visible.length && s.rows.length) {create(s, task);}
   }
 
   function openFolders(query = '', prior = null) {
@@ -342,7 +341,7 @@
     const input = ui('input','folder-input');
     input.id = 'folderSearch';
     input.autocomplete = 'off';
-    input.placeholder = '搜索文件夹或首拼';
+    input.placeholder = '搜索文件夹、拼音或路径';
     input.setAttribute('aria-label','搜索本地文件夹');
     input.value = query;
     const state = ui('div','folder-status');

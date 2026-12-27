@@ -51,13 +51,14 @@ window.mountMedia = function (bridge) {
 
   function collapse(restore = true) {
     if (!zoom) return;
-    const {cover, prior} = zoom;
+    const {cover, prior, standalone} = zoom;
     zoom = null;
     cover.remove();
+    if (standalone?.isConnected) popup.hidden = true;
     if (restore && prior?.isConnected) prior.focus({preventScroll:true});
   }
 
-  function expand(v, url, trigger) {
+  function expand(v, url, trigger, back = null) {
     collapse(false);
     const parent = trigger.closest('#popup,#drop');
     if (!parent || parent.hidden) return;
@@ -66,14 +67,14 @@ window.mountMedia = function (bridge) {
     const cover = node('button','sj-zoom');
     cover.type = 'button';
     cover.dataset.cmd = 'collapseImage';
-    cover.setAttribute('aria-label','收起大图，返回项目选择');
+    cover.setAttribute('aria-label', back ? '收起大图，返回列表' : '收起大图，返回项目选择');
     const image = node('img','');
     image.src = url;
     image.alt = caption(v);
     image.draggable = false;
     cover.append(image, node('span','','单击或按 Esc 返回'));
     cover.onclick = e => { e.stopPropagation(); collapse(); };
-    zoom = {cover, prior};
+    zoom = {cover, prior:back || prior, standalone:back && trigger};
     parent.append(cover);
     cover.focus({preventScroll:true});
   }
@@ -203,6 +204,20 @@ window.mountMedia = function (bridge) {
     else popup.querySelector('.sub')?.after(container);
   }
 
+  // Only an explicit click on the detached picture can open this modal.
+  // If a capture or another dialog supersedes it, discard late responses.
+  function expandPreview(v) {
+    if (!isImage(v) || !popup.hidden || !drop.hidden || quickActive) return;
+    const back = document.activeElement;
+    dialog('图片预览','<p class="sj-peek-image">正在载入图片…</p>');
+    const marker = popup.querySelector('.sj-peek-image');
+    preview(v).then(data => {
+      if (!marker.isConnected || popup.hidden || quickActive || !drop.hidden) return;
+      if (data) expand(v,data.url,marker,back);
+      else marker.textContent = '图片已不可用';
+    });
+  }
+
   function receipt(values) {
     const v = values.length === 1 && values[0];
     if (!isImage(v)) return;
@@ -245,5 +260,5 @@ window.mountMedia = function (bridge) {
   for (const parent of [drop,popup]) {
     observer.observe(parent,{childList:true,attributes:true,attributeFilter:['hidden']});
   }
-  return {header,thumbnail,detailImage,receipt,isImage,collapse,labelTask,decorateTask};
+  return {header,thumbnail,detailImage,receipt,isImage,collapse,labelTask,decorateTask,expandPreview};
 };

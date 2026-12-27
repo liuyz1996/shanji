@@ -18,7 +18,7 @@ class Persistence(SurfaceHarness):
         """)
         self.assertTrue(self.flush())
         self.assertTrue(self.store.data["items"][0]["done"])
-        self.js("click('#toast button:not(.doit)')")
+        self.js("click('#toast [data-act=undo-favorite]')")
         self.assertTrue(self.flush())
         item, = self.store.data["items"]
         self.assertFalse(item.get("star"))
@@ -31,7 +31,7 @@ class Persistence(SurfaceHarness):
         self.js("""
           click('#list [data-act=options]'); click('#popup [data-option=more]');
           input('#edit','改过的正文'); click('#update');
-          click('#toast button:not(.doit)');
+          click('#toast [data-act=undo-favorite]');
         """)
         self.assertTrue(self.flush())
         item, = self.store.data["items"]

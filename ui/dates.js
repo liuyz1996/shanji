@@ -54,13 +54,14 @@ window.mountDates = function () {
       preferred = button.dataset.date;
       field.value = localDates(new Date())[preferred];
       field.dispatchEvent(new Event('input', {bubbles:true}));
-      popup.querySelector('#saveT').scrollIntoView({block:'nearest'});
+      popup.querySelector('#saveT,#update').scrollIntoView({block:'nearest'});
     };
     field.closest('.opts').after(group);
     field.addEventListener('input', updateSelection);
     updateSelection();
   }
 
+  window.sjAttachDates = attachDates;
   const showTask = editTask;
   editTask = (item, fresh = false) => {
     showTask(item, fresh);

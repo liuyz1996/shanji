@@ -178,7 +178,7 @@ window.mountFloating = function(host, panel, records) {
     if (quickActive) return;
     resumePosition = records.remember();
     resumeField = [q,search].includes(document.activeElement) ? document.activeElement : null;
-    if (popup.hidden || !popup.querySelector('#titleTask,#edit,#projectForm,#localNote,#recordFields')) return;
+    if (popup.hidden || !popup.querySelector('#titleTask,#edit,#projectForm,#localNote,#recordFields,#receiptRoute')) return;
     const controls = [...popup.childNodes], focused = document.activeElement, scroll = popup.scrollTop;
     popup.hidden = true;
     popup.replaceChildren();

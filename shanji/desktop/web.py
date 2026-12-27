@@ -9,6 +9,7 @@ from PySide6.QtWebEngineCore import QWebEnginePage
 
 from ..diagnostics import operation
 from ..windows.press import KEYS, MODES
+from .edge import DELAYS
 
 log = logging.getLogger(__name__)
 UI = Path(__file__).resolve().parents[2] / "ui"
@@ -20,7 +21,7 @@ SHARED_SEARCH = {
 }
 DESKTOP_SCRIPTS = (*SHARED_SEARCH, "suggestions.js", "floating.js", "symbols.js", "icons.js", "viewport.js", "workspace.js", "review.js", "discovery.js",
                    "folders.js", "importing.js", "navigation.js", "dates.js", "logs.js", "menu.js",
-                   "bindings.js", "media.js", "workbench.js", "peek.js", "picker.js", "changes.js", "intake.js", "editguard.js", "desktop.js")
+                   "bindings.js", "media.js", "workbench.js", "peek.js", "picker.js", "changes.js", "intake.js", "editor.js", "editguard.js", "desktop.js")
 SCRIPTS = {"qwebchannel.js", "config.js", *DESKTOP_SCRIPTS}
 ERROR_TYPES = {"Error", "ReferenceError", "SyntaxError", "TypeError", "RangeError",
                "URIError", "EvalError", "AggregateError", "DOMException"}
@@ -103,12 +104,35 @@ class Bridge(QObject):
     last_activity = None
     previewAction = Signal(int, str)
     previewVisible = Signal(bool)
+    previewPinned = Signal(bool)
+    edgeRequested = Signal(int)
     pickerArea = Signal(int, int)
 
     @Slot(str)
     def showPreview(self, data):
         if self.parent().dock.previews:
             self.parent().peek.present(data)
+
+    @Slot(str)
+    def manualPreview(self, data):
+        self.parent().peek.present(data, manual=True)
+
+    @Slot(int, bool)
+    def previewPreferences(self, delay, follow):
+        if delay not in DELAYS:
+            return
+        dock = self.parent().dock
+        dock.preview_delay = delay
+        dock.preview_follow = follow
+        dock.save()
+
+    @Slot(int, bool, int, int)
+    def followPreview(self, uid, project, dx, dy):
+        self.parent().peek.follow(uid, project, dx, dy)
+
+    @Slot(int, str)
+    def edgeProjects(self, ticket, data):
+        self.parent().dock.tab.receive(ticket, data)
 
     @Slot(bool)
     def hidePreview(self, immediate):

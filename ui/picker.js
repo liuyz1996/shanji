@@ -100,8 +100,8 @@ window.mountPicker = function () {
     const input = element('input', '');
     input.type = 'text';
     input.autocomplete = 'off';
-    input.maxLength = 32;
-    input.placeholder = '输入项目名或首拼';
+    input.maxLength = 180;
+    input.placeholder = '输入项目名、首拼或客户 / 子项目';
     input.setAttribute('aria-label', '搜索项目');
     const clear = button('', 'clear', 'X');
     clear.setAttribute('aria-label', '清除搜索');
@@ -124,7 +124,7 @@ window.mountPicker = function () {
     let captions = [];
     const projectRow = id => row(id, captions[id]);
     let page = 0, browse = false, conflict = null, composing = false;
-    let ids = [], cursor = -1, fuzzy = false, conflictName = false;
+    let ids = [], cursor = -1, fuzzy = false, conflictName = false, single = false;
     function highlight() {
       const lines = [...body.querySelectorAll('.frow')];
       lines.forEach((line, i) => line.classList.toggle('focus', i === cursor));
@@ -141,7 +141,7 @@ window.mountPicker = function () {
     }
     function resultTitle(raw, pending, count) {
       if (pending) return '输入中 · 选字后确认';
-      if (conflictName) return '客户简称相同 · 请补全公司名或点选';
+      if (conflictName) return single ? '客户简称相同 · Tab 补全后回车确认' : '客户简称相同 · 请补全公司名或点选';
       if (fuzzy) return '相似项目 · Tab 采纳，回车按原字新建';
       if (!count) return raw ? '没有匹配的项目 · 回车按原字新建' : '还没有项目';
       if (!raw) return '全部项目 · ' + count;
@@ -151,14 +151,16 @@ window.mountPicker = function () {
       const result = raw ? window.sjSuggestions.projectMatches(raw, pending) :
         {ids:projects.map((_, id) => id), fuzzy:false};
       const count = result.ids.length;
-      fuzzy = result.fuzzy;
-      conflictName = window.sjSuggestions.sharedCustomer(raw);
+      fuzzy = !!result.fuzzy;
+      conflictName = !!result.conflict;
+      single = count === 1;
       const pages = Math.max(1, Math.ceil(count / pageSize));
       page = Math.min(page, pages - 1);
       ids = result.ids.slice(page * pageSize, (page + 1) * pageSize);
-      const exact = raw ? ids.findIndex(id => norm(projectName(id)) === norm(raw)) : -1;
-      if (raw && !pending) cursor = exact >= 0 ? exact : count === 1 && !conflictName ? 0 : -1;
-      const label = resultTitle(raw, pending, count);
+      const exact = raw ? ids.indexOf(result.exact) : -1;
+      if (raw && !pending) cursor = exact >= 0 ? exact : (single || fuzzy) && !conflictName ? 0 : -1;
+      const issue = !pending && !conflictName && result.draft?.error;
+      const label = issue || resultTitle(raw, pending, count);
       if (label || pages > 1) {
         const heading = notice(body, label || '匹配项目 · ' + count);
         if (pages > 1) {
@@ -173,15 +175,16 @@ window.mountPicker = function () {
         }
       }
       body.append(...ids.map(projectRow));
-      if (raw && !pending && exact < 0 && !result.ids.some(id => norm(projectName(id)) === norm(raw))) {
-        const createButton = button('新建「' + raw + '」', 'create', 'Plus');
+      if (raw && !pending && result.exact < 0 && !result.draft.error) {
+        const createButton = button('新建「' + result.draft.label + '」', 'create', 'Plus');
         createButton.className = 'fcreate';
         body.append(createButton);
       }
     }
     function draw(event) {
       const raw = input.value.trim();
-      ids = []; cursor = -1; fuzzy = false; conflictName = false;
+      ids = []; cursor = -1; fuzzy = false; conflictName = false; single = false;
+      input.removeAttribute('aria-invalid');
       captions = window.sjSuggestions.projectLabels();
       clear.hidden = !raw;
       body.replaceChildren();
@@ -245,17 +248,20 @@ window.mountPicker = function () {
       }
       return e.altKey || e.shiftKey || e.metaKey || (e.ctrlKey && e.key !== 'Enter');
     }
+    function moveCursor(direction) {
+      if (!ids.length) return;
+      cursor = cursor < 0 ? (direction > 0 ? 0 : ids.length-1) : (cursor+ids.length+direction)%ids.length;
+      highlight();
+    }
     input.onkeydown = e => {
       if (handledShortcut(e)) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
-        if (!ids.length) return;
-        const direction = e.key === 'ArrowDown' ? 1 : -1;
-        cursor = cursor < 0 ? (direction > 0 ? 0 : ids.length-1) : (cursor+ids.length+direction)%ids.length;
-        highlight();
-      } else if (e.key === 'Tab' && input.value.trim() && cursor >= 0) {
+        moveCursor(e.key === 'ArrowDown' ? 1 : -1);
+      } else if (e.key === 'Tab' && input.value.trim() && (cursor >= 0 || single)) {
         e.preventDefault();
-        input.value = projectName(ids[cursor]);
+        if (e.repeat) return;
+        input.value = projectName(ids[cursor < 0 ? 0 : cursor]);
         input.dispatchEvent(new Event('input'));
       } else if (e.key === 'Enter') {
         e.preventDefault();e.stopPropagation();

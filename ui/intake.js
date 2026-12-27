@@ -28,7 +28,9 @@ window.mountIntake = function () {
     $('#toast').hidden=true;
     selectP(v.p);go(v.todo?1:v.star?2:0);reveal(v);
   }
-  const commit=putMany;
+  const commit=putMany, notice=putNotice;
+  let batchInfo;
+  putNotice=(rows,mode,undo,info)=>notice(rows,mode,undo,info ?? batchInfo);
   putMany=(values,mode,destination)=>{
     if(!values?.length || destination===-3 || values.some(v=>items.includes(v))){
       return commit(values,mode,destination);
@@ -40,16 +42,30 @@ window.mountIntake = function () {
       if(match) existing=match;
       else if(!keep.some(v=>sameSource(v,value))) keep.push(value);
     }
+    const advance=window.sjNextCustomer?.(values);
+    const skipped=values.length-keep.length;
     if(!keep.length && existing){
+      if (advance) {
+        advance()(0,skipped);
+        return;
+      }
       if(quickActive) close();
-      msg(projectName(destination)+' · 已有相同'+purposes[mode]+'，未重复收取');
+      msg(projectName(destination)+' · 已有相同'+purposes[mode]+'，未重复收取'+
+        (skipped>1?' · 跳过重复 '+skipped+' 条':''));
       const see=document.createElement('button');
       see.textContent='查看';see.dataset.act='view-saved';
       see.onclick=()=>viewRecord(existing);
       $('#toast').append(see);
       return;
     }
-    return commit(keep,mode,destination);
+    const previous=batchInfo, protectedView=window.sjLibrarySaving;
+    batchInfo={skipped,advance};
+    if (advance) window.sjLibrarySaving=true;
+    try { return commit(keep,mode,destination); }
+    finally {
+      window.sjLibrarySaving=protectedView;
+      batchInfo=previous;
+    }
   };
 
   function conflict(rows, next, mode) {
@@ -163,7 +179,13 @@ window.mountIntake = function () {
       pause();
       toast.hidden=true;
       routeForm(receipt,()=>{
-        if (!active() || !receipt.rows.every(row=>items.includes(row))) return;
+        if (!receipt.rows.every(row=>items.includes(row))) return;
+        if (!active()) {
+          if (!toast.querySelector('[data-retry]')) {
+            putNotice(receipt.rows,receipt.mode,receipt.undo,receipt.info);
+          }
+          return;
+        }
         toast.hidden=false;
         resume();
       });
@@ -177,6 +199,11 @@ window.mountIntake = function () {
     if(!change)return;
     const revert=toast.querySelector('button:not(.doit)');
     if (revert && info.correction) revert.textContent='撤销改动';
+    if (info.skipped) {
+      const label=toast.firstChild;
+      label.textContent=projectName(rows[0].p)+' · 已收 '+rows.length+' 条'+purposes[mode]+
+        ' · 跳过重复 '+info.skipped+' 条';
+    }
     change.textContent='改归属';
     change.dataset.act='reroute';
     holdReceipt(toast,change,{rows,mode,undo,info});
@@ -216,19 +243,29 @@ window.guardProjectChoice = function (finder) {
     return event.target===field && !event.isComposing && event.keyCode!==229 &&
       !event.altKey && !event.metaKey && !event.shiftKey;
   }
+  function singleChoice(e,rows) {
+    return !e.ctrlKey && !e.repeat && field.value.trim() && rows.length===1 && !finder.querySelector('.pager');
+  }
+  function moveResult(rows,direction) {
+    const index=rows.indexOf(chosen);
+    const start=direction===1?0:rows.length-1;
+    const next=index<0?start:(index+direction+rows.length)%rows.length;
+    mark(rows,rows[next]);
+    field.removeAttribute('aria-invalid');
+  }
   finder.addEventListener('keydown',e=>{
     if(!available(e))return;
     if(!['Enter','ArrowDown','ArrowUp','Tab'].includes(e.key))return;
     const rows=visibleRows();
     if(!rows.length || !ambiguous(rows))return;
-    if(e.key==='Tab'&&!chosen)return;
+    if(e.key==='Tab'&&!chosen){
+      if(!singleChoice(e,rows))return;
+      chosen=rows[0];
+    }
     e.stopImmediatePropagation();e.preventDefault();
     if(e.repeat&&e.key==='Enter')return;
     if(e.key.startsWith('Arrow')){
-      const step=e.key==='ArrowDown'?1:-1;
-      const i=rows.indexOf(chosen);
-      const next=i<0?(step===1?0:rows.length-1):(i+step+rows.length)%rows.length;
-      mark(rows,rows[next]);field.removeAttribute('aria-invalid');
+      moveResult(rows,e.key==='ArrowDown'?1:-1);
     } else if (!chosen || !rows.includes(chosen)) {
       field.setAttribute('aria-invalid','true');
       if(!field.value)field.placeholder='请输入名称或用方向键选择';

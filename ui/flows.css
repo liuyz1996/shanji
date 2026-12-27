@@ -387,3 +387,31 @@ body:has(#popup:not([hidden])) #toast:has(button:not([data-retry])) {display:non
   #drop.folder-mode .folder-panel:has(#childName) .folder-results{min-height:106px}
   #drop.folder-mode .folder-panel {gap:2px}
 }
+
+/* Customer splitting is optional. Keep the usual review and its keyboard
+   order unchanged until the user chooses to label a batch. */
+#drop .sj-review {position:relative}
+#drop .sj-review .sj-clients {
+  position:absolute;right:33px;top:0;min-height:30px;border-radius:10px;
+  background:#e6f5ef;color:#006959;font-weight:550;font-size:var(--ui-meta);padding:1px 10px
+}
+#drop .sj-review.by-client .sj-size {display:none}
+#drop .sj-review .sj-client {
+  width:clamp(88px,30%,157px);padding:4px 5px;font:inherit;line-height:1.5;
+  border-radius:9px;color:#12524e;border:1px solid #d1e4df;background:#f7fbfa
+}
+#drop .sj-client-groups:not([hidden]) {
+  padding:5px 7px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;
+  border-top:1px solid #dfece8;align-items:center;color:#426862;font-size:var(--ui-meta)
+}
+#drop .sj-review .batch-only,#drop #batchBack {
+  padding:6px 10px;min-height:32px;flex:none;font-size:var(--ui-meta);border-radius:12px;
+  color:#056859;background:#e0f1eb;font-weight:550;white-space:nowrap
+}
+#drop .sj-review .batch-only {max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#drop .sj-review .batch-only:hover,#drop #batchBack:hover,#drop .sj-clients:hover {background:#c8ebe2}
+#drop #batchProgress button {background:#08776d;color:#fff;border-radius:15px;padding:5px 12px}
+#drop #batchProgress {
+  padding:5px 10px;background:#edf7f3;font-size:var(--ui-meta);
+  color:#125955;line-height:1.5;border-radius:9px
+}

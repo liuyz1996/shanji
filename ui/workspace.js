@@ -196,11 +196,24 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     try { return action(); }
     finally { browsing = previous; }
   }
+  let partial=null;
+  function batchProgress(ok) {
+    if (!partial) return;
+    const {rows, feedback, skipped}=partial;
+    const savedRows=new Set(items);
+    const accepted=rows.filter(row=>savedRows.has(row)).length;
+    const visible=feedback(accepted,skipped,rows.length-accepted,ok);
+    if (ok || !visible) partial=null;
+  }
   function flush() {
     clearTimeout(viewTimer);
     dirty = true;
     if (!pending) {
-      pending = Promise.resolve().then(persist).catch(error => {
+      pending = Promise.resolve().then(persist).then(ok=>{
+        batchProgress(ok);
+        return ok;
+      }).catch(error => {
+        batchProgress(false);
         startBatch();
         store.failBatch?.();
         reportFailure?.(error);
@@ -259,41 +272,72 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   const applyPurpose = changeUse;
   const priorCards = new WeakMap();
   changeUse = (rows, ...args) => {
-    priorCards.set(rows, rows.map(row => ({...row})));
+    priorCards.set(rows, {
+      before:rows.map(row => ({...row})),
+      favorite:args[0] === 2,
+      prior:window.sjPriorReceipt(rows)
+    });
     try { applyPurpose(rows, ...args); }
     finally { priorCards.delete(rows); }
   };
-  function purposeUndo(rows, before) {
+  function purposeUndo(rows, {before, prior}) {
     const revert = window.sjChanges.reversal(rows, before, '撤销变更');
     return () => {
       if (!revert()) {
         queueMicrotask(() => msg('记录已变化，保留后续修改'));
         return;
       }
-      if (q.value.trim() || !$('#search').hidden || !popup.hidden) {
-        render();
-        return;
+      if (q.value.trim() || !$('#search').hidden || !popup.hidden) render();
+      else {
+        selectP(rows[0].p);
+        go(rows[0].todo ? 1 : 0);
+        reveal(rows[0]);
       }
-      selectP(rows[0].p);
-      go(rows[0].todo ? 1 : 0);
-      reveal(rows[0]);
+      if (prior?.unchanged()) putNotice(prior.rows,prior.mode,prior.undo,prior.info);
     };
   }
   const showMessage = msg;
-  let noticeVersion = 0;
+  let noticeVersion = 0, receipt = null;
+  // Share a prior step only for the exact same records and while its notice
+  // is actionable. Never undo a different project's coincident import.
+  window.sjPriorReceipt = rows => {
+    if (!receipt || (!receipt.pending && toast.hidden)) return null;
+    const same = receipt.rows.length === rows.length && receipt.rows.every(row => rows.includes(row));
+    return same ? receipt : null;
+  };
+  function snapshotReceipt(rows,mode,undo,info) {
+    const keys=['t','p','todo','star','done','later','memo','priority','due','pin','captureNote'];
+    const values=rows.map(row=>keys.map(key=>row[key]));
+    const unchanged=()=>rows.every((row,i)=>items.includes(row) &&
+      keys.every((key,j)=>values[i][j]===row[key]));
+    return {rows,mode,undo,info,unchanged,pending:true};
+  }
   msg = (...args) => {
+    receipt = null;
     noticeVersion++;
     return showMessage(...args);
   };
   putNotice = (rows, mode, undo, info) => {
-    const before = priorCards.get(rows);
-    if (before) undo = purposeUndo(rows, before);
+    const command = priorCards.get(rows);
+    if (command) {
+      undo = purposeUndo(rows,command);
+      if (command.favorite && !rows[0].star) mode=rows[0].todo?1:0;
+      info = {...info, favorite:command.favorite, correction:true};
+    }
+    const step=snapshotReceipt(rows,mode,undo,info);
+    receipt=step;
     const version = ++noticeVersion;
     // An earlier undo can remove the card being changed until this save finishes.
     toast.hidden = true;
     toast.replaceChildren();
-    if (quickActive) close();
+    // The rest of a split batch must be remounted synchronously. Closing
+    // first would release uncommitted file offers and clipboard thumbnails.
+    const feedback=info?.advance?.();
+    if (feedback) partial={feedback,rows,skipped:info.skipped};
+    if (quickActive && !feedback) close();
     flush().then(ok => {
+      if (receipt===step) receipt=null;
+      if (feedback) return;
       // A later move or undo owns its feedback even if the import just finished saving.
       // Do not cover an editor, or allow an old undo to invalidate its card.
       if (ok && version === noticeVersion && rows.some(row => row.copySkipped)) {
@@ -302,8 +346,10 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
         return;
       }
       if (ok && version === noticeVersion && !quickActive &&
-          (popup.hidden || !popup.querySelector('#titleTask'))) {
+          (popup.hidden || !popup.querySelector('#titleTask,#recordFields,#receiptRoute'))) {
         oldNotice(rows, mode, undo);
+        step.pending=false;
+        receipt=step;
         window.sjCompleteReceipt?.(rows,mode,undo,info);
         window.sjMedia?.receipt(rows);
       }
