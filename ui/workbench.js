@@ -5,6 +5,13 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
   const body = document.body;
   const header = panel.querySelector('header');
   const nav = panel.querySelector('nav');
+  // A project switch within a search keeps its source. A category change
+  // starts a fresh filter, including programmatic navigation to another tab.
+  const openTab = go;
+  go = id => {
+    if (id !== tab) origin = '';
+    return openTab(id);
+  };
   const selectTab = nav.onclick;
   nav.onclick = event => browse(() => selectTab.call(nav, event));
   const searchForm = $('#search');
@@ -274,8 +281,9 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     title.querySelector('h1').textContent=tab===0?'项目资料':names[tab];
     title.querySelector('span').textContent=String(total);
     count.textContent=tab===1&&!search.value?'':total+' 条';
-    sourceSelect.value=origin;
-    filter.hidden=tab===3 && !search.value;
+    const menuSource=$('#origin');
+    menuSource.value=sourceSelect.value=origin;
+    menuSource.closest('label').hidden=filter.hidden=tab===3;
     filter.classList.toggle('active',!!origin);
     const findInput=searchForm.querySelector('input');
     if(searchForm.hidden) findInput.placeholder='查找'+names[tab];
@@ -423,6 +431,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     return position;
   }
   render = function (...args) {
+    if (tab===3) origin='';
     const changed=changeDraft();
     const position=capturePosition(changed);
     redraw(...args);
@@ -452,6 +461,10 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
       const live=entry?.value&&itemsById.get(entry.value.id);
       if (!entry) return;
       dialog('操作记录','<div class="sub">'+esc(entry.time)+' · '+esc(entry.src)+'</div><p>'+esc(entry.value?.t||entry.t)+'</p>');
+      if (entry.value?.memo) popup.append(node('p','sub','备注 · '+entry.value.memo));
+      if (entry.value?.captureNote && entry.value.captureNote !== entry.value.memo) {
+        popup.append(node('p','sub','导入备注 · '+entry.value.captureNote));
+      }
       if(live){
         const see=node('button','act','查看当前记录');
         see.onclick=()=>detail(live);

@@ -8,7 +8,7 @@ window.mountRecordViewport = function () {
   const draw = render, original = card, show = reveal;
   const pages = [], active = new Set(), byKey = new Map(), events = new Map();
   let planning = false, count = 0, frame = 0, annotate = null;
-  let prepare, release;
+  let prepare, release, searchRecords;
   function reset() {
     clearTimeout(warmTimer);
     if (frame) cancelAnimationFrame(frame);
@@ -58,7 +58,7 @@ window.mountRecordViewport = function () {
       '<span class="sp"></span><button data-act="history" title="转待办">' +
       ic('ListPlus') + '</button></div><p>' + esc(record.t) + '</p></article>';
   }
-  function renderHistory() {
+  function renderToolbar() {
     barUI();
     const nav = document.querySelector('#shelf nav');
     const tasks = items.filter(v => v.todo && !v.done && scope(v)).length;
@@ -67,30 +67,41 @@ window.mountRecordViewport = function () {
       button.classList.toggle('sel',id === tab);
       if (id === 1) button.innerHTML = '<small>' + tasks + '</small>';
     }
-    const html = ['<div class="head">操作记录</div>'];
+  }
+  const noResults = '<div id="blank">' + ic('Search',32) +
+    '<b>没有找到相关记录</b><span>试试其他关键词</span></div>';
+  function renderHistory(query) {
+    const html = ['<div class="head">' + (query ? '搜索结果' : '操作记录') + '</div>'];
     history.forEach((record, index) => {
-      if (!scope(record)) return;
+      if (project !== -1 && record.p !== project) return;
+      // Search a snapshot even if its live card was moved, renamed, or removed.
+      const copy = record.value;
+      if (query && ![record.t, copy?.t, copy?.sub, copy?.original, copy?.originalText,
+          copy?.captureNote, copy?.memo, projectName(record.p)].join(' ').toLowerCase().includes(query)) return;
       const entry = {record, index};
       html.push(++count <= firstRows ? eventRow(entry) : reserve(entry, count, true));
     });
-    list.innerHTML = html.join('');
+    list.innerHTML = query && !count ? noResults : html.join('');
+  }
+  function setSearch(handler) {
+    searchRecords = handler;
+  }
+  function renderMatches(query) {
+    const result = searchRecords(query, tab);
+    const rows = result.matches;
+    list.innerHTML = rows.length ? '<div class="head">搜索结果</div>' + rows.map(card).join('') : noResults;
+    annotate = result.annotate;
+    if (!annotate) return;
+    const visible = list.querySelectorAll('article[data-id]');
+    for (let i = 0; i < visible.length; i++) annotate(visible[i], rows[i]);
   }
   render = (...args) => plan(() => {
-    if (tab === 3 && !search.value.trim() && history.length > shortList) return renderHistory();
-    return draw(...args);
+    const query = search.value.trim().toLowerCase();
+    if (tab !== 3 && (!query || !searchRecords)) return draw(...args);
+    renderToolbar();
+    if (tab === 3) return renderHistory(query);
+    return renderMatches(query);
   });
-
-  function mergeSearch(extra, attach) {
-    // A note can match even when the name doesn't. Include offscreen matches
-    // from the original title search and keep the original workspace order.
-    const shown = new Set([...list.querySelectorAll('article[data-id]')].map(row=>Number(row.dataset.id)));
-    const combined = items.filter(item => shown.has(item.id) || byKey.has(item.id) || extra.has(item.id));
-    const html = plan(() => combined.map(card).join(''));
-    list.innerHTML = '<div class="head">搜索结果</div>' + html;
-    annotate = attach;
-    const rows = list.querySelectorAll('article[data-id]');
-    for (let i = 0; i < rows.length; i++) attach(rows[i], combined[i]);
-  }
 
   function fill(page, backwards = false) {
     const {el, entries, headers} = page;
@@ -289,5 +300,5 @@ window.mountRecordViewport = function () {
       break;
     }
   }
-  return {watch, deferredDays, mergeSearch, remember, restore, total:() => pages.length ? count : null};
+  return {watch, deferredDays, setSearch, remember, restore, total:() => pages.length ? count : null};
 };

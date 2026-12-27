@@ -43,7 +43,7 @@
     button.type = 'button';
     button.className = 'sj-hit';
     button.dataset.cmd = 'noteHit';
-    button.title = '查看完整导入备注';
+    button.title = note === item.memo ? '查看完整备注' : '查看完整导入备注';
     const text = document.createElement('span');
     const mark = document.createElement('mark');
     const {start, end} = match;
@@ -67,31 +67,32 @@
     return button;
   }
 
-  function addNoteMatches(records) {
-    const query = search.value.trim();
-    if (!query) {
-      return;
-    }
-    const literal = query.toLowerCase();
+  // Use one candidate set for title and note hits so a matching note cannot
+  // bypass the current category, source, or project.
+  function searchRecords(literal, category) {
     const hits = new Map();
-    for (const item of items) {
-      if (typeof item.captureNote !== 'string' || !scope(item)) {
-        continue;
+    const matches = items.filter(item => {
+      const inTab = category === 2 ? item.star : !!item.todo === (category === 1);
+      if (!inTab || !scope(item)) {
+        return false;
       }
-      const match = findLiteral(item.captureNote, literal);
-      if (match) {
-        hits.set(item.id, match);
+      for (const note of [item.memo, item.captureNote]) {
+        const hit = typeof note === 'string' && findLiteral(note, literal);
+        if (hit) {
+          hits.set(item.id, {note, hit});
+          return true;
+        }
       }
-    }
-    if (!hits.size) {
-      return;
-    }
-    records.mergeSearch(hits, (row, item) => {
-      const hit = hits.get(item.id);
-      if (hit) {
-        row.append(createHit(item, item.captureNote, hit));
-      }
+      return [item.t, item.sub, item.original, item.originalText, projectName(item.p)]
+        .join(' ').toLowerCase().includes(literal);
     });
+    function annotate(row, item) {
+      const match = hits.get(item.id);
+      if (match) {
+        row.append(createHit(item, match.note, match.hit));
+      }
+    }
+    return {matches, annotate:hits.size ? annotate : null};
   }
 
   function createRoute(item, artwork) {
@@ -209,6 +210,7 @@
   };
 
   window.mountDiscovery = function (artwork, records) {
+    records.setSearch(searchRecords);
     const button = document.createElement('button');
     button.id = 'inboxEntry';
     button.className = 'sj-inbox ic';
@@ -238,7 +240,6 @@
       button.title = '待整理 · ' + count + ' 条未分类';
       button.setAttribute('aria-label', button.title);
       badge.textContent = count > MAX_BADGE ? '99+' : String(count);
-      addNoteMatches(records);
     };
   };
 })();
