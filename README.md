@@ -1,4 +1,10 @@
-# 闪记 Windows 桌面端 v0.9.1
+# 闪记 Windows 桌面端 v0.9.2 测试版
+
+**[收藏图标与验收说明](docs/desktop-v0.9.2/README.md)　·　[本地打开实图对照](docs/desktop-v0.9.2/index.html)　·　[日志管理](#日志管理)**
+
+点资料右侧的星号，文件封面会变成实色，截图保留缩略图，右上角会出现一枚金色书签。点窗口顶部的项目名，可通过右侧星号单独收藏项目文件夹。左边的图钉继续管理三个置顶项目。
+
+只有本版桌面程序每次启动默认开启详细日志。可通过「… → 日志管理 → 详细记录」关闭本次记录中的调试明细。
 
 **[14 秒切换预览](docs/desktop-v0.9.1/switches.mp4)　·　[动效设计与实测](docs/desktop-v0.9.1/README.md)**
 
@@ -14,7 +20,7 @@
 
 完整解压 Windows 包，运行 `Shanji/Shanji.exe`。源码入口是 `run.cmd`。旧版本仍在托盘时请先保存并退出再启动新版。新工作区没有模拟内容。
 
-![常驻的悬浮窗口](docs/desktop-v0.9/floating-desktop.png)
+![悬浮窗口中已收藏的文件、截图和项目](docs/desktop-v0.9.2/floating.png)
 
 | 界面 | 怎么用 |
 | --- | --- |
@@ -36,6 +42,13 @@
 - 文件默认只在闪记里建立关联。只有不超过 1,000,000 字节的文本、图片可勾选额外副本。不会移动原件、在目标目录写文件或生成快捷方式。没有原件路径的小截图、文本可单独收下。旧副本保留。
 - 可给快捷录入的文字标记来源，接着追加文件，会保留原话和来源。无法自动取得文件时直接用「选文件」或拖放。
 - [收集](prototype/collect/index.html) · [批量核对和总结](prototype/batch/index.html) · [Markdown 写作](prototype/writing/index.html) · [通用助手](prototype/assistant/index.html) · [Excel 和 PPT](prototype/addins/index.html)。本轮只把手动收集接入客户端，其余阶段是离线模拟，未接模型或插件。
+
+## 收藏文件和文件夹
+
+- 在「切换项目」里搜索项目，点右侧的星号即可标记。当前选中的项目和输入框内容保持原样。首次收藏后会出现「收藏夹」入口，点它即可跨项目查看。
+- 收藏视图按文件夹和资料分组。文件夹多于三个时可展开。点名称进入该项目，点星号取消收藏，撤销时放回原来的位置。
+- 文件和所在文件夹的收藏互相独立。快速导入里的「收藏」只影响正在收下的资料。已关联真实目录的项目也只在闪记内标记，Windows 图标与目录内容保持原样。
+- 在详情里点星号能提前看到效果。点保存后生效，放弃编辑时保留原状态。打开旧版本再保存数据可能丢失这一版新增的文件夹收藏状态，请尽量使用同一版本。
 
 ## 日常操作
 
@@ -122,7 +135,7 @@ python -m venv .venv
 ### 遇到问题时
 
 1. 问题刚发生时，记下时间和最后一步操作。右键托盘图标，选择「查看本次日志」。
-2. 如果问题能重现，勾选「详细运行日志」，复现一次后取消勾选。开关立即生效，只影响当前进程。若启动时就会出错，退出后用 `run.cmd --debug` 启动。
+2. v0.9.2 桌面测试版从第一条启动日志就开启详细记录。日志管理页的「详细记录」与托盘的「详细运行日志」同步，只影响当前进程。临时关闭可用 `run.cmd --no-debug` 或 `Shanji.exe --no-debug`。其他版本沿用显式开启方式，启动时可传 `--debug`。
 3. 如果程序已经退出或重启，选择「打开日志目录」，按文件名里的日期、时间和进程号找出问题发生时的文件。可提供出错时间前后的一段日志。无需附上数据库或原始附件。
 
 默认目录为 `%LOCALAPPDATA%\Shanji\logs`。创建文件失败时会尝试 `%TEMP%\Shanji\logs`。每次启动独立记录，桌面版以 `shanji_` 开头，原型和启动检查分别以 `reference_` 和 `smoke_` 开头。单个文件约 2 MiB 后轮换，同次启动最多保留 5 个旧分卷，`.log.1` 紧接当前文件之前。以前启动的日志按日期保留在本机。
@@ -139,6 +152,8 @@ python -m venv .venv
 | 按键无反应 | 先查 hook.installed 或 hook.failed，再查 shortcut.check 的 waiting、passed、timeout 状态 |
 | 只能手动粘贴 | 按同一进程的 id 对照 capture.start 和 capture.end。empty 表示无文字，busy 表示前一次仍在读取，timeout 表示超过取词时限，error 对应 capture.error 的调用栈 |
 | 弹窗意外收起 | 核对 picker.open、picker.shown、picker.dismiss 或 picker.restore。target 为 panel、edge、tray，分别对应主面板、贴边短条和托盘。 |
+| 收藏或取消后显示不对 | 核对 web.control 里的 fileStar、recordStar、folderStar 和 enabled。再对照 workspace.favorites 的文件及文件夹计数、workspace.commit 的成功记录。编辑器中的星号先改变草稿。 |
+| 点菜单、预览后没有反应 | 查看 web.control 的 menu 开关状态、preview.enabled、preview.preferences 和 preview.shown。 |
 | 文件或数据保存失败 | attachment.write_failed 标明附件序号和分块号。workspace.stage_failed 区分解码、校验和 SQLite 写入。workspace.retry 的 after 指向上次失败的批次。 |
 | 拉伸或移动异常 | 按同一 drag 编号匹配 window.drag_start 和 window.drag，检查缩放、尺寸、取消状态和耗时。 |
 | 界面长时间没反应 | 桌面版每秒检查事件循环。超过约 4 秒没有响应时，ui.heartbeat_late 尝试记录主线程的 Python 代码位置。ui.heartbeat_resumed 表示已恢复。 |
@@ -156,6 +171,7 @@ python -m venv .venv
 | main.py、shanji/app.py | 启动、依赖组装、运行锁、退出清理 |
 | shanji/desktop/ | 浮窗位置、Qt WebChannel 桥接、菜单和托盘 |
 | shanji/services/log_archive.py、log_titles.py | 历史日志分组、查询、文件边界校验与中文摘要 |
+| ui/icons.js、icons.css、bookmark.svg、folderstars.js | 根据文件类型和收藏状态生成图标，项目夹与资料独立收藏，Qt 分离预览共用书签资源 |
 | ui/menu.js、logs.js、menu.css | 桌面菜单、透明度、退出确认和日志管理页 |
 | ui/review.js、discovery.js、dates.js、flows.css | 批量材料核对、按备注查找、待整理、附件操作及任务日期 |
 | shanji/services/ | 取词超时与过期结果处理、改键检测、单次剪贴板快照与图片解码 |

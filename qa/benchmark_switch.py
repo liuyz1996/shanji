@@ -197,10 +197,25 @@ def measure_mode(window, library, counts, rounds):
     return samples
 
 
-def run(folder, counts, rest, rounds):
-    logs = configure("smoke", False)
+def mark_favorites(store):
+    """Apply a repeatable distribution to the synthetic 50-project fixture."""
+    data = store.data
+    data["folderStars"] = [0, 1, 2, 4, 10, 49]
+    total = 0
+    for index, card in enumerate(data["items"]):
+        if card["k"] in ("img", "file"):
+            card["star"] = bool((index // 6) % 2)
+            total += int(card["star"])
+    store.save(json.dumps(data, ensure_ascii=False))
+    print("fixtures", len(data["projects"]), len(data["items"]), len(data["folderStars"]), total)
+
+
+def run(folder, counts, rest, rounds, *, favorites=False, debug=False):
+    logs = configure("smoke", debug)
     store = Workspace(folder / "data")
     seed(store, counts, rest)
+    if favorites:
+        mark_favorites(store)
     window = Desktop(smoke=True, store=store, log_dir=logs)
     try:
         ready = QSignalSpy(window.loaded)
@@ -247,6 +262,8 @@ def main():
     parser.add_argument("--counts", type=int, nargs=3, default=[8, 120, 500])
     parser.add_argument("--rest", type=int, default=5)
     parser.add_argument("--rounds", type=int, default=5)
+    parser.add_argument("--favorites", action="store_true", help="Mark sample folders and files")
+    parser.add_argument("--debug", action="store_true", help="Enable detailed local tracing")
     args = parser.parse_args()
     if min(args.counts) < 1 or args.rest < 0 or args.rounds < 1:
         parser.error("Use positive project counts and rounds, and non-negative rest.")
@@ -255,7 +272,8 @@ def main():
         app = QApplication([])
         app.setQuitOnLastWindowClosed(False)
         try:
-            run(Path(tmp), args.counts, args.rest, args.rounds)
+            run(Path(tmp), args.counts, args.rest, args.rounds,
+                favorites=args.favorites, debug=args.debug)
         finally:
             app.processEvents()
             logging.shutdown()

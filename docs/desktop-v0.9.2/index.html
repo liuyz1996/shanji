@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>闪记 · 收藏图标对照</title>
+<style>
+:root{font:17px/1.7 "Microsoft YaHei UI","PingFang SC",sans-serif;color:#153a3c;background:#f6faf8;--jade:#00786c}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1300px;padding:0 4vw}
+header,main,.tabs,.toggle,header strong,.number,footer{display:flex;align-items:center}
+header{justify-content:space-between;min-height:84px;gap:12px}
+header strong{gap:10px;font-size:23px}
+header img{width:33px;height:33px}
+header small,footer{color:#557571;font-size:14px}
+header small{line-height:1.45;text-align:right}
+.tabs{gap:6px;flex-wrap:wrap;padding:6px;background:#e8f1ee;border-radius:24px}
+button{cursor:pointer;border:none;background:transparent;font:inherit;color:#375d58;white-space:nowrap;border-radius:18px;padding:7px 14px;min-height:42px}
+button:hover{background:#fff9}
+button:focus-visible{outline:3px solid #d88719;outline-offset:2px}
+.tabs button{flex:auto}
+.tabs button[aria-pressed=true]{color:var(--jade);font-weight:600;background:#fff;box-shadow:0 1px 5px #234f4720}
+main{gap:clamp(18px,3.2vw,48px);padding:26px 0;align-items:stretch}
+article{width:30%;min-width:260px;padding:clamp(24px,5vh,70px) 0 10px}
+.number{gap:9px;font-size:15px;color:var(--jade);font-weight:600}
+.number img{width:19px;height:23px}
+h1{font-size:clamp(26px,2.45vw,36px);letter-spacing:-.02em;margin:13px 0 18px;line-height:1.4;text-wrap:balance}
+p{margin:0 0 18px;color:#395f5c}
+.toggle:empty{display:none}
+.toggle{border:1px solid #cedfda;border-radius:22px;max-width:max-content;padding:3px;margin:0 0 22px}
+.toggle button{min-height:36px;padding:6px 16px;font-size:16px}
+.toggle button[aria-pressed=true]{color:white;background:var(--jade)}
+#help{font-size:15px;border-top:1px solid #d8e4df;padding-top:17px}
+figure{margin:0;flex:1;min-width:0;display:grid;place-items:center;border:1px solid #d5e6e1;border-radius:32px;overflow:hidden;
+  background:radial-gradient(ellipse at 14% 2%,#f8f3daaa,transparent 46%),linear-gradient(137deg,#e2f1e9,#d3efeb 66%,#c6e6e0);
+  height:clamp(455px,calc(100dvh - 244px),795px);padding:24px;cursor:zoom-in}
+figure img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 16px #14383020);min-width:0;min-height:0}
+figure{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+figure:focus-visible{outline:3px solid var(--jade);outline-offset:4px}
+dialog{background:#e6f3f0;max-width:96vw;max-height:95vh;border:0;border-radius:24px;padding:0 14px 14px}
+dialog::backdrop{background:#0c2a2cc4}
+dialog img{display:block;width:min(91vw,1190px);height:auto;cursor:zoom-out;margin:auto}
+dialog button{position:sticky;top:0;float:right;margin:4px 0;color:var(--jade);background:white}
+footer{justify-content:space-between;gap:8px;padding-bottom:15px}
+@media(max-width:800px){
+  body{padding:0 18px}main{flex-direction:column;gap:16px;padding:14px 0}article{width:100%;padding-top:0}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+  .tabs button{padding:4px;font-size:15px}figure{height:min(70vh,600px);padding:13px;border-radius:22px}
+  header{min-height:70px}p{font-size:16px;margin:0 0 12px}h1{margin:6px 0 8px}
+  .toggle{margin:0 0 10px}#help{padding-top:8px;margin-bottom:0}footer{flex-wrap:wrap}
+  .number{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header><strong><img src="../../ui/shanji.svg" alt="">闪记</strong><small>Windows 测试版　v0.9.2<br>界面实图 · 演示数据</small></header>
+<nav class="tabs" aria-label="选择查看场景"></nav>
+<main>
+  <article>
+    <div class="number"><img src="../../ui/bookmark.svg" alt=""><span id="label"></span></div>
+    <h1 id="heading"></h1>
+    <p id="body"></p>
+    <div class="toggle" role="group" aria-label="对照状态"></div>
+    <p id="help"></p>
+  </article>
+  <figure role="button" tabindex="0" title="放大查看" aria-label="放大当前实图" aria-live="polite"><img alt="" id="shot"></figure>
+</main>
+<dialog aria-label="放大查看"><button type="button">关闭 ×</button><img alt=""></dialog>
+<footer><span>点击实图放大，按 ← → 浏览不同场景。</span><span>不会改动电脑上的文件和图标</span></footer>
+<script>
+const scenes = [
+  ['悬浮窗','从图标看收藏','两版都收藏了同样的三条资料。新版用实色封面标出收藏的 PDF 和 Word。截图保留缩略图，右上角多了一枚金色书签。','试试切换版本，比较第一行的规格书和第二行的表格。',[['旧版','legacy','旧版仅在右边显示星号'],['新版','floating','新版在文件、截图和顶部项目夹上显示金色书签']]],
+  ['资料管理','保留文件类型','在资料行右侧点星号，文档封面随之变化。文件类型、名称和原件位置都保留。','对比左侧的「宏达科技 › 门禁」。只有单独收藏这个文件夹，它的图标才会变化。',[['收藏前','ordinary','七份资料和三个项目夹，均未收藏'],['收藏后','collected','三个文件和一个项目夹已收藏']]],
+  ['项目文件夹','区分置顶与收藏','点顶部项目名，找到对应的文件夹，再点右侧星号。左边的图钉依旧管理三个常用项目。','点「收藏夹」可查看全部项目的收藏。点文件夹名称进入项目，取消收藏后可以撤销。',[['选择文件夹','chooser','切换项目窗口，图钉在左，收藏星号在右'],['查看收藏','favorites','收藏按文件夹和资料分组']]],
+  ['快速导入','快速选对去向','在收取窗口里，已经收藏的项目会带着小书签。输入首拼或客户名就能继续缩小范围。','上方「收藏」决定本次收取的用途。项目旁的金色书签只表示你收藏过这个文件夹。',[['快速导入','quick','收取文字到宏达门禁项目的快速窗口']]],
+  ['分离预览','悬停查看类型','鼠标停在常用项目上，预览会显示最近的资料。红色的 PDF 和绿色的 XLSX 沿用列表中的文件类型颜色。','预览使用闪记已有的资料信息和缩略图，绘制书签无需另行打开原文件。',[['分离预览','preview','已收藏文件夹及 PDF，未收藏表格']]],
+  ['资料详情','保存前先预览','打开资料详情，点右上角的星号，标题旁的图标会同步变化。归属项目的文件夹也有自己的收藏状态。','点「保存」保留修改。关闭并放弃修改会保留原来的收藏状态。',[['资料详情','detail','带文件书签和文件夹书签的详情页']]]
+];
+const buttons=document.querySelector('.tabs'), choices=document.querySelector('.toggle');
+const shot=document.getElementById('shot');
+const full=document.querySelector('dialog'),figure=document.querySelector('figure');
+figure.onclick=()=>{
+  const picture=full.querySelector('img');
+  picture.alt=shot.alt;picture.src=shot.src;
+  picture.style.maxWidth=shot.naturalWidth*1.6+'px';
+  full.showModal();full.scrollTop=0;
+};
+figure.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();figure.click();}};
+full.onclick=()=>full.close();
+let current=0;
+function make(text, act){
+  const el=document.createElement('button');
+  el.textContent=text;el.type='button';el.onclick=act;return el;
+}
+function select(group,index){
+  [...group.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+}
+function display(index){
+  const [name,head,body,hint,images]=scenes[index];
+  current=index;select(buttons,index);
+  document.getElementById('label').textContent=name+'　'+(index+1)+' / '+scenes.length;
+  document.getElementById('heading').textContent=head;
+  document.getElementById('body').textContent=body;
+  document.getElementById('help').textContent=hint;
+  function show(i){
+    select(choices,i);
+    const [title,key,description]=images[i];
+    shot.alt=title+' · '+description;
+    shot.src=document.getElementById('source-'+key)?.src || key+'.png';
+  }
+  choices.replaceChildren();
+  if(images.length>1) images.forEach(([label],i)=>choices.append(make(label,()=>show(i))));
+  show(index<2?1:0);
+}
+scenes.forEach(([title],i)=>buttons.append(make(title,()=>display(i))));
+document.addEventListener('keydown',event=>{
+  if(full.open||event.altKey||event.ctrlKey||event.metaKey||!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  const step=event.key==='ArrowRight'?1:-1;
+  const idx=(current+step+scenes.length)%scenes.length;
+  display(idx);buttons.children[idx].focus({preventScroll:true});
+});
+display(0);
+</script>
+</body>
+</html>
