@@ -30,8 +30,8 @@ window.mountNavigation = function (browse) {
     // A search stays active, including its source filter, while changing projects.
     project = next;
     recentP(next);
+    // The manager restores an existing reading position for the same query.
     render();
-    list.scrollTop = 0;
     open();
   }
   // Opening an empty search field changes focus, not the collection.
@@ -68,6 +68,7 @@ window.mountNavigation = function (browse) {
       return;
     }
     const field = popup.querySelector(editing);
+    if (field?.matches('#edit:read-only') && !window.sjDirtyEditor?.()) return;
     if (!field) {
       return;
     }
@@ -153,7 +154,7 @@ window.mountNavigation = function (browse) {
     // The task editor holds its own copy of the project. Do not undo under
     // that form: saving it would silently restore the old destination.
     return move && move === lastMove && items.includes(move.item) && move.item.p === move.next &&
-      (popup.hidden || !popup.querySelector('#titleTask'));
+      (popup.hidden || !popup.querySelector('#titleTask,#recordFields'));
   }
   function updateUndo() {
     undoMove.hidden = !available(lastMove);

@@ -178,7 +178,7 @@ window.mountFloating = function(host, panel, records) {
     if (quickActive) return;
     resumePosition = records.remember();
     resumeField = [q,search].includes(document.activeElement) ? document.activeElement : null;
-    if (popup.hidden || !popup.querySelector('#titleTask,#edit,#projectForm,#localNote')) return;
+    if (popup.hidden || !popup.querySelector('#titleTask,#edit,#projectForm,#localNote,#recordFields')) return;
     const controls = [...popup.childNodes], focused = document.activeElement, scroll = popup.scrollTop;
     popup.hidden = true;
     popup.replaceChildren();
@@ -194,6 +194,9 @@ window.mountFloating = function(host, panel, records) {
   function recallPosition() {
     return quickActive ? resumePosition : records.remember();
   }
+  // A capture can visit several intermediate destinations. Do not store
+  // those temporary list positions as the user's last reading position.
+  let interrupted = false;
   function keepDraft(action) {
     return (...args) => {
       const form = document.querySelector('#search');
@@ -204,15 +207,22 @@ window.mountFloating = function(host, panel, records) {
         anchor:recallPosition(),
         top:list.scrollTop, start:q.selectionStart, end:q.selectionEnd,
         focus:resumeField, searchStart:search.selectionStart, searchEnd:search.selectionEnd};
-      const result = action(...args);
-      if (project !== view.project || tab !== view.tab || origin !== view.origin ||
-          search.value !== view.query || form.hidden !== view.hidden) {
-        project = view.project;
-        tab = view.tab;
-        origin = view.origin;
-        search.value = view.query;
-        form.hidden = view.hidden;
-        render();
+      const previous = interrupted;
+      interrupted = true;
+      let result;
+      try {
+        result = action(...args);
+        if (project !== view.project || tab !== view.tab || origin !== view.origin ||
+            search.value !== view.query || form.hidden !== view.hidden) {
+          project = view.project;
+          tab = view.tab;
+          origin = view.origin;
+          search.value = view.query;
+          form.hidden = view.hidden;
+          render();
+        }
+      } finally {
+        interrupted = previous;
       }
       list.scrollTop = view.top;
       records.restore(view.anchor);
@@ -255,7 +265,7 @@ window.mountFloating = function(host, panel, records) {
     toast.style.left=rect.x+rect.width/2+'px';
     toast.style.top = (strip ? rect.top + strip : rect.bottom - 66) + 'px';
     if (!popup.hidden) {
-      popup.style.width=Math.min(408,rect.width-12)+'px';
+      popup.style.width=(popup.querySelector('.sj-peek-image') ? rect.width-12 : Math.min(408,rect.width-12))+'px';
       popup.style.maxHeight=(rect.height-12-strip)+'px';
       popup.style.left=rect.x+rect.width/2+'px';
       popup.style.top=rect.y+(rect.height+strip)/2+'px';
@@ -263,5 +273,5 @@ window.mountFloating = function(host, panel, records) {
     return !popup.hidden || !drop.hidden || !menu.hidden || !toast.hidden ||
       Boolean(panel.querySelector('input:focus,textarea:focus,select:focus'));
   }
-  return {measure, finishGesture, pauseEditor, size, gesture};
+  return {measure, finishGesture, pauseEditor, size, gesture, interrupted:()=>interrupted};
 };

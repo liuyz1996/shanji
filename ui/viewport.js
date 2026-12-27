@@ -267,13 +267,13 @@ window.mountRecordViewport = function () {
   }
   // Capture the section from the rendered row. The model can already
   // contain a new pin or task state when a command triggers a redraw.
-  function sectionOf(row) {
-    if (tab === 0 && row.querySelector('.sj-pinned')) return 'pinned';
-    if (tab === 2 && row.classList.contains('sj-task')) return 'task';
+  function sectionOf(row, category = tab) {
+    if (category === 0 && row.querySelector('.sj-pinned')) return 'pinned';
+    if (category === 2 && row.classList.contains('sj-task')) return 'task';
     return row.closest('[data-group]')?.dataset.group;
   }
-  function remember() {
-    if (!pages.length || !list.scrollTop) return null;
+  function remember(category = tab, preferFull = false) {
+    if (!list.scrollTop) return null;
     const box = list.getBoundingClientRect(), visible = [];
     for (const row of list.querySelectorAll('article[data-id], article[data-h]')) {
       const r = row.getBoundingClientRect();
@@ -281,9 +281,12 @@ window.mountRecordViewport = function () {
       if (r.bottom > box.top) {
         const record = events.get(Number(row.dataset.h));
         visible.push({id:Number(row.dataset.id), record, offset:r.top-box.top,
-          group:sectionOf(row)});
+          group:sectionOf(row,category)});
       }
     }
+    // Text wrapping can change in another window. Keep the first complete
+    // line stable instead of preserving the clipped tail of the previous row.
+    if (preferFull && visible.length > 1 && visible[0].offset < 0) visible.push(visible.shift());
     return visible;
   }
   function restore(anchor) {

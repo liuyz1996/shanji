@@ -7,11 +7,12 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
   const nav = panel.querySelector('nav');
   // A project switch within a search keeps its source. A category change
   // starts a fresh filter, including programmatic navigation to another tab.
-  const openTab = go;
+  const openTab = go, openProject = selectP;
   go = id => {
     if (id !== tab) origin = '';
-    return openTab(id);
+    return navigate(openTab, id);
   };
+  selectP = id => navigate(openProject, id);
   const selectTab = nav.onclick;
   nav.onclick = event => browse(() => selectTab.call(nav, event));
   const searchForm = $('#search');
@@ -19,7 +20,25 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
   const sizes = {standard:['标准',15], comfort:['舒适',17], large:['大字',19]};
   const names = ['资料','待办','收藏','记忆'];
   const symbols = ['Library','Task','Star','History'];
-  const tones = ['#119f91','#8a7ac8','#eb9758','#578ec4'];
+  // dot() reads the original colors array in the picker and in record tags.
+  // Assign its entries by customer, never by the order of the pinned buttons.
+  const tones = colors.slice();
+  let colorLabels = [];
+  function assignColors() {
+    if (colorLabels.length === projects.length && projects.every((name,id)=>colorLabels[id]===name)) return;
+    colorLabels = projects.slice();
+    const owners = new Map();
+    colors.length = Math.max(tones.length,projects.length);
+    projects.forEach((name,id)=>{
+      const owner = (nameParts(id)[0] || name).trim().toLowerCase();
+      if (!owners.has(owner)) owners.set(owner, tones[owners.size % tones.length]);
+      colors[id] = owners.get(owner);
+    });
+  }
+  const updateKeys = syncKeys;
+  syncKeys = () => { assignColors(); updateKeys(); };
+  assignColors();
+  window.sjProjectColor = id => projects[id] ? colors[id] : '#9aa7b7';
   const drafts = new Map();
   const scroll = new Map();
   let current = '';
@@ -74,7 +93,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
   }
   const {rail,all,title}=buildRail();
   function nameParts(id) {
-    return (id === -1 ? '全部项目' : projectName(id)).split(/\s*(?:\/|›|＞|>)\s*/).filter(Boolean);
+    return (id === -1 ? '全部项目' : projectName(id)).split(/\s*[/\\›＞>]\s*/).filter(Boolean);
   }
   function projectLabel(id) {
     const parts = nameParts(id);
@@ -91,7 +110,8 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     const previous = [...group.children];
     all.querySelector('small').textContent = projects.length;
     if (targets.length && previous.length === targets.length &&
-        targets.every((id,i) => previous[i].dataset.project === String(id) && previous[i].title === projectName(id))) {
+        targets.every((id,i) => previous[i].dataset.project === String(id) && previous[i].title === projectName(id) &&
+          previous[i].style.getPropertyValue('--folder-color') === window.sjProjectColor(id))) {
       for (const entry of previous) {
         entry.setAttribute('aria-pressed', String(Number(entry.dataset.project) === project));
       }
@@ -103,13 +123,13 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
       create.onclick = () => chooseProjects(false);
       group.append(create);
     }
-    for (const [index,id] of targets.entries()) {
+    for (const id of targets) {
       const entry = node('button','sj-folder');
       entry.type='button';
       entry.dataset.project = String(id);
       entry.title = projectName(id);
       entry.setAttribute('aria-pressed',String(project===id));
-      entry.style.setProperty('--folder-color',tones[index%tones.length]);
+      entry.style.setProperty('--folder-color',window.sjProjectColor(id));
       entry.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="sj-folder-icon">'+
         '<path fill="currentColor" d="M2 6.2C2 4.6 3 3.6 4.6 3.6h4.2c1.5 0 1.9.6 3.6 2.5H19q3 0 3 3v8.4H2Z"/>'+
         '<path fill="white" opacity=".94" d="M3.8 8.2h16.4V17H3.8Z"/>'+
@@ -224,13 +244,15 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     frame.finishGesture();
     switching=true;
     const focused=[search,q].includes(document.activeElement)?document.activeElement:null;
-    const top=list.scrollTop;
     host[method](value, raw=>{
       switching=false;
       const next=JSON.parse(raw);
+      const position=readingPosition();
+      const library=next.mode==='library';
+      const modeChange=method==='changeView' && library!==large();
+      if (modeChange) storeReading(displayed,position);
       Object.assign(config,next);
       applyReading();
-      const library=next.mode==='library';
       if (method==='changeView') {
         panel.style.removeProperty('--panel-x');
         panel.style.removeProperty('--panel-y');
@@ -238,7 +260,8 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
         showMode();
       }
       frame.size(next.width,next.height);
-      list.scrollTop=top;
+      if (modeChange) displayed=readingView();
+      restoreReading(modeChange ? savedReading(displayed) : position);
       focused?.focus({preventScroll:true});
       sync(true);
     });
@@ -260,7 +283,6 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     if (!current) return;
     if (q.value) drafts.set(current,q.value);
     else drafts.delete(current);
-    scroll.set(current,list.scrollTop);
   }
   window.sjOtherDrafts=()=>[...drafts].filter(([key,v])=>key!==current&&v.trim()).length;
   function changeDraft() {
@@ -274,6 +296,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     const projectBtn=$('#pickP');
     if (projectBtn) {
       projectBtn.replaceChildren(projectLabel(project));
+      if (project >= 0) projectBtn.insertAdjacentHTML('afterbegin',dot(project));
       projectBtn.insertAdjacentHTML('beforeend',ic('ChevronDown',15));
     }
     const localCount=records.total() ?? list.querySelectorAll('article').length;
@@ -367,6 +390,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     if (photo) photo.alt=entry.t;
     const tag=article.querySelector('.tag');
     if(tag) byline.append(tag);
+    window.sjPeekButton?.(article,entry);
   }
   function decorateActions(meta,byline,entry) {
     const star=meta.querySelector('[data-act=star]');
@@ -413,35 +437,60 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     }
   }
   const redraw=render;
-  let lastQuery = '', lastSource, beforeQuery;
-  function readingPosition() {
-    return {top:list.scrollTop, anchor:records.remember()};
-  }
-  function capturePosition(changed) {
+  // Positions are local to a manager, project and category. A query has a
+  // separate slot so switching modes mid-search cannot overwrite the list.
+  let displayed = null, navigating = false;
+  function readingView() {
     const query=search.value.trim();
-    const same=!changed && lastSource===origin;
-    let position=null;
-    if (!same) beforeQuery=null;
-    if (same && !lastQuery && query) beforeQuery=readingPosition();
-    if (same && lastQuery===query) position={anchor:records.remember()};
-    else if (same && !query) position=beforeQuery;
-    if (!query) beforeQuery=null;
-    lastQuery=query;
-    lastSource=origin;
-    return position;
+    const key=(large()?'library/':'floating/')+idOfView()+'/'+origin;
+    return {key,tab,query,slot:key+(query?'/search':'/list')};
+  }
+  function readingPosition() {
+    return {top:list.scrollTop,anchor:records.remember(displayed?.tab,true)};
+  }
+  function storeReading(view, position) {
+    if (!view || frame.interrupted() || !list.clientHeight) return;
+    scroll.set(view.slot, {query:view.query,position});
+  }
+  function savedReading(view) {
+    const saved=scroll.get(view.slot);
+    return saved?.query===view.query ? saved.position : null;
+  }
+  function restoreReading(position) {
+    if (!position) {list.scrollTop=0;return;}
+    if (position.top != null) list.scrollTop=position.top;
+    records.restore(position.anchor);
+  }
+  // The reference handlers reset scrollTop after rendering. Restore only
+  // after they return. Explicit reveal() calls can still select a new row.
+  function navigate(action,id) {
+    const previous=current;
+    navigating=true;
+    try {return action(id);}
+    finally {
+      navigating=false;
+      if (previous!==current) restoreReading(savedReading(displayed));
+    }
+  }
+  function capturePosition(changed, next) {
+    if (!displayed) return null;
+    if (changed || (!displayed.query && next.query)) {
+      storeReading(displayed,readingPosition());
+    }
+    if (changed) return savedReading(next);
+    if (displayed.key!==next.key) return null;
+    if (displayed.query===next.query) return {anchor:records.remember()};
+    return next.query ? null : savedReading(next);
   }
   render = function (...args) {
     if (tab===3) origin='';
     const changed=changeDraft();
-    const position=capturePosition(changed);
+    const next=readingView();
+    const position=capturePosition(changed,next);
+    displayed=next;
     redraw(...args);
     paintRows();updateHeading();
-    if(changed) list.scrollTop=scroll.get(current)||0;
-    else if (!position) list.scrollTop=0;
-    else {
-      if (position.top != null) list.scrollTop=position.top;
-      records.restore(position.anchor);
-    }
+    if (!navigating || !changed) restoreReading(position);
   };
   search.oninput=()=>render({filterOnly:true});
   // A normal click inspects a record. Only an explicit copy action writes
