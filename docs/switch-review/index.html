@@ -1,0 +1,664 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src 'self' data:;style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none'">
+<title>闪记 · 原型差异与项目切换实测</title>
+<style>
+:root{--ink:#173736;--a:#00695d;--mute:#52696a;--line:#d6e2e0;--paper:#fff;--rust:#a13f23;line-height:1.65;color:var(--ink);font-family:"Segoe UI","Microsoft YaHei UI",sans-serif;background:#f5f8f7;font-size:17px}
+*{box-sizing:border-box}body{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,54px) 40px}main,section{min-width:0}a{color:var(--a);text-underline-offset:4px}header,nav,.control,.legend,.row,.strip,.info,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+html{scroll-padding-top:12px}button,summary{-webkit-tap-highlight-color:transparent}header,footer,.strip,.info{justify-content:space-between}header{padding:18px 0;border-bottom:1px solid var(--line);font-size:15px}header b{font-size:19px}header span,footer,small,.muted{color:var(--mute);font-size:15px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(28px,3.2vw,42px);line-height:1.35;margin:26px 0 10px;letter-spacing:-.4px}h2{font-size:25px;margin:0 0 7px;line-height:1.43}h3{font-size:19px;line-height:1.55}.intro{max-width:990px;color:#375251}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:white;padding:7px 14px;border-radius:11px;line-height:1.5}
+button:hover{border-color:#238477}button[aria-pressed=true]{color:white;background:var(--a);border-color:var(--a)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3680c5;outline-offset:4px}
+nav{margin:21px 0;padding:6px;background:#e4eeeb;display:inline-flex;border-radius:16px;gap:6px}nav button{font-weight:600;color:var(--a);background:none;border:0;padding:9px 23px}
+.control{gap:7px;margin:15px 0}.control button{font-size:15px}
+.note{margin:16px 0 20px;padding:14px 18px;background:#e7f3ef;border-radius:13px;color:#204e47}
+.points{display:grid;grid-template-columns:repeat(auto-fit,minmax(238px,1fr));gap:12px;margin:10px 0 23px}
+.points article{background:var(--paper);padding:16px 18px;border-radius:16px;border:1px solid var(--line)}
+.points strong{font-size:25px;display:block;margin-bottom:6px;color:#00685d}
+.points p{font-size:15px;color:var(--mute)}
+details{background:white;border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+summary{display:grid;grid-template-columns:82px 140px minmax(0,1fr) auto 16px;gap:12px;align-items:center;padding:15px 18px;cursor:pointer;list-style:none;line-height:1.55}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'＋';color:#466965;text-align:right}details[open] summary:after{content:'−'}summary:hover{background:#f9fcfb}
+.tag{font-weight:600;background:#e8f5f1;color:#076557;font-size:14px;padding:3px 10px;border-radius:7px;display:inline-block;width:max-content}
+.tag.hot{background:#ffede2;color:#9c3617}.tag.blue{background:#eaf0fb;color:#385d89}
+summary em{font-style:normal;font-size:15px;color:var(--mute)}summary small{font-size:13px}
+.body{border-top:1px solid #e1ebe8;padding:16px 22px;line-height:1.72}
+.body p{display:grid;grid-template-columns:79px 1fr;gap:12px;margin-bottom:8px}.body b{color:var(--a)}.body small{display:block;font-size:13px;overflow-wrap:anywhere}
+#pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;margin:18px 0}
+figure{background:#e5efec;border:1px solid #dce8e5;border-radius:17px;min-width:0;padding:14px;overflow:hidden}
+figcaption{display:flex;justify-content:space-between;align-items:center;margin:0 0 15px;font-size:16px}
+figure button{width:100%;border:0;padding:0 0 8px;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:transparent;cursor:zoom-in;min-height:250px}
+figure img{display:block;max-width:100%;height:auto;filter:drop-shadow(0 7px 10px #16333117)}
+dialog{background:transparent;text-align:right;border:0;padding:0;max-height:96vh;max-width:96vw}dialog::backdrop{background:#0d2429e6}dialog img{display:block;margin:9px auto 0;max-height:84vh;max-width:95vw}
+.legend{font-size:15px;gap:17px;margin:10px 0}.legend span:before{display:inline-block;content:'';background:#a1b2ba;border-radius:3px;width:14px;height:12px;margin-right:6px}.legend span+span:before{background:#00816e}
+#bars{border:1px solid var(--line);background:white;border-radius:16px;padding:4px 20px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:252px 1fr 146px;gap:14px;padding:11px 0;border-bottom:1px solid #e2ebe9;font-size:16px}
+.row:last-child{border:none}.barbox{display:grid;gap:5px;min-width:0}.barbox i{border-radius:2px 8px 8px 2px;background:#a1b2ba;height:10px;display:block;min-width:2px}.barbox i:last-child{background:#00816e}
+.delta{font-size:15px;font-variant-numeric:tabular-nums;text-align:right}.delta b{color:#007064;font-size:17px}.delta.bad b{color:var(--rust)}
+footer{border-top:1px solid var(--line);margin-top:25px;padding-top:16px}ul{padding-left:1.35em}li{margin-bottom:9px}
+[hidden]{display:none!important}
+@media(max-width:840px){summary{grid-template-columns:80px 1fr 18px;gap:5px 9px}summary strong{grid-column:1/3}summary small{grid-column:2;grid-row:1;text-align:right}summary em{display:none}summary:after{grid-column:3;grid-row:1/3}#pairs{grid-template-columns:1fr}.row{grid-template-columns:minmax(180px,1fr) 1fr 112px;gap:9px}.body p{grid-template-columns:70px 1fr;gap:7px}}
+@media(max-width:620px){nav{display:grid;grid-template-columns:repeat(2,1fr)}nav button{font-size:16px;padding:8px 3px}.row{grid-template-columns:minmax(0,1fr) auto}.barbox{grid-column:1/-1;grid-row:2}#bars{padding:4px 12px}.body{padding:12px}.body p{display:block}.body b{display:block}.control button{font-size:14px;padding:7px 10px}.points{grid-template-columns:1fr}header{gap:4px}summary{padding:13px 12px}h2{font-size:22px}}
+</style></head>
+<body id="top">
+<header><b>闪记　/　桌面端验收</b><span>Windows · 2026 年 12 月 27 日 · v0.8.1 与 v0.8.2 性能试用版</span></header>
+<main><h1>项目切换快了，哪些操作还没跟上原型？</h1>
+<p class="intro">以确认过的悬浮窗口版 HTML 为准。资料管理、悬浮窗口和快速导入都已实现，有些操作会让人看错最新内容，或漏掉应当找到的记录。建议先看前 5 项，再对照截图。</p>
+<nav aria-label="报告章节">
+<button data-section="issues" aria-pressed="true">16 项差异</button>
+<button data-section="proof">11 组实图</button>
+<button data-section="speed">切换实测</button>
+<button data-section="scope">已实现与边界</button>
+</nav>
+<section id="issues">
+<div class="points">
+<article><strong>12V → 5V → 12V</strong><h3>转回资料后显示旧文字</h3><p>更新后的任务标题仍可找回，但查资料时可能引用旧要求。</p></article>
+<article><strong>Ctrl ＋ 回车</strong><h3>新建目录后用途变了</h3><p>选已有目录能收为待办。新建时需要先明确点「待办」。</p></article>
+<article><strong>界面写着「待办」</strong><h3>结果却包含普通截图</h3><p>搜索范围没有按当前分类限制。进入记忆后还可能沿用隐藏的来源筛选。</p></article>
+</div>
+<div class="strip"><h2>按影响排序</h2><button id="toggleAll">全部展开</button></div>
+<div class="control" id="filters" role="group" aria-label="筛选差异"></div>
+<p class="muted">点标题查看操作、现象和建议。前 5 项会影响记录的使用，建议先处理。下文 H 表示 prototype/light-desk/index.html 的行号。标注「双版复现」的行为在 v0.8.1 和性能试用版均已核对。</p>
+<div id="findings"></div>
+</section>
+<section id="proof" hidden>
+<h2>把两边放在一起看</h2><p class="muted">基于同一组模拟客户与资料，使用本机 Qt 测试窗口截图。点击图片放大，Esc 关闭。</p>
+<div class="control" id="scenes" role="group" aria-label="截图场景"></div>
+<div id="pairs">
+<figure><figcaption><b>确认过的 HTML 原型</b><small>悬浮窗口版</small></figcaption><button type="button" aria-label="放大原型截图"><img id="proto" alt=""></button></figure>
+<figure><figcaption><b>Windows 试用版</b><small>v0.8.2</small></figcaption><button type="button" aria-label="放大桌面端截图"><img id="native" alt=""></button></figure>
+</div>
+<div class="info"><h3 id="sceneName"></h3><span id="state" class="tag"></span></div><p id="sceneNote" class="note"></p>
+<p class="muted">窗口大小按逻辑像素计。悬浮窗口和待办页均为 410 × 548，资料管理为 865 × 701。快速导入为 526 × 300，原型为 526 × 299，「资料／待办／收藏」按钮两边均为 159 × 46。</p>
+</section>
+<section id="speed" hidden>
+<h2>相同数据与动作下的切换速度</h2><p>旧版切到 500 条的项目时，单次列表重建约花费 987 毫秒，工作区保存约 8 毫秒。新版先绘制首屏和附近记录，滚动时再补充下一段，搜索不再重复写入整个工作区。</p>
+<div class="control" id="groups" role="group" aria-label="测试类型"></div>
+<div class="legend"><span>v0.8.1</span><span>v0.8.2 试用版</span><small>单位为毫秒，条形越短响应越快</small></div>
+<div id="bars"></div><p id="method" class="muted"></p><p id="caution" class="note"></p>
+<p>实点补测中，滚到第 39 条后输入 12V，首条回到 001。清空后重新看到第 39 条。此前会从 221 附近开始显示。另在 240 条模拟资料里，取消当前首条资料的置顶后，试用版能保留下一条资料的阅读位置。也复测了图标、草稿、拖放、待办和退出。</p>
+</section>
+<section id="scope" hidden>
+<h2>已经具备的能力</h2><ul>
+<li>悬浮窗口常驻、自由移动、八向拉伸、贴边唤回、图钉和三档字号。窗口尺寸与位置分别记忆。</li>
+<li>大窗口可切换项目、编辑记录、管理待办。拖入现有项目和资料列表即可收下，已收条目可移到其他项目并撤销。</li>
+<li>自定义收取键加右键，或主动收取剪贴板图片。支持缩略图与图片放大、置顶 3 项和最近 3 项、项目名与首拼、模糊联想、空回车保护。</li>
+<li>原件默认只关联，符合类型及大小条件的小副本需明确选择。已有真实文件夹搜索、手动新建、回查原件和取消导入。</li>
+<li>重复内容已有部分去重、删除能撤销、编辑后可看最初原文，有未保存提示、日志管理、透明度和退出。</li>
+</ul>
+<h2>后来确认过的调整</h2><ul>
+<li>采用蓝色 G 图标。大窗不新增专门投放区，右侧不重复展示项目分类。文件夹搜索新增管理范围和刷新，均不列为缺失。</li>
+<li>原型可预先知道模拟消息来自谁，Windows 版由用户标记来源。悬浮窗「收取」直接读剪贴板。要取当前选区，使用收取键加右键。普通截图、复制不自动弹窗，不监听微信。</li>
+<li>模拟桌面、演示流程、圈选批注和导出带批注 HTML 是评审工具。批量总结、AI 预测和 Office 插件是后续规划，没有混入本轮 16 项差异。</li>
+</ul>
+<h2>验证边界</h2><p>Windows 上操作独立测试窗口，使用模拟项目、内置图片、单独生成的文件和临时目录。未读取个人资料库、微信或邮件。没有用真实跨应用选区、超大图片库、跨屏 DPI 或长期后台运行来验证，结果不能代表所有使用环境。</p>
+<p class="note">114 项单元与集成、22 项风险与基础界面、249 项桌面回归，共 385 项通过，另有 3 组打包自检、15 项原型归类用例。另做了 7 组对照观察。验证步骤跑完只表示能复现，16 项差异仍待处理。</p>
+</section></main>
+<footer><span>试用包与 v0.8.1 可并存，正常启动时共用本地资料。启动另一版前请先正常退出当前版本。</span><a href="#top">回到顶部 ↑</a></footer>
+<dialog id="zoom"><button id="dismiss">关闭　Esc</button><img id="full" alt=""></dialog>
+
+<script>
+"use strict";
+const embedded={};
+const gaps=[
+  [
+    "先修",
+    "文字和待办",
+    "改过的需求重新显示旧值",
+    "普通文字转待办，改标题后转回资料，原型保留编辑后的正文。",
+    "实测把 12V 改为 5V 后转回资料又显示 12V。再转成待办仍能看到 5V，内容并未彻底丢失。",
+    "普通文字展示最新版本，原文可展开。文件名与其任务标题继续独立。",
+    "双版复现",
+    "H8126–8158 · ui/reference.html 302–303"
+  ],
+  [
+    "先修",
+    "文件夹导入",
+    "新建文件夹时没有保留待办意图",
+    "在文件夹模式按 Ctrl＋回车，即使要新建目录，确认后也收为待办。",
+    "选择已有文件夹时正确。新目录确认后保存成普通资料。测试 PDF 内容不变，目标目录为空。",
+    "确认页应保留本次用途。临时可先点「待办」，再输入新目录名称，回车并确认。两个版本均已用测试 PDF 验证，目录为空，原件未改变。",
+    "双版复现",
+    "routing.js 155–175、225–227 · ui/folders.js 107–147、305–309"
+  ],
+  [
+    "先修",
+    "分类和搜索",
+    "待办与收藏搜出了普通资料",
+    "搜索在当前项目和当前分类内生效，记忆页检索历史快照。",
+    "用含 12V 的资料、待办、收藏各一条测试，三个页面均命中这三条。只在历史中出现的关键词搜不到。",
+    "保留当前分类。「搜全部项目」只放宽项目范围，记忆单独检索操作历史。",
+    "双版复现",
+    "H4344–4349 · ui/reference.html 323–330 · ui/viewport.js"
+  ],
+  [
+    "先修",
+    "来源和记忆",
+    "看不见的筛选仍在生效",
+    "原型切分类时清除来源筛选，历史列表不受来源限制。",
+    "先筛「微信」，再进「记忆」。来源控件隐藏了，模拟的两条历史只剩一条。",
+    "切分类时重置来源，或保留一个可见的筛选提示。记忆页不得在无提示时漏列。",
+    "双版复现",
+    "H4344–4349、5061 · ui/workbench.js · ui/reference.html 294、327"
+  ],
+  [
+    "先修",
+    "回执与撤销",
+    "取消改归属后撤销入口消失",
+    "改归属时可同时改项目和用途，取消后仍可撤销刚才的收取。",
+    "桌面版先改用途或再点更改项目。关闭弹窗后，原来的查看与撤销入口均不可见。",
+    "取消后恢复上一条回执。确认前保留原项目和用途。",
+    "双版复现",
+    "intake.js 37–100 · ui/intake.js 55–100 · ui/reference.html 298–299"
+  ],
+  [
+    "优先补",
+    "编辑",
+    "详情里不能一次改完",
+    "文字详情有项目、用途和收藏。关联原件还可以编辑备注。",
+    "文字详情主要支持改内容、复制、放入随手写和删除。项目和用途要退出另操作，普通关联文件未提供同等的备注编辑。",
+    "用同一页提交内容、项目、用途和备注，保留已有离开保护。",
+    "实测＋代码",
+    "H4835–4852、8138–8158 · ui/editguard.js · ui/folders.js 428–447"
+  ],
+  [
+    "优先补",
+    "历史与撤销",
+    "保存编辑、勾选完成后缺少即时回退",
+    "原型保存修改和更改完成状态后可以撤销，历史留下修改记录。",
+    "勾选待办有历史、没有即时撤销。编辑普通文字和随后移除，历史条数没有增加。删除本身可以撤销，查看原文也已实现。",
+    "区分原文、修改记录和撤销。补上保存与勾选后的回退入口。",
+    "双版复现",
+    "H4624–4628、5035–5038、8154–8158 · ui/reference.html 337–340"
+  ],
+  [
+    "优先补",
+    "快捷导入",
+    "文件夹联想与项目联想不一致",
+    "模拟目录输入「宏达商物」仍能建议「宏达商务」。客户简称冲突且只剩一个子项目时，Tab 可补全全称再确认。",
+    "真实文件夹准确输入有结果，错一个字没有候选。两个客户同简称时，仅一行候选但尚未高亮，Tab 不会补全。虚拟项目一般的模糊联想已实现。",
+    "建议只提示相似目录，不自动选错路径或创建。暂时用方向键或点选完整名称。",
+    "双版复现",
+    "routing.js 195–228 · check_routes.py 159–174 · ui/picker.js 155–160、256–265 · ui/folders.js 160–190"
+  ],
+  [
+    "优先补",
+    "贴边",
+    "屏幕边缘不能直接切换客户",
+    "原型小窗收起后有多个带名称的项目边签，悬停可看预览，还可进入全部项目。",
+    "实测原型 3 个项目边签，桌面版 1 个展开条。管理窗减号只会先缩为小窗，更多菜单也缺直接贴边的入口。",
+    "沿用三项置顶，点边签可直达对应项目。保留桌面版四边吸附。",
+    "实测＋代码",
+    "H4400–4415、6430–6442 · shanji/desktop/docking.py 34–55、134–145"
+  ],
+  [
+    "优先补",
+    "分离预览",
+    "项目预览不能同时核对资料和待办",
+    "原型各列两条最近资料和待办，可点单条或直接进待办。",
+    "有未完成待办时，只列最多四条待办文字。没有待办时才列资料。只可打开项目。",
+    "同屏提供最近资料与未完成待办，并让每一行都可进入详情。",
+    "双端实测",
+    "H5440–5458、5530–5535 · ui/peek.js 47–55 · shanji/desktop/peek.py 155–175"
+  ],
+  [
+    "建议补",
+    "分离预览",
+    "预览工具与偏好缺项",
+    "原型能在预览内完成或恢复待办、点图放大。宽管理窗可手动固定单条预览，有跟随和 120、210、420 毫秒延迟选项。",
+    "桌面预览可固定、拖动、查看详情、转用途、收藏。延迟写为 265 毫秒，关闭悬停后空格也不能手动打开。详情页已有另外的放大入口。",
+    "优先补预览直接完成待办、看大图和手动打开，再考虑跟随及延迟设置。",
+    "代码核对",
+    "H5471–5474、5509–5539、5777–5786、5844–5861 · ui/peek.js 64–118"
+  ],
+  [
+    "建议补",
+    "批量收取",
+    "同一批中哪些跳过、哪些已收，不够清楚",
+    "原型会报跳过数量。模拟来源带客户时可「只收这家」，保留其他勾选。",
+    "先收 A，再收 A 和 B，实际只新增 B，但回执不报跳过数。桌面有清单移除和恢复，缺按客户拆批保留。",
+    "先补「新增 1，跳过 1」。客户分组只用已有标签或用户主动指定，不读聊天内容。",
+    "实测＋代码",
+    "H7971、8020–8035 · ui/review.js · ui/intake.js 32–52"
+  ],
+  [
+    "建议补",
+    "多步撤销",
+    "更改用途后难以连续回退",
+    "原型可批量更改项目与用途，再连续两次撤销回原状态。",
+    "已有改项目的回退逻辑。改用途撤销后没有恢复原先的收取回执，不能保证完整的连续回退。",
+    "统一近期更改的撤销记录，避免撤销时覆盖后续编辑。",
+    "代码核对",
+    "check_usability.cjs 34–46 · ui/workspace.js · ui/intake.js 55–100"
+  ],
+  [
+    "建议补",
+    "项目层级",
+    "路径匹配与真实层级创建有差异",
+    "模拟项目可依次补全「客户 / 商务 / 样机」的缺失层级。",
+    "桌面虚拟项目用平面名称保存，搜索会拆分路径。真实目录按所选上级创建一层空目录。",
+    "可先补虚拟层级与父级预览。真实磁盘创建保留逐次确认，不自动批量建目录。",
+    "代码核对",
+    "routing.js 19–36、121–134 · ui/importing.js · ui/suggestions.js · ui/folders.js"
+  ],
+  [
+    "建议补",
+    "项目识别",
+    "同一项目在不同入口颜色不一致",
+    "原型根据所属项目的标识着色，同一客户下的相关条目有共同颜色。",
+    "管理页按常用项目的位置配色，导入页按编号。宏达门禁在管理页为绿色，导入页为蓝点。",
+    "同一个项目持有稳定标记，同时保留客户全称作为核对依据。",
+    "截图＋代码",
+    "H4308 · ui/workbench.js · ui/reference.html 102、118"
+  ],
+  [
+    "建议补",
+    "视图切换",
+    "两个窗口的阅读位置没有完全独立",
+    "原型分别保留小窗和大窗的位置、尺寸及列表阅读位置。",
+    "桌面版分别记住几何尺寸，模式切换沿用切换前同一个滚动像素值。性能试用版已改善编辑与清空搜索后的回位。",
+    "按项目、分类、窗口分别记住首个可见条目。",
+    "代码核对",
+    "H6495–6527 · ui/workbench.js · shanji/desktop/docking.py 85–113"
+  ]
+];
+const charts=[
+  {
+    "title": "鼠标实点",
+    "desc": "用电脑操作技能在隔离的 Windows 窗口实点。共 50 个项目、863 条模拟资料，每条路径各取一次点击到下一帧的事件计时。数值为 Qt WebEngine 的 Event Timing duration，按约 8 毫秒取整，含处理与呈现等待，不包含电脑操作工具本身的往返时间。两轮机器负载不同，结果代表当次样例。",
+    "rows": [
+      [
+        "侧栏　8 → 120 条",
+        352,
+        88
+      ],
+      [
+        "侧栏　120 → 500 条",
+        1192,
+        104
+      ],
+      [
+        "侧栏　500 → 8 条",
+        168,
+        56
+      ],
+      [
+        "悬浮窗　5 → 500 条",
+        1296,
+        72
+      ],
+      [
+        "悬浮窗　8 → 5 条",
+        64,
+        64
+      ],
+      [
+        "小项目首次打开切换菜单",
+        112,
+        104
+      ],
+      [
+        "大项目打开切换菜单",
+        504,
+        88
+      ],
+      [
+        "悬浮窗　500 → 8 条",
+        304,
+        104
+      ]
+    ],
+    "note": "两个版本的最后两项起始滚动位置不同。试用版还先快滚到第 39 条附近，核对过图片与编号。大项目改善最明显，小项目差异有限。"
+  },
+  {
+    "title": "反复切换",
+    "desc": "在同一台电脑的隔离 Qt 测试窗口触发实际界面控件。略去首轮预热，随后 5 轮取中位数。计时从调用控件点击开始，到第二次 requestAnimationFrame 回调。这能对比界面更新负担，不能等同于屏幕最终像素显示时间。",
+    "rows": [
+      [
+        "侧栏　8 → 120 条",
+        302.3,
+        57.3
+      ],
+      [
+        "侧栏　120 → 500 条",
+        1113.3,
+        65.6
+      ],
+      [
+        "侧栏　500 → 8 条",
+        129.8,
+        40.9
+      ],
+      [
+        "悬浮窗　8 → 120 条",
+        322.5,
+        54
+      ],
+      [
+        "悬浮窗　120 → 500 条",
+        1201.5,
+        67.6
+      ],
+      [
+        "悬浮窗　500 → 8 条",
+        275.7,
+        51.7
+      ],
+      [
+        "打开项目菜单，当前 500 条",
+        166.7,
+        25.1
+      ]
+    ],
+    "note": "模拟资料含文字、文件名和本地生成的测试图片，图片复用 5 个测试缩略图。大项目每次构建完整卡片从 500 条降至首屏约 10 至 14 条，其余随滚动补入。总数和搜索范围保留。"
+  },
+  {
+    "title": "搜索与浏览",
+    "desc": "50 个项目共 963 条样例卡片和 500 条历史。对照单项操作开始到第二次刷新回调，预热后取 3 轮中位数。项目内有 500 条资料、100 条待办，收藏与这两类重叠。",
+    "rows": [
+      [
+        "打开项目选择菜单",
+        133.1,
+        25.4
+      ],
+      [
+        "输入首拼",
+        131.9,
+        24.3
+      ],
+      [
+        "输入全拼",
+        243.5,
+        28.7
+      ],
+      [
+        "打开资料搜索框",
+        824.5,
+        17.6
+      ],
+      [
+        "搜索并返回 600 条",
+        957.3,
+        67.6
+      ],
+      [
+        "备注搜索返回 150 条",
+        345.6,
+        61.5
+      ],
+      [
+        "仅 1 条命中",
+        38.5,
+        22.3
+      ],
+      [
+        "清空资料搜索",
+        778.9,
+        49.6
+      ],
+      [
+        "关闭搜索",
+        840.1,
+        15.1
+      ],
+      [
+        "待办",
+        244.4,
+        47.9
+      ],
+      [
+        "收藏",
+        125,
+        43
+      ],
+      [
+        "记忆",
+        354.6,
+        38
+      ],
+      [
+        "回到资料",
+        870.7,
+        53.8
+      ],
+      [
+        "打开图片详情",
+        236.9,
+        27.5
+      ],
+      [
+        "直接跳到列表底部",
+        22.1,
+        30.8
+      ]
+    ],
+    "note": "直接跳到末尾多用了约 9 毫秒，因为要即时构建可见行。曾观察到快速滚动短暂空白，补上相邻行预取后同距离两次复测未再看到整屏空白。极快跳转仍可能先看到简短标题或占位。"
+  },
+  {
+    "title": "小项目",
+    "desc": "目标项目分别放 4、6、8 条资料，比较切到 8 条项目的两条路径。先测其余 47 项各 2 条的情况（8 轮中位数），再测其余各 120 条的情况（5 轮中位数）。同样按第二次刷新回调计时。",
+    "rows": [
+      [
+        "112 条总量 · 侧栏",
+        50.1,
+        49.7
+      ],
+      [
+        "112 条总量 · 悬浮窗",
+        53.7,
+        52.8
+      ],
+      [
+        "5,658 条总量 · 侧栏",
+        74.6,
+        49.2
+      ],
+      [
+        "5,658 条总量 · 悬浮窗",
+        88.2,
+        52.5
+      ],
+      [
+        "5,658 条总量 · 连切后开菜单",
+        20.4,
+        49.2
+      ]
+    ],
+    "note": "轻量工作区几乎不变。连续切换已有项目或标签时，最后一次视图保存合并到停下 150 毫秒后。大工作区偶尔会与下次打开菜单重合，连续切换后打开菜单的中位耗时从 20.4 升至 49.2 毫秒。编辑、添加和正常退出仍主动保存。异常终止时最后一次浏览位置可能尚未落盘。"
+  }
+];
+const pictures=[
+  [
+    "project-peek",
+    "项目预览",
+    "部分实现",
+    "悬停同一个项目。原型把最近资料和未完成待办分开展示，可以点进单条。桌面版有待办时只显示最多四条待办，底部只提供「打开项目」。"
+  ],
+  [
+    "edge",
+    "贴边切换",
+    "未实现",
+    "原型显示三个带项目名的边签。Windows 版只显示一条 10 × 74 的竖条，悬停或点击可唤回原窗，无法直接选项目。图中按原有大小展示。"
+  ],
+  [
+    "filtered-tasks",
+    "待办搜索",
+    "结果不同",
+    "在待办中搜 12V。样例只有一张普通截图符合，原型正确显示没有匹配待办，桌面版却把截图列出来。两边均使用模拟资料。"
+  ],
+  [
+    "edit-fields",
+    "资料详情",
+    "部分实现",
+    "同一条测试消息。原型在详情内可换项目、改用途和开关收藏。桌面版的归属路径只读，需要退出后从列表操作。"
+  ],
+  [
+    "correction",
+    "改归属",
+    "部分实现",
+    "原型重开收取窗口，可同时改项目和用途。桌面版要分两步。两边选择不同的模拟文字来检查控件，取消后只有原型继续显示可撤销回执。"
+  ],
+  [
+    "floating",
+    "悬浮窗口",
+    "主体一致",
+    "两边均为 410 × 548。项目、四种分类、搜索、来源、输入和收取入口都在。Windows 版已经应用后来选定的蓝色 G 图标。"
+  ],
+  [
+    "library",
+    "资料管理",
+    "主体一致",
+    "两边均为 865 × 701。侧栏项目和资料列表保留，右侧没有重复投放区。桌面版的眼睛是全局预览开关，不能替代原型逐条手动预览。"
+  ],
+  [
+    "tasks",
+    "待办列表",
+    "主体一致",
+    "两边均为 410 × 548。今天、稍后、已完成三组都有。桌面端单条待办更紧凑，分组标题、行距和剩余可见行数略有不同。"
+  ],
+  [
+    "import",
+    "文字导入",
+    "设计调整",
+    "原型用内置的微信消息直接显示来源和联系人。桌面版允许手选来源，不自动读取聊天身份。三个用途按钮均为 159 × 46。"
+  ],
+  [
+    "file",
+    "文件关联",
+    "主体一致",
+    "输入宏达门禁，两边都定位到目标。桌面版额外提供管理范围和刷新，仅在确认后创建真实目录。快捷导入高度 300，原型为 299。"
+  ],
+  [
+    "image",
+    "截图导入",
+    "主体一致",
+    "两边都有小缩略图和待办选择。桌面版可放大确认，剪贴板图片可以手动标成截图。日常复制不自动弹窗。"
+  ]
+];
+const paths={
+  "project-peek-prototype": "project-peek-prototype.png",
+  "project-peek-desktop": "project-peek-desktop.png",
+  "edge-prototype": "edge-prototype.png",
+  "edge-desktop": "edge-desktop.png",
+  "filtered-tasks-prototype": "filtered-tasks-prototype.png",
+  "filtered-tasks-desktop": "filtered-tasks-desktop.png",
+  "edit-fields-prototype": "edit-fields-prototype.png",
+  "edit-fields-desktop": "edit-fields-desktop.png",
+  "correction-prototype": "correction-prototype.png",
+  "correction-desktop": "correction-desktop.png",
+  "floating-prototype": "../desktop-v0.8/floating-prototype.png",
+  "floating-desktop": "floating-desktop.png",
+  "library-prototype": "../desktop-v0.8/library-prototype.png",
+  "library-desktop": "../desktop-v0.8.1/library-desktop.png",
+  "tasks-prototype": "../desktop-v0.8/tasks-prototype.png",
+  "tasks-desktop": "../desktop-v0.8.1/tasks-desktop.png",
+  "import-prototype": "../desktop-v0.8/import-prototype.png",
+  "import-desktop": "../desktop-v0.8.1/import-desktop.png",
+  "file-prototype": "../desktop-v0.8/file-prototype.png",
+  "file-desktop": "../desktop-v0.8.1/file-desktop.png",
+  "image-prototype": "../desktop-v0.8/image-prototype.png",
+  "image-desktop": "../desktop-v0.8.1/image-desktop.png"
+};
+const byId=id=>document.getElementById(id);
+const nav=[...document.querySelectorAll('nav button')];
+const items=byId('findings'), toggle=byId('toggleAll');
+const listButtons=(group,labels,select)=>{
+  const nodes=labels.map((label,i)=>{
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=label;
+    b.onclick=()=>{
+      nodes.forEach((btn,index)=>btn.setAttribute('aria-pressed',String(index===i)));
+      select(i);
+    };
+    return b;
+  });
+  byId(group).replaceChildren(...nodes);
+  nodes[0].click();
+  return nodes;
+};
+function openSection(id) {
+  for (const b of nav) {
+    const selected=b.dataset.section===id;
+    b.setAttribute('aria-pressed',String(selected));
+    byId(b.dataset.section).hidden=!selected;
+  }
+}
+for(const b of nav) b.onclick=()=>openSection(b.dataset.section);
+function updateToggle(){
+  toggle.textContent=items.querySelector('details:not([open])')?'全部展开':'全部收起';
+}
+toggle.onclick=()=>{
+  const open=!!items.querySelector('details:not([open])');
+  for(const row of items.children)row.open=open;
+  updateToggle();
+};
+const priorities=['全部','先修','优先补','建议补'];
+const showPhoto=[null,null,2,null,4,3,null,9,1,0,0,null,4,null,6,5];
+listButtons('filters',priorities.map((p,i)=>p+'  '+gaps.filter(r=>!i||r[0]===p).length),i=>{
+  items.replaceChildren();
+  gaps.forEach(([rank,area,title,model,desktop,advice,evidence,reference],n)=>{
+    if(i && rank!==priorities[i])return;
+    const row=document.createElement('details');
+    const pill=rank==='先修'?' hot':(rank==='优先补'?' blue':'');
+    row.innerHTML='<summary><span class="tag'+pill+'">'+rank+'</span><em>'+area+'</em><strong>'+title+
+      '</strong><small>'+evidence+'</small></summary><div class="body"><p><b>原型</b><span>'+model+
+      '</span></p><p><b>桌面版</b><span>'+desktop+'</span></p><p><b>建议</b><span>'+advice+
+      '</span></p><small>'+reference+'</small></div>';
+    if (showPhoto[n]!==null) {
+      const jump=document.createElement('button');
+      jump.textContent='看「'+pictures[showPhoto[n]][1]+'」对照图 →';
+      jump.style.marginTop='12px';
+      jump.onclick=()=>{
+        openSection('proof');
+        photoButtons[showPhoto[n]].click();
+        document.querySelector('nav').scrollIntoView({block:'start'});
+        photoButtons[showPhoto[n]].focus({preventScroll:true});
+      };
+      row.lastChild.append(jump);
+    }
+    row.ontoggle=updateToggle;
+    row.open=!items.children.length;
+    items.append(row);
+  });
+  updateToggle();
+});
+function showImage(id,key,version,title){
+  const img=byId(id);
+  const name=key+'-'+version;
+  img.alt=title+' · '+(version==='prototype'?'HTML 原型':'Windows 试用版');
+  img.src=embedded[name] || paths[name];
+}
+const photoButtons=listButtons('scenes',pictures.map(r=>r[1]),i=>{
+  const [key,title,status,note]=pictures[i];
+  showImage('proto',key,'prototype',title);
+  showImage('native',key,'desktop',title);
+  byId('sceneName').textContent=title;
+  byId('state').textContent=status;
+  byId('state').className='tag'+(status==='主体一致'?'':status==='设计调整'?' blue':' hot');
+  byId('sceneNote').textContent=note;
+});
+for(const img of document.querySelectorAll('figure img')){
+  img.parentNode.onclick=()=>{
+    byId('full').alt=img.alt;
+    byId('full').src=img.src;
+    byId('zoom').showModal();
+  };
+}
+byId('dismiss').onclick=()=>byId('zoom').close();
+byId('zoom').onclick=e=>{if(e.target===byId('zoom'))byId('zoom').close();};
+listButtons('groups',charts.map(r=>r.title),i=>{
+  const {desc,rows,note}=charts[i];
+  const max=Math.max(...rows.flatMap(r=>r.slice(1)));
+  byId('bars').innerHTML=rows.map(([label,old,next])=>
+    '<div class="row"><span>'+label+'</span><div class="barbox" aria-hidden="true"><i style="width:'+
+    (100*old/max).toFixed(2)+'%"></i><i style="width:'+(100*next/max).toFixed(2)+'%"></i></div>'+
+    '<div class="delta'+(next>old?' bad':'')+'">'+old+' → <b>'+next+'</b></div></div>').join('');
+  byId('method').textContent=desc;
+  byId('caution').textContent=note;
+});
+const initial=location.hash.slice(1);
+openSection(nav.some(b=>b.dataset.section===initial)?initial:'issues');
+</script>
+</body></html>

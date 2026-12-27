@@ -1,6 +1,10 @@
-# 闪记 Windows 桌面端 v0.8.1
+# 闪记 Windows 桌面端 v0.8.2 性能试用版
 
-**[第一次使用](docs/17-desktop.md)　·　[原型与桌面实测对照](docs/desktop-v0.8.1/index.html)　·　[测试记录](docs/18-desktop-tests.md)　·　[离线交互原型](prototype/light-desk/index.html)**
+**[查看 16 项原型差异与性能实测](docs/switch-review/README.md)　·　[交互对照报告](docs/switch-review/index.html)**
+
+本分支改善长列表项目切换、搜索和滚动。用 50 个模拟项目测试，侧栏切到 500 条记录的项目时，5 轮界面刷新耗时中位数由 1113 毫秒降至 66 毫秒。小项目变化有限。v0.8.1 与本版共用本地工作区，请先正常退出再切换版本。
+
+**[第一次使用](docs/17-desktop.md)　·　[v0.8.1 界面对照](docs/desktop-v0.8.1/index.html)　·　[测试记录](docs/18-desktop-tests.md)　·　[离线交互原型](prototype/light-desk/index.html)**
 
 本版采用[G「折角与指针」](docs/design/mark-study/art/G.svg)。悬浮窗、管理窗、托盘和程序图标共用同一图案。
 
