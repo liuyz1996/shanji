@@ -20,7 +20,7 @@ SHARED_SEARCH = {
 }
 DESKTOP_SCRIPTS = (*SHARED_SEARCH, "suggestions.js", "floating.js", "symbols.js", "icons.js", "viewport.js", "workspace.js", "review.js", "discovery.js",
                    "folders.js", "importing.js", "navigation.js", "dates.js", "logs.js", "menu.js",
-                   "bindings.js", "media.js", "workbench.js", "peek.js", "picker.js", "intake.js", "editguard.js", "desktop.js")
+                   "bindings.js", "media.js", "workbench.js", "peek.js", "picker.js", "changes.js", "intake.js", "editguard.js", "desktop.js")
 SCRIPTS = {"qwebchannel.js", "config.js", *DESKTOP_SCRIPTS}
 ERROR_TYPES = {"Error", "ReferenceError", "SyntaxError", "TypeError", "RangeError",
                "URIError", "EvalError", "AggregateError", "DOMException"}

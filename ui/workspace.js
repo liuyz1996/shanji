@@ -8,6 +8,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   seedProjects.length = 0;
   projects = data?.projects ?? [];
   items = data?.items ?? [];
+  for (const row of items) window.sjChanges.restoreText(row);
   history = data?.history ?? [];
   serial = data?.serial ?? 1;
   project = data?.project ?? -1;
@@ -263,18 +264,12 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     finally { priorCards.delete(rows); }
   };
   function purposeUndo(rows, before) {
-    const changes = rows.map((row, i) => Object.keys(row)
-      .filter(key => row[key] !== before[i][key])
-      .map(key => [key, row[key]]));
+    const revert = window.sjChanges.reversal(rows, before, '撤销变更');
     return () => {
-      rows.forEach((row, i) => {
-        for (const [key, applied] of changes[i]) {
-          if (row[key] !== applied) continue;
-          if (Object.hasOwn(before[i], key)) row[key] = before[i][key];
-          else delete row[key];
-        }
-        log(row.t, '撤销变更', row);
-      });
+      if (!revert()) {
+        queueMicrotask(() => msg('记录已变化，保留后续修改'));
+        return;
+      }
       if (q.value.trim() || !$('#search').hidden || !popup.hidden) {
         render();
         return;
@@ -290,7 +285,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     noticeVersion++;
     return showMessage(...args);
   };
-  putNotice = (rows, mode, undo) => {
+  putNotice = (rows, mode, undo, info) => {
     const before = priorCards.get(rows);
     if (before) undo = purposeUndo(rows, before);
     const version = ++noticeVersion;
@@ -309,7 +304,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
       if (ok && version === noticeVersion && !quickActive &&
           (popup.hidden || !popup.querySelector('#titleTask'))) {
         oldNotice(rows, mode, undo);
-        window.sjCompleteReceipt?.(rows,mode,undo);
+        window.sjCompleteReceipt?.(rows,mode,undo,info);
         window.sjMedia?.receipt(rows);
       }
     });

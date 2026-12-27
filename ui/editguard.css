@@ -43,3 +43,21 @@ body #popup .edit-origin > div {
   border-left:2px solid #a9d3c7;padding-left:10px;white-space:pre-wrap;
   overflow-wrap:anywhere;max-height:9em;overflow:auto;user-select:text
 }
+
+/* The correction form commits the selected purpose and destination together. */
+#receiptRoute {min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#receiptRoute .sj-excerpt {font-size:var(--ui-meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#476663}
+body #receiptRoute .intentrow {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}
+body #receiptRoute .intentrow button {
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  border-radius:13px;min-height:43px;padding:4px;color:var(--jade);
+  font-weight:550;background:#ecf4f1;font-size:var(--ui-action);border:0
+}
+body #receiptRoute .intentrow button[aria-pressed=true]{color:white;background:var(--jade)}
+body #receiptRoute #confirmRoute {
+  max-width:100%;min-height:39px;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;border-radius:14px;font-size:var(--ui-meta);padding:5px 11px
+}
+#receiptRoute .route-status{font-size:var(--ui-meta);color:#4a6966}
+#receiptRoute .fbody {max-height:182px;overflow:auto}
+#receiptRoute button:focus-visible{outline:2px solid #57a697;outline-offset:1px}

@@ -278,6 +278,8 @@ class DesktopMedia(SurfaceHarness):
           const task=el('#popup .intentrow [data-purpose="1"]');
           if(!task.checkVisibility())throw Error('Task action not visible in edit popup');
           task.click();
+          if(items[0].todo)throw Error('Changed purpose before confirmation');
+          click('#confirmRoute');
         """)
         self.wait("!el('#toast').hidden && items[0].todo")
         self.js("click('#toast button:not(.doit)')")

@@ -104,11 +104,23 @@
     s.footer.replaceChildren(action('添加搜索目录', () => browse(s)), action('返回', () => load(s)));
   }
 
-  function create(s) {
+  function restorePurpose(s) {
+    if (s?.beforeTask == null) {return;}
+    if (window.sjPicker.mode() === 1) {window.sjPicker.setMode(s.beforeTask);}
+    delete s.beforeTask;
+  }
+
+  function create(s, task = false) {
     if (!current(s) || s.busy) {return;}
     if (!s.rows.length) {
       s.state.textContent = '请先添加一个本地搜索目录';
       return;
+    }
+    // Ctrl+Enter applies to this confirmation only. Keep the shared selector
+    // visible and editable so the final selection is what submit() saves.
+    if (task) {
+      s.beforeTask = window.sjPicker.mode();
+      window.sjPicker.setMode(1);
     }
     const field = ui('input', 'folder-input');
     field.id = 'childName';
@@ -145,7 +157,11 @@
     const ok = action('确认新建并关联', confirm, 'folderLink');
     ok.id = 'confirmChild';
     s.list.replaceChildren(ui('small', '', '上级文件夹'), parent, field, preview);
-    s.footer.replaceChildren(action('返回搜索', () => draw(s)), ok);
+    s.footer.replaceChildren(action('返回搜索', () => {
+      if (s.busy) {return;}
+      restorePurpose(s);
+      draw(s);
+    }), ok);
     field.focus();
     field.select();
   }
@@ -306,7 +322,7 @@
     const row = s.visible[s.cursor];
     if (row) {submit(s, row, '', task ? 1 : window.sjPicker.mode());}
     else if (!s.input.value.trim()) {s.input.placeholder = '请先选择文件夹或输入名称';}
-    else if (!s.visible.length && s.rows.length) {create(s);}
+    else if (!s.visible.length && s.rows.length) {create(s, task);}
   }
 
   function openFolders(query = '', prior = null) {
@@ -318,6 +334,7 @@
       }
       return;
     }
+    restorePurpose(prior);
     const panel = ui('div','folder-panel');
     const toggle = drop.querySelector('#switchFolders');
     drop.querySelector('.folder-panel')?.remove();
@@ -377,6 +394,7 @@
       const panel = drop.querySelector('.folder-panel');
       if (panel) {
         if (session?.busy) {return;}
+        restorePurpose(session);
         const input = drop.querySelector('.fsearch input');
         input.value = panel.querySelector('#folderSearch').value;
         panel.remove();

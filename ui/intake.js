@@ -52,47 +52,134 @@ window.mountIntake = function () {
     return commit(keep,mode,destination);
   };
 
-  function redirect(rows,mode,undo) {
-    if(!rows.every(row=>items.includes(row)))return;
-    dialog('更改归属项目','<div id="projectChooser"></div>');
-    renderChooser($('#projectChooser'),false,next=>{
-      const previous=rows.map(row=>row.p);
-      popup.hidden=true;
-      if (previous.every(id=>id===next)) return;
-      if (rows.some(row=>items.some(item=>!rows.includes(item)&&item.p===next&&
-          hasPurpose(item,mode)&&sameSource(item,row)))) {
-        msg('目标项目已有相同内容，未移动');
+  function conflict(rows, next, mode) {
+    const moving=new Set(rows);
+    return rows.some(row=>items.some(item=>!moving.has(item)&&item.p===next&&
+      hasPurpose(item,mode)&&sameSource(item,row)));
+  }
+  function setDestination(row, from, mode, next) {
+    row.p=next;
+    if (mode!==from) {
+      asPurpose(row,mode===1?1:0);
+      row.star=mode===2;
+    }
+    log(row.t,'改归属 · '+projectName(next),row);
+  }
+  function changeRoute(receipt, next, mode) {
+    const {rows}=receipt;
+    const before=rows.map(row=>({...row}));
+    for (const row of rows) setDestination(row,receipt.mode,mode,next);
+    const undo=window.sjChanges.reversal(rows,before,'撤销改归属');
+    recentP(next);
+    render();
+    putNotice(rows,mode,()=>{
+      if (!undo()) {
+        queueMicrotask(()=>msg('记录已变化，保留后续修改'));
         return;
       }
-      rows.forEach(row=>{ row.p=next;log(row.t,'改归属 · '+projectName(next),row); });
-      recentP(next);render();
-      putNotice(rows,mode,()=>{
-        rows.forEach((row,i)=>{
-          if(row.p===next && items.includes(row)){
-            row.p=previous[i];log(row.t,'撤销改归属',row);
-          }
-        });
-        render();
-        putNotice(rows,mode,undo);
-      });
-    },false,rows[0].p);
+      render();
+      putNotice(rows,receipt.mode,receipt.undo,receipt.info);
+    },{correction:true});
   }
-  window.sjCompleteReceipt=(rows,mode,undo)=>{
+  function routeForm(receipt, cancel) {
+    const {rows}=receipt;
+    let mode=receipt.mode;
+    const name=projectName(rows[0].p);
+    const heading=rows.length>1?'一起更改 '+rows.length+' 条的归属':'改归属';
+    const title=rows[0].original && rows[0].sourceRef ? rows[0].original : rows[0].t;
+    dialog(heading,'<div id="receiptRoute"><div class="sj-excerpt"></div>'+
+      '<div class="intentrow" role="group" aria-label="收取用途"></div>'+
+      '<button type="button" id="confirmRoute" class="act primary" data-cmd="correct"></button>'+
+      '<div class="route-status" role="status">选择其他项目后直接保存</div>'+
+      '<div id="projectChooser"></div></div>');
+    const form=$('#receiptRoute'), stay=$('#confirmRoute');
+    form.querySelector('.sj-excerpt').textContent=title.slice(0,150);
+    const current=()=>!popup.hidden && form.isConnected;
+    const stop=()=>{
+      if (!current()) return;
+      popup.hidden=true;
+      cancel();
+    };
+    function commit(next) {
+      if (!current() || (next!==-2 && !projects[next])) return;
+      if (!rows.every(row=>items.includes(row))) return stop();
+      if (mode===receipt.mode && rows.every(row=>row.p===next)) return stop();
+      if (conflict(rows,next,mode)) {
+        form.querySelector('.route-status').textContent='目标项目已有相同内容，请重新选择';
+        return;
+      }
+      popup.hidden=true;
+      changeRoute(receipt,next,mode);
+    }
+    const actions=purposes.map((label,id)=>{
+      const choice=document.createElement('button');
+      choice.type='button';
+      choice.dataset.purpose=id;
+      choice.innerHTML=ic(['Folder','SquareCheckBig','Star'][id],18);
+      choice.append(label);
+      choice.onclick=()=>selectMode(id);
+      form.querySelector('.intentrow').append(choice);
+      return choice;
+    });
+    function selectMode(id) {
+      mode=id;
+      actions.forEach((choice,i)=>choice.setAttribute('aria-pressed',String(i===id)));
+      stay.textContent='确认 · '+name+' / '+purposes[id];
+      stay.title=stay.textContent;
+    }
+    selectMode(mode);
+    stay.onclick=()=>commit(rows[0].p);
+    $('#dismiss').onclick=stop;
+    renderChooser($('#projectChooser'),false,commit,false,rows[0].p);
+    popup.scrollTop=0;
+  }
+  window.addEventListener('keydown',event=>{
+    if (event.key!=='Escape' || popup.hidden || !$('#receiptRoute') || !menu.hidden) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.isComposing || event.keyCode===229 || event.repeat) return;
+    if ($('#receiptRoute #projectForm')) {
+      $('#receiptRoute #backPick')?.click();
+      return;
+    }
+    $('#dismiss').click();
+  },true);
+
+  // Pause only this receipt. A retry or a newer import owns its own lifetime.
+  function holdReceipt(toast,change,receipt) {
+    const active=()=>toast.contains(change);
+    const pause=()=>{if(active())clearTimeout(toastTimer);};
+    function resume() {
+      if (!active() || toast.hidden) return;
+      pause();
+      if (!toast.matches(':hover, :focus-within')) {
+        toastTimer=setTimeout(()=>{if(active())toast.hidden=true;},6400);
+      }
+    }
+    toast.onpointerenter=toast.onfocusin=pause;
+    toast.onpointerleave=toast.onfocusout=()=>queueMicrotask(resume);
+    change.onclick=()=>{
+      if (!active() || !popup.hidden || !receipt.rows.every(row=>items.includes(row)))return;
+      pause();
+      toast.hidden=true;
+      routeForm(receipt,()=>{
+        if (!active() || !receipt.rows.every(row=>items.includes(row))) return;
+        toast.hidden=false;
+        resume();
+      });
+    };
+    resume();
+  }
+  window.sjCompleteReceipt=(rows,mode,undo,info={})=>{
     const toast=$('#toast');
     if(!rows?.length || toast.hidden || toast.querySelector('[data-retry]'))return;
     const change=toast.querySelector('.doit');
     if(!change)return;
-    const purpose=change.onclick;
+    const revert=toast.querySelector('button:not(.doit)');
+    if (revert && info.correction) revert.textContent='撤销改动';
     change.textContent='改归属';
-    change.onclick=()=>{
-      if(!popup.hidden || !rows.every(row=>items.includes(row)))return;
-      purpose();
-      const projectAction=document.createElement('button');
-      projectAction.className='act';projectAction.dataset.cmd='correct';
-      projectAction.textContent='更改归属项目';
-      projectAction.onclick=()=>redirect(rows,mode,undo);
-      popup.append(projectAction);
-    };
+    change.dataset.act='reroute';
+    holdReceipt(toast,change,{rows,mode,undo,info});
     const see=document.createElement('button');
     see.dataset.act='view-saved';
     see.textContent='查看';
