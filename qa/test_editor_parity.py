@@ -189,6 +189,22 @@ class RecordEditor(SurfaceHarness):
             [1, False, False],
         )
 
+    def test_attachment_memo_or_star_change_is_guarded_on_exit(self):
+        self.js("""
+          add({k:'file',t:'需求确认.pdf'},0,true);
+          detail(items[0]);click('#recordStar');click('#pin');click('#quitApp');
+        """)
+        self.assertTrue(self.js("return !el('#quitConfirm').hidden && !items[0].star"))
+        self.js(
+            "click('#keepEditing');click('#recordStar');input('#memo','等确认');click('#pin');click('#quitApp')"
+        )
+        self.assertTrue(
+            self.js("return !el('#quitConfirm').hidden && el('#memo').value==='等确认'")
+        )
+        self.js(
+            "click('#keepEditing');click('#dismiss');click('[data-act=draft-discard]')"
+        )
+
     def test_undo_does_not_replace_a_subsequent_edit(self):
         self.js("""
           add(asText('旧版本'),0,true);detail(items[0]);input('#edit','改过的版本');click('#update');

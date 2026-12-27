@@ -66,7 +66,13 @@ window.mountAppMenu = function (controls) {
     controls.quitApp(discard);
   }
   function editor() {
-    return !popup.hidden && popup.querySelector('#titleTask,#edit,#projectName');
+    if (popup.hidden) return null;
+    // An unchanged attachment sheet has no pending work. As soon as its
+    // note, route, star or role changes, use the normal exit protection.
+    const field = popup.querySelector('#titleTask,#edit,#projectName');
+    if (field?.matches('#edit:read-only') && !popup.querySelector('#taskChooser') &&
+        !window.sjDirtyEditor?.()) return null;
+    return field;
   }
   function staged() {
     return !drop.hidden && (selected || queued?.length);
