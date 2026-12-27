@@ -110,7 +110,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     const targets = [...new Set([...pinnedIds,...usedIds])].filter(id=>projects[id]).slice(0,3);
     if (project!==-1 && !targets.includes(project)) targets.push(project);
     const group = rail.querySelector('.sj-projects');
-    const previous = [...group.children];
+    const previous = [...group.querySelectorAll(':scope > button')];
     all.querySelector('small').textContent = projects.length;
     if (targets.length && previous.length === targets.length &&
         targets.every((id,i) => previous[i].dataset.project === String(id) && previous[i].title === projectName(id) &&
@@ -218,7 +218,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
   levels.after(menuMode);
   function applyReading() {
     document.documentElement.dataset.reading=config.reading;
-    for(const item of options.children) item.setAttribute('aria-pressed',String(item.dataset.reading===config.reading));
+    for(const item of options.querySelectorAll('button')) item.setAttribute('aria-pressed',String(item.dataset.reading===config.reading));
   }
   function showMode() {
     const library=large();
@@ -241,10 +241,12 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     switcher.hidden=library;
     sizeButton.hidden=!library;
     updateRail();
+    window.sjMotion?.prime();
   }
   function applySetting(method,value) {
     if (switching || quickActive || !drop.hidden || !popup.hidden) return;
     frame.finishGesture();
+    window.sjMotion?.cancel();
     switching=true;
     const focused=[search,q].includes(document.activeElement)?document.activeElement:null;
     host[method](value, raw=>{
@@ -315,7 +317,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     if(searchForm.hidden) findInput.placeholder='查找'+names[tab];
     q.placeholder = large()?['记一句，或添加资料…','添加待办，回车保存…','写下并收藏…','补一条记录…'][tab]:
       ['记一句…','添加待办…','写下并收藏…','补一条记录…'][tab];
-    for (const [i,b] of [...nav.children].entries()) {
+    for (const [i,b] of [...nav.querySelectorAll(':scope > button[data-tab]')].entries()) {
       const badge=b.querySelector('small');
       const label = node('span','',names[i]);
       b.innerHTML=ic(symbols[i],20);
@@ -493,7 +495,9 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     displayed=next;
     redraw(...args);
     paintRows();updateHeading();
+    window.sjMotion?.prime();
     if (!navigating || !changed) restoreReading(position);
+    if (changed) window.sjMotion?.scheduleView();
   };
   search.oninput=()=>render({filterOnly:true});
   // A normal click inspects a record. Only an explicit copy action writes

@@ -71,7 +71,7 @@
   });
   document.head.append(style, typography);
   const styles = Promise.all([typeReady, loadStyle('menu.css'), loadStyle('icons.css'), loadStyle('flows.css'),
-    loadStyle('media.css'), loadStyle('bindings.css'), loadStyle('workbench.css'), loadStyle('picker.css'), loadStyle('editguard.css'), loadStyle('symbols.css'), loadStyle('peek.css'), loadStyle('editor.css')]);
+    loadStyle('media.css'), loadStyle('bindings.css'), loadStyle('workbench.css'), loadStyle('picker.css'), loadStyle('editguard.css'), loadStyle('symbols.css'), loadStyle('peek.css'), loadStyle('editor.css'), loadStyle('motion.css')]);
   new QWebChannel(qt.webChannelTransport, async ({objects: {host, workspace, controls, fileIcons, collection, previews}}) => {
     const records = window.mountRecordViewport();
     const artwork = window.mountIcons(fileIcons);
@@ -292,6 +292,7 @@
     window.mountPeek(host, panel);
     window.mountEditGuard();
     window.mountIntake();
+    window.sjMotion=window.mountSwitchMotion(panel,frame);
     window.sjDesktop.showPanel();
     requestAnimationFrame(() => requestAnimationFrame(() => host.ready()));
   });

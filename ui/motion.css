@@ -1,0 +1,79 @@
+/* Moving selection uses a paint-only layer. No changes to native bounds,
+   pointer targets, drag geometry or the reading position of the list. */
+/* Keep the track's layout boundary stable. Toggling position or isolation
+   on every click would invalidate the surrounding grid and virtual list. */
+#shelf nav, #shelf .sj-projects, #shelf .sj-purpose, #shelf .sj-options,
+#popup .record-purpose, #popup #receiptRoute .intentrow {
+  position:relative;
+  isolation:isolate;
+  contain:layout style;
+}
+.sj-flight, .sj-flight *, .sj-plate {
+  pointer-events:none!important; user-select:none!important;
+}
+.sj-plate:not([style]) {visibility:hidden}
+.sj-flight, .sj-plate {
+  position:absolute; display:block; left:0; top:0;
+  box-sizing:border-box; margin:0; padding:0; border:0;
+}
+.sj-tile, .sj-plate {
+  z-index:-1;
+  background:#fff; border-radius:13px; transform-origin:top left;
+  box-shadow:0 1px 5px #1a41351c,0 2px 8px #15493808;
+}
+#shelf nav[data-sj-glide] > button, #shelf .sj-projects[data-sj-glide] > button:not(.sj-destination),
+#popup #recordFields .record-purpose[data-sj-glide] > button {
+  background:transparent!important; box-shadow:none!important;
+  transition:none!important;
+}
+#shelf nav[data-sj-glide=rail] > button.sel::after,
+#shelf .sj-projects[data-sj-glide] .sj-folder[aria-pressed=true]::after {
+  visibility:hidden;
+}
+[data-sj-glide=rail] .sj-plate, [data-sj-glide=project] .sj-plate {
+  background:#ffffffcc; border-radius:16px; box-shadow:none;
+}
+[data-sj-glide=rail] .sj-plate::before {
+  position:absolute; content:""; left:0; top:calc(50% - 9px);
+  width:3px; height:18px; border-radius:0 5px 5px 0; background:#00a28e;
+}
+/* The project marker and the text reserve identical space at rest. */
+body.library-mode:not(.importing) #shelf #libraryRail .sj-folder[aria-pressed=true]:not(.sj-destination),
+#shelf [data-sj-glide=project] .sj-plate {background:#ffffffa8}
+[data-sj-glide=project] .sj-plate::after {
+  content:""; position:absolute; right:13px; top:calc(50% - 3px);
+  width:6px; height:6px; border-radius:50%; background:var(--sj-dot);
+}
+[data-sj-glide=record] .sj-tile {
+  border-radius:11px; box-shadow:0 1px 4px #184d4526;
+}
+@container workspace (max-width:679px) {
+  [data-sj-glide=project] .sj-plate::after {right:6px}
+}
+#shelf #drop .sj-purpose > button {transition:none}
+#shelf :is(nav,.sj-folder,.sj-purpose) svg,
+#popup #receiptRoute .intentrow svg {transform-box:fill-box; transform-origin:center}
+#shelf #drop .sj-purpose[data-sj-glide=ink] > button,
+#popup #receiptRoute .intentrow[data-sj-glide=ink] > button,
+#shelf #panelMenu .sj-options[data-sj-glide=ink] > button {
+  color:#365d5b!important; background:transparent!important; box-shadow:none!important;
+  transition:none!important;
+}
+#shelf #drop .sj-purpose[data-sj-glide] button .sj-form {fill-opacity:.09}
+#shelf #drop .sj-purpose[data-sj-glide] button .sj-detail {stroke:currentColor}
+.sj-ink {width:100%; height:100%; z-index:2; background:#00796c; overflow:hidden}
+.sj-ink-label {
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  position:absolute; white-space:nowrap; color:white; line-height:1.32;
+  font-size:var(--ui-action); font-weight:600; font-style:normal;
+}
+.sj-ink-label::after {content:attr(data-caption)}
+#shelf .sj-purpose .sj-ink-label .sj-form {fill-opacity:1}
+#shelf .sj-purpose .sj-ink-label .sj-detail {stroke:#00796c}
+#shelf .sj-purpose .sj-ink-label svg {width:20px;height:20px}
+#popup #receiptRoute .sj-ink-label {gap:5px;font-weight:550}
+#shelf .sj-options .sj-ink-label {font-size:var(--ui-meta)}
+@media (prefers-reduced-motion:reduce) {
+  #shelf nav button, #shelf .sj-folder, #shelf .sj-purpose button,
+  #popup .intentrow button, #popup .record-purpose button {transition:none!important}
+}

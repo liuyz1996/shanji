@@ -125,6 +125,7 @@ window.mountFloating = function(host, panel, records) {
         dx = event.screenX - x; dy = event.screenY - y;
         if (!dragging && Math.hypot(dx,dy) >= 4) {
           dragging = true;
+          window.sjMotion?.cancel();
           menu.hidden = true;
           if (edge) panel.classList.add('resizing');
           host.beginDrag(edge);
@@ -175,6 +176,7 @@ window.mountFloating = function(host, panel, records) {
   // so a new-project dialog cannot overwrite its controls and save handlers.
   let resumeEditor = null, resumeField = null, resumePosition = null;
   function pauseEditor() {
+    window.sjMotion?.cancel();
     if (quickActive) return;
     resumePosition = records.remember();
     resumeField = [q,search].includes(document.activeElement) ? document.activeElement : null;
