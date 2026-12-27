@@ -1,4 +1,8 @@
-# 闪记 Windows 桌面端 v0.9.0
+# 闪记 Windows 桌面端 v0.9.1
+
+**[14 秒切换预览](docs/desktop-v0.9.1/switches.mp4)　·　[动效设计与实测](docs/desktop-v0.9.1/README.md)**
+
+悬浮窗分类、管理窗的常用项目与快捷导入用途都支持连续切换。前一次还没滑完就可以改选，按回车会使用最后一次选中的项目和用途。
 
 **[操作说明](docs/desktop-v0.9/guide.md)　·　[16 项验收记录](docs/desktop-v0.9/README.md)　·　[界面实图对照](docs/desktop-v0.9/index.html)　·　[工程与复测](docs/desktop-v0.9/engineering.md)**
 
