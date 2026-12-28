@@ -1,5 +1,4 @@
 """Translate native local URL drops into opaque offers before Chromium reads data."""
-import json
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, Qt
@@ -7,7 +6,7 @@ from PySide6.QtGui import QKeySequence
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import QApplication
 
-from .collection_bridge import offers_for
+from .file_batch import FileBatch
 
 
 class FileView(QWebEngineView):
@@ -23,12 +22,30 @@ class FileView(QWebEngineView):
         return [Path(url.toLocalFile()) for url in mime.urls() if url.isLocalFile()]
 
     def _send(self, paths, point=None):
-        packet = offers_for(self.parent().storage.store.references, paths)
-        if point is not None:
-            packet.update(x=point.x(), y=point.y())
-        self.parent().js("sjDesktop.importFiles(" + json.dumps(packet) + ")")
+        if not hasattr(self, "batch"):
+            self.batch = FileBatch(self)
+            self.loadStarted.connect(self.cancel_batch)
+            self.renderProcessTerminated.connect(self.cancel_batch)
+        self.batch.start(paths, point)
+
+    def cancel_batch(self):
+        if hasattr(self, "batch"):
+            self.batch.cancel()
+
+    def hideEvent(self, event):
+        self.cancel_batch()
+        super().hideEvent(event)
+
+    def changeEvent(self, event):
+        if event.type() == QEvent.EnabledChange and not self.isEnabled():
+            self.cancel_batch()
+        super().changeEvent(event)
 
     def eventFilter(self, obj, event):
+        if (event.type() == QEvent.KeyPress and event.key() == Qt.Key_Escape
+                and hasattr(self, "batch") and self.batch.active):
+            self.cancel_batch()
+            return True
         if (event.type() == QEvent.KeyPress and event.spontaneous()
                 and not self.parent().smoke and event.matches(QKeySequence.Paste)):
             paths = self._files(QApplication.clipboard().mimeData())

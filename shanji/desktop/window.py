@@ -102,13 +102,24 @@ class Desktop(QWidget):
         self.show()
         log.info("web.load_start mode=%s scale=%.2f", "smoke" if smoke else "desktop",
                  self.devicePixelRatioF())
+        self.renderer_failed = False
+        self.recovery_dialog = None
+        self.ready_guard = QTimer(self, singleShot=True, interval=30000)
+        self.ready_guard.timeout.connect(self.renderer_failure)
+        if not smoke:
+            self.ready_guard.start()
         self.page.load(URL)
 
     @trace_call
     def inject(self, ok):
+        if self.renderer_failed or self.exit_approved:
+            return
         if not ok:
             log.error("web.load_failed")
-            QApplication.exit(2)
+            if self.smoke:
+                QApplication.exit(2)
+            else:
+                self.renderer_failure()
             return
         lib = QFile(":/qtwebchannel/qwebchannel.js")
         if not lib.open(QIODevice.ReadOnly):
@@ -178,12 +189,18 @@ class Desktop(QWidget):
         QApplication.exit(6)
 
     def request_restart(self):
+        if self.renderer_failed:
+            self.show_recovery()
+            return
         if self.exit_started is not None:
             return
         self.restart_requested = True
         self.request_exit()
 
     def request_exit(self, *, discard=False):
+        if self.renderer_failed:
+            self.show_recovery()
+            return
         if self.exit_started is not None:
             return
         self.exit_approved = False
@@ -220,8 +237,59 @@ class Desktop(QWidget):
 
     def render_terminated(self, status, code):
         log.error("web.terminated reason=%s code=%d", status.name, code)
-        if self.exit_started is not None and not self.exit_approved:
-            self.cancel_exit()
+        self.renderer_failure()
+
+    def renderer_failure(self, *, assets=False):
+        if self.renderer_failed or self.exit_approved or QApplication.closingDown():
+            return
+        log.error("web.renderer_unavailable startup=%s", self.ready_guard.isActive())
+        self.renderer_failed = True
+        self.assets_missing = assets
+        self.ready_guard.stop()
+        self.exit_guard.stop()
+        self.exit_started = None
+        self.restart_requested = False
+        self.exit_pending.emit(True)
+        self.view.setEnabled(False)
+        self.page.setWebChannel(None)
+        self.stop_picker_focus()
+        self.peek.dismiss()
+        self.dock.timer.stop()
+        self.dock.poll.stop()
+        self.dock.tab.hide()
+        self.hide()
+        self.show_recovery()
+
+    def show_recovery(self):
+        if self.smoke or self.exit_approved:
+            return
+        if self.recovery_dialog is None:
+            # A top-level Qt dialog remains usable even when the panel is hidden
+            # and Chromium can no longer answer the normal save handshake.
+            box = self.recovery_dialog = QMessageBox()
+            box.setIcon(QMessageBox.Warning)
+            box.setWindowTitle("闪记界面无法响应")
+            box.setText("已暂停收取。已提交的记录会保留，未保存的草稿或修改可能丢失。")
+            if getattr(self, "assets_missing", False):
+                box.setInformativeText("界面资源不完整，请重新完整解压程序，再重新启动闪记。")
+            else:
+                box.setInformativeText("可重新启动闪记，读取上次保存的内容，或直接退出。")
+            retry = box.addButton("重新启动闪记", QMessageBox.AcceptRole)
+            leave = box.addButton("退出闪记", QMessageBox.RejectRole)
+            box.setEscapeButton(leave)
+            box.finished.connect(lambda _: self.resolve_failure(box.clickedButton() is retry))
+            box.open()
+        else:
+            self.recovery_dialog.raise_()
+            self.recovery_dialog.activateWindow()
+
+    def resolve_failure(self, restart):
+        if not self.renderer_failed or self.exit_approved:
+            return
+        self.restart_requested = bool(restart)
+        self.exit_approved = True
+        log.warning("app.recovery_exit restart=%s", self.restart_requested)
+        QApplication.quit()
 
     def finish_exit(self, success):
         if self.exit_started is None or self.exit_approved:
@@ -243,7 +311,7 @@ class Desktop(QWidget):
     def closeEvent(self, event):
         self.peek.dismiss()
         if self.exit_approved:
-            log.info("window.close reason=saved_exit")
+            log.info("window.close reason=%s", "recovery" if self.renderer_failed else "saved_exit")
             event.accept()
             return
         log.info("window.hide source=native picker=%s", self.importing)
@@ -257,9 +325,13 @@ class Desktop(QWidget):
         self.hide()
 
     def js(self, script):
-        self.page.runJavaScript(script)
+        if not self.renderer_failed:
+            self.page.runJavaScript(script)
 
     def on_ready(self):
+        if self.renderer_failed or self.exit_approved:
+            return
+        self.ready_guard.stop()
         self.view.watch_paste()
         log.info("web.ready elapsed_ms=%d", (monotonic() - self.started_at) * 1000)
         if not self.smoke:
@@ -279,6 +351,9 @@ class Desktop(QWidget):
 
     @trace_call
     def reopen(self):
+        if self.renderer_failed:
+            self.show_recovery()
+            return
         log.info("window.reopen 展开主面板")
         self.wake()
         if self.importing:

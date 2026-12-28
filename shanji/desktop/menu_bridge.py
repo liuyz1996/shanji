@@ -96,7 +96,7 @@ class MenuBridge(QObject):
                     result["session"] = session
                     offset = 0
             if self.archive and session:
-                result.update(self.archive.entries(session, level, query, offset))
+                result.update(self.archive.entries(session, level, query, offset, refresh=refresh))
         except (ValueError, OSError):
             result["error"] = "unavailable"
         self.logResult.emit(request, json.dumps(result, ensure_ascii=False))

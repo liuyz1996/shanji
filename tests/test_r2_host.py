@@ -1,4 +1,5 @@
 """Host regressions with synthetic inputs and no system hook or clipboard."""
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -91,6 +92,13 @@ class Host(unittest.TestCase):
             window.request_restart.assert_called_once()
             window.request_exit.assert_not_called()
             window.reopen.assert_not_called()
+            for cmd, result in [(b"quit", b"accepted"), (b"unknown", b"invalid")]:
+                server.hasPendingConnections.side_effect = [True, False]
+                client = server.nextPendingConnection.return_value = Mock()
+                client.readLine.return_value = cmd + b"\n"
+                wake()
+                client.write.assert_called_once_with(result + b"\n")
+            window.request_exit.assert_called_once()
             factory.assert_called_once()
 
     def test_sender_requires_ack(self):
@@ -102,40 +110,72 @@ class Host(unittest.TestCase):
                 self.assertEqual(_forward_command("fixture", b"restart", QLockFile.LockFailedError), expected)
 
     def test_renderer_failure(self):
-        with TemporaryDirectory() as folder:
-            result = subprocess.run([sys.executable, "-B", "-m", "tests.test_r2_host", folder],
-                                    env={**os.environ, "QT_QPA_PLATFORM": "offscreen", "LOCALAPPDATA": folder},
-                                    capture_output=True, timeout=40)
-            self.assertEqual(result.returncode, 0, result.stderr)
+        from shanji.storage.workspace import Workspace
+
+        for stage in ("startup", "editing", "saving"):
+            with self.subTest(stage=stage), TemporaryDirectory() as folder:
+                result = subprocess.run([sys.executable, "-B", "-m", "tests.test_r2_host", folder, stage],
+                                        env={**os.environ, "QT_QPA_PLATFORM": "offscreen", "LOCALAPPDATA": folder},
+                                        capture_output=True, timeout=40)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                store = Workspace(folder)
+                try:
+                    self.assertEqual([item["t"] for item in store.data["items"]], ["committed"])
+                finally:
+                    store.close()
 
 
-def simulate(folder):
+def simulate(folder, stage):
     from PySide6.QtCore import QTimer
+    from PySide6.QtTest import QSignalSpy
     from shanji.desktop.window import Desktop
     from shanji.storage.workspace import Workspace
 
     app = QApplication([])
+    assert app.platformName() == "offscreen"
     app.setQuitOnLastWindowClosed(False)
     store = Workspace(folder)
+    store.save(json.dumps(dict(version=1, projects=["sample"], items=[dict(id=1, t="committed", p=0, k="text")],
+                               history=[], pinnedIds=[], usedIds=[], project=0, tab=0, serial=2, mod="Alt")))
+    app.aboutToQuit.connect(store.close)
+    Path(folder, "window.ini").write_text("[General]\nsize=410,548\nposition=bad\nreading=large\n")
     window = Desktop(smoke=True, store=store)
     window.dock.poll.stop()
     status = window.page.RenderProcessTerminationStatus.CrashedTerminationStatus
-    window.request_restart()
+    loaded = QSignalSpy(window.loaded)
+    if stage != "startup":
+        assert loaded.wait(15000)
+        assert window.dock.reading == "large" and window.dock.size == QSize()
+        window.js("q.value='draft'")
+    if stage == "saving":
+        window.request_restart()
+        assert window.exit_guard.isActive()
     request = window.exit_sequence
-    with patch("shanji.desktop.window.QMessageBox") as dialog, patch.object(QApplication, "quit") as quit_app:
-        window.smoke = False
-        window.render_terminated(status, 1)
-        window.render_terminated(status, 1)
-        assert not window.exit_guard.isActive() and not window.active_exit(request)
-        assert not window.restart_requested
-        dialog.return_value.open.assert_called_once()
-        window.bridge.flushed(request, True)
-        quit_app.assert_not_called()
-        QTimer.singleShot(0, app.quit)
-        window.exit_approved = True
-        app.exec()
-    store.close()
+    paused = QSignalSpy(window.exit_pending)
+    # Render termination is injected, never terminate a real renderer. Only the
+    # isolated offscreen child may exercise the actual native message box.
+    window.smoke = False
+    window.page.renderProcessTerminated.emit(status, 1)
+    window.page.renderProcessTerminated.emit(status, 1)
+    assert window.renderer_failed and not window.exit_approved
+    assert paused.count() == 1 and paused.at(0) == [True]
+    assert not window.exit_guard.isActive() and not window.active_exit(request)
+    assert not window.restart_requested
+    dialog = window.recovery_dialog
+    assert dialog.isVisible() and "草稿" in dialog.text()
+    window.bridge.flushed(request, True)
+    window.request_restart()
+    window.request_exit()
+    assert not window.restart_requested and not window.exit_approved
+    assert not window.exit_guard.isActive() and window.recovery_dialog is dialog
+    restart = stage == "editing"
+    label = "重新启动闪记" if restart else "退出闪记"
+    button = next(button for button in dialog.buttons() if button.text() == label)
+    QTimer.singleShot(0, button.click)
+    QTimer.singleShot(5000, lambda: app.exit(9))
+    assert app.exec() == 0
+    assert window.exit_approved and window.restart_requested == restart
 
 
 if __name__ == "__main__":
-    simulate(sys.argv[1])
+    simulate(*sys.argv[1:])

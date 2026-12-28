@@ -6,7 +6,9 @@ from PySide6.QtWidgets import QApplication
 
 from .edge import DELAYS, EdgeTab
 from .layouts import MODES, READING_SIZES, default_size, home_position
+from .web import MAX_PANEL, MIN_PANEL
 
+log = logging.getLogger(__name__)
 EDGES = ("left", "right", "top", "bottom")
 
 
@@ -70,8 +72,16 @@ class Dock:
         side = self.get(prefix + "side", "")
         self.side = side if side in EDGES else ""
         self.size = self.get(prefix + "size", QSize())
+        if not isinstance(self.size, QSize) or (self.size != QSize() and (
+                self.size.boundedTo(MAX_PANEL) != self.size or self.size.expandedTo(MIN_PANEL) != self.size)):
+            log.warning("window.layout_fallback mode=%s field=size", self.mode)
+            self.size = QSize()
         home = home_position(area, default_size(self.mode, self.reading), self.mode)
         self.pos = self.get(prefix + "position", home)
+        if not isinstance(self.pos, QPoint) or (not area.contains(self.pos) and
+                not any(screen.geometry().contains(self.pos) for screen in QApplication.screens())):
+            log.warning("window.layout_fallback mode=%s field=position", self.mode)
+            self.pos = home
 
     def switch(self, mode, area):
         if mode not in MODES or mode == self.mode:
@@ -84,6 +94,9 @@ class Dock:
     def save(self):
         self._layouts[self.mode] = (QPoint(self.pos), QSize(self.size), self.side)
         if self.settings:
+            # status() retains the first error for the object's entire lifetime.
+            if self.settings.status() != QSettings.NoError:
+                self.settings = QSettings(self.settings.fileName(), QSettings.IniFormat)
             prefix = "" if self.mode == "floating" else "library/"
             for key, value in ((prefix+"position", self.pos), (prefix+"size", self.size),
                                (prefix+"side", self.side), ("pinned", self.pinned),
@@ -92,6 +105,10 @@ class Dock:
                                ("transparency", self.transparency)):
                 self.settings.setValue(key, value)
             self.settings.sync()
+            status = self.settings.status()
+            if status != QSettings.NoError:
+                log.warning("window.preferences_failed reason=%s", status.name)
+                self.window.js("msg('窗口偏好保存失败，更改仅本次有效。请检查磁盘空间和目录权限。')")
 
     def can_fold(self):
         return bool(self.side in EDGES and not self.pinned and not self.busy and not self.moving

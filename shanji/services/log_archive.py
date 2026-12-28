@@ -48,6 +48,7 @@ def _records(data):
     """Read newest first. Older formatters wrote tracebacks on subsequent lines."""
     end = len(data)
     suffix = ""
+    boundary = end
     while end:
         start = data.rfind(b"\n", 0, end) + 1
         raw = data[start:end].rstrip(b"\r")
@@ -59,10 +60,11 @@ def _records(data):
         if not match:
             suffix = (" | " + line + suffix)[:_MAX_LINE + 4]
             continue
-        yield match[1], match[2], line + suffix
+        yield boundary, match[1], match[2], line + suffix
+        boundary = end
         suffix = ""
     if suffix:
-        yield "", "INFO", suffix[3:]
+        yield boundary, "", "INFO", suffix[3:]
 
 
 def _validate_query(level, query, offset, limit):
@@ -79,9 +81,13 @@ def _read_tail(file, expected):
         actual = os.fstat(stream.fileno())
         if not _regular(actual) or not os.path.samestat(expected, actual):
             raise OSError("Log file changed during read")
-        start = max(0, actual.st_size - _MAX_BYTES)
+        if actual.st_size < expected.st_size:
+            raise OSError("Log truncated")
+        start = max(0, expected.st_size - _MAX_BYTES)
         stream.seek(start)
-        data = stream.read(_MAX_BYTES)
+        data = stream.read(expected.st_size - start)
+        if len(data) != expected.st_size - start:
+            raise OSError("Log changed during read")
     if start:
         return data.partition(b"\n")[2], True
     return data, False
@@ -97,6 +103,8 @@ class LogArchive:
     def __init__(self, folder: Path, current: Path | None = None):
         self.folder = Path(folder).absolute()
         self.current = None
+        self._snapshot = None
+        self._cursor = None
         if current is not None:
             file = Path(current).absolute()
             parsed = _parse(file.name)
@@ -171,31 +179,61 @@ class LogArchive:
     def path(self, session_id: str) -> Path:
         return next(self._parts(session_id))[0]
 
-    def entries(self, session_id: str, level="all", query="", offset=0, limit=60):
+    def _volumes(self, session_id, refresh):
+        # Only stat records live between requests. A rotation changes the name
+        # but not the file identity, and appends never move the frozen end.
+        parts = list(self._parts(session_id))
+        live = {(info.st_dev, info.st_ino): path for path, info in parts}
+        if len(live) != len(parts):
+            raise OSError("Rotation in progress")
+        if refresh or not self._snapshot or self._snapshot[0] != session_id:
+            self._snapshot = (session_id, [info for _, info in parts])
+            self._cursor = None
+        for index, info in enumerate(self._snapshot[1]):
+            file = live.get((info.st_dev, info.st_ino))
+            if file is None:
+                raise OSError("Log volume expired")
+            yield index, file, info
+
+    def _page_records(self, session_id, refresh, cursor, result):
+        for index, file, expected in self._volumes(session_id, refresh):
+            if cursor and index < cursor[0]:
+                continue
+            data, truncated = _read_tail(file, expected)
+            result["truncated"] |= truncated
+            if cursor and index == cursor[0]:
+                data = data[:cursor[1]]
+            for boundary, when, severity, text in _records(data):
+                yield (index, boundary), when, severity, text
+
+    def entries(self, session_id: str, level="all", query="", offset=0, limit=60, *, refresh=None):
         _validate_query(level, query, offset, limit)
         wanted, keyword = _LEVELS[level], query.strip().casefold()
         # A drill-down for save-1 must not bring back save-10.
         operation = (re.compile(r"\b" + re.escape(keyword) + r"\b", re.I)
                      if re.fullmatch(r"op=[a-z]+-[0-9]+", keyword) else None)
         result = dict(rows=[], more=False, truncated=False)
-        for file, expected in self._parts(session_id):
-            data, truncated = _read_tail(file, expected)
-            result["truncated"] |= truncated
-            for when, severity, text in _records(data):
-                if wanted and severity not in wanted:
-                    continue
-                if not _matches(text, keyword, operation):
-                    continue
-                if offset:
-                    offset -= 1
-                    continue
-                if len(result["rows"]) == limit:
-                    result["more"] = True
-                    return result
-                if len(text) > _MAX_LINE:
-                    text = text[:_MAX_LINE - 1] + "…"
-                    result["truncated"] = True
-                result["rows"].append(dict(time=when, level=severity, text=text, title=log_title(text)))
+        if refresh is None:
+            refresh = offset == 0
+        key = (session_id, level, keyword, offset)
+        cursor = self._cursor[1] if not refresh and self._cursor and self._cursor[0] == key else None
+        skip = 0 if cursor else offset
+        for position, when, severity, text in self._page_records(session_id, refresh, cursor, result):
+            if wanted and severity not in wanted:
+                continue
+            if not _matches(text, keyword, operation):
+                continue
+            if skip:
+                skip -= 1
+                continue
+            if len(result["rows"]) == limit:
+                result["more"] = True
+                self._cursor = (session_id, level, keyword, offset + limit), position
+                return result
+            if len(text) > _MAX_LINE:
+                text = text[:_MAX_LINE - 1] + "…"
+                result["truncated"] = True
+            result["rows"].append(dict(time=when, level=severity, text=text, title=log_title(text)))
         return result
 
     def old_files(self, days: int) -> list[Path]:

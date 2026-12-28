@@ -63,6 +63,7 @@ class Controller(QObject):
     def start(self):
         if not self.started:
             self.started = True
+            self.toggle(self.tray.switch.isChecked())
             self.tray.show()
             self.hook.start()
             log.info("app.ready tray=%s hook=requested", self.tray.isVisible())
@@ -78,8 +79,10 @@ class Controller(QObject):
         log.info("shortcut.mode_changed")
 
     def toggle(self, enabled):
-        self.hook.enabled = enabled and self.parent().exit_started is None
+        window = self.parent()
+        self.hook.enabled = enabled and window.exit_started is None and not window.renderer_failed
         self.tray.paste.setEnabled(self.hook.enabled)
+        window.js(f"sjDesktop.setCollectionEnabled({str(self.hook.enabled).lower()})")
         if not enabled:
             self.check.cancel()
             self.capture.cancel()
@@ -90,10 +93,8 @@ class Controller(QObject):
 
     @Slot(bool)
     def pause_import(self, pending):
-        self.hook.enabled = not pending and self.tray.switch.isChecked()
+        self.toggle(not pending and self.tray.switch.isChecked())
         if pending:
-            self.capture.cancel()
-            self._deferred.clear()
             self.hook.watch_picker(False)
         elif self.parent().importing and self.parent().isVisible():
             self.hook.watch_picker(True)
@@ -184,13 +185,21 @@ def _forward_command(server_name, command, error):
         client = QLocalSocket()
         client.connectToServer(server_name)
         if client.waitForConnected(700):
-            client.write(command + b"\n")
-            if not client.waitForBytesWritten(1000):
+            packet = command + b"\n"
+            if client.write(packet) != len(packet) or (client.bytesToWrite() and not client.waitForBytesWritten(1000)):
                 log.error("app.command_failed")
                 return 1
-            log.info("app.command_sent command=%s", command.decode())
+            if not client.canReadLine():
+                client.waitForReadyRead(3000)
+            reply = bytes(client.readLine(32)).strip()
             client.disconnectFromServer()
-            return 0
+            if reply in (b"queued", b"accepted"):
+                log.info("app.command_sent command=%s status=%s", command.decode(), reply.decode())
+                return 0
+            # Older servers understand the same line but close without an ACK.
+            # Never replay a command with an unknown outcome.
+            log.warning("app.command_unconfirmed busy=%s", reply == b"busy")
+            return 1
     log.warning("app.lock_failed reason=%s", error.name)
     message = ("闪记正在运行，请从系统托盘打开。为避免快捷键冲突，本次不再启动。"
                if error == QLockFile.LockFailedError else "无法创建运行锁，请检查日志目录权限。")
@@ -203,22 +212,42 @@ def _listen_for_commands(app, window, server_name):
     server = QLocalServer(app)
     server.setSocketOptions(QLocalServer.UserAccessOption)
 
+    actions = {b"restart": window.request_restart, b"quit": window.request_exit, b"show": window.reopen}
+    queued = None
+
+    def dispatch(action):
+        nonlocal queued
+        if action not in actions:
+            return b"invalid"
+        if window.renderer_failed or window.exit_started is not None or window.exit_approved:
+            return b"busy"
+        if not window.controller.started:
+            # An exit supersedes show. The first exit wins conflicts, duplicates coalesce.
+            if queued not in (None, b"show", action):
+                return b"busy"
+            queued = action
+            return b"queued"
+        actions[action]()
+        return b"accepted"
+
+    def ready():
+        nonlocal queued
+        if queued is not None:
+            command, queued = queued, None
+            log.info("app.command_dequeued status=%s", dispatch(command).decode())
+
+    window.loaded.connect(ready)
+
     def receive(client):
         if not client.canReadLine():
+            if client.bytesAvailable() >= 32:
+                client.close()
             return
         action = bytes(client.readLine(32)).strip()
-        client.close()
-        if not window.controller.started:
-            log.warning("app.command_skipped reason=starting")
-            return
-        if action in (b"restart", b"quit", b"show"):
-            log.info("app.command_received command=%s", action.decode())
-        if action == b"restart":
-            window.request_restart()
-        elif action == b"quit":
-            window.request_exit()
-        elif action == b"show":
-            window.reopen()
+        status = dispatch(action)
+        log.info("app.command_received status=%s", status.decode())
+        client.write(status + b"\n")
+        client.disconnectFromServer()
 
     def reactivate():
         while server.hasPendingConnections():
@@ -301,7 +330,7 @@ def run(mode, log_dir):
     if mode == "desktop":
         lock.unlock()
         if code == 0 and getattr(window, "restart_requested", False):
-            log.info("app.restart 保存成功，正在重启")
+            log.info("app.restart recovery=%s", window.renderer_failed)
             args = [sys.executable]
             if not getattr(sys, "frozen", False):
                 args.append(str(Path(sys.argv[0]).resolve()))

@@ -57,9 +57,24 @@
       const sheet = document.createElement('link');
       sheet.rel = 'stylesheet';
       sheet.href = href;
-      sheet.onload = sheet.onerror = resolve;
+      sheet.onload = () => resolve(null);
+      sheet.onerror = () => resolve({sheet,href});
       document.head.append(sheet);
     });
+  }
+  async function ensureStyles(host) {
+    for (const entry of await styles) {
+      if (!entry) continue;
+      const content=await new Promise(done=>host.recoverStyle(entry.href,done));
+      if (!content) {
+        host.styleUnavailable();
+        return false;
+      }
+      const replacement=document.createElement('style');
+      replacement.textContent=content;
+      entry.sheet.replaceWith(replacement);
+    }
+    return true;
   }
   const typeReady = new Promise(resolve => {
     typography.onload = () => resolve(true);
@@ -90,7 +105,7 @@
       try { browse = await window.connectWorkspace(workspace, error => report('workspace', error), artwork); }
       catch (error) { report('workspace', error); host.loadFailed(); return; }
     }
-    await styles;
+    if (!await ensureStyles(host)) return;
     const panel = document.querySelector('#shelf');
     function limitPicker(width, height) {
       const root=document.documentElement.style;
@@ -125,15 +140,22 @@
       refreshDiscovery();
       window.sjShortcutHint();
     };
+    function toastCommand(button) {
+      if (button.dataset.act==='view-saved') return 'view-saved';
+      if (button.dataset.act==='reroute') return 'correct';
+      return button.classList.contains('doit') ? 'purpose' : 'undo';
+    }
     document.addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) { if(e.target.closest('article')) host.activity('detail'); return; }
       const d = b.dataset;
+      // The actual submit path owns import logging for mouse, hotkeys and IME.
+      if ((d.to!=null || d.cmd==='none') && drop.contains(b)) return;
       const event = d.tab != null ? 'tab'+d.tab : d.pin != null || d.swap != null ? 'projectPin' :
         b.matches('.cancel') ? 'cancel' : d.to != null || d.cmd === 'none' ?
-          (quickActive || !drop.hidden ? 'import'+(window.sjPicker?.mode() ?? d.mode ?? '0') : 'select') :
+          'select' :
         d.retry != null ? 'retry' :
-        b.closest('#toast') ? (b.classList.contains('doit') ? 'purpose' : 'undo') :
+        b.closest('#toast') ? toastCommand(b) :
         d.act || d.option || d.cmd || b.id;
       if (event) host.activity(event);
     },true);
@@ -322,7 +344,7 @@
     window.mountPicker(host, panel);
     window.mountPeek(host, panel);
     window.mountEditGuard();
-    window.mountIntake();
+    window.mountIntake(mode=>host.activity('import'+mode));
     window.sjMotion=window.mountSwitchMotion(panel,frame);
     window.sjDesktop.showPanel();
     if (browse.recoveryHint) msg(browse.recoveryHint);

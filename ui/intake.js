@@ -1,6 +1,6 @@
 // A file offer is unique and short-lived. Match only the opaque identities
 // the native store verified for this offer, never the basename or a file hash.
-window.mountIntake = function () {
+window.mountIntake = function (recordIntent) {
   const peers=new Map();
   window.sjNoteOffer=file=>{
     if(file?.ref && Array.isArray(file.related)) peers.set(file.ref,new Set(file.related));
@@ -58,6 +58,7 @@ window.mountIntake = function () {
       $('#toast').append(see);
       return;
     }
+    recordIntent(mode);
     const previous=batchInfo, protectedView=window.sjLibrarySaving;
     batchInfo={skipped,advance};
     if (advance) window.sjLibrarySaving=true;

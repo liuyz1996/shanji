@@ -21,8 +21,13 @@ SHARED_SEARCH = {
 }
 DESKTOP_SCRIPTS = (*SHARED_SEARCH, "suggestions.js", "floating.js", "symbols.js", "icons.js", "folderstars.js", "viewport.js", "workspace.js", "review.js", "discovery.js",
                    "folders.js", "importing.js", "navigation.js", "dates.js", "logs.js", "menu.js",
-                   "bindings.js", "media.js", "workbench.js", "peek.js", "picker.js", "changes.js", "intake.js", "editor.js", "editguard.js", "motion.js", "desktop.js")
+                   "bindings.js", "media.js", "workbench.js", "peek.js", "picker.js", "changes.js", "intake.js", "editor.js", "editguard.js", "motion.js", "filebatch.js", "desktop.js")
 SCRIPTS = {"qwebchannel.js", "config.js", *DESKTOP_SCRIPTS}
+FALLBACK_STYLES = frozenset({
+    "menu.css", "icons.css", "flows.css", "media.css", "bindings.css",
+    "workbench.css", "picker.css", "editguard.css", "symbols.css",
+    "peek.css", "editor.css", "motion.css",
+})
 ERROR_TYPES = {"Error", "ReferenceError", "SyntaxError", "TypeError", "RangeError",
                "URIError", "EvalError", "AggregateError", "DOMException"}
 WARNING_TYPES = {"TypographyStyleError", "TypographyFontError"}
@@ -223,6 +228,28 @@ class Bridge(QObject):
     @Slot(bool)
     def holdFrame(self, hold):
         self.parent().hold_frame(hold)
+
+    @Slot(str, result=str)
+    def recoverStyle(self, name):
+        """Only the fixed, bundled sheets can be restored if a link fails."""
+        if name not in FALLBACK_STYLES:
+            return ""
+        file = UI / name
+        try:
+            if file.is_symlink() or file.resolve().parent != UI or file.stat().st_size > 512_000:
+                raise ValueError("Invalid asset")
+            source = file.read_text(encoding="utf-8")
+            if not source.strip():
+                raise ValueError("Empty stylesheet")
+        except (OSError, UnicodeError, ValueError):
+            log.error("web.style_missing file=%s", name)
+            return ""
+        log.warning("web.style_recovered file=%s", name)
+        return source
+
+    @Slot()
+    def styleUnavailable(self):
+        self.parent().renderer_failure(assets=True)
 
     @Slot(str, bool)
     def controlState(self, control, enabled):
