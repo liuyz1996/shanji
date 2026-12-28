@@ -111,19 +111,39 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     }
     return token;
   }
-  const snapshot = () => JSON.stringify({
-    version: 1, projects, pinnedIds, usedIds, items, history, project, tab, serial,
-    mod:['Alt','Control','Shift'].includes(mod) ? mod : legacyKey,
-    collectionKey:mod, captureMode:window.sjCaptureMode, autoHide, paper:paper.value,
-    folderRefs:window.sjFolderRefs, folderStars:window.sjFolderStars.snapshot()
-  }, (k, v) => k === 'img' ? undefined : v);
+  function withoutPreview(row) {
+    return row && Object.hasOwn(row,'img') ? {...row,img:undefined} : row;
+  }
+  function historyRow(entry) {
+    const value=withoutPreview(entry.value);
+    return value===entry.value ? entry : {...entry,value};
+  }
+  function snapshot() {
+    // Keep the native serializer's fast path for flat records. Do not mutate
+    // previews still in use by cards, history, or an open editor.
+    const state={
+      version:1,projects,pinnedIds,usedIds,items:items.map(withoutPreview),
+      history:history.map(historyRow),project,tab,serial,
+      mod:['Alt','Control','Shift'].includes(mod) ? mod : legacyKey,
+      collectionKey:mod,captureMode:window.sjCaptureMode,autoHide,paper:paper.value,
+      folderRefs:window.sjFolderRefs,folderStars:window.sjFolderStars.snapshot()
+    };
+    const body=JSON.stringify(state);
+    // A serialized img key anywhere ends with this suffix. Search from "i"
+    // instead of every opening quote. A suffix match only triggers the same
+    // recursive filter used for legacy metadata, never an edit to the JSON.
+    return body.includes('img":') ? JSON.stringify(state,(k,v)=>k==='img'?undefined:v) : body;
+  }
   const currentView=()=>JSON.stringify({project,tab,usedIds});
   // Only a view over the existing model can use the lightweight write.
   // In-place content edits call changed(); a replaced list is detected here.
   const modelStamp=()=>[projects,projects.length,items,items.length,history,history.length,serial,paper.value];
-  let committedModel=modelStamp();
+  let committedModel=modelStamp(), writingModel=null;
   function sameModel() {
-    return modelStamp().every((part,i)=>part===committedModel[i]);
+    // A flush during an outstanding ACK must compare against the sent state.
+    // A change back to the last committed value is itself a new edit.
+    const target=writingModel ?? committedModel;
+    return modelStamp().every((part,i)=>part===target[i]);
   }
   let saved=data ? snapshot() : null, savedView=currentView(), pending=null;
   let dirty=false, viewDirty=false, ticket=0;
@@ -204,6 +224,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     throw new Error('save failed');
   }
   async function finishUploads() {
+    if (!items.some(row=>row.upload) && !history.some(entry=>entry.value?.upload)) return;
     const rows = [...items, ...history.map(h => h.value)].filter(Boolean);
     for (const row of rows) {
       if (!row.upload) continue;
@@ -262,7 +283,12 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
           committedModel=stamp;
           continue;
         }
-        if (!await saveSnapshot(body)) continue;
+        writingModel=stamp;
+        try {
+          if (!await saveSnapshot(body)) continue;
+        } finally {
+          writingModel=null;
+        }
         saved=body;
         savedView=view;
         committedModel=stamp;

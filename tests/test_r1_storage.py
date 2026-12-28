@@ -79,6 +79,61 @@ class StorageRegression(unittest.TestCase):
             self.bridge.save(payload), "old references cannot block other updates"
         )
 
+    def test_full_database_rolls_back_links_manifest_view_and_body_before_retry(self):
+        initial = state([dict(id=1, p=0, k="text", t="已保存")])
+        self.store.save(json.dumps(initial))
+        self.store.save_view(json.dumps(dict(project=0, tab=1, usedIds=[0])))
+        original = self.root / "原件.txt"
+        original.write_bytes(b"abc")
+        ref = self.offer(original)
+        token = self.bridge.begin(original.name)
+        self.assertTrue(self.bridge.write(token, "YWJj", True))
+        item = dict(id=2, p=0, k="file", t=original.name, sourceRef=ref, attachment=token)
+        body = json.dumps(state([*initial["items"], item], paper="copy" * 80000))
+        db = self.store.db
+        maximum = db.execute("PRAGMA max_page_count").fetchone()[0]
+        pages = db.execute("PRAGMA page_count").fetchone()[0]
+        try:
+            db.execute(f"PRAGMA max_page_count={pages}")
+            with self.assertRaises(sqlite3.OperationalError) as error:
+                self.store.save(body)
+            self.assertEqual(error.exception.sqlite_errorcode, sqlite3.SQLITE_FULL)
+        finally:
+            db.execute(f"PRAGMA max_page_count={maximum}")
+        self.assertEqual(len(self.store.data["items"]), 1)
+        self.assertIn(ref, self.refs.pending)
+        self.assertEqual(db.execute("SELECT count(*) FROM file_links").fetchone()[0], 0)
+        self.assertEqual(self.store.attachments.uncommitted_count(), 1)
+        self.assertEqual(self.store.resolve(token).read_bytes(), b"abc")
+        reopened = Workspace(self.store.folder)
+        try:
+            self.assertEqual(reopened.data["items"], initial["items"])
+            self.assertEqual(reopened.data["tab"], 1)
+        finally:
+            reopened.close()
+
+        self.store.save(body)
+        self.assertEqual(db.execute("SELECT count(*) FROM file_links").fetchone()[0], 1)
+        self.assertEqual(self.store.attachments.uncommitted_count(), 0)
+        self.assertIsNone(db.execute("SELECT body FROM workspace_view").fetchone())
+        self.assertEqual(self.refs.source(ref), original)
+        self.assertEqual(original.read_bytes(), b"abc")
+        self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+
+    def test_crash_between_stage_and_rename_preserves_unconfirmed_copy(self):
+        token = self.bridge.begin("文档.txt")
+        with patch.object(Path, "rename", side_effect=OSError("interrupted")):
+            with self.assertRaises(OSError):
+                self.store.append(token, "YWJj", True)
+        partial = self.store.files / token / ".upload-part"
+        other = Workspace(self.store.folder)
+        try:
+            self.assertEqual(other.attachments.uncommitted_count(), 1)
+            self.assertIsNone(other.resolve(token))
+            self.assertEqual(partial.read_bytes(), b"abc")
+        finally:
+            other.close()
+
     def test_atomic_mixed_pending_references(self):
         original = self.root / "one.txt"
         original.write_text("one")
