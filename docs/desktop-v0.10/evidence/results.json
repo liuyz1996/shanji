@@ -1,4 +1,1442 @@
 {
+  "extendedObservation": {
+    "clockMs": 100,
+    "hostIntervals": {
+      "n": 32931,
+      "mean": 109.82,
+      "p50": 108.953,
+      "p95": 123.821,
+      "p99": 137.065,
+      "max": 2509.612
+    },
+    "rollups": [
+      {
+        "cycle": 45,
+        "duration": 22.76,
+        "rollingMaximum": 2262.964
+      },
+      {
+        "cycle": 47,
+        "duration": 22.85,
+        "rollingMaximum": 2509.612
+      }
+    ],
+    "logs": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "followup": {
+      "qtest": {
+        "loops": 10,
+        "heartbeat": {
+          "n": 491,
+          "mean": 109.539,
+          "p50": 107.907,
+          "p95": 123.075,
+          "p99": 130.731,
+          "max": 160.447
+        },
+        "action": {
+          "n": 50,
+          "mean": 32.597,
+          "p50": 32.663,
+          "p95": 48.061,
+          "p99": 60.738,
+          "max": 60.738
+        }
+      },
+      "event": {
+        "loops": 22,
+        "heartbeat": {
+          "n": 561,
+          "mean": 109.445,
+          "p50": 108.416,
+          "p95": 121.768,
+          "p99": 125.531,
+          "max": 138.346
+        },
+        "action": {
+          "n": 110,
+          "mean": 30.968,
+          "p50": 30.784,
+          "p95": 46.834,
+          "p99": 49.679,
+          "max": 57.551
+        }
+      }
+    },
+    "overLimitSamples": 0,
+    "privateAtSec": [
+      {
+        "elapsed": 0.0,
+        "actions": 0,
+        "hostMiB": 171.46,
+        "rendererMiB": 50.49,
+        "hostHandles": 1578,
+        "dom": 579
+      },
+      {
+        "elapsed": 21.228,
+        "actions": 20,
+        "hostMiB": 321.48,
+        "rendererMiB": 85.0,
+        "hostHandles": 1591,
+        "dom": 977
+      },
+      {
+        "elapsed": 42.558,
+        "actions": 40,
+        "hostMiB": 324.55,
+        "rendererMiB": 80.52,
+        "hostHandles": 1578,
+        "dom": 977
+      },
+      {
+        "elapsed": 63.813,
+        "actions": 60,
+        "hostMiB": 327.41,
+        "rendererMiB": 79.6,
+        "hostHandles": 1575,
+        "dom": 977
+      },
+      {
+        "elapsed": 85.081,
+        "actions": 80,
+        "hostMiB": 331.7,
+        "rendererMiB": 81.29,
+        "hostHandles": 1575,
+        "dom": 977
+      },
+      {
+        "elapsed": 106.338,
+        "actions": 100,
+        "hostMiB": 333.83,
+        "rendererMiB": 81.61,
+        "hostHandles": 1576,
+        "dom": 977
+      },
+      {
+        "elapsed": 127.588,
+        "actions": 120,
+        "hostMiB": 336.54,
+        "rendererMiB": 81.7,
+        "hostHandles": 1576,
+        "dom": 977
+      },
+      {
+        "elapsed": 148.846,
+        "actions": 140,
+        "hostMiB": 340.12,
+        "rendererMiB": 81.68,
+        "hostHandles": 1568,
+        "dom": 977
+      },
+      {
+        "elapsed": 170.106,
+        "actions": 160,
+        "hostMiB": 343.62,
+        "rendererMiB": 81.84,
+        "hostHandles": 1568,
+        "dom": 977
+      },
+      {
+        "elapsed": 191.387,
+        "actions": 180,
+        "hostMiB": 344.04,
+        "rendererMiB": 79.97,
+        "hostHandles": 1568,
+        "dom": 977
+      },
+      {
+        "elapsed": 212.615,
+        "actions": 200,
+        "hostMiB": 345.82,
+        "rendererMiB": 82.32,
+        "hostHandles": 1568,
+        "dom": 977
+      },
+      {
+        "elapsed": 233.911,
+        "actions": 220,
+        "hostMiB": 346.41,
+        "rendererMiB": 82.18,
+        "hostHandles": 1568,
+        "dom": 977
+      },
+      {
+        "elapsed": 255.122,
+        "actions": 240,
+        "hostMiB": 347.44,
+        "rendererMiB": 82.5,
+        "hostHandles": 1568,
+        "dom": 977
+      },
+      {
+        "elapsed": 276.391,
+        "actions": 260,
+        "hostMiB": 347.77,
+        "rendererMiB": 83.06,
+        "hostHandles": 1570,
+        "dom": 977
+      },
+      {
+        "elapsed": 297.621,
+        "actions": 280,
+        "hostMiB": 349.14,
+        "rendererMiB": 83.33,
+        "hostHandles": 1572,
+        "dom": 977
+      },
+      {
+        "elapsed": 318.864,
+        "actions": 300,
+        "hostMiB": 349.97,
+        "rendererMiB": 83.72,
+        "hostHandles": 1572,
+        "dom": 977
+      },
+      {
+        "elapsed": 340.106,
+        "actions": 320,
+        "hostMiB": 350.64,
+        "rendererMiB": 83.67,
+        "hostHandles": 1570,
+        "dom": 977
+      },
+      {
+        "elapsed": 361.333,
+        "actions": 340,
+        "hostMiB": 351.61,
+        "rendererMiB": 83.78,
+        "hostHandles": 1574,
+        "dom": 977
+      },
+      {
+        "elapsed": 382.594,
+        "actions": 360,
+        "hostMiB": 352.07,
+        "rendererMiB": 84.32,
+        "hostHandles": 1574,
+        "dom": 977
+      },
+      {
+        "elapsed": 403.874,
+        "actions": 380,
+        "hostMiB": 354.1,
+        "rendererMiB": 83.62,
+        "hostHandles": 1574,
+        "dom": 977
+      },
+      {
+        "elapsed": 425.122,
+        "actions": 400,
+        "hostMiB": 354.1,
+        "rendererMiB": 83.7,
+        "hostHandles": 1574,
+        "dom": 977
+      },
+      {
+        "elapsed": 446.39,
+        "actions": 420,
+        "hostMiB": 354.35,
+        "rendererMiB": 83.88,
+        "hostHandles": 1574,
+        "dom": 977
+      },
+      {
+        "elapsed": 467.645,
+        "actions": 440,
+        "hostMiB": 354.44,
+        "rendererMiB": 83.88,
+        "hostHandles": 1568,
+        "dom": 977
+      },
+      {
+        "elapsed": 488.873,
+        "actions": 460,
+        "hostMiB": 354.94,
+        "rendererMiB": 84.0,
+        "hostHandles": 1568,
+        "dom": 977
+      },
+      {
+        "elapsed": 510.123,
+        "actions": 480,
+        "hostMiB": 355.33,
+        "rendererMiB": 83.84,
+        "hostHandles": 1568,
+        "dom": 977
+      },
+      {
+        "elapsed": 531.36,
+        "actions": 500,
+        "hostMiB": 355.41,
+        "rendererMiB": 82.83,
+        "hostHandles": 1568,
+        "dom": 977
+      },
+      {
+        "elapsed": 552.577,
+        "actions": 520,
+        "hostMiB": 355.66,
+        "rendererMiB": 84.27,
+        "hostHandles": 1568,
+        "dom": 977
+      },
+      {
+        "elapsed": 573.806,
+        "actions": 540,
+        "hostMiB": 355.66,
+        "rendererMiB": 84.32,
+        "hostHandles": 1568,
+        "dom": 977
+      },
+      {
+        "elapsed": 595.035,
+        "actions": 560,
+        "hostMiB": 356.38,
+        "rendererMiB": 82.37,
+        "hostHandles": 1568,
+        "dom": 977
+      },
+      {
+        "elapsed": 616.272,
+        "actions": 580,
+        "hostMiB": 356.66,
+        "rendererMiB": 84.67,
+        "hostHandles": 1572,
+        "dom": 977
+      },
+      {
+        "elapsed": 637.547,
+        "actions": 600,
+        "hostMiB": 356.66,
+        "rendererMiB": 84.09,
+        "hostHandles": 1572,
+        "dom": 977
+      },
+      {
+        "elapsed": 658.775,
+        "actions": 620,
+        "hostMiB": 357.21,
+        "rendererMiB": 84.65,
+        "hostHandles": 1572,
+        "dom": 977
+      },
+      {
+        "elapsed": 680.032,
+        "actions": 640,
+        "hostMiB": 357.59,
+        "rendererMiB": 85.17,
+        "hostHandles": 1566,
+        "dom": 977
+      },
+      {
+        "elapsed": 701.26,
+        "actions": 660,
+        "hostMiB": 357.62,
+        "rendererMiB": 84.31,
+        "hostHandles": 1566,
+        "dom": 977
+      },
+      {
+        "elapsed": 722.538,
+        "actions": 680,
+        "hostMiB": 357.69,
+        "rendererMiB": 85.35,
+        "hostHandles": 1566,
+        "dom": 977
+      },
+      {
+        "elapsed": 743.758,
+        "actions": 700,
+        "hostMiB": 358.19,
+        "rendererMiB": 85.12,
+        "hostHandles": 1566,
+        "dom": 977
+      },
+      {
+        "elapsed": 765.0,
+        "actions": 720,
+        "hostMiB": 358.13,
+        "rendererMiB": 84.23,
+        "hostHandles": 1566,
+        "dom": 977
+      },
+      {
+        "elapsed": 786.22,
+        "actions": 740,
+        "hostMiB": 358.57,
+        "rendererMiB": 85.35,
+        "hostHandles": 1566,
+        "dom": 977
+      },
+      {
+        "elapsed": 807.509,
+        "actions": 760,
+        "hostMiB": 358.59,
+        "rendererMiB": 85.18,
+        "hostHandles": 1566,
+        "dom": 977
+      },
+      {
+        "elapsed": 828.774,
+        "actions": 780,
+        "hostMiB": 358.5,
+        "rendererMiB": 85.33,
+        "hostHandles": 1566,
+        "dom": 977
+      },
+      {
+        "elapsed": 849.977,
+        "actions": 800,
+        "hostMiB": 359.3,
+        "rendererMiB": 85.17,
+        "hostHandles": 1566,
+        "dom": 977
+      },
+      {
+        "elapsed": 871.225,
+        "actions": 820,
+        "hostMiB": 359.82,
+        "rendererMiB": 82.75,
+        "hostHandles": 1566,
+        "dom": 977
+      },
+      {
+        "elapsed": 892.535,
+        "actions": 840,
+        "hostMiB": 359.88,
+        "rendererMiB": 85.73,
+        "hostHandles": 1566,
+        "dom": 977
+      },
+      {
+        "elapsed": 913.75,
+        "actions": 860,
+        "hostMiB": 364.27,
+        "rendererMiB": 85.34,
+        "hostHandles": 1617,
+        "dom": 977
+      },
+      {
+        "elapsed": 935.045,
+        "actions": 880,
+        "hostMiB": 361.05,
+        "rendererMiB": 85.75,
+        "hostHandles": 1628,
+        "dom": 977
+      },
+      {
+        "elapsed": 957.801,
+        "actions": 900,
+        "hostMiB": 361.73,
+        "rendererMiB": 86.79,
+        "hostHandles": 1629,
+        "dom": 977
+      },
+      {
+        "elapsed": 979.134,
+        "actions": 920,
+        "hostMiB": 362.36,
+        "rendererMiB": 86.57,
+        "hostHandles": 1629,
+        "dom": 977
+      },
+      {
+        "elapsed": 1001.988,
+        "actions": 940,
+        "hostMiB": 362.48,
+        "rendererMiB": 84.49,
+        "hostHandles": 1629,
+        "dom": 977
+      },
+      {
+        "elapsed": 1023.32,
+        "actions": 960,
+        "hostMiB": 363.09,
+        "rendererMiB": 85.89,
+        "hostHandles": 1629,
+        "dom": 977
+      },
+      {
+        "elapsed": 1044.594,
+        "actions": 980,
+        "hostMiB": 363.15,
+        "rendererMiB": 86.96,
+        "hostHandles": 1629,
+        "dom": 977
+      },
+      {
+        "elapsed": 1065.883,
+        "actions": 1000,
+        "hostMiB": 363.48,
+        "rendererMiB": 86.64,
+        "hostHandles": 1629,
+        "dom": 977
+      },
+      {
+        "elapsed": 1087.133,
+        "actions": 1020,
+        "hostMiB": 364.47,
+        "rendererMiB": 87.28,
+        "hostHandles": 1623,
+        "dom": 977
+      },
+      {
+        "elapsed": 1108.37,
+        "actions": 1040,
+        "hostMiB": 365.02,
+        "rendererMiB": 87.11,
+        "hostHandles": 1623,
+        "dom": 977
+      },
+      {
+        "elapsed": 1129.692,
+        "actions": 1060,
+        "hostMiB": 367.02,
+        "rendererMiB": 87.02,
+        "hostHandles": 1623,
+        "dom": 977
+      },
+      {
+        "elapsed": 1150.961,
+        "actions": 1080,
+        "hostMiB": 367.2,
+        "rendererMiB": 87.45,
+        "hostHandles": 1623,
+        "dom": 977
+      },
+      {
+        "elapsed": 1172.184,
+        "actions": 1100,
+        "hostMiB": 367.9,
+        "rendererMiB": 88.75,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 1193.421,
+        "actions": 1120,
+        "hostMiB": 367.87,
+        "rendererMiB": 86.61,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 1214.668,
+        "actions": 1140,
+        "hostMiB": 368.09,
+        "rendererMiB": 89.6,
+        "hostHandles": 1631,
+        "dom": 977
+      },
+      {
+        "elapsed": 1235.933,
+        "actions": 1160,
+        "hostMiB": 368.03,
+        "rendererMiB": 88.24,
+        "hostHandles": 1630,
+        "dom": 977
+      },
+      {
+        "elapsed": 1257.208,
+        "actions": 1180,
+        "hostMiB": 368.08,
+        "rendererMiB": 89.47,
+        "hostHandles": 1630,
+        "dom": 977
+      },
+      {
+        "elapsed": 1278.436,
+        "actions": 1200,
+        "hostMiB": 368.27,
+        "rendererMiB": 89.34,
+        "hostHandles": 1630,
+        "dom": 977
+      },
+      {
+        "elapsed": 1299.708,
+        "actions": 1220,
+        "hostMiB": 368.3,
+        "rendererMiB": 90.21,
+        "hostHandles": 1630,
+        "dom": 977
+      },
+      {
+        "elapsed": 1320.972,
+        "actions": 1240,
+        "hostMiB": 368.27,
+        "rendererMiB": 90.28,
+        "hostHandles": 1630,
+        "dom": 977
+      },
+      {
+        "elapsed": 1342.229,
+        "actions": 1260,
+        "hostMiB": 368.27,
+        "rendererMiB": 90.91,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1363.431,
+        "actions": 1280,
+        "hostMiB": 368.23,
+        "rendererMiB": 91.07,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1384.692,
+        "actions": 1300,
+        "hostMiB": 368.54,
+        "rendererMiB": 91.45,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1405.975,
+        "actions": 1320,
+        "hostMiB": 369.52,
+        "rendererMiB": 90.84,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1427.245,
+        "actions": 1340,
+        "hostMiB": 369.54,
+        "rendererMiB": 89.95,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1448.517,
+        "actions": 1360,
+        "hostMiB": 369.81,
+        "rendererMiB": 92.85,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1469.77,
+        "actions": 1380,
+        "hostMiB": 369.88,
+        "rendererMiB": 91.89,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1491.029,
+        "actions": 1400,
+        "hostMiB": 370.07,
+        "rendererMiB": 92.51,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1512.301,
+        "actions": 1420,
+        "hostMiB": 370.12,
+        "rendererMiB": 93.55,
+        "hostHandles": 1630,
+        "dom": 977
+      },
+      {
+        "elapsed": 1533.582,
+        "actions": 1440,
+        "hostMiB": 370.45,
+        "rendererMiB": 93.08,
+        "hostHandles": 1630,
+        "dom": 977
+      },
+      {
+        "elapsed": 1554.818,
+        "actions": 1460,
+        "hostMiB": 370.38,
+        "rendererMiB": 93.42,
+        "hostHandles": 1630,
+        "dom": 977
+      },
+      {
+        "elapsed": 1576.083,
+        "actions": 1480,
+        "hostMiB": 370.78,
+        "rendererMiB": 93.47,
+        "hostHandles": 1630,
+        "dom": 977
+      },
+      {
+        "elapsed": 1597.388,
+        "actions": 1500,
+        "hostMiB": 372.4,
+        "rendererMiB": 93.27,
+        "hostHandles": 1630,
+        "dom": 977
+      },
+      {
+        "elapsed": 1618.656,
+        "actions": 1520,
+        "hostMiB": 372.64,
+        "rendererMiB": 93.82,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1639.929,
+        "actions": 1540,
+        "hostMiB": 372.64,
+        "rendererMiB": 93.73,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1661.198,
+        "actions": 1560,
+        "hostMiB": 372.62,
+        "rendererMiB": 94.02,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1682.438,
+        "actions": 1580,
+        "hostMiB": 372.58,
+        "rendererMiB": 94.71,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1703.714,
+        "actions": 1600,
+        "hostMiB": 372.65,
+        "rendererMiB": 94.71,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1724.969,
+        "actions": 1620,
+        "hostMiB": 373.36,
+        "rendererMiB": 94.38,
+        "hostHandles": 1626,
+        "dom": 977
+      },
+      {
+        "elapsed": 1746.248,
+        "actions": 1640,
+        "hostMiB": 373.16,
+        "rendererMiB": 93.76,
+        "hostHandles": 1626,
+        "dom": 977
+      },
+      {
+        "elapsed": 1767.477,
+        "actions": 1660,
+        "hostMiB": 373.13,
+        "rendererMiB": 93.67,
+        "hostHandles": 1632,
+        "dom": 977
+      },
+      {
+        "elapsed": 1788.693,
+        "actions": 1680,
+        "hostMiB": 373.2,
+        "rendererMiB": 94.26,
+        "hostHandles": 1630,
+        "dom": 977
+      },
+      {
+        "elapsed": 1809.93,
+        "actions": 1700,
+        "hostMiB": 373.18,
+        "rendererMiB": 94.86,
+        "hostHandles": 1630,
+        "dom": 977
+      },
+      {
+        "elapsed": 1831.193,
+        "actions": 1720,
+        "hostMiB": 373.38,
+        "rendererMiB": 95.11,
+        "hostHandles": 1630,
+        "dom": 977
+      },
+      {
+        "elapsed": 1852.47,
+        "actions": 1740,
+        "hostMiB": 373.67,
+        "rendererMiB": 94.7,
+        "hostHandles": 1630,
+        "dom": 977
+      },
+      {
+        "elapsed": 1873.723,
+        "actions": 1760,
+        "hostMiB": 373.64,
+        "rendererMiB": 95.79,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1894.961,
+        "actions": 1780,
+        "hostMiB": 374.72,
+        "rendererMiB": 95.29,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1916.209,
+        "actions": 1800,
+        "hostMiB": 374.66,
+        "rendererMiB": 95.29,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1937.447,
+        "actions": 1820,
+        "hostMiB": 375.05,
+        "rendererMiB": 95.52,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1958.765,
+        "actions": 1840,
+        "hostMiB": 374.99,
+        "rendererMiB": 96.23,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 1980.029,
+        "actions": 1860,
+        "hostMiB": 375.05,
+        "rendererMiB": 95.25,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 2001.283,
+        "actions": 1880,
+        "hostMiB": 374.99,
+        "rendererMiB": 95.54,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 2022.524,
+        "actions": 1900,
+        "hostMiB": 382.65,
+        "rendererMiB": 94.8,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 2043.755,
+        "actions": 1920,
+        "hostMiB": 382.98,
+        "rendererMiB": 94.61,
+        "hostHandles": 1624,
+        "dom": 977
+      },
+      {
+        "elapsed": 2065.35,
+        "actions": 1940,
+        "hostMiB": 383.49,
+        "rendererMiB": 95.85,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 2086.622,
+        "actions": 1960,
+        "hostMiB": 383.51,
+        "rendererMiB": 95.98,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 2107.878,
+        "actions": 1980,
+        "hostMiB": 383.55,
+        "rendererMiB": 96.55,
+        "hostHandles": 1633,
+        "dom": 977
+      },
+      {
+        "elapsed": 2129.152,
+        "actions": 2000,
+        "hostMiB": 383.53,
+        "rendererMiB": 96.58,
+        "hostHandles": 1631,
+        "dom": 977
+      },
+      {
+        "elapsed": 2150.398,
+        "actions": 2020,
+        "hostMiB": 382.96,
+        "rendererMiB": 97.01,
+        "hostHandles": 1631,
+        "dom": 977
+      },
+      {
+        "elapsed": 2171.659,
+        "actions": 2040,
+        "hostMiB": 383.27,
+        "rendererMiB": 97.14,
+        "hostHandles": 1631,
+        "dom": 977
+      },
+      {
+        "elapsed": 2192.904,
+        "actions": 2060,
+        "hostMiB": 383.42,
+        "rendererMiB": 97.14,
+        "hostHandles": 1631,
+        "dom": 977
+      },
+      {
+        "elapsed": 2214.145,
+        "actions": 2080,
+        "hostMiB": 383.71,
+        "rendererMiB": 97.54,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2235.394,
+        "actions": 2100,
+        "hostMiB": 383.71,
+        "rendererMiB": 97.53,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2256.639,
+        "actions": 2120,
+        "hostMiB": 384.05,
+        "rendererMiB": 98.28,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2277.874,
+        "actions": 2140,
+        "hostMiB": 384.05,
+        "rendererMiB": 98.55,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2299.083,
+        "actions": 2160,
+        "hostMiB": 384.05,
+        "rendererMiB": 98.39,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2320.298,
+        "actions": 2180,
+        "hostMiB": 384.05,
+        "rendererMiB": 98.88,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2341.52,
+        "actions": 2200,
+        "hostMiB": 384.05,
+        "rendererMiB": 98.88,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2362.739,
+        "actions": 2220,
+        "hostMiB": 384.05,
+        "rendererMiB": 99.07,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2383.976,
+        "actions": 2240,
+        "hostMiB": 384.38,
+        "rendererMiB": 99.32,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2405.208,
+        "actions": 2260,
+        "hostMiB": 384.36,
+        "rendererMiB": 99.56,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2426.46,
+        "actions": 2280,
+        "hostMiB": 384.39,
+        "rendererMiB": 99.54,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 2447.716,
+        "actions": 2300,
+        "hostMiB": 384.41,
+        "rendererMiB": 100.62,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 2469.007,
+        "actions": 2320,
+        "hostMiB": 384.42,
+        "rendererMiB": 99.43,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 2490.199,
+        "actions": 2340,
+        "hostMiB": 384.39,
+        "rendererMiB": 99.2,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 2511.45,
+        "actions": 2360,
+        "hostMiB": 384.39,
+        "rendererMiB": 100.14,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 2532.685,
+        "actions": 2380,
+        "hostMiB": 384.39,
+        "rendererMiB": 100.5,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 2553.962,
+        "actions": 2400,
+        "hostMiB": 384.38,
+        "rendererMiB": 100.14,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2575.198,
+        "actions": 2420,
+        "hostMiB": 384.38,
+        "rendererMiB": 100.47,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2596.415,
+        "actions": 2440,
+        "hostMiB": 384.38,
+        "rendererMiB": 99.25,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2617.638,
+        "actions": 2460,
+        "hostMiB": 384.71,
+        "rendererMiB": 98.0,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2638.863,
+        "actions": 2480,
+        "hostMiB": 384.71,
+        "rendererMiB": 99.03,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2660.081,
+        "actions": 2500,
+        "hostMiB": 384.2,
+        "rendererMiB": 100.11,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2681.366,
+        "actions": 2520,
+        "hostMiB": 384.2,
+        "rendererMiB": 99.86,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2702.633,
+        "actions": 2540,
+        "hostMiB": 384.88,
+        "rendererMiB": 99.73,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2723.886,
+        "actions": 2560,
+        "hostMiB": 384.89,
+        "rendererMiB": 99.98,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 2745.153,
+        "actions": 2580,
+        "hostMiB": 384.82,
+        "rendererMiB": 100.15,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 2766.421,
+        "actions": 2600,
+        "hostMiB": 384.88,
+        "rendererMiB": 100.45,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 2787.657,
+        "actions": 2620,
+        "hostMiB": 384.79,
+        "rendererMiB": 100.58,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 2808.91,
+        "actions": 2640,
+        "hostMiB": 384.81,
+        "rendererMiB": 100.52,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 2830.138,
+        "actions": 2660,
+        "hostMiB": 385.43,
+        "rendererMiB": 101.79,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2851.412,
+        "actions": 2680,
+        "hostMiB": 385.45,
+        "rendererMiB": 101.24,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2872.686,
+        "actions": 2700,
+        "hostMiB": 385.45,
+        "rendererMiB": 101.8,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2893.925,
+        "actions": 2720,
+        "hostMiB": 385.45,
+        "rendererMiB": 101.57,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2915.204,
+        "actions": 2740,
+        "hostMiB": 385.45,
+        "rendererMiB": 101.99,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2936.456,
+        "actions": 2760,
+        "hostMiB": 389.38,
+        "rendererMiB": 100.97,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2957.679,
+        "actions": 2780,
+        "hostMiB": 385.5,
+        "rendererMiB": 101.18,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 2978.943,
+        "actions": 2800,
+        "hostMiB": 385.5,
+        "rendererMiB": 101.14,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 3000.17,
+        "actions": 2820,
+        "hostMiB": 385.51,
+        "rendererMiB": 100.98,
+        "hostHandles": 1633,
+        "dom": 977
+      },
+      {
+        "elapsed": 3021.398,
+        "actions": 2840,
+        "hostMiB": 385.81,
+        "rendererMiB": 101.2,
+        "hostHandles": 1633,
+        "dom": 977
+      },
+      {
+        "elapsed": 3042.656,
+        "actions": 2860,
+        "hostMiB": 385.81,
+        "rendererMiB": 102.71,
+        "hostHandles": 1631,
+        "dom": 977
+      },
+      {
+        "elapsed": 3063.894,
+        "actions": 2880,
+        "hostMiB": 386.14,
+        "rendererMiB": 102.23,
+        "hostHandles": 1631,
+        "dom": 977
+      },
+      {
+        "elapsed": 3085.156,
+        "actions": 2900,
+        "hostMiB": 386.09,
+        "rendererMiB": 102.25,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3106.43,
+        "actions": 2920,
+        "hostMiB": 386.11,
+        "rendererMiB": 102.29,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3127.713,
+        "actions": 2940,
+        "hostMiB": 386.11,
+        "rendererMiB": 101.18,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3148.962,
+        "actions": 2960,
+        "hostMiB": 386.11,
+        "rendererMiB": 101.89,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3170.209,
+        "actions": 2980,
+        "hostMiB": 386.09,
+        "rendererMiB": 102.05,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3191.464,
+        "actions": 3000,
+        "hostMiB": 386.09,
+        "rendererMiB": 102.43,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3212.729,
+        "actions": 3020,
+        "hostMiB": 386.11,
+        "rendererMiB": 103.17,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3233.976,
+        "actions": 3040,
+        "hostMiB": 386.11,
+        "rendererMiB": 103.06,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3255.211,
+        "actions": 3060,
+        "hostMiB": 386.11,
+        "rendererMiB": 102.64,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3276.447,
+        "actions": 3080,
+        "hostMiB": 386.09,
+        "rendererMiB": 103.02,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3297.709,
+        "actions": 3100,
+        "hostMiB": 386.09,
+        "rendererMiB": 103.31,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3318.985,
+        "actions": 3120,
+        "hostMiB": 386.14,
+        "rendererMiB": 103.0,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 3340.242,
+        "actions": 3140,
+        "hostMiB": 386.47,
+        "rendererMiB": 102.74,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 3361.487,
+        "actions": 3160,
+        "hostMiB": 387.45,
+        "rendererMiB": 102.3,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 3382.735,
+        "actions": 3180,
+        "hostMiB": 387.48,
+        "rendererMiB": 101.96,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 3403.927,
+        "actions": 3200,
+        "hostMiB": 387.48,
+        "rendererMiB": 102.83,
+        "hostHandles": 1627,
+        "dom": 977
+      },
+      {
+        "elapsed": 3425.197,
+        "actions": 3220,
+        "hostMiB": 387.42,
+        "rendererMiB": 102.49,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3446.416,
+        "actions": 3240,
+        "hostMiB": 387.55,
+        "rendererMiB": 102.73,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3467.651,
+        "actions": 3260,
+        "hostMiB": 387.9,
+        "rendererMiB": 103.37,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3488.901,
+        "actions": 3280,
+        "hostMiB": 388.24,
+        "rendererMiB": 102.56,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3510.148,
+        "actions": 3300,
+        "hostMiB": 388.24,
+        "rendererMiB": 103.04,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3531.388,
+        "actions": 3320,
+        "hostMiB": 388.24,
+        "rendererMiB": 104.77,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3552.601,
+        "actions": 3340,
+        "hostMiB": 388.3,
+        "rendererMiB": 103.66,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3573.854,
+        "actions": 3360,
+        "hostMiB": 388.24,
+        "rendererMiB": 102.71,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3595.143,
+        "actions": 3380,
+        "hostMiB": 388.21,
+        "rendererMiB": 103.11,
+        "hostHandles": 1625,
+        "dom": 977
+      },
+      {
+        "elapsed": 3616.492,
+        "actions": 3400,
+        "hostMiB": 388.27,
+        "rendererMiB": 103.07,
+        "hostHandles": 1627,
+        "dom": 977
+      }
+    ]
+  },
   "code": "5aecdef08ccb213f78d9060ab46edda486f848e0",
   "baseline": "6cc76d2eb3b342ec3fa23f31cd17f6adea22f6de",
   "score": [
@@ -2885,6 +4323,43 @@
         "p95": 94.008,
         "p99": 157.078,
         "max": 454.437
+      }
+    },
+    {
+      "version": "5aecdef",
+      "completed": true,
+      "seconds": 3616.529,
+      "actions": 3400,
+      "cycles": 170,
+      "errors": 0,
+      "rows": 863,
+      "hostMiB": [
+        321.48,
+        388.27
+      ],
+      "rendererMiB": [
+        85.0,
+        103.07
+      ],
+      "handles": [
+        1591,
+        1627
+      ],
+      "heartbeat": {
+        "n": 32931,
+        "mean": 109.82,
+        "p50": 108.953,
+        "p95": 123.821,
+        "p99": 137.065,
+        "max": 2509.612
+      },
+      "latency": {
+        "n": 3400,
+        "mean": 45.555,
+        "p50": 42.915,
+        "p95": 83.451,
+        "p99": 115.536,
+        "max": 584.666
       }
     }
   ],
