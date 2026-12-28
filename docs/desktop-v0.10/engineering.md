@@ -71,3 +71,21 @@ python -B tools/check_bundle.py dist/Shanji
 ```
 
 缩放矩阵在四个独立进程内重放重点用例。桌面测试用 Qt 自身的输入与合成文件。普通版应用不会因为执行验证而接入系统微信、真实选区或日常工作区。真机跨应用及混合缩放双屏另行记录，不能以离屏结果代替。
+
+### 追加专项
+
+以下为独立验证，未并入前三组 620 项和四档缩放的执行数。需要一个尚未使用的输出目录。每个压测命令请分别运行，保留运行环境、版本号和是否同时运行其他测试的记录。
+
+```powershell
+python -B -m unittest -v qa.architecture_contract qa.intake_stress
+python -B -m qa.benchmark_library out/regular --count 1000
+python -B -m qa.benchmark_library out/large --count 100000
+python -B -m qa.benchmark_library out/check-poll --count 10000 --clock qtest --focus-star
+python -B -m qa.benchmark_library out/check-event --count 10000 --clock event --focus-star
+```
+
+- `qa.architecture_contract` 从业务 Python 文件解析仓库内静态依赖，检查拓扑排序、渲染和详情阶段的执行次序。对真实列表输入搜索词后，既不能同步保存正文，也不能向后台队列提交业务内容。
+- `qa.intake_stress` 在未提交的草稿和 15 万字符的随手写同时存在时，依次模拟 180 条新消息和 12 条重复。每次检查返回项目、用途和草稿，最后按 SQLite 中的编号、用途、正文和命令回执核对。
+- `qa.benchmark_library` 从同一生成算法构造 100、1,000、10,000、50,000 或 100,000 条记录。前两个项目占 25% 和 10%。测量实际按钮回调、帧回调和显式保存等待，完成后重开并做完整性检查。目录内有本轮生成的样本、诊断日志和 measurement.json，不要指定日常工作区。
+- `qtest` 用旧审计的 QTest 等待方式。这个方法可以对照旧结果，但频繁轮询会影响工作线程。`event` 以 Qt 事件循环交给后台任务执行。选 `--focus-star` 缩短其他场景，预热后执行 20 次收藏和取消。报告中的交叉复测每种组合重复两轮。
+- 上述脚本是复测入口。旧版审计和新版性能报告来自相同动作与数据分布的专用探针。机器负荷和实际调用顺序会改变测量值。不要把某一台机器的延迟直接写成固定通过阈值。

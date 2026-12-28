@@ -1,6 +1,6 @@
 # 闪记 Windows 桌面端 v0.10.0 测试版
 
-**[本轮修复与验证](docs/desktop-v0.10/README.md)　·　[软件架构与复测说明](docs/desktop-v0.10/engineering.md)　·　[更新与回退](#数据保存与恢复)**
+**[本轮修复与验证](docs/desktop-v0.10/README.md)　·　[复测报告](docs/desktop-v0.10/verification.md)　·　[软件架构与复测说明](docs/desktop-v0.10/engineering.md)　·　[更新与回退](#数据保存与恢复)**
 
 写 A 项目方案时，选中 B 客户发来的“电源改为 12V”，按住收藏键点鼠标右键。输入“宏达商务”，核对高亮的项目，按回车收下。窗口回到之前的工作，打开 B 项目可以看到这条资料。
 
@@ -31,7 +31,7 @@ v0.9.2 和 v0.10.0 桌面测试版每次启动默认开启详细日志。可通�
 
 完整解压 Windows 包，运行 `Shanji/Shanji.exe`。源码入口是 `run.cmd`。旧版本仍在托盘时请先保存并退出再启动新版。新工作区没有模拟内容。
 
-![悬浮窗口中已收藏的文件、截图和项目](docs/desktop-v0.9.2/floating.png)
+![悬浮窗口中演练资料的项目与来源](docs/desktop-v0.10/evidence/pair-floating-desktop.png)
 
 | 界面 | 怎么用 |
 | --- | --- |
