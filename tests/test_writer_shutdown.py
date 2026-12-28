@@ -16,18 +16,18 @@ from shanji.storage.workspace import Workspace, commit_snapshot
 
 def record(text):
     return json.dumps(
-        dict(
-            version=1,
-            projects=["sample"],
-            items=[dict(id=1, t=text, p=0, k="text")],
-            history=[],
-            pinnedIds=[],
-            usedIds=[],
-            project=0,
-            tab=0,
-            serial=2,
-            mod="Alt",
-        )
+        {
+            "version": 1,
+            "projects": ["sample"],
+            "items": [{"id": 1, "t": text, "p": 0, "k": "text"}],
+            "history": [],
+            "pinnedIds": [],
+            "usedIds": [],
+            "project": 0,
+            "tab": 0,
+            "serial": 2,
+            "mod": "Alt",
+        }
     )
 
 
@@ -84,6 +84,8 @@ class WriterShutdown(TestCase):
             reopened = Workspace(folder)
             try:
                 self.assertEqual(reopened.data["items"][0]["t"], "new-process")
-                self.assertEqual(reopened.db.execute("PRAGMA integrity_check").fetchone(), ("ok",))
+                self.assertEqual(
+                    reopened.db.execute("PRAGMA integrity_check").fetchone(), ("ok",)
+                )
             finally:
                 reopened.close()

@@ -19,7 +19,9 @@ class SnapshotRegression(SurfaceHarness):
     def reopen(self):
         store = Workspace(self.store.folder)
         try:
-            self.assertEqual(store.db.execute("PRAGMA integrity_check").fetchone(), ("ok",))
+            self.assertEqual(
+                store.db.execute("PRAGMA integrity_check").fetchone(), ("ok",)
+            )
             return store.data
         finally:
             store.close()
@@ -108,7 +110,9 @@ class SnapshotRegression(SurfaceHarness):
     def test_in_place_edit_and_navigation_during_ack_survive_reopen(self):
         self.js("add(asText('样本'))")
         self.assertTrue(self.flush())
-        commits, encodes = self.exercise_waiting_writer("items[0].star=true;render();go(1);")
+        commits, encodes = self.exercise_waiting_writer(
+            "items[0].star=true;render();go(1);"
+        )
         self.assertEqual(commits, [140000, 140000])
         self.assertEqual(encodes, 2)
         saved = self.reopen()
@@ -117,7 +121,10 @@ class SnapshotRegression(SurfaceHarness):
 
     def test_failed_ack_is_not_a_commit_and_can_retry_without_a_new_edit(self):
         with (
-            patch("shanji.storage.writer.commit_snapshot", side_effect=OSError("synthetic")),
+            patch(
+                "shanji.storage.writer.commit_snapshot",
+                side_effect=OSError("synthetic"),
+            ),
             self.assertLogs("shanji.storage.writer", "ERROR") as log,
         ):
             self.js("paper.value='乙'.repeat(140000)")

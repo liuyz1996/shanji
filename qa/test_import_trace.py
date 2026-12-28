@@ -20,7 +20,7 @@ class ImportTrace(SurfaceHarness):
         self.start = path.stat().st_size if path.exists() else 0
 
     def read_results(self, logfile):
-        text = logfile.read_bytes()[self.start:].decode("utf-8")
+        text = logfile.read_bytes()[self.start :].decode("utf-8")
         self.assertNotIn("secret-", text)
         events = re.findall(r"op=(ui-\d+) .*web.activity event=import\d", text)
         results = re.findall(
@@ -28,7 +28,9 @@ class ImportTrace(SurfaceHarness):
             text,
         )
         self.assertTrue(events)
-        self.commit_numbers = re.findall(r"workspace.import_result .*commit_no=(\d+)", text)
+        self.commit_numbers = re.findall(
+            r"workspace.import_result .*commit_no=(\d+)", text
+        )
         self.assertEqual(len(self.commit_numbers), len(results))
         self.assertEqual(events, [row[1] for row in results])
         for batch, *_ in results:
@@ -55,10 +57,16 @@ class ImportTrace(SurfaceHarness):
 
     def test_failed_submit_is_only_confirmed_after_retry(self):
         with record(self.store) as path:
-            with patch.object(self.store, "save", side_effect=OSError("secret-failure")):
-                self.js("sjDesktop.importText('secret-retry');click('#drop [data-to=\"1\"]')")
+            with patch.object(
+                self.store, "save", side_effect=OSError("secret-failure")
+            ):
+                self.js(
+                    "sjDesktop.importText('secret-retry');click('#drop [data-to=\"1\"]')"
+                )
                 self.assertFalse(self.flush())
-                self.assertNotIn(b"workspace.import_result", path.read_bytes()[self.start:])
+                self.assertNotIn(
+                    b"workspace.import_result", path.read_bytes()[self.start :]
+                )
             self.assertTrue(self.flush())
         results = self.read_results(path)
         self.assertEqual(len(results), 1)
@@ -73,7 +81,10 @@ class ImportTrace(SurfaceHarness):
                 raise TimeoutError("synthetic writer not released")
             return commit_snapshot(*args)
 
-        with record(self.store) as path, patch("shanji.storage.writer.commit_snapshot", delayed):
+        with (
+            record(self.store) as path,
+            patch("shanji.storage.writer.commit_snapshot", delayed),
+        ):
             try:
                 self.js("""
                   paper.value='A'.repeat(140000);
@@ -84,10 +95,14 @@ class ImportTrace(SurfaceHarness):
                         break
                     QTest.qWait(12)
                 self.assertTrue(started.is_set())
-                self.js("sjDesktop.importText('secret-B');click('#drop [data-to=\"1\"]')")
+                self.js(
+                    "sjDesktop.importText('secret-B');click('#drop [data-to=\"1\"]')"
+                )
             finally:
                 allow.set()
             self.assertTrue(self.flush())
-        self.assertEqual([r[2:] for r in self.read_results(path)], [("1", "1"), ("1", "1")])
+        self.assertEqual(
+            [r[2:] for r in self.read_results(path)], [("1", "1"), ("1", "1")]
+        )
         self.assertEqual(len(set(self.commit_numbers)), 2)
         self.assertEqual(len(self.store.data["items"]), 2)

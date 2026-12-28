@@ -5,10 +5,10 @@ python -B -m qa.repair_scenes OUTPUT from the matching source tree.
 """
 
 import json
-from pathlib import Path
 import sys
-from tempfile import TemporaryDirectory
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from PySide6.QtCore import QPoint, QRect
 from PySide6.QtTest import QTest
@@ -49,7 +49,9 @@ class RepairScenes(SurfaceHarness):
         start = self.window.view.mapTo(self.window, QPoint(x, y))
         frame = self.window.grab(QRect(start.x(), start.y(), w, h))
         self.assertFalse(frame.isNull())
-        self.assertGreater(frame.toImage().pixelColor(frame.width() - 40, 50).alpha(), 0)
+        self.assertGreater(
+            frame.toImage().pixelColor(frame.width() - 40, 50).alpha(), 0
+        )
         self.assertTrue(frame.save(str(self.output / (name + ".png"))))
         print(name, w, h, flush=True)
 
@@ -57,7 +59,9 @@ class RepairScenes(SurfaceHarness):
         self.assertTrue(self.flush())
         other = Workspace(self.store.folder)
         try:
-            self.assertEqual(other.db.execute("PRAGMA integrity_check").fetchone(), ("ok",))
+            self.assertEqual(
+                other.db.execute("PRAGMA integrity_check").fetchone(), ("ok",)
+            )
             return other.data
         finally:
             other.close()
@@ -88,7 +92,9 @@ class RepairScenes(SurfaceHarness):
         """)
         self.capture("tasks")
         self.assertEqual({v["p"] for v in self.reopen()["items"]}, {0, 1})
-        lines = self.js("return [...list.querySelectorAll('article')].map(v=>v.innerText)")
+        lines = self.js(
+            "return [...list.querySelectorAll('article')].map(v=>v.innerText)"
+        )
         self.assertEqual(len(lines), 2)
         visible = all(any(name in line for line in lines) for name in ("宏达", "青禾"))
         self.evidence["bothCustomersShown"] = visible
@@ -109,7 +115,9 @@ class RepairScenes(SurfaceHarness):
                 QTest.qWait(15)
             self.js("click('#switchFolders');el('.sj-review').open=true")
             self.capture("files")
-            rows = self.js("return [...drop.querySelectorAll('.sj-label')].map(v=>v.textContent)")
+            rows = self.js(
+                "return [...drop.querySelectorAll('.sj-label')].map(v=>v.textContent)"
+            )
             self.assertEqual(len(rows), 2)
             self.assertNotIn(folder, "".join(rows))
             self.evidence["visibleLabels"] = rows
@@ -137,6 +145,7 @@ if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(RepairScenes)
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     (RepairScenes.output / "checks.json").write_text(
-        json.dumps(RepairScenes.evidence, ensure_ascii=False, indent=2), encoding="utf-8"
+        json.dumps(RepairScenes.evidence, ensure_ascii=False, indent=2),
+        encoding="utf-8",
     )
     sys.exit(not result.wasSuccessful())
