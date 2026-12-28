@@ -5,7 +5,7 @@ window.mountRecordViewport = function () {
   const shortList = 16, pageSize = 8, buffer = 180, minRowHeight = 50;
   const ahead = 760, blockSize = pageSize * 64;
   let firstRows = shortList, warmTimer = 0;
-  const draw = render, original = card, show = reveal;
+  const original = card, show = reveal;
   const pages = [], active = new Set(), eagerRows = new Map(), owners = new WeakMap(), events = new Map();
   let planning = false, count = 0, frame = 0, annotate = null;
   let prepare, release, searchRecords, tasks, unfiled;
@@ -36,7 +36,8 @@ window.mountRecordViewport = function () {
     return '<div class="sj-page" data-page="' + pages.length + '" tabindex="0"></div>';
   }
 
-  function drawCard(item) {
+  function drawCard(value) {
+    const item=desktopStages.previewItem?.(value) ?? value;
     // Older edits could leave plain text with a stale link type.
     if (!item.todo && item.k==='link' && window.sjChanges.textKind(item.t)==='text') {
       return original({...item,k:'text'});
@@ -122,7 +123,7 @@ window.mountRecordViewport = function () {
       list.innerHTML = taskView(rows);
     } else if (!rows.length) {
       // Keep the original empty state, including source-specific guidance.
-      draw();
+      renderBasic();
     } else if (tab === 2) {
       rows.sort(pinsFirst);
       list.innerHTML=section('收藏的待办',rows.filter(item=>item.todo))+
@@ -142,10 +143,10 @@ window.mountRecordViewport = function () {
     const visible = list.querySelectorAll('article[data-id]');
     for (let i = 0; i < visible.length; i++) annotate(visible[i], rows[i]);
   }
-  render = (...args) => plan(() => {
+  desktopStages.rows = (...args) => plan(() => {
     const query = search.value.trim().toLowerCase();
     const rows = candidates();
-    if (query && !searchRecords && tab !== 3) return draw(...args);
+    if (query && !searchRecords && tab !== 3) return renderBasic(...args);
     renderToolbar();
     if (tab === 3) return renderHistory(query);
     if (query) return renderMatches(query, rows);

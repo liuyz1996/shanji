@@ -9,31 +9,21 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-TEXT = {".css", ".js", ".md", ".txt", ".svg"}
+if __package__:
+    from .runtime_assets import compare_assets, production_assets
+else:
+    from runtime_assets import compare_assets, production_assets
 
 
 def check_assets(directory):
     internal = directory / "_internal"
-    bundled = internal / "ui"
     if not any(internal.rglob("QtWebEngineProcess.exe")):
         raise RuntimeError("Missing Qt WebEngine process")
-    checked = 0
-    for src in (ROOT / "ui").rglob("*"):
-        if not src.is_file():
-            continue
-        name = src.relative_to(ROOT / "ui")
-        dest = bundled / name
-        if src.suffix in TEXT:
-            valid = src.read_text(encoding="utf-8") == dest.read_text(encoding="utf-8")
-        else:
-            valid = src.read_bytes() == dest.read_bytes()
-        if not valid:
-            raise RuntimeError(f"Different UI asset: {name}")
-        checked += 1
-    for asset in ("prototype/quickpick/vendor/pinyin-pro.min.js", "prototype/quickpick/search.js"):
-        if (ROOT / asset).read_bytes() != (internal / asset).read_bytes():
-            raise RuntimeError(f"Different search dependency: {asset}")
-    print(f"WebEngine present, {checked} UI files and two search modules match", flush=True)
+    if (internal / "prototype").exists():
+        raise RuntimeError("Stale prototype data found in desktop bundle")
+    files, _ = production_assets()
+    compare_assets(ROOT / "ui", internal / "ui", files)
+    print(f"WebEngine present, {len(files)} production UI assets match", flush=True)
 
 
 def check_launch(executable, folder, feature=None):
@@ -61,7 +51,7 @@ def check_startup_logging(executable):
     """Reach the desktop startup path with a fresh, private single-instance key."""
     from shanji import __version__
 
-    for flags, expected in (([], __version__ == "0.9.2"), (["--no-debug"], False), (["--debug"], True)):
+    for flags, expected in (([], __version__ in {"0.9.2", "0.10.0"}), (["--no-debug"], False), (["--debug"], True)):
         with tempfile.TemporaryDirectory() as name:
             folder = Path(name).resolve(strict=True)
             env = dict(os.environ, LOCALAPPDATA=str(folder), APPDATA=str(folder), TEMP=name, TMP=name)

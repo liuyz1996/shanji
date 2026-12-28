@@ -1,7 +1,9 @@
 // The reference HTML and frozen demonstration have their own checks.
 export default [
+  // Audited third-party distribution: pinned by tools/runtime_assets.py.
+  {ignores: ['ui/shared/vendor/pinyin-pro.min.js']},
   {
-    files: ['ui/*.js'],
+    files: ['ui/**/*.js'],
     languageOptions: {ecmaVersion: 2022, sourceType: 'script'},
     rules: {
       'no-eval': 'error',

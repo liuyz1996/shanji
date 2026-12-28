@@ -16,7 +16,7 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 from .desktop.health import UiWatchdog
 from .desktop.layouts import logical_point
 from .desktop.tray import Tray
-from .desktop.web import URL
+from .desktop.web import REFERENCE_URL
 from .desktop.window import Desktop
 from .diagnostics import current_number, operation, trace_call
 from .services.capture import CaptureService
@@ -302,7 +302,7 @@ def run(mode, log_dir):
     if mode == "reference":
         window = QWebEngineView()
         window.resize(1320, 820)
-        window.load(URL)
+        window.load(REFERENCE_URL)
         window.show()
     else:
         app.setQuitOnLastWindowClosed(False)

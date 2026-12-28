@@ -7,7 +7,7 @@ from pathlib import Path
 from PySide6.QtCore import QBuffer, QIODevice
 from PySide6.QtGui import QGuiApplication, QImage, QPixmap
 
-from ..storage.references import COPY_LIMIT, LocalFile, copy_content_ok
+from ..file_policy import COPY_LIMIT, LocalFile, copy_content_ok
 
 MAX_FILES = 100
 MAX_EDGE = 8192

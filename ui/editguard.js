@@ -153,13 +153,12 @@ window.mountEditGuard = function () {
   }
 
   window.sjDirtyEditor = () => { const state=editor(); return state && dirty(state); };
-  const openTask = editTask, openRecord = detail;
+  const openTask = editTask;
   editTask = (item, fresh = false) => {
     openTask(item, fresh);
     attach(item, true, fresh);
   };
-  detail = item => {
-    openRecord(item);
+  desktopStages.editor = item => {
     if (!item.todo && items.includes(item)) attach(item, false, false);
   };
   popup.addEventListener('focusin', event => {

@@ -1,22 +1,21 @@
 """Read icon resources without executing a program or resolving a shell link."""
 import ctypes as c
-from ctypes import wintypes as w
-import os
-from pathlib import Path
-import re
 import stat
 import struct
+from ctypes import wintypes as w
+from pathlib import Path
 
 from PySide6.QtCore import QBuffer, QIODevice
 from PySide6.QtGui import QImage
 
-from .native import bind, kernel, user
+from ..local_metadata import drive_type as _drive_type
+from ..local_metadata import local_info as _local_info
+from ..local_metadata import query_device as _device
+from .native import bind, user
 
 _LINK_HEADER = bytes.fromhex("4c000000 01140200 00000000 c0000000 00000046")
 _MAX_LINK = 256 * 1024
 _SIZE = 64
-_device = bind(kernel, "QueryDosDeviceW", w.DWORD, w.LPCWSTR, w.LPWSTR, w.DWORD)
-_drive_type = bind(kernel, "GetDriveTypeW", w.UINT, w.LPCWSTR)
 _destroy = bind(user, "DestroyIcon", w.BOOL, w.HICON)
 _extract = (bind(user, "PrivateExtractIconsW", w.UINT, w.LPCWSTR, c.c_int, c.c_int,
                  c.c_int, c.POINTER(w.HICON), c.POINTER(w.UINT), w.UINT, w.UINT)
@@ -24,25 +23,7 @@ _extract = (bind(user, "PrivateExtractIconsW", w.UINT, w.LPCWSTR, c.c_int, c.c_i
 
 
 def local_info(path):
-    """Reject UNC, substitutions, network mappings and reparse points before use."""
-    if not re.fullmatch(r"[a-zA-Z]:\\", path.anchor) or len(str(path)) >= 260:
-        return False
-    if "%" in str(path) or ".." in path.parts or os.path.isreserved(path):
-        return False
-    device = c.create_unicode_buffer(1024)
-    if not _device(path.drive, device, len(device)):
-        return False
-    if not re.fullmatch(r"\\Device\\HarddiskVolume\d+", device.value, re.I):
-        return False
-    if _drive_type(path.anchor) != 3:  # DRIVE_FIXED
-        return False
-    parent = Path(path.anchor)
-    for part in path.parts[1:]:
-        parent /= part
-        info = parent.lstat()
-        if info.st_file_attributes & (stat.FILE_ATTRIBUTE_REPARSE_POINT | stat.FILE_ATTRIBUTE_OFFLINE):
-            return False
-    return info if len(path.parts) > 1 else None
+    return _local_info(path, _device, _drive_type)
 
 
 def _local(path):

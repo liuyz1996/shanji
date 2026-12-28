@@ -2,13 +2,17 @@
 
 import argparse
 import ast
-import hashlib
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 
 import lizard
+
+if __package__:
+    from . import runtime_assets as assets
+else:
+    import runtime_assets as assets
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,7 +30,8 @@ def run_check(label, args):
 
 def check_sources():
     python = [ROOT / "main.py", *sorted((ROOT / "shanji").rglob("*.py"))]
-    scripts = sorted((ROOT / "ui").glob("*.js"))
+    _, scripts = assets.production_assets()
+    authored = [path for path in scripts if path != assets.UI / assets.PINYIN]
     for path in python:
         ast.parse(path.read_text("utf-8"), filename=path.name)
     print(
@@ -35,14 +40,16 @@ def check_sources():
     syntax = [run_check(path.name, ["node", "--check", str(path)]) for path in scripts]
     failures = []
     metrics = []
-    for path in python + scripts:
+    # The exact vendor distribution is hash-pinned, licensed and syntax-checked;
+    # the original desktop source, including shared/ and core/, has no exemptions.
+    for path in python + authored:
         for function in lizard.analyze_file(str(path)).function_list:
             lines = function.nloc
             complexity = function.cyclomatic_complexity
             metrics.append((lines, complexity))
             if lines > NON_COMMENT_LIMIT or complexity > COMPLEXITY_LIMIT:
                 failures.append(
-                    f"{path.name}:{function.start_line} {function.name} NLOC={lines} CCN={complexity}"
+                    f"{path.relative_to(ROOT)}:{function.start_line} {function.name} NLOC={lines} CCN={complexity}"
                 )
     for failure in failures:
         print(failure)
@@ -54,14 +61,30 @@ def check_sources():
     return all(syntax) and not failures
 
 
+def report_frozen_inline(page):
+    # Legacy demo only. Any source change fails the pinned digest first. New
+    # production HTML may not contain inline scripts (see runtime_assets).
+    scripts = assets.script_tags(page).inline
+    if not scripts:
+        raise RuntimeError(f"No frozen script found: {page}")
+    for i, script in enumerate(scripts):
+        subprocess.run(["node", "--check", "-"], input=script.encode(), check=True)
+        functions = lizard.analyze_file.analyze_source_code(f"inline{i}.js", script).function_list
+        for fn in functions:
+            if fn.nloc > NON_COMMENT_LIMIT or fn.cyclomatic_complexity > COMPLEXITY_LIMIT:
+                print(f"Frozen legacy only: {page.name} inline {fn.name} "
+                      f"NLOC={fn.nloc} CCN={fn.cyclomatic_complexity}", flush=True)
+
+
 def check_baselines():
     for relative, expected in (
         ("ui/reference.html", REFERENCE_SHA),
         ("prototype/standalone.html", PROTOTYPE_SHA),
     ):
-        if hashlib.sha256((ROOT / relative).read_bytes()).hexdigest() != expected:
+        if assets.digest(ROOT / relative) != expected:
             print(f"Unexpected reference change: {relative}")
             return False
+        report_frozen_inline(ROOT / relative)
     print("Frozen HTML checksums OK", flush=True)
     return True
 
@@ -78,6 +101,9 @@ def main():
     checks = [
         check_baselines(),
         check_sources(),
+        run_check("Production asset contract", [
+            sys.executable, "-B", "-m", "unittest", "tests.test_r4_assets",
+        ]),
         run_check(
             "Ruff",
             [
@@ -111,7 +137,7 @@ def main():
                 str(args.eslint.resolve()),
                 "--config",
                 "tools/eslint.config.mjs",
-                "ui/*.js",
+                "ui/**/*.js",
             ],
         ),
     ]

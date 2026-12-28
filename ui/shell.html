@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>闪记</title>
+  <link rel="stylesheet" href="core/base.css">
+  <link rel="stylesheet" href="core/panel.css">
+</head>
+<body>
+  <section id="shelf" aria-label="闪记侧边栏">
+    <header title="按住空白处移动闪记">
+      <span id="logo"></span>
+      <div id="bar"></div>
+      <span class="sp"></span>
+      <button class="ic" id="find" title="搜索"></button>
+      <button class="ic" id="pin" title="更多"></button>
+      <button class="ic" id="hide" title="收起 · Alt+C"></button>
+    </header>
+    <div id="panelMenu" hidden>
+      <label>来源
+        <select id="origin" aria-label="筛选来源">
+          <option value="">全部</option>
+          <option>微信</option>
+          <option>邮件</option>
+          <option>网页</option>
+          <option>截图</option>
+          <option>文件</option>
+          <option>手动</option>
+        </select>
+      </label>
+      <hr>
+      <label>导入按键
+        <select id="mod">
+          <option value="Alt">Alt</option>
+          <option value="Control">Ctrl</option>
+          <option value="Shift">Shift</option>
+        </select>
+      </label>
+      <button hidden id="follow"></button>
+      <button hidden id="autohide"></button>
+      <button id="resetpos">还原浮窗位置</button>
+      <button id="help" title="操作说明"></button>
+    </div>
+    <nav></nav>
+    <button id="filterChip" hidden></button>
+    <form id="search" hidden>
+      <input aria-label="搜索全部记录" placeholder="搜索全部记录">
+      <button type="button" title="清空搜索"></button>
+    </form>
+    <div id="list"></div>
+    <footer>
+      <form id="quick">
+        <input maxlength="2000" aria-label="快速记录">
+        <button title="添加"></button>
+      </form>
+    </footer>
+    <div id="drop" hidden></div>
+  </section>
+  <section id="popup" hidden></section>
+  <div id="toast" role="status" hidden></div>
+  <script src="core/glyphs.js"></script>
+  <script src="core/state.js"></script>
+  <script src="core/projects.js"></script>
+  <script src="core/records.js"></script>
+  <script src="core/views.js"></script>
+  <script src="core/drop.js"></script>
+  <script src="core/events.js"></script>
+</body>
+</html>

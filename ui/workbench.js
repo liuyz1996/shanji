@@ -518,7 +518,6 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
       b.onclick=()=>chooseProjects(false);empty.append(b);
     }
   }
-  const redraw=render;
   // Positions are local to a manager, project and category. A query has a
   // separate slot so switching modes mid-search cannot overwrite the list.
   let displayed = null, navigating = false;
@@ -564,13 +563,15 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     if (displayed.query===next.query) return {anchor:records.remember()};
     return next.query ? null : savedReading(next);
   }
-  render = function (...args) {
+  desktopStages.prepare = () => {
     if (tab===3) origin='';
     const changed=changeDraft();
     const next=readingView();
     const position=capturePosition(changed,next);
     displayed=next;
-    redraw(...args);
+    return {changed,position};
+  };
+  desktopStages.paint = ({changed,position}) => {
     paintRows();updateHeading();refreshLimit();
     window.sjMotion?.prime();
     if (!navigating || !changed) restoreReading(position);

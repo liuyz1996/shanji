@@ -7,7 +7,7 @@ from comtypes import COMError
 
 from ..diagnostics import trace_call
 from ..services.clipboard import Clip
-from ..storage.references import COPY_LIMIT
+from ..file_policy import COPY_LIMIT
 from .native import at, send, user
 
 log = logging.getLogger(__name__)

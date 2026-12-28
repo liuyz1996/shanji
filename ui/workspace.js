@@ -18,7 +18,6 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     Object.hasOwn(previews,item.attachment) && previews[item.attachment]===url && item.img===url;
   const legacyKey = data?.mod ?? 'Alt';
   function restoreWorkspace() {
-    seedProjects.length = 0;
     projects = data?.projects ?? [];
     window.sjFolderStars.load(data?.folderStars);
     items = data?.items ?? [];
@@ -41,14 +40,12 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   restoreWorkspace();
   const imageMissing = v => v.k === 'img' && !v.img;
   const missingImageText = '本地图片副本缺失';
-  const originalCard = card;
-  // Preserve the grouped Array.map arguments used by the desktop list window.
-  card = (v, index, group) => {
-    if (!imageMissing(v)) return originalCard(v, index, group);
-    return originalCard({...v, k: v.todo ? v.k : 'file',
-      sub: [v.sub, missingImageText].filter(Boolean).join(' · ')}, index, group);
+  desktopStages.previewItem = v => {
+    if (!imageMissing(v)) return v;
+    return {...v, k:v.todo?v.k:'file',
+      sub:[v.sub,missingImageText].filter(Boolean).join(' · ')};
   };
-  syncKeys(); paintKey(); render();
+  syncKeys(); $('#mod').value=mod; render();
   const staged = new WeakMap();
   const originalRead = readDrop;
   readDrop = dt => {
@@ -332,14 +329,8 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   }
   window.flushWorkspace = flush;
   // Changes to cards, history, project pins and recents are finalized synchronously.
-  const draw = render, syncProjects = syncKeys, record = log;
-  render = (...args) => {
-    draw(...args);
-    if (tab === 3 && !search.value && list.querySelector('.head')) {
-      list.querySelector('.head').textContent = '操作记录';
-    }
-    if (!args[0]?.filterOnly) onChange();
-  };
+  const syncProjects = syncKeys, record = log;
+  desktopStages.persist=onChange;
   syncKeys = () => { syncProjects(); onChange(); };
   log = (...args) => {
     record(...args);
@@ -349,9 +340,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   render();
   const oldAppend = append;
   append = v => { oldAppend(v); changed(); msg('已添加到随手写'); };
-  const oldDetail = detail;
-  detail = v => {
-    oldDetail(v);
+  desktopStages.fileDetail = v => {
     if (imageMissing(v)) {
       const status = document.createElement('p');
       status.className = 'sub';

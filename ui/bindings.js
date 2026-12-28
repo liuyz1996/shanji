@@ -14,16 +14,6 @@
   };
   const warning = key => warnings[key] || '功能键可能与软件命令冲突。';
 
-  // The archived HTML has its own shortcut and localStorage change handler.
-  // Desktop settings are applied only after the host confirms the new chord.
-  function refreshLabels() {
-    const hint = $('#hint kbd');
-    if (hint) hint.textContent = chord(mod);
-    for (const node of document.querySelectorAll('#sim .simfoot span')) {
-      if (node.textContent.includes('点选导入')) node.textContent = chord(mod) + ' 点选导入';
-    }
-  }
-
   window.sjShortcutHint = () => {
     const empty = list.querySelector('#blank');
     if (!empty || tab !== 0 || origin || search.value.trim()) return;
@@ -139,7 +129,6 @@
   window.mountBindings = function (host) {
     const choice = $('#mod');
     const {mode, probe, check, hint} = createControls(choice);
-    refreshLabels();
     const reset = localTrial(choice, mode, probe);
     let testing = false, requested = false, visible = !menu.hidden, leftDuringTest = false;
     function status(text) {
@@ -195,8 +184,6 @@
       if (state === 'passed') {
         choice.value = name;
         mod = name;
-        disarm();
-        refreshLabels();
         saveMode();
         msg('导入快捷键已改为 ' + chord(name));
         status('已收到组合键。' + warning(name));

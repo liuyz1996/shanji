@@ -1,7 +1,7 @@
 """A single shortcut recognizer. It never receives text or unrelated key codes."""
 
-MODES = ("double", "hold")
-FUNCTION_KEYS = (2, 4, 7, 8, 9, 10, *range(13, 25))
+from ..shortcut_policy import FUNCTION_KEYS, MODES
+
 KEYS = {"Alt": 18, "Control": 17, "Shift": 16,
         **{f"F{number}": 0x70 + number - 1 for number in FUNCTION_KEYS}}
 TAP_MS = 300

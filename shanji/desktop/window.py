@@ -22,7 +22,7 @@ from .icon_bridge import IconBridge
 from .layouts import MODES, READING_SIZES, default_size, home_position, picker_position
 from .menu_bridge import MenuBridge
 from .storage_bridge import StorageBridge
-from .web import (DESKTOP_SCRIPTS, MAX_PANEL, MIN_PANEL, PANEL_ORIGIN, SHADOW, SHARED_SEARCH, UI,
+from .web import (DESKTOP_SCRIPTS, SHELL_SCRIPTS, MAX_PANEL, MIN_PANEL, PANEL_ORIGIN, SHADOW, SHARED_SEARCH, UI,
                   URL, VIEWPORT, Bridge, LocalPage)
 
 log = logging.getLogger(__name__)
@@ -121,10 +121,14 @@ class Desktop(QWidget):
             else:
                 self.renderer_failure()
             return
+        if any(not (UI / name).is_file() for name in SHELL_SCRIPTS):
+            log.error("web.core_script_missing")
+            self.renderer_failure(assets=True)
+            return
         lib = QFile(":/qtwebchannel/qwebchannel.js")
         if not lib.open(QIODevice.ReadOnly):
             log.error("bridge.library_missing")
-            QApplication.exit(3)
+            self.renderer_failure(assets=True)
             return
         config = dict(**self.layout_config(), pinned=self.dock.pinned,
                       previewDelay=self.dock.preview_delay, previewFollow=self.dock.preview_follow,
@@ -139,7 +143,7 @@ class Desktop(QWidget):
                 scripts.append((name, SHARED_SEARCH.get(name, UI / name).read_text("utf-8")))
             except (OSError, UnicodeError):
                 log.exception("web.script_load_failed file=%s", name)
-                QApplication.exit(3)
+                self.renderer_failure(assets=True)
                 return
         self.page.inject_scripts(scripts)
         log.debug("web.scripts_dispatched count=%d", len(scripts))

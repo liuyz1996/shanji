@@ -1,4 +1,4 @@
-"""Run the original UI in a hidden Qt WebEngine and assert its state."""
+"""Run the desktop shell in a hidden Qt WebEngine and assert its state."""
 import logging
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
@@ -16,6 +16,14 @@ def check(window):
         window.page.runJavaScript("""(() => {
           const panel = document.querySelector('#shelf');
           const result = [panel.offsetWidth,panel.offsetHeight];
+          if (projects.length || items.length || history.length || paper.value ||
+              document.querySelector('#wall,#desk,#sim,#samples,#deskNote')) return 'unexpected-seed';
+          // Exercise ranking and de-duplication without depending on a demo workspace.
+          projects = Array.from({length:50}, (_, i) => '验收项目' + (i+1));
+          pinnedIds = [0,1,2];
+          usedIds = [5,3,4,8,9,6];
+          syncKeys();
+          render();
           sjDesktop.importText('验收示例');
           const rows = [...document.querySelectorAll('#drop .frow')];
           result.push(panel.offsetWidth,panel.offsetHeight,projects.length,rows.length,

@@ -573,9 +573,7 @@ window.mountImporting = function (artwork, folderPicker) {
     stage(values);
   };
 
-  const originalDetail = detail;
-  detail = value => {
-    originalDetail(value);
+  desktopStages.sourceDetail = value => {
     if (value.k === 'file' || (value.k === 'img' && (value.todo || !value.img))) {
       popup.querySelector('.row strong')?.prepend(artwork.mark(value));
     }

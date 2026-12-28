@@ -2,12 +2,17 @@
 (() => {
   // Never send exception text or a raw stack to the host. Keep only locations
   // in our injected scripts and the local HTML. Python checks the list again.
+  function sourceName(source) {
+    if (/^shanji:\/\/\/[a-z]+\.js$/.test(source)) return source.slice('shanji:///'.length);
+    const folder=new URL('.',location.href).href;
+    const relative=source?.startsWith(folder) && source.slice(folder.length);
+    return /^core\/[a-z]+\.js$/.test(relative) ? relative : null;
+  }
   function report(kind, error, event) {
     const frames = [];
     let category = 'other';
     function locationOf(source, line, column) {
-      const file = source === location.href ? 'reference.html' :
-        /^shanji:\/\/\/[a-z]+\.js$/.test(source) ? source.slice('shanji:///'.length) : null;
+      const file = source === location.href ? 'shell.html' : sourceName(source);
       if (!file || !(line > 0 && line <= 999999 && column >= 0 && column <= 999999)) return;
       const frame = file + ':' + Number(line) + ':' + Number(column);
       if (!frames.includes(frame)) frames.push(frame);
@@ -63,7 +68,9 @@
     });
   }
   async function ensureStyles(host) {
-    for (const entry of await styles) {
+    const shellSheets=[...document.querySelectorAll('link[href^="core/"]')]
+      .filter(sheet=>!sheet.sheet).map(sheet=>({sheet,href:sheet.getAttribute('href')}));
+    for (const entry of [...shellSheets,...await styles]) {
       if (!entry) continue;
       const content=await new Promise(done=>host.recoverStyle(entry.href,done));
       if (!content) {
@@ -139,9 +146,7 @@
     window.mountDates();
     // Include note-only matches before the workbench decorates visible rows.
     const refreshDiscovery = window.mountDiscovery(artwork, records);
-    const draw = render;
-    render = (...args) => {
-      draw(...args);
+    desktopStages.discover = () => {
       refreshDiscovery();
       window.sjShortcutHint();
     };

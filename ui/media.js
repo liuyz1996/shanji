@@ -249,7 +249,7 @@ window.mountMedia = function (bridge) {
   // Opening a preview must not overwrite the system clipboard. Copy remains
   // available as an explicit command in the detail sheet.
   list.addEventListener('click', event => {
-    if (event.target.closest('button') || !note.hidden) return;
+    if (event.target.closest('button')) return;
     const article = event.target.closest('article[data-id]');
     const value = article && items.find(item => item.id === Number(article.dataset.id));
     if (!isImage(value) || value.todo) return;

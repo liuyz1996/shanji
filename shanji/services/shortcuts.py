@@ -4,7 +4,7 @@ import logging
 from PySide6.QtCore import QObject, Signal, Slot, QTimer, Qt
 
 from ..diagnostics import operation, trace_call
-from ..windows.press import KEYS
+from ..shortcut_policy import KEY_NAMES as KEYS
 
 log = logging.getLogger(__name__)
 

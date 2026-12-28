@@ -5,7 +5,7 @@ import os
 from PySide6.QtCore import QBuffer, QIODevice, QSize, Qt
 from PySide6.QtGui import QImage, QImageIOHandler, QImageReader, QPainter
 
-from ..storage.references import (
+from ..file_policy import (
     COPY_LIMIT, IMAGES, LocalFile, _MAX_EDGE, _MAX_PIXELS, _image_envelope, identity,
 )
 

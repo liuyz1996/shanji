@@ -7,7 +7,7 @@ import logging
 from comtypes import COMError, IUnknown
 from comtypes.automation import VARIANT
 
-from ..storage.references import LocalFile
+from ..file_policy import LocalFile
 from .native import at, bind, owner, user
 from .shell_view import item_index, resolve_item
 

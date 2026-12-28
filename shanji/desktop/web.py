@@ -13,11 +13,16 @@ from .edge import DELAYS
 
 log = logging.getLogger(__name__)
 UI = Path(__file__).resolve().parents[2] / "ui"
-URL = QUrl.fromLocalFile(str(UI / "reference.html"))
+URL = QUrl.fromLocalFile(str(UI / "shell.html"))
+REFERENCE_URL = QUrl.fromLocalFile(str(UI / "reference.html"))
+SHELL_SCRIPTS = frozenset(f"core/{name}.js" for name in (
+    "glyphs", "state", "projects", "records", "views", "drop", "events"
+))
+SHELL_STYLES = frozenset(("core/base.css", "core/panel.css"))
 SCRIPT_PREFIX = "shanji:///"
 SHARED_SEARCH = {
-    "pinyin.js": UI.parent / "prototype/quickpick/vendor/pinyin-pro.min.js",
-    "matcher.js": UI.parent / "prototype/quickpick/search.js",
+    "pinyin.js": UI / "shared/vendor/pinyin-pro.min.js",
+    "matcher.js": UI / "shared/search.js",
 }
 DESKTOP_SCRIPTS = (*SHARED_SEARCH, "suggestions.js", "floating.js", "symbols.js", "icons.js", "folderstars.js", "viewport.js", "workspace.js", "review.js", "discovery.js",
                    "folders.js", "importing.js", "navigation.js", "dates.js", "logs.js", "menu.js",
@@ -82,7 +87,11 @@ class LocalPage(QWebEnginePage):
         if source.startswith(SCRIPT_PREFIX) and source[len(SCRIPT_PREFIX):] in SCRIPTS:
             file = source[len(SCRIPT_PREFIX):]
         elif source in (URL.toString(), URL.toString(QUrl.FullyEncoded)):
-            file = "reference.html"
+            file = "shell.html"
+        elif source.startswith("file:"):
+            path = Path(QUrl(source).toLocalFile())
+            if path.parent == UI / "core" and "core/" + path.name in SHELL_SCRIPTS:
+                file = "core/" + path.name
         severity = logging.ERROR if level == self.JavaScriptConsoleMessageLevel.ErrorMessageLevel else logging.WARNING
         log.log(severity, "web.console line=%d category=%s file=%s", line, safe, file)
 
@@ -97,15 +106,15 @@ class LocalPage(QWebEnginePage):
         _, kind, category, stack = parts
         frames = []
         for frame in stack.split(",")[:6]:
-            match = re.fullmatch(r"([a-z]+\.(?:js|html)):[0-9]{1,6}:[0-9]{1,6}", frame)
-            if match and (match[1] in SCRIPTS or match[1] == "reference.html"):
+            match = re.fullmatch(r"((?:core/)?[a-z]+\.(?:js|html)):[0-9]{1,6}:[0-9]{1,6}", frame)
+            if match and match[1] in SCRIPTS | SHELL_SCRIPTS | {"shell.html"}:
                 frames.append(frame)
         log.error("web.exception kind=%s category=%s stack=%s", kind,
                   category if category in ERROR_TYPES else "other", " <- ".join(frames) or "unknown")
 
 
 class Bridge(QObject):
-    """This prototype never exposes a filesystem or generic command API."""
+    """Expose only typed desktop commands to the trusted local shell."""
     last_activity = None
     previewAction = Signal(int, str)
     previewVisible = Signal(bool)
@@ -232,11 +241,11 @@ class Bridge(QObject):
     @Slot(str, result=str)
     def recoverStyle(self, name):
         """Only the fixed, bundled sheets can be restored if a link fails."""
-        if name not in FALLBACK_STYLES:
+        if name not in FALLBACK_STYLES | SHELL_STYLES:
             return ""
         file = UI / name
         try:
-            if file.is_symlink() or file.resolve().parent != UI or file.stat().st_size > 512_000:
+            if file.is_symlink() or file.resolve() != file or file.stat().st_size > 512_000:
                 raise ValueError("Invalid asset")
             source = file.read_text(encoding="utf-8")
             if not source.strip():

@@ -54,8 +54,8 @@
   function pendingOrder(text) {
     const q = norm(text);
     if (!q) return [];
-    const rank = (name, id) => {
-      const n = norm(name), key = seedProjects[id]?.[1] || initials(n);
+    const rank = name => {
+      const n = norm(name), key = initials(n);
       if (n === q) return 0;
       if (n.startsWith(q)) return 1;
       if (key === q) return 2;
@@ -63,7 +63,7 @@
       if (key.startsWith(q)) return 4;
       return key.includes(q) ? 5 : 9;
     };
-    return projects.map((name,id) => ({id, rank:rank(name,id)}))
+    return projects.map((name,id) => ({id, rank:rank(name)}))
       .filter(item => item.rank < 9).sort((a,b) => a.rank - b.rank).map(item => item.id);
   }
 

@@ -12,7 +12,7 @@ from ..diagnostics import trace_call
 from . import view_state
 from .references import References
 from .attachments import AttachmentIndex, PART_FILE, safe_name
-from ..windows.press import KEYS, MODES
+from ..shortcut_policy import KEY_NAMES as KEYS, MODES
 
 log = logging.getLogger(__name__)
 
