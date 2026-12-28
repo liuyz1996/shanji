@@ -20,7 +20,10 @@ class CaptureService(QObject):
         super().__init__()
         self.reader = reader
         self.timeout_ms = timeout_ms
+        # A blocked point reader must not occupy the clipboard slot or vice versa.
         self.lock = threading.Lock()
+        self._clipboard_lock = threading.Lock()
+        self._clipboard_ticket = None
         self.sequence = 0
         self.active = None
         self.overlap = False
@@ -43,20 +46,22 @@ class CaptureService(QObject):
         self.sequence += 1
         ticket = self.sequence
         self.active = (ticket, point, monotonic())
+        self._clipboard_ticket = ticket if clipboard else None
+        slot = self._clipboard_lock if clipboard else self.lock
         with operation("capture", ticket):
             timeout = max(5000, self.timeout_ms) if clipboard else self.timeout_ms
             log.info("capture.start id=%d timeout_ms=%d origin=%s", ticket, timeout,
                      "clipboard" if clipboard else "point")
             failure = Clip("error", "busy") if clipboard else ""
-            if not self.lock.acquire(False):
-                self.finish(ticket, failure, "busy")
+            if not slot.acquire(False):
+                self.finish(ticket, Clip("error", "busy"), "busy")
                 return
             QTimer.singleShot(timeout, lambda: self.finish(ticket, failure, "timeout"))
             try:
-                threading.Thread(target=self._read, args=(ticket, read, failure),
+                threading.Thread(target=self._read, args=(ticket, read, failure, slot),
                                  name="ClipPrepare" if clipboard else "UIAutomation", daemon=True).start()
             except RuntimeError:
-                self.lock.release()
+                slot.release()
                 log.exception("capture.worker_start_failed")
                 self.finish(ticket, failure, "error")
 
@@ -71,7 +76,7 @@ class CaptureService(QObject):
                 log.info("capture.end id=%d status=cancelled elapsed_ms=%d",
                          ticket, (monotonic() - start) * 1000)
 
-    def _read(self, ticket, read, failure):
+    def _read(self, ticket, read, failure, slot):
         with operation("capture", ticket):
             started = monotonic()
             try:
@@ -84,13 +89,17 @@ class CaptureService(QObject):
                 log.exception("capture.error id=%d", ticket)
                 text, status = failure, "error"
             finally:
-                self.lock.release()
+                slot.release()
             elapsed = (monotonic() - started) * 1000
             # Queue the reply before any disk I/O can delay its delivery past
             # the timeout. Logs from the GUI and reader can interleave.
             self.completed.emit(ticket, text, status)
             if isinstance(text, Clip):
-                log.info("capture.clipboard kind=%s", text.diagnostic_kind())
+                if slot is self._clipboard_lock:
+                    log.info("capture.clipboard kind=%s", text.diagnostic_kind())
+                elif text.kind == "error":
+                    reason = "text_limit" if text.value == "textLimit" else "incomplete"
+                    log.info("capture.selection rejected=%s", reason)
             log.info("capture.read_end status=%s elapsed_ms=%.2f", status, elapsed)
 
     @Slot(int, object, str)
@@ -105,7 +114,7 @@ class CaptureService(QObject):
             level = logging.INFO if status in ("ok", "empty") else logging.WARNING
             log.log(level, "capture.end id=%d status=%s elapsed_ms=%d origin=%s",
                     ticket, status, (monotonic() - start) * 1000,
-                    "clipboard" if isinstance(text, Clip) else "point")
+                    "clipboard" if ticket == self._clipboard_ticket else "point")
             skipped, self.overlap = self.overlap, False
             self.ready.emit(text, point)
             if skipped:

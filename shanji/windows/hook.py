@@ -113,6 +113,7 @@ class HotClick(QObject):
 
     def __init__(self):
         super().__init__()
+        self._held_mask = 0
         self._gesture = Press()
         self._stopped = threading.Event()
         self._modifier, self._mode = "Alt", "double"
@@ -228,6 +229,7 @@ class HotClick(QObject):
         # remains held on re-entry, ignore repeats until it is released.
         self._await_release = self._can_collect() and bool(key(KEYS[self.modifier]) & KEY_DOWN)
         self._gesture = Press()
+        self._held_mask = 0
 
     def _keyboard(self, source, now):
         if not self._can_collect():
@@ -243,7 +245,12 @@ class HotClick(QObject):
         wanted = KEYS[self.modifier]
         side = _side(packet, wanted)
         if not side:
-            gesture.unrelated(released)
+            # Current chord only; no history, text, timestamps or key codes leave this handler.
+            # Repeated keydown and duplicated release events must be idempotent.
+            if packet.vk not in (0, 255) and packet.vk < 256:
+                bit = 1 << packet.vk
+                self._held_mask = self._held_mask & ~bit if released else self._held_mask | bit
+            gesture.unrelated(not self._held_mask)
             return
         if self._await_release:
             if released:

@@ -246,33 +246,47 @@ window.mountIntake = function () {
 // chooser used the first visible project even when the user had not chosen it.
 window.guardProjectChoice = function (finder) {
   const field=finder.querySelector('.fsearch input');
+  const body=finder.querySelector('.fbody');
+  const state=finder.routeState;
+  // Size once per opening, never from the changing number of search hits.
+  finder.parentElement.closest('#popup')?.style.setProperty('--route-height',
+    Math.min(460,276+Math.max(1,projects.length)*40)+'px');
   let chosen=null;
   function visibleRows() {
-    return [...finder.querySelectorAll('.frow [data-to][data-mode="0"]')];
-  }
-  function ambiguous(rows) {
-    const value=field.value.trim();
-    if(!value)return true;
-    if(rows.some(b=>norm(projectName(+b.dataset.to))===norm(value)))return false;
-    return rows.length>1 || window.sjSuggestions.sharedCustomer(value);
+    return [...body.querySelectorAll('.frow [data-to][data-mode="0"]')];
   }
   function mark(rows,button){
     chosen=button;
-    for(const b of rows)b.closest('.frow').classList.toggle('focus',b===button);
-    button?.scrollIntoView({block:'nearest',behavior:'instant'});
+    window.sjSuggestions.markCandidate(field,body,rows,button);
   }
-  field.addEventListener('input',()=>{
-    chosen=null;field.removeAttribute('aria-invalid');
-    const rows=visibleRows();
-    if(ambiguous(rows))mark(rows,null);
+  function reset(initial=false) {
+    field.removeAttribute('aria-invalid');
+    const query=field.value.trim();
+    const exact=query ? window.sjSuggestions.projectPlan(query).id : -1;
+    let rows=visibleRows();
+    // The archived pager sorts compact keys together. Reveal the exact
+    // identifier even when six equally ranked siblings precede it.
+    const target=()=>rows.find(b=>Number(b.dataset.to)===exact);
+    if(initial && exact>=0 && !target() && rows.length){
+      let next=body.querySelector('[data-cmd=next]:enabled');
+      while(next && !target()){
+        next.click();
+        rows=visibleRows();
+        const more=body.querySelector('[data-cmd=next]:enabled');
+        if(more===next)break;
+        next=more;
+      }
+    }
+    for(const b of rows)b.setAttribute('aria-label',projectName(+b.dataset.to));
+    const single=rows.length===1 && !body.querySelector('.pager') &&
+      !window.sjSuggestions.sharedCustomer(query);
+    const implicit=query && (single || state.fuzzy) && exact<0;
+    mark(rows,state.pending()?null:target() || (implicit ? rows[0] : null));
+  }
+  field.addEventListener('input',()=>reset(true));
+  finder.addEventListener('click',e=>{
+    if(e.target.closest('[data-pin],[data-swap],[data-cmd]') && finder.isConnected) reset();
   });
-  function available(event){
-    return event.target===field && !event.isComposing && event.keyCode!==229 &&
-      !event.altKey && !event.metaKey && !event.shiftKey;
-  }
-  function singleChoice(e,rows) {
-    return !e.ctrlKey && !e.repeat && field.value.trim() && rows.length===1 && !finder.querySelector('.pager');
-  }
   function moveResult(rows,direction) {
     const index=rows.indexOf(chosen);
     const start=direction===1?0:rows.length-1;
@@ -280,27 +294,38 @@ window.guardProjectChoice = function (finder) {
     mark(rows,rows[next]);
     field.removeAttribute('aria-invalid');
   }
-  finder.addEventListener('keydown',e=>{
-    if(!available(e))return;
-    if(!['Enter','ArrowDown','ArrowUp','Tab'].includes(e.key))return;
-    const rows=visibleRows();
-    if(!rows.length || !ambiguous(rows))return;
-    if(e.key==='Tab'&&!chosen){
-      if(!singleChoice(e,rows))return;
-      chosen=rows[0];
+  function confirm(rows){
+    if (field.value.trim() && (!rows.length || state.fuzzy)) return state.createTyped(0);
+    if (chosen && rows.includes(chosen)) return chosen.click();
+    field.setAttribute('aria-invalid','true');
+    if(!field.value)field.placeholder='请输入名称或用方向键选择';
+    const hint=finder.querySelector('.fgtitle');
+    if(field.value && hint && !hint.querySelector('button'))hint.textContent='请点选项目或用方向键选择';
+  }
+  function intercept(e){
+    if(state.pending() || e.isComposing || e.keyCode===229){
+      e.stopImmediatePropagation();
+      return true;
     }
+    if(!['Enter','ArrowDown','ArrowUp','Tab'].includes(e.key))return true;
+    if(e.altKey || e.metaKey || e.shiftKey || (e.ctrlKey && e.key!=='Enter')){
+      if(e.key!=='Tab')e.stopImmediatePropagation();
+      return true;
+    }
+    return false;
+  }
+  field.addEventListener('keydown',e=>{
+    if(intercept(e))return;
+    const rows=visibleRows();
+    const complete=chosen || (rows.length===1 && !body.querySelector('.pager') && rows[0]);
+    if(e.key==='Tab' && (!complete || !field.value.trim() || field.value===projectName(+complete.dataset.to)))return;
     e.stopImmediatePropagation();e.preventDefault();
-    if(e.repeat&&e.key==='Enter')return;
     if(e.key.startsWith('Arrow')){
-      moveResult(rows,e.key==='ArrowDown'?1:-1);
-    } else if (!chosen || !rows.includes(chosen)) {
-      field.setAttribute('aria-invalid','true');
-      if(!field.value)field.placeholder='请输入名称或用方向键选择';
-      const hint=finder.querySelector('.fgtitle');
-      if(field.value && hint && !hint.querySelector('button'))hint.textContent='请点选项目或用方向键选择';
-    } else if(e.key==='Tab'){
-      field.value=projectName(+chosen.dataset.to);
+      if(rows.length)moveResult(rows,e.key==='ArrowDown'?1:-1);
+    } else if(!e.repeat && e.key==='Tab'){
+      field.value=projectName(+complete.dataset.to);
       field.dispatchEvent(new Event('input'));
-    } else chosen.click();
+    } else if(!e.repeat && !body.querySelector('.swap'))confirm(rows);
   },true);
+  reset();
 };

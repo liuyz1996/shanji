@@ -1,5 +1,6 @@
 // Project navigation and search in the desktop panel.
 window.mountNavigation = function (browse) {
+  guardPopupFocus();
   const form = document.querySelector('#search');
   const clear = form.querySelector('button');
   const expand = document.createElement('button');
@@ -92,23 +93,27 @@ window.mountNavigation = function (browse) {
   // Never let an absent destination clear a draft or persist an invalid view.
   let shortcutTimer;
   window.addEventListener('keydown', event => {
-    if (event.altKey && /^Digit[123]$/.test(event.code) &&
-        !drop.hidden && drop.classList.contains('folder-mode')) {
+    if (!event.altKey || !popup.hidden) return;
+    const digit=/^Digit[123]$/.test(event.code) ? event.code.slice(-1) : event.key;
+    if (!/^[123]$/.test(digit)) return;
+    if (!drop.hidden && drop.classList.contains('folder-mode')) {
       event.preventDefault();
       event.stopImmediatePropagation();
       return;
     }
-    if (!event.altKey || !/^Digit[123]$/.test(event.code) || !popup.hidden ||
-        event.target.matches?.('input,textarea,select')) {
-      return;
-    }
-    if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey) {
+    if (drop.hidden && event.target.matches?.('input,textarea,select')) return;
+    if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.repeat) {
       event.stopImmediatePropagation();
       return;
     }
-    const slot = Number(event.code.slice(-1)) - 1;
+    const slot = Number(digit) - 1;
     const destination = activeProjects[slot];
     if (Number.isInteger(destination) && destination >= 0 && destination < projects.length) {
+      if (!drop.hidden) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        window.sjPicker.commitSlot(destination,event);
+      }
       return;
     }
     event.preventDefault();
@@ -223,3 +228,56 @@ window.mountNavigation = function (browse) {
   `;
   document.head.append(style);
 };
+
+// Leave save retry and quit confirmation reachable. Only wrap at the ends so
+// input-specific Tab completion, native controls and editor guards run first.
+function guardPopupFocus() {
+  let opener;
+  const original=dialog;
+  dialog=(title,body)=>{
+    if(popup.hidden)opener=document.activeElement;
+    original(title,body);
+  };
+  const visible=node=>node.getClientRects().length && getComputedStyle(node).visibility==='visible';
+  const available=()=>!popup.hidden && menu.hidden && visible(popup);
+  const controls=()=>{
+    const scope=popup.querySelector('#taskChooser') || popup;
+    const focusable='input,button,textarea,select,a[href],[tabindex],[contenteditable=true]';
+    return [...scope.querySelectorAll(focusable),...document.querySelectorAll('#toast [data-retry]')]
+      .filter(node=>node.tabIndex>=0 && !node.disabled && !node.closest('[inert]') && visible(node));
+  };
+  document.querySelector('#quick').addEventListener('submit',event=>{
+    if(popup.hidden)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  },true);
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Tab' || event.defaultPrevented || event.isComposing || !available())return;
+    const list=controls(), index=list.indexOf(document.activeElement);
+    if(!list.length)return;
+    event.preventDefault();
+    const step=event.shiftKey ? -1 : 1;
+    const next=index<0 ? (event.shiftKey ? list.length-1 : 0) : (index+step+list.length)%list.length;
+    list[next].focus();
+  });
+  window.addEventListener('keydown',event=>{
+    if(event.key!=='Escape' || event.isComposing || event.keyCode===229 || !available())return;
+    const back=popup.querySelector('#taskChooser #backTask');
+    if(!back)return;
+    event.stopImmediatePropagation();
+    event.preventDefault();
+    if(!event.repeat)back.click();
+  },true);
+  new MutationObserver(()=>{
+    if(!popup.hidden){
+      if(available() && !popup.contains(document.activeElement))controls()[0]?.focus({preventScroll:true});
+      return;
+    }
+    const target=opener;
+    opener=null;
+    if(!drop.hidden || !menu.hidden || quickActive || !isOpen())return;
+    if(document.activeElement!==document.body && !popup.contains(document.activeElement))return;
+    if(target?.isConnected && target!==document.body && visible(target))target.focus({preventScroll:true});
+    else document.querySelector('#pickP').focus({preventScroll:true});
+  }).observe(popup,{attributeFilter:['hidden']});
+}

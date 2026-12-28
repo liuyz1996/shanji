@@ -238,7 +238,8 @@ os._exit(71)
         del item["attachment"], snapshot["attachment"]
         recovered = self.workspace()
         self.assertEqual(json.loads(recovered.initial()),
-                         {"data": data, "previews": {token: recovered.resolve(token).as_uri()}})
+                         {"data": data, "previews": {token: recovered.resolve(token).as_uri()},
+                          "recoveryFiles": 0, "repairedFields": 2})
         self.assertEqual(self.workspace().data, data)
         self.assertEqual(store.db.execute("SELECT body FROM workspace_recovery").fetchall(),
                          [(original,)])

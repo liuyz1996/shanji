@@ -186,6 +186,15 @@
     new MutationObserver(sync).observe(panel, {attributeFilter:['style']});
     new MutationObserver(sync).observe(document.body, {subtree:true,attributes:true,attributeFilter:['hidden','class']});
     window.sjDesktop = {
+      setCollectionEnabled(enabled) {
+        const button=panel.querySelector('#sjCollect');
+        if (!button) return;
+        button.disabled=!enabled;
+        button.title=enabled ? '收取剪贴板' : '已暂停收取，可从闪记托盘菜单重新启用';
+        button.setAttribute('aria-label',button.title);
+        const text=button.querySelector('span');
+        if (text) text.textContent=enabled?'收取':'已暂停';
+      },
       async exitAfterSave(request, discard) {
         let success = false;
         try {
@@ -225,19 +234,26 @@
           sync(true);
           return;
         }
-        this.importText('');
         const warnings = {
           large:'图片超过 1 MB 或尺寸上限，请先另存成文件，再点「选文件」关联原件。',
           textLimit:'文字超过 1 MB，请另存成文本文件后关联。',
           invalid:'图片格式不受支持或损坏，请尝试另存后关联。',
-          busy:'暂时无法读取剪贴板，请重试。',
+          busy:'收取通道正忙，请稍后重试。',
+          selectionIncomplete:'无法完整取得选区，未收取。可分段选择或复制后再主动收取。',
           files:'未找到可关联的本地文件，请点「选文件」。'
         };
+        const message=warnings[packet.value] || '剪贴板里没有可收下的内容，请先复制或截图。';
+        if (!popup.hidden && popup.querySelector('#projectForm') && quickActive) {
+          msg(message);
+          return;
+        }
+        if (drop.hidden || !quickActive) this.importText('');
+        drop.querySelector('#importHint')?.remove();
         const hint = document.createElement('div');
         hint.className = 'clipboard-tip';
         hint.id = 'importHint';
         hint.setAttribute('role','status');
-        hint.textContent = warnings[packet.value] || '剪贴板里没有可收下的内容，请先复制或截图。';
+        hint.textContent = message;
         drop.querySelector('.lead')?.after(hint);
       },
       importFiles(packet) {
@@ -309,6 +325,7 @@
     window.mountIntake();
     window.sjMotion=window.mountSwitchMotion(panel,frame);
     window.sjDesktop.showPanel();
+    if (browse.recoveryHint) msg(browse.recoveryHint);
     requestAnimationFrame(() => requestAnimationFrame(() => host.ready()));
   });
 })();

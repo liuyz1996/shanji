@@ -2,7 +2,20 @@
 (() => {
   const REMOVE_ICON_SIZE = 14;
 
-  function makeEntry(value, index, count, artwork) {
+  // Draft-only identities. Folder hints are never serialized with the record.
+  const locations = new WeakMap();
+  const labelled = new WeakSet();
+  function location(value, name) {
+    if (typeof name === 'string' && name.trim()) {
+      locations.set(value, name.trim());
+    }
+    return value;
+  }
+  function tagged(value) {
+    return labelled.has(value) || Boolean(clientOf(value));
+  }
+  window.sjBatchLabels = {location, tagged};
+  function makeEntry(value, index, count, artwork, duplicate) {
     const row = document.createElement('li');
     row.className = 'sj-entry';
     row.dataset.order = String(index + 1);
@@ -13,8 +26,9 @@
     }
     const title = document.createElement('span');
     title.className = 'sj-label';
-    title.textContent = value.t;
-    title.title = value.t;
+    const parent = duplicate && locations.get(value);
+    title.textContent = parent ? parent + ' › ' + value.t : value.t;
+    title.title = title.textContent;
     row.append(title);
 
     const size = document.createElement('span');
@@ -29,7 +43,7 @@
     remove.dataset.index = String(index);
     remove.type = 'button';
     remove.disabled = count <= 1;
-    remove.setAttribute('aria-label', '移除第 ' + (index + 1) + ' 项 ' + value.t);
+    remove.setAttribute('aria-label', '移除第 ' + (index + 1) + ' 项 ' + title.title);
     remove.title = remove.disabled ? '只剩一项，可取消整批' : '仅移出本次清单，保留原件';
     remove.innerHTML = ic('X', REMOVE_ICON_SIZE);
     row.append(remove);
@@ -63,6 +77,9 @@
       const name = field.value.trim();
       if (clientOf(value) === name) {
         return;
+      }
+      if (name) {
+        labelled.add(value);
       }
       labels.set(value, name);
       update();
@@ -214,7 +231,14 @@
     function renderEntries() {
       summary.textContent = values.length + ' 项 · 查看清单';
       const offset = rows.scrollTop;
-      rows.replaceChildren(...values.map((value, i) => makeEntry(value, i, values.length, artwork)));
+      const occurrences = new Map();
+      for (const value of values) {
+        const key = value.t.toLowerCase();
+        occurrences.set(key, (occurrences.get(key) || 0) + 1);
+      }
+      rows.replaceChildren(...values.map((value, i) => makeEntry(
+        value, i, values.length, artwork, occurrences.get(value.t.toLowerCase()) > 1
+      )));
       showLabels();
       rows.scrollTop = offset;
       status.replaceChildren();

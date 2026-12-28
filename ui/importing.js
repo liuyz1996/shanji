@@ -423,13 +423,22 @@ window.mountImporting = function (artwork, folderPicker) {
     return rows;
   }
 
+  function captionCandidate(draft,rows) {
+    return draft.length === 1 && isFile(rows[0]) && quickActive &&
+      !isFile(draft[0]) && !explicitText.has(draft[0]);
+  }
   function mergeDraft(rows, draft = queued || (selected ? [selected] : [])) {
     const first = draft[0];
-    // Only the original shortcut selection or manual caption can become a note.
-    const caption = !parked.has(draft) && isFile(rows[0]) && quickActive && first && !isFile(first) && !explicitText.has(first);
-    const capture = caption ? first.t : noteOf(draft);
+    // Once separate messages enter a review list, removing their neighbours
+    // must not turn the last one into a caption on an unrelated file.
+    const split = parked.has(draft) || draft.some(window.sjBatchLabels.tagged);
+    const caption = !split && captionCandidate(draft,rows);
+    const capture = caption ? first.t : split ? '' : noteOf(draft);
     const originLabel = caption ? first.origin : draftOrigins.get(draft);
     const combined = [...(caption ? draft.slice(1) : draft), ...rows];
+    if (combined.length > 1) {
+      for (const value of combined) if (!isFile(value)) explicitText.add(value);
+    }
     if (parked.has(draft)) parked.set(combined,parked.get(draft));
     if (capture) {
       draftCaptions.set(combined, capture);
@@ -491,6 +500,21 @@ window.mountImporting = function (artwork, folderPicker) {
     }
   }
 
+  // A direct drop is not a declaration that all the existing customer
+  // labels belong together. Show the group choices before any assignment.
+  function reviewLabelledDrop(values) {
+    if (parked.has(values) || !values.some(window.sjBatchLabels.tagged)) return false;
+    stage(values);
+    const review=drop.querySelector('.sj-review');
+    if (review) review.open=true;
+    const status=document.createElement('small');
+    status.className='clipboard-tip';
+    status.setAttribute('role','status');
+    status.textContent='已保留客户标签，请核对清单后选择要收取的一组';
+    drop.querySelector('.lead')?.after(status);
+    return true;
+  }
+
   function dropOnPicker(event) {
     event.preventDefault();
     drop.querySelector('.incoming-count')?.remove();
@@ -507,6 +531,7 @@ window.mountImporting = function (artwork, folderPicker) {
     const target = event.target.closest('button') ||
       document.elementFromPoint(event.clientX, event.clientY)?.closest('button');
     if (target && drop.contains(target)) {
+      if (reviewLabelledDrop(batch)) return;
       const {to, cmd} = target.dataset;
       const mode = window.sjPicker.mode();
       if (to != null || cmd === 'none') {
@@ -561,10 +586,10 @@ window.mountImporting = function (artwork, folderPicker) {
   // A second shortcut belongs to the open draft. Recreating the picker here
   // would discard staged files, their captions and the project form.
   function nativeRows(packet) {
-    return packet.files.map(file => ({
+    return packet.files.map(file => window.sjBatchLabels.location({
       k:'file', t:file.name, sourceRef:file.ref, canCopy:file.canCopy,
       sub:'关联原件 · ' + Math.max(1,Math.round(file.size / 1024)) + ' KB'
-    }));
+    },file.parentLabel));
   }
 
   function deliver(packet, start) {
@@ -592,6 +617,15 @@ window.mountImporting = function (artwork, folderPicker) {
     routeNative(rows, target, pointed, start);
   }
 
+  function dropOnDestination(batch,destination) {
+    if (reviewLabelledDrop(batch)) return;
+    const {to,cmd}=destination.dataset;
+    const mode=window.sjPicker.mode();
+    const query=drop.querySelector('.fsearch input')?.value.trim();
+    stop();
+    if (cmd==='new' || cmd==='create') newWithFiles(batch,mode,query);
+    else putMany(batch,mode,to==null ? -2 : Number(to));
+  }
   function routeNative(rows, target, pointed, start) {
     const destination = target?.closest('[data-to],[data-cmd=none],[data-cmd=new],[data-cmd=create]');
     const folders = !drop.hidden && drop.querySelector('#folderSearch');
@@ -600,12 +634,7 @@ window.mountImporting = function (artwork, folderPicker) {
     if (!already && pointed && window.sjLibraryDrop?.(rows, target)) return;
     if (!already) start(batch[0]);
     if (destination && drop.contains(destination) && !folders) {
-      const {to, cmd} = destination.dataset;
-      const mode = window.sjPicker.mode();
-      const query = drop.querySelector('.fsearch input')?.value.trim();
-      stop();
-      if (cmd === 'new' || cmd === 'create') newWithFiles(batch, mode, query);
-      else putMany(batch, mode, to == null ? -2 : Number(to));
+      dropOnDestination(batch,destination);
       return;
     }
     stage(batch);

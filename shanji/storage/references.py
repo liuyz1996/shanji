@@ -178,6 +178,44 @@ def check_child_name(name):
         raise ValueError("Invalid folder name")
 
 
+class StaleOfferError(ValueError):
+    """Only the original offer IDs cross the bridge, never source paths."""
+
+    def __init__(self, tokens):
+        super().__init__("File identity changed before confirmation")
+        self.tokens = sorted(tokens)
+
+
+def _linked_ids(db, tokens):
+    """One query per bounded group, including duplicate history references."""
+    keys = tuple(tokens)
+    found = set()
+    for start in range(0, len(keys), 500):
+        batch = keys[start:start + 500]
+        params = ",".join("?" for _ in batch)
+        found.update(row[0] for row in db.execute(
+            f"SELECT id FROM file_links WHERE id IN ({params})", batch))
+    return found
+
+
+def _linked_rows(data):
+    for row in data["items"]:
+        if "sourceRef" in row:
+            yield row
+    for entry in data["history"]:
+        row = entry.get("value")
+        if row and "sourceRef" in row:
+            yield row
+
+
+def _same_file(file):
+    """Allow editing an existing original, but never follow a replacement."""
+    try:
+        return LocalFile.inspect(file.path).identity == file.identity
+    except (ValueError, OSError):
+        return False
+
+
 class References:
     """File offers only enter SQLite with the snapshot that confirms them."""
     def __init__(self, db):
@@ -187,6 +225,7 @@ class References:
         with db:
             db.execute("CREATE TABLE IF NOT EXISTS file_links "
                        "(id TEXT PRIMARY KEY, path TEXT NOT NULL, identity TEXT NOT NULL)")
+            db.execute("CREATE INDEX IF NOT EXISTS file_link_lookup ON file_links(identity,path)")
             db.execute("CREATE TABLE IF NOT EXISTS search_roots "
                        "(id TEXT PRIMARY KEY, path TEXT NOT NULL, identity TEXT NOT NULL)")
 
@@ -198,41 +237,46 @@ class References:
             "SELECT id FROM file_links WHERE identity=? AND path=?", (file.identity, str(file.path)))]
         related.extend(k for k, other in self.pending.items() if file == other)
         self.pending[key] = file
-        return dict(ref=key, name=file.path.name, size=file.size,
+        return dict(ref=key, name=file.path.name, parentLabel=file.path.parent.name, size=file.size,
                     canCopy=eligible(file.path.name, file.size), related=related)
 
     def recover(self, data):
         """Keep the card and existing copy if only the original link is broken."""
+        rows = list(_linked_rows(data))
+        keys = {r["sourceRef"] for r in rows
+                if isinstance(r["sourceRef"], str) and re.fullmatch(r"[0-9a-f]{32}", r["sourceRef"])}
+        found = _linked_ids(self.db, keys)
         repairs = 0
-        for item in [*data["items"], *(entry.get("value") for entry in data["history"])]:
-            if not item or "sourceRef" not in item:
-                continue
+        for item in rows:
             key = item["sourceRef"]
-            if (isinstance(key, str) and re.fullmatch(r"[0-9a-f]{32}", key)
-                    and self.db.execute("SELECT 1 FROM file_links WHERE id=?", (key,)).fetchone()):
-                continue
-            del item["sourceRef"]
-            item["sub"] = "原件关联缺失"
-            repairs += 1
+            if not isinstance(key, str) or key not in found:
+                del item["sourceRef"]
+                item["sub"] = "原件关联缺失"
+                repairs += 1
         return repairs
+
+    def verify_offers(self, tokens):
+        invalid = {key for key in tokens if key not in self.pending or not _same_file(self.pending[key])}
+        if invalid:
+            raise StaleOfferError(invalid)
 
     def commit(self, data):
         refs = set()
-        for item in [*data["items"], *(entry.get("value") for entry in data["history"])]:
-            if not item or "sourceRef" not in item:
-                continue
+        for item in _linked_rows(data):
             token = item["sourceRef"]
-            if not isinstance(token, str) or len(token) != 32:
+            if not isinstance(token, str) or not re.fullmatch(r"[0-9a-f]{32}", token):
                 raise ValueError("Invalid file ID")
             refs.add(token)
-        for key in refs:
-            file = self.pending.get(key)
-            if file:
-                self.db.execute("INSERT OR IGNORE INTO file_links VALUES(?,?,?)",
-                                (key, str(file.path), file.identity))
-            elif not self.db.execute("SELECT 1 FROM file_links WHERE id=?", (key,)).fetchone():
-                raise ValueError("Unknown file ID")
-        return refs
+        old = refs.difference(self.pending)
+        if old != _linked_ids(self.db, old):
+            raise ValueError("Unknown file ID")
+        fresh = refs - old
+        self.verify_offers(fresh)
+        if fresh:
+            self.db.executemany("INSERT INTO file_links VALUES(?,?,?)",
+                                ((key, str(self.pending[key].path), self.pending[key].identity)
+                                 for key in fresh))
+        return fresh
 
     def source(self, token):
         row = self.db.execute("SELECT path,identity FROM file_links WHERE id=?", (token,)).fetchone()

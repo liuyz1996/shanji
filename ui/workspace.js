@@ -3,7 +3,14 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   const call = (method, ...args) => new Promise(resolve => store[method](...args, resolve));
   const raw = await call('load');
   if (!raw) throw new Error('workspace unavailable');
-  const {data, previews} = JSON.parse(raw);
+  const {data, previews, recoveryFiles, repairedFields} = JSON.parse(raw);
+  function recoveryHint() {
+    const warnings=[];
+    if (repairedFields>0) warnings.push('已修复 '+repairedFields+' 处异常，原始快照已保留');
+    if (recoveryFiles>0) warnings.push('已保留 '+recoveryFiles+' 个待核对的未提交副本');
+    return warnings.join(' · ');
+  }
+  browse.recoveryHint=recoveryHint();
   window.sjFolderRefs = data?.folderRefs || {};
   // Only a copy already resolved by this workspace may use a file URL.
   // The web page must not turn arbitrary paths or linked originals into previews.
@@ -132,16 +139,43 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     }
     return true;
   }
+  // Results belong to the specific imported objects. A later receipt must not
+  // borrow the failed count or undo operation of a previous batch.
+  const refusals=new WeakMap();
+  function discardImports(rejected,reason) {
+    const excluded=new Set(items.filter(rejected));
+    for (const row of excluded) {
+      refusals.set(row,reason);
+      if (row.img?.startsWith('blob:')) URL.revokeObjectURL(row.img);
+    }
+    items=items.filter(row=>!excluded.has(row));
+    history=history.filter(entry=>!entry.value || !rejected(entry.value));
+    render();
+    if (!receipt?.rows.some(row=>excluded.has(row))) msg(reason);
+  }
+  async function discardStaleOffers() {
+    if (!store.rejectedOffers) return false;
+    const invalid=new Set(JSON.parse(await call('rejectedOffers')));
+    if (!invalid.size) return false;
+    const stale=row=>invalid.has(row.sourceRef);
+    if (!items.some(stale) && !history.some(h=>h.value && stale(h.value))) return false;
+    discardImports(stale,'原件已移动或被替换，未收取，请重新选择原件');
+    for (const ref of invalid) {
+      store.releaseOffer?.(ref);
+      window.sjReleaseOffer?.(ref);
+    }
+    return true;
+  }
   function rejectUpload(handle) {
     if (handle.refused) return;
     handle.refused = true;
-    for (const item of items.filter(v => v.upload === handle)) {
-      if (item.img?.startsWith('blob:')) URL.revokeObjectURL(item.img);
-    }
-    items = items.filter(v => v.upload !== handle);
-    history = history.filter(h => h.value?.upload !== handle);
-    render();
-    msg('已跳过无效附件，请用选文件关联原件');
+    discardImports(row=>row.upload===handle,'已跳过无效附件，请用选文件关联原件');
+  }
+  async function saveSnapshot(body) {
+    startBatch();
+    if (await call('save',body)) return true;
+    if (await discardStaleOffers()) return false;
+    throw new Error('save failed');
   }
   async function persist() {
     while (dirty) {
@@ -179,8 +213,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
       if (dirty) continue;
       const body = snapshot();
       if (body === saved) continue;
-      startBatch();
-      if (!await call('save', body)) throw new Error('save failed');
+      if (!await saveSnapshot(body)) continue;
       saved = body;
       artwork?.committed();
     }
@@ -322,12 +355,55 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     noticeVersion++;
     return showMessage(...args);
   };
+  const batchUndos=new WeakSet();
+  function undoImport(rows,undo) {
+    return () => {
+      const present=rows.filter(row=>items.includes(row));
+      undo();
+      const remaining=new Set(items);
+      for (const row of present) {
+        if (!remaining.has(row)) log(row.t,'已撤销',row);
+      }
+    };
+  }
+  function reportSaved(step) {
+    const {mode,undo,info}=step;
+    const rows=step.rows.filter(row=>!refusals.has(row));
+    const refused=step.rows.length-rows.length;
+    if (refused && !rows.length) {
+      msg(refusals.get(step.rows[0]));
+      return;
+    }
+    if (!rows.length || !rows.every(row=>items.includes(row))) return;
+    oldNotice(rows,mode,undo);
+    step.pending=false;
+    receipt=refused ? {...snapshotReceipt(rows,mode,undo,info),pending:false} : step;
+    window.sjCompleteReceipt?.(rows,mode,undo,info);
+    const skipped=info?.skipped || 0;
+    const missing=rows.some(row=>row.copySkipped);
+    if (refused) {
+      const stale=step.rows.some(row=>refusals.get(row)?.includes('原件已移动'));
+      toast.firstChild.textContent=projectName(rows[0].p)+' · 已收 '+rows.length+' 条'+purposes[mode]+
+        ' · 跳过 '+refused+' 条'+(stale?'（原件失效，请重选）':'（无效附件）')+
+        (skipped?' · 跳过重复 '+skipped+' 条':'');
+    }
+    if (missing) {
+      const extra='已记录关联，原件有变化或格式不符，未保存副本';
+      toast.firstChild.textContent=(refused || rows.length>1 ? toast.firstChild.textContent+' · ' : '')+extra;
+      render();
+    }
+    window.sjMedia?.receipt(rows);
+  }
   putNotice = (rows, mode, undo, info) => {
     const command = priorCards.get(rows);
     if (command) {
       undo = purposeUndo(rows,command);
       if (command.favorite && !rows[0].star) mode=rows[0].todo?1:0;
       info = {...info, favorite:command.favorite, correction:true};
+    }
+    if (rows.length>1 && !info?.correction && undo && !batchUndos.has(undo)) {
+      undo=undoImport(rows,undo);
+      batchUndos.add(undo);
     }
     const step=snapshotReceipt(rows,mode,undo,info);
     receipt=step;
@@ -345,18 +421,9 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
       if (feedback) return;
       // A later move or undo owns its feedback even if the import just finished saving.
       // Do not cover an editor, or allow an old undo to invalidate its card.
-      if (ok && version === noticeVersion && rows.some(row => row.copySkipped)) {
-        msg('已记录关联，原件有变化或格式不符，未保存副本', undo);
-        render();
-        return;
-      }
       if (ok && version === noticeVersion && !quickActive &&
           (popup.hidden || !popup.querySelector('#titleTask,#recordFields,#receiptRoute'))) {
-        oldNotice(rows, mode, undo);
-        step.pending=false;
-        receipt=step;
-        window.sjCompleteReceipt?.(rows,mode,undo,info);
-        window.sjMedia?.receipt(rows);
+        reportSaved(step);
       }
     });
   };

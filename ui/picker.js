@@ -4,6 +4,11 @@ window.mountPicker = function () {
   const labels = ['资料', '待办', '收藏'];
   const symbols = ['Library', 'Task', 'Star'];
   const pageSize = 6;
+  const shortcuts = new WeakMap();
+  function commitSlot(id, event) {
+    const finder=drop.querySelector('.finder');
+    if(finder && !finder.closest('[hidden]'))shortcuts.get(finder)?.(id,event);
+  }
   function element(tag, className, text = '') {
     const node = document.createElement(tag);
     node.className = className;
@@ -127,9 +132,8 @@ window.mountPicker = function () {
     let page = 0, browse = false, conflict = null, composing = false;
     let ids = [], cursor = -1, fuzzy = false, conflictName = false, single = false;
     function highlight() {
-      const lines = [...body.querySelectorAll('.frow')];
-      lines.forEach((line, i) => line.classList.toggle('focus', i === cursor));
-      lines[cursor]?.scrollIntoView({block:'nearest'});
+      const buttons = [...body.querySelectorAll('.frow [data-to]')];
+      window.sjSuggestions.markCandidate(input,body,buttons,buttons[cursor]);
     }
     function replacement() {
       notice(body, '替换一个置顶项目，将「' + projectName(conflict) + '」放在它的位置');
@@ -238,13 +242,17 @@ window.mountPicker = function () {
     };
     window.sjSuggestions.retainImeTarget(input, body, 'button[data-to]', flag => { composing = flag; });
     input.oninput = e => { browse = false; conflict = null; page = 0; draw(e); };
+    shortcuts.set(finder,(id,e)=>{
+      if(composing || conflict!==null || !popup.hidden || e.repeat)return;
+      choose(id,e.shiftKey ? 1 : mode());
+    });
     function handledShortcut(e) {
       if (composing || e.isComposing || e.keyCode === 229) {e.stopPropagation();return true;}
       if (conflict !== null || !popup.hidden) return true;
       if (e.altKey && !e.ctrlKey && !e.metaKey && /^[123]$/.test(e.key)) {
         e.preventDefault();e.stopPropagation();
         const id = activeProjects[Number(e.key)-1];
-        if (id != null && !e.repeat) choose(id, e.shiftKey ? 1 : mode());
+        if (id != null) commitSlot(id,e);
         return true;
       }
       return e.altKey || e.shiftKey || e.metaKey || (e.ctrlKey && e.key !== 'Enter');
@@ -276,5 +284,5 @@ window.mountPicker = function () {
     draw();
     if (!drag) input.focus({preventScroll:true});
   }
-  window.sjPicker = {render, mode, setMode};
+  window.sjPicker = {render, mode, setMode, commitSlot};
 };

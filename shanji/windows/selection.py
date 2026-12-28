@@ -3,11 +3,56 @@ import ctypes as c
 from ctypes import wintypes as w
 import logging
 
+from comtypes import COMError
+
 from ..diagnostics import trace_call
+from ..services.clipboard import Clip
+from ..storage.references import COPY_LIMIT
 from .native import at, send, user
 
 log = logging.getLogger(__name__)
 _PARENT_LIMIT = 5
+_SELECTION_PROBE = 8000
+_LINE_PROBE = 2000
+# WM_GETTEXT only reads from the start. Avoid allocations based on arbitrary offsets.
+_MAX_EDIT_UNITS = COPY_LIMIT
+_INCOMPLETE = Clip("error", "selectionIncomplete")
+_OVERSIZE = Clip("error", "textLimit")
+
+
+def _bounded(text):
+    """Apply the same UTF-8 limit as a clipboard snapshot before trimming."""
+    if len(text) > COPY_LIMIT:
+        return _OVERSIZE
+    try:
+        if len(text.encode("utf-8")) > COPY_LIMIT:
+            return _OVERSIZE
+    except UnicodeEncodeError:
+        return _INCOMPLETE
+    if "\x00" in text:
+        return _INCOMPLETE
+    return text.strip()
+
+
+def _read_range(span, probe=_SELECTION_PROBE):
+    """UI Automation limits are UTF-16 units. Retry a full probe, even for emoji."""
+    try:
+        initial = span.GetText(probe)
+    except (COMError, OSError, ValueError):
+        return _INCOMPLETE
+    if not isinstance(initial, str):
+        return _INCOMPLETE
+    units = len(initial.encode("utf-16-le", errors="surrogatepass")) // 2
+    if units < probe - 1:
+        return _bounded(initial)
+    prefix = initial[:-1] if initial and 0xD800 <= ord(initial[-1]) <= 0xDBFF else initial
+    try:
+        value = span.GetText(COPY_LIMIT + 1)
+    except (COMError, OSError, ValueError):
+        return _INCOMPLETE
+    if not isinstance(value, str) or not value.startswith(prefix):
+        return _INCOMPLETE
+    return _bounded(value)
 
 
 @trace_call
@@ -18,12 +63,23 @@ def edit_selection(hwnd):
     first, last, result = w.DWORD(), w.DWORD(), c.c_size_t()
     if not send(hwnd, 0xB0, c.addressof(first), c.addressof(last), 2, 80, c.byref(result)):
         return ""
-    if not first.value < last.value <= 65535:
+    if first.value >= last.value:
         return ""
+    length = last.value - first.value
+    if length > COPY_LIMIT:
+        return _OVERSIZE
+    if last.value > _MAX_EDIT_UNITS:
+        return _INCOMPLETE
     buf = c.create_unicode_buffer(last.value + 1)
-    if send(hwnd, 13, len(buf), c.addressof(buf), 2, 80, c.byref(result)):
-        return buf[first.value:last.value].strip()[:8000]
-    return ""
+    if not send(hwnd, 13, len(buf), c.addressof(buf), 2, 80, c.byref(result)):
+        return _INCOMPLETE
+    # A changed target may return fewer characters than the earlier selection.
+    if result.value < last.value:
+        return _INCOMPLETE
+    try:
+        return _bounded(buf[first.value:last.value])
+    except ValueError:
+        return _INCOMPLETE
 
 
 def _selection_owner(api, uia, label):
@@ -64,8 +120,10 @@ def _label_excerpt(api, uia, label, point):
     if not raw:
         return None
     ranges = raw.QueryInterface(uia.IUIAutomationTextPattern).GetSelection()
-    if not ranges or ranges.Length != 1:
+    if not ranges or not isinstance(ranges.Length, int) or not ranges.Length:
         return None
+    if ranges.Length != 1:
+        return _INCOMPLETE
     selected = ranges.GetElement(0)
     if not selected or not _inside_selection(selected.GetBoundingRectangles(), point):
         return None
@@ -73,7 +131,7 @@ def _label_excerpt(api, uia, label, point):
     if not check or check.CurrentIsPassword or not api.CompareElements(label, check):
         return ""
     log.debug("selection.route method=label_excerpt")
-    return selected.GetText(8000).strip()
+    return _read_range(selected)
 
 
 @trace_call
@@ -107,14 +165,16 @@ def read_point(x, y):
             pattern = raw.QueryInterface(u.IUIAutomationTextPattern)
             ranges = pattern.GetSelection()
             if ranges and ranges.Length:
-                text = ranges.GetElement(0).GetText(8000).strip()
+                if ranges.Length != 1:
+                    return _INCOMPLETE
+                text = _read_range(ranges.GetElement(0))
                 if text:
                     log.debug("selection.route method=selection")
                     return text
             log.debug("selection.route method=line")
             line = pattern.RangeFromPoint(point)
             line.ExpandToEnclosingUnit(u.TextUnit_Line)
-            return line.GetText(2000).strip()
+            return _read_range(line, _LINE_PROBE)
         if kind in (u.UIA_TextControlTypeId, u.UIA_HyperlinkControlTypeId):
             excerpt = _label_excerpt(api, u, el, point)
             if excerpt is not None:
@@ -122,7 +182,7 @@ def read_point(x, y):
         if kind in (u.UIA_TextControlTypeId, u.UIA_ListItemControlTypeId,
                     u.UIA_HyperlinkControlTypeId, u.UIA_DataItemControlTypeId):
             log.debug("selection.route method=control_label")
-            return (el.CurrentName or "").strip()[:8000]
+            return _bounded(el.CurrentName or "")
         log.debug("selection.skip reason=unsupported")
         return ""
     finally:

@@ -2,20 +2,18 @@
 import base64
 import json
 import logging
-import os
 import re
 import sqlite3
-import stat
 import uuid
 from pathlib import Path
 from time import monotonic
 
 from ..diagnostics import trace_call
 from .references import References
+from .attachments import AttachmentIndex, PART_FILE, safe_name
 from ..windows.press import KEYS, MODES
 
 log = logging.getLogger(__name__)
-PART_FILE = ".upload-part"
 
 
 def valid_token(token):
@@ -25,15 +23,16 @@ def valid_token(token):
 @trace_call
 def validate(data, *, recover=False):
     """Reject malformed data, or repair known legacy fields in a private load copy."""
-    if not isinstance(data, dict) or data.get("version") != 1:
+    if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1:
         raise ValueError("Unsupported version")
     for field in ("projects", "items", "history", "pinnedIds", "usedIds"):
         if not isinstance(data.get(field), list):
             raise ValueError("Missing list")
     count = len(data["projects"])
     _validate_projects(data, count)
-    _validate_cards(data, count)
-    repairs = _validate_history_and_attachments(data, recover)
+    _validate_cards(data)
+    repairs = _validate_view(data, count, recover)
+    repairs += _validate_history_and_attachments(data, recover)
     return repairs + _validate_folder_refs(data, count, recover) + _validate_folder_stars(data, count, recover)
 
 
@@ -90,15 +89,35 @@ def _validate_projects(data, count):
             or not isinstance(name, str) or name not in KEYS
             or data.get("captureMode", "double") not in MODES):
         raise ValueError("Invalid settings")
-    if data.get("project") not in range(-2, count) or data.get("tab") not in range(4):
-        raise ValueError("Invalid view")
 
 
-def _validate_cards(data, count):
+def _validate_view(data, count, recover):
+    repairs = 0
+    for field, options, default in (("project", range(-2, count), -1), ("tab", range(4), 0)):
+        value = data.get(field)
+        if type(value) is int and value in options:
+            continue
+        if not recover:
+            raise ValueError("Invalid view")
+        data[field] = default
+        repairs += 1
+    return repairs
+
+
+def _validate_scope(row, count, recover):
+    value = row.get("p")
+    if type(value) is int and (value == -2 or 0 <= value < count):
+        return 0
+    if not recover:
+        raise ValueError("Invalid project assignment")
+    row["p"] = -2
+    return 1
+
+
+def _validate_cards(data):
     ids = set()
     for item in data["items"]:
-        if (not isinstance(item, dict) or not isinstance(item.get("t"), str)
-                or item.get("p") not in range(-2, count)):
+        if not isinstance(item, dict) or not isinstance(item.get("t"), str):
             raise ValueError("Invalid card")
         if type(item.get("id")) is not int or item["id"] in ids:
             raise ValueError("Invalid card ID")
@@ -110,14 +129,19 @@ def _validate_cards(data, count):
 def _validate_history_and_attachments(data, recover):
     """Only repair snapshot and token fields after all required fields pass."""
     repairs = 0
+    count = len(data["projects"])
     cards = list(data["items"])
     for entry in data["history"]:
         if not isinstance(entry, dict) or not isinstance(entry.get("t"), str):
             raise ValueError("Invalid history")
+        if "p" in entry:
+            repairs += _validate_scope(entry, count, recover)
         snapshot = entry.get("value")
         if snapshot is None:
             continue
         if isinstance(snapshot, dict) and isinstance(snapshot.get("t"), str):
+            if "p" in snapshot:
+                repairs += _validate_scope(snapshot, count, recover)
             cards.append(snapshot)
         elif recover:
             # The UI can use the history title if the captured card is unreadable.
@@ -125,6 +149,8 @@ def _validate_history_and_attachments(data, recover):
             repairs += 1
         else:
             raise ValueError("Invalid history snapshot")
+    for item in data["items"]:
+        repairs += _validate_scope(item, count, recover)
     for card in cards:
         token = card.get("attachment")
         if token is not None and not valid_token(token):
@@ -146,7 +172,10 @@ class Workspace:
             self.db.execute("CREATE TABLE IF NOT EXISTS workspace (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
         try:
             self.references = References(self.db)
+            self.repaired_fields = 0
             self.data = self._load()
+            self.attachments = AttachmentIndex(self.db, self.files)
+            self.attachments.reconcile(self.data)
         except Exception:
             self.db.close()
             raise
@@ -173,6 +202,7 @@ class Workspace:
                                 "id INTEGER PRIMARY KEY, recovered_at TEXT DEFAULT CURRENT_TIMESTAMP, "
                                 "body TEXT NOT NULL)")
                 self.db.execute("INSERT INTO workspace_recovery (body) VALUES (?)", (original,))
+            self.repaired_fields = repairs
             log.warning("workspace.recovered 已保留修复前工作区 修复字段数=%d", repairs)
             return data
         return None
@@ -188,7 +218,9 @@ class Workspace:
             stage = "sqlite"
             writing = monotonic()
             with self.db:
+                self.db.execute("BEGIN IMMEDIATE")
                 links = self.references.commit(data)
+                self.attachments.commit(data)
                 self.db.execute("INSERT OR REPLACE INTO workspace VALUES (1, ?)", (body,))
             committed = monotonic()
             for token in links:
@@ -208,11 +240,9 @@ class Workspace:
 
     @trace_call
     def start_file(self, name):
-        safe = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", name).strip(" .")[:150].rstrip(" .")
-        if not safe or os.path.isreserved(safe):
-            safe = "attachment_" + safe
         token = uuid.uuid4().hex
         folder = self.files / token
+        safe = safe_name(folder, name)
         folder.mkdir(parents=True)
         self.pending[token] = folder / safe
         return token
@@ -225,44 +255,34 @@ class Workspace:
         with tmp.open("ab") as stream:
             stream.write(base64.b64decode(encoded, validate=True))
         if final:
-            tmp.replace(dest)
+            self.attachments.stage(token, dest, tmp)
+            tmp.rename(dest)
             del self.pending[token]
             log.info("attachment.commit 附件副本保存成功")
 
     def resolve(self, token):
         if not valid_token(token) or token in self.pending:
             return None
-        folder = self.files / token
-        try:
-            # Check the directory and each entry without following shortcuts,
-            # junctions or symlinks, including when an attachment was replaced.
-            for directory in (self.files, folder):
-                info = directory.lstat()
-                if not stat.S_ISDIR(info.st_mode) or info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
-                    return None
-            for path in folder.iterdir():
-                info = path.lstat()
-                if (path.name.casefold() != PART_FILE and stat.S_ISREG(info.st_mode)
-                        and not info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
-                        and info.st_nlink == 1):
-                    return path
-        except OSError:
-            return None
-        return None
+        return self.attachments.resolve(token)
 
     @trace_call
     def initial(self):
         previews = {}
+        manifest = None
         if self.data:
             rows = self.data["items"] + [h.get("value") for h in self.data["history"]]
             for row in rows:
                 if not row or row.get("k") != "img":
                     continue
                 key = row.get("attachment")
-                if isinstance(key, str) and key and key not in previews:
-                    file = self.resolve(key)
+                if valid_token(key) and key not in previews and key not in self.pending:
+                    if manifest is None:
+                        manifest = self.attachments.manifest()
+                    file = self.attachments.resolve(key, manifest)
                     previews[key] = file.as_uri() if file else ""
-        return json.dumps({"data": self.data, "previews": previews})
+        return json.dumps({"data": self.data, "previews": previews,
+                           "recoveryFiles": self.attachments.uncommitted_count(),
+                           "repairedFields": self.repaired_fields})
 
     @trace_call
     def abort(self, token):

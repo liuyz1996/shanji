@@ -135,11 +135,8 @@
     input.maxLength = 180;
     const body = finder.querySelector('.fbody');
 
-    let composing = false, fuzzy = false, rows = [], cursor = 0;
-    function highlight() {
-      rows.forEach((r,i) => r.classList.toggle('focus', i === cursor));
-      rows[cursor]?.scrollIntoView({block:'nearest'});
-    }
+    let composing = false;
+    finder.routeState = {createTyped, pending:()=>composing, fuzzy:false};
     function creationButton(query, pending) {
       const create = body.querySelector('[data-cmd=create]');
       if (!create) return null;
@@ -152,8 +149,7 @@
       return create;
     }
     function suggest(event) {
-      rows = [];
-      cursor = 0;
+      finder.routeState.fuzzy = false;
       const pending = composing || event.isComposing;
       const query = composingQuery(input.value.trim(),pending);
       const create = creationButton(query, pending);
@@ -161,7 +157,7 @@
       if (!query || body.querySelector('.frow') || !body.querySelector('.fnothing')) return;
       const result = projectMatches(query,pending);
       const ids = result.ids;
-      fuzzy = result.fuzzy;
+      const fuzzy = finder.routeState.fuzzy = result.fuzzy;
       if (!ids.length) {
         if (result.conflict) body.querySelector('.fnothing').textContent='客户简称相同，请补全客户名称';
         return;
@@ -172,56 +168,37 @@
       else if (result.conflict) heading.textContent = '客户简称相同 · Tab 补全或点选';
       else if (fuzzy) heading.textContent = '相似项目 · Tab 采纳，回车按原字新建';
       else heading.textContent = '匹配项目 · 回车选择';
-      rows = ids.slice(0,limit).map(id => suggestion(id, importing));
+      const rows = ids.slice(0,limit).map(id => suggestion(id, importing));
       body.replaceChildren(heading, ...rows);
       if (create) body.append(create);
-      highlight();
     }
     retainImeTarget(input,body,'button[data-to]', value => { composing = value; });
     input.addEventListener('input', suggest);
-    function intercept(event) {
-      if (composing || event.isComposing || event.keyCode === 229) {
-        event.stopImmediatePropagation();
-        return true;
-      }
-      if (event.key === 'Enter' && (event.repeat || event.altKey || event.metaKey || event.shiftKey)) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        return true;
-      }
-      return false;
+  }
+
+  // Expose the actual destination button, preserving the separate pin and
+  // favorite actions. The live search keeps DOM focus during arrow navigation.
+  let resultSequence = 0;
+  function markCandidate(input, body, buttons, active) {
+    if (!body.id) {
+      body.id = 'projectResults-' + ++resultSequence;
+      body.setAttribute('role','group');
+      body.setAttribute('aria-label','项目候选');
+      input.setAttribute('aria-controls',body.id);
     }
-    function newProjectRequested(event) {
-      return event.key === 'Enter' && input.value.trim() &&
-        body.querySelector('.fnothing') && !body.querySelector('.frow');
+    buttons.forEach((button,i) => {
+      button.id = body.id + '-' + i;
+      button.closest('.frow').classList.toggle('focus',button === active);
+    });
+    if (!active) {
+      input.removeAttribute('aria-activedescendant');
+      return;
     }
-    input.addEventListener('keydown', event => {
-      if (intercept(event)) return;
-      if (event.altKey || event.metaKey || event.shiftKey) return;
-      if (newProjectRequested(event)) {
-        event.stopImmediatePropagation();
-        event.preventDefault();
-        createTyped(0);
-        return;
-      }
-      if (!rows[cursor]?.isConnected) return;
-      if (event.ctrlKey && event.key !== 'Enter') return;
-      if (!['Tab','Enter','ArrowDown','ArrowUp'].includes(event.key)) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      const id = Number(rows[cursor].dataset.pid);
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-        cursor = (cursor + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
-        highlight();
-      } else if (event.key === 'Tab') {
-        input.value = projectName(id);
-        input.dispatchEvent(new Event('input'));
-      } else if (!event.repeat) {
-        const mode = importing && event.ctrlKey ? 1 : 0;
-        if (fuzzy) createTyped(mode);
-        else choose(id,mode);
-      }
-    },true);
+    input.setAttribute('aria-activedescendant',active.id);
+    const row = active.closest('.frow');
+    const bounds = body.getBoundingClientRect(), target = row.getBoundingClientRect();
+    if (target.top < bounds.top) body.scrollTop += target.top - bounds.top;
+    else if (target.bottom > bounds.bottom) body.scrollTop += target.bottom - bounds.bottom;
   }
   const match = index();
   function projectMatches(raw, composing) {
@@ -344,11 +321,13 @@
     if (!input.length) return {id:-1, error:value ? '请输入项目名称' : '', preview:''};
     if (/^(?:[a-z]:[\\/]|[\\/]{2})/i.test(value)) return {id:-1,error:'这是本机路径，请切到文件夹确认'};
     const {paths,roots,owners,joined} = directory();
-    const literal = paths.get(pathKey(input));
+    // Legacy libraries may contain both spaced and unspaced spellings.
+    const verbatim = projects.indexOf(value);
+    const literal = verbatim >= 0 ? {id:verbatim,parts:input} : paths.get(pathKey(input));
     if (!literal && ownerConflict(owners,value)) return {id:-1, error:'客户简称相同，请补全客户名称'};
     const compressed = input.length === 1 ? joined.get(key(value)) : null;
     const parts = literal?.parts || compressed?.parts || resolveRoot(input,roots);
-    const existing = paths.get(pathKey(parts));
+    const existing = literal || paths.get(pathKey(parts));
     const additions = [];
     let prefix = [];
     for (const part of parts) {
@@ -530,5 +509,5 @@
     const roots = rows.filter(row=>row.root);
     return {parent:roots.length===1 ? roots[0] : null, levels:parts};
   }
-  window.sjSuggestions = {folderDirectory, folderSearch, folderPlan, projectPlan, ensureProject, install, composingQuery, retainImeTarget, projectMatches, projectLabels, ownerAliases, wideLabel, sharedCustomer, ownerConflict};
+  window.sjSuggestions = {folderDirectory, folderSearch, folderPlan, projectPlan, ensureProject, install, markCandidate, composingQuery, retainImeTarget, projectMatches, projectLabels, ownerAliases, wideLabel, sharedCustomer, ownerConflict};
 })();

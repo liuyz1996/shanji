@@ -1,5 +1,6 @@
 """Only expose workspace-specific operations to the local page."""
 import base64
+import json
 import logging
 from dataclasses import dataclass, field
 from time import monotonic
@@ -8,7 +9,7 @@ from PySide6.QtCore import QObject, Slot, QUrl
 from PySide6.QtGui import QDesktopServices
 
 from ..diagnostics import operation
-from ..storage.references import COPY_LIMIT, copy_content_ok, eligible
+from ..storage.references import COPY_LIMIT, StaleOfferError, copy_content_ok, eligible
 
 log = logging.getLogger(__name__)
 
@@ -32,6 +33,7 @@ class StorageBridge(QObject):
         self._failed = None
         self._file_index = 0
         self._transfers = {}
+        self._rejected = []
 
     @Slot()
     def startBatch(self):
@@ -68,13 +70,22 @@ class StorageBridge(QObject):
                 log.exception("workspace.read_failed elapsed_ms=%.2f", (monotonic() - started) * 1000)
                 return ""
 
+    @Slot(result=str)
+    def rejectedOffers(self):
+        return json.dumps(self._rejected)
+
     @Slot(str, result=bool)
     def save(self, body):
+        self._rejected = []
         with operation("save", self._batch):
             started = monotonic()
             try:
                 self.store.save(body)
                 return True
+            except StaleOfferError as error:
+                self._rejected = error.tokens
+                log.warning("workspace.offers_changed count=%d", len(self._rejected))
+                return False
             except Exception:
                 log.exception("workspace.save_failed elapsed_ms=%.2f", (monotonic() - started) * 1000)
                 return False

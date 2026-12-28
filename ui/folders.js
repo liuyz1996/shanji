@@ -57,7 +57,12 @@
     if (review) {review.inert = true;}
     s.busy = true;
     s.state.textContent = '正在核对文件夹…';
-    bridge.selectFolder(row.id, child, reply => {
+    const keys = batch.map(item => item.sourceRef).filter(Boolean);
+    function choose() {
+      if (!current(s)) {return;}
+      bridge.selectFolder(row.id, child, complete);
+    }
+    function complete(reply) {
       s.busy = false;
       if (review) {review.inert = false;}
       const target = JSON.parse(reply);
@@ -74,6 +79,15 @@
       const p = assignFolder(target);
       stop();
       putMany(batch, mode, p);
+    }
+    if (!keys.length) {choose();return;}
+    bridge.confirmOffers(JSON.stringify(keys), ok => {
+      if (ok) {choose();return;}
+      s.busy = false;
+      if (review) {review.inert = false;}
+      if (!current(s)) {return;}
+      s.state.textContent = '原件已移动或被替换。可恢复后重试，或重选并移除旧项。';
+      s.state.append(action('重选原件', pick, 'chooseFile'));
     });
   }
 
@@ -96,7 +110,11 @@
     for (const root of s.roots) {
       const line = ui('div', 'scope-line');
       line.append(ui('span', '', root.path), action('移出', () => {
-        bridge.forgetRoot(root.key, () => { if (current(s)) {load(s);} });
+        bridge.forgetRoot(root.key, ok => {
+          if (!current(s)) {return;}
+          if (ok) {load(s);}
+          else {s.state.textContent = '无法移出目录，请稍后重试';}
+        });
       }));
       s.list.append(line);
     }
@@ -272,6 +290,8 @@
     s.input.hidden = false;
     s.state.textContent = '查找文件夹…';
     s.loading = true;
+    s.loadFailed = false;
+    s.visible = [];
     s.list.replaceChildren();
     s.footer.replaceChildren();
     bridge.scan(request);
@@ -281,7 +301,17 @@
   function received(number, raw) {
     const s = session;
     if (!s || number !== s.request || !current(s)) {return;}
-    cache = JSON.parse(raw);
+    const result = JSON.parse(raw);
+    if (result.error) {
+      s.loading = false;
+      s.loadFailed = true;
+      s.state.textContent = result.error;
+      const retry = action('重试', () => load(s));
+      retry.id = 'retryFolders';
+      s.footer.replaceChildren(retry);
+      return;
+    }
+    cache = result;
     fill(s, cache);
   }
 
@@ -306,6 +336,14 @@
 
   function navigate(s, e) {
     if (!canNavigate(s, e)) {return;}
+    if (s.loadFailed) {
+      if (e.key === 'Enter' && !e.repeat) {
+        e.preventDefault();
+        e.stopPropagation();
+        load(s);
+      }
+      return;
+    }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       const n = s.visible.length;
@@ -420,7 +458,7 @@
     toggle.innerHTML = ic('PanelsTopLeft', BUTTON_SYMBOL);
     toggle.append('切到项目');
     window.sjSuggestions.retainImeTarget(input, list, '.folder-choice', value => {s.composing = value;});
-    input.oninput = () => { if (!s.loading && !s.busy && current(s) && !s.input.hidden) {draw(s);} };
+    input.oninput = () => { if (!s.loading && !s.loadFailed && !s.busy && current(s) && !s.input.hidden) {draw(s);} };
     input.onkeydown = e => navigate(s,e);
     if (cache) {fill(s,cache);}
     else {load(s);}

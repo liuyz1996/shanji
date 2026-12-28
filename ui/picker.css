@@ -235,3 +235,20 @@ body:not(.importing) #shelf #drop:not([hidden]) {
   body:not(.importing) #shelf #drop .folder-actions {min-height:32px;height:32px;padding-top:0;margin-top:1px}
   body:not(.importing) #shelf #drop .capture-note {max-height:26px}
 }
+
+/* A stable search origin with scrolling confined to the results. The floating
+   host already caps popup height for short windows and storage retry strips. */
+body #popup:has(> #projectChooser > .finder:not([hidden])) {
+  height:var(--route-height,460px);
+  display:flex;
+  flex-direction:column;
+}
+body #popup[hidden]:has(> #projectChooser) {display:none}
+body #popup > #projectChooser:has(> .finder:not([hidden])) {
+  display:flex;flex-direction:column;flex:1;min-height:0
+}
+body #popup > #projectChooser .finder :is(.fsearch,.ffoot) {flex-shrink:0}
+body #popup .finder .frow.focus,
+#shelf #drop .finder .frow.focus {
+  outline:2px solid #00695e;outline-offset:-2px;
+}
