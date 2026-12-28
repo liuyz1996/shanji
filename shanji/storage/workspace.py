@@ -9,6 +9,7 @@ from pathlib import Path
 from time import monotonic
 
 from ..diagnostics import trace_call
+from . import view_state
 from .references import References
 from .attachments import AttachmentIndex, PART_FILE, safe_name
 from ..windows.press import KEYS, MODES
@@ -171,9 +172,11 @@ class Workspace:
         with self.db:
             self.db.execute("CREATE TABLE IF NOT EXISTS workspace (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
         try:
+            view_state.initialize(self.db)
             self.references = References(self.db)
             self.repaired_fields = 0
             self.data = self._load()
+            view_state.restore(self.db, self.data)
             self.attachments = AttachmentIndex(self.db, self.files)
             self.attachments.reconcile(self.data)
         except Exception:
@@ -208,35 +211,20 @@ class Workspace:
         return None
 
     @trace_call
+    def save_view(self, raw):
+        view_state.save(self.db, self.data, raw)
+        log.debug("workspace.view_saved")
+
+    @trace_call
     def save(self, body):
-        started = monotonic()
-        stage = "decode"
-        try:
-            data = json.loads(body)
-            stage = "validate"
-            validate(data)
-            stage = "sqlite"
-            writing = monotonic()
-            with self.db:
-                self.db.execute("BEGIN IMMEDIATE")
-                links = self.references.commit(data)
-                self.attachments.commit(data)
-                self.db.execute("INSERT OR REPLACE INTO workspace VALUES (1, ?)", (body,))
-            committed = monotonic()
-            for token in links:
-                self.references.pending.pop(token, None)
-        except Exception:
-            # The bridge logs the sanitized exception. Report only the stage here.
-            log.warning("workspace.stage_failed stage=%s elapsed_ms=%.2f",
-                        stage, (monotonic() - started) * 1000)
-            raise
-        self.data = data
-        if log.isEnabledFor(logging.DEBUG):
-            marked = sum(bool(card.get("star")) for card in data["items"] if card.get("k") in ("file", "img"))
-            log.debug("workspace.favorites file_items=%d folders=%d", marked, len(data.get("folderStars", [])))
-        log.info("workspace.commit 本地保存成功 项目=%d 卡片=%d check_ms=%.2f sql_ms=%.2f",
-                 len(data["projects"]), len(data["items"]), (writing - started) * 1000,
-                 (committed - writing) * 1000)
+        result = commit_snapshot(self.db, self.references, self.attachments, body)
+        self.accept_commit(result)
+
+    def accept_commit(self, result):
+        """Publish on the owning thread only after the SQLite commit succeeded."""
+        self.data, links = result
+        for token in links:
+            self.references.pending.pop(token, None)
 
     @trace_call
     def start_file(self, name):
@@ -302,3 +290,32 @@ class Workspace:
             self.abort(token)
         self.db.close()
         log.info("workspace.closed pending_at_exit=%d", pending)
+
+
+def commit_snapshot(db, references, attachments, body):
+    started = monotonic()
+    stage = "decode"
+    try:
+        data = json.loads(body)
+        stage = "validate"
+        validate(data)
+        stage = "sqlite"
+        writing = monotonic()
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            links = references.commit(data)
+            attachments.commit(data)
+            db.execute("INSERT OR REPLACE INTO workspace VALUES (1, ?)", (body,))
+        committed = monotonic()
+    except Exception:
+        # The bridge logs the sanitized exception. Report only the stage here.
+        log.warning("workspace.stage_failed stage=%s elapsed_ms=%.2f",
+                    stage, (monotonic() - started) * 1000)
+        raise
+    if log.isEnabledFor(logging.DEBUG):
+        marked = sum(bool(card.get("star")) for card in data["items"] if card.get("k") in ("file", "img"))
+        log.debug("workspace.favorites file_items=%d folders=%d", marked, len(data.get("folderStars", [])))
+    log.info("workspace.commit 本地保存成功 项目=%d 卡片=%d check_ms=%.2f sql_ms=%.2f",
+             len(data["projects"]), len(data["items"]), (writing - started) * 1000,
+             (committed - writing) * 1000)
+    return data, links

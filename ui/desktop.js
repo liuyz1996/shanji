@@ -90,6 +90,11 @@
   new QWebChannel(qt.webChannelTransport, async ({objects: {host, workspace, controls, fileIcons, collection, previews}}) => {
     const records = window.mountRecordViewport();
     const artwork = window.mountIcons(fileIcons);
+    if (workspace) {
+      artwork.parentHints=keys=>new Promise(resolve=>{
+        workspace.parentHints(JSON.stringify(keys),result=>resolve(JSON.parse(result)));
+      });
+    }
     window.sjArtwork = artwork;
     window.sjFolderStars = window.mountFolderStars(artwork,state=>host.controlState('folderStar',state));
     window.sjFavoriteAction = row => {

@@ -188,3 +188,76 @@ class BatchIntegrity(SurfaceHarness):
         )
         self.assertEqual(self.saved()["items"], [])
         self.js("click('#drop .cancel')")
+
+    def test_nested_customer_choice_rechecked_on_new_contents(self):
+        self.js("""
+          sjDesktop.importText('甲密');sjDesktop.importText('乙密');
+          el('.sj-review').open=true;click('.sj-clients');
+          [...drop.querySelectorAll('.sj-client')].forEach((f,i)=>{
+            f.value=projects[i];f.dispatchEvent(new Event('change'));
+          });
+          click('.batch-only');sjDesktop.importText('丙密');
+          el('.sj-review').open=true;
+          const f=[...drop.querySelectorAll('.sj-client')].at(-1);
+          f.value=projects[2];f.dispatchEvent(new Event('change'));
+          const d=new DataTransfer();
+          d.items.add(new File(['ok'],'甲.txt',{type:'text/plain'}));
+          el('#drop [data-to="0"]').dispatchEvent(new DragEvent('drop',
+            {dataTransfer:d,bubbles:true,cancelable:true}));
+        """)
+        self.assertFalse(self.saved()["items"])
+        self.assertTrue(self.js("return queued.length===3 && el('.sj-review').open"))
+        self.js("""click('#drop [data-to="0"]')""")
+        self.assertFalse(self.saved()["items"])
+        self.js("""
+          [...drop.querySelectorAll('.batch-only')].find(b=>b.innerText.includes('丙客户')).click();
+          click('#drop [data-to="2"]');
+        """)
+        saved = self.saved()
+        self.assertEqual([(v["t"], v["p"]) for v in saved["items"]], [("丙密", 2)])
+        self.assertEqual(
+            self.js("return queued.map(i=>i.t).sort()"),
+            sorted(["甲密", "乙密", "甲.txt"]),
+        )
+        self.js("click('#drop .cancel')")
+
+    def test_duplicate_parent_names_show_shortest_distinct_suffix(self):
+        (self.area / "甲").mkdir()
+        (self.area / "乙").mkdir()
+        self.present(self.offer("甲/data"), self.offer("乙/data"))
+        for _ in range(75):
+            labels = self.js("""
+              el('.sj-review').open=true;
+              return Array.from(drop.querySelectorAll('.sj-entry .sj-label'),e=>e.title);
+            """)
+            if labels[0] != labels[1]:
+                break
+            QTest.qWait(18)
+        self.assertNotEqual(labels[0], labels[1])
+        self.assertIn("甲", labels[0])
+        self.assertNotIn(str(self.area), labels[0])
+        self.js("click('#drop .cancel')")
+
+    def test_retry_mixed_stale_batch_reports_only_actual_success(self):
+        from unittest.mock import patch
+
+        self.present(self.offer("暂留"), self.offer("成功"))
+        path = self.area / "暂留" / "同名报价.pdf"
+        path.rename(path.with_name("已移走.pdf"))
+        self.assertTrue(self.flush())
+        with patch(
+            "shanji.storage.writer.commit_snapshot", side_effect=OSError("failure")
+        ):
+            with self.assertLogs("shanji", "ERROR"):
+                self.js("""click('#drop [data-to="0"]')""")
+                self.assertFalse(self.flush())
+        self.js("click('#toast [data-retry]')")
+        self.assertEqual(len(self.saved()["items"]), 1)
+        self.assertTrue(
+            self.js("""
+          return /已收 1/.test(el('#toast').innerText) && !!el('#toast [data-act=view-saved]') &&
+            !!el('#toast button:not(.doit)');
+        """)
+        )
+        self.js("click('#toast button:not(.doit)')")
+        self.assertEqual(self.saved()["items"], [])

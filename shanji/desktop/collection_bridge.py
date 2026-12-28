@@ -4,11 +4,13 @@ import json
 import logging
 import sqlite3
 from pathlib import Path
+from threading import Event
 
-from PySide6.QtCore import QObject, QThreadPool, Signal, Slot, QUrl, Qt
+from PySide6.QtCore import QObject, QThreadPool, QTimer, Signal, Slot, QUrl, Qt
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QFileDialog
 
+from ..storage import references as sources
 from ..storage.references import list_folders, LocalFile
 
 _SCOPE_FAILURE = "目录读取失败，请稍后重试"
@@ -26,8 +28,40 @@ def offers_for(references, paths):
     return {"files": entries, "skipped": len(paths) - len(entries)}
 
 
+def _retire_pool(pool, *_):
+    # A QObject child pool would synchronously join a Python worker while
+    # destroying the bridge. Keep the pool alive until the worker has exited.
+    try:
+        pool.clear()
+        if pool.activeThreadCount():
+            QTimer.singleShot(25, partial(_retire_pool, pool))
+        else:
+            pool.deleteLater()
+    except RuntimeError:
+        # QApplication may have already destroyed the pool at process exit.
+        return
+
+
+def _inspect_offers(check, ready, closed):
+    _, cancelled, files = check
+    try:
+        ok = all(not closed.is_set() and not cancelled.is_set() and sources._same_file(file)
+                 for file in files.values())
+    except Exception:
+        log.warning("collection.check_failed")
+        ok = False
+    if not cancelled.is_set() and not closed.is_set():
+        try:
+            ready.emit(check, ok)
+        except RuntimeError:
+            # The window was destroyed during a filesystem call.
+            return
+
+
 class CollectionBridge(QObject):
     listed = Signal(int, str)
+    offersChecked = Signal(int, bool)
+    _checked = Signal(object, bool)
     _ready = Signal(int, object, bool)
 
     def __init__(self, window, references):
@@ -38,6 +72,13 @@ class CollectionBridge(QObject):
         self.pool.setMaxThreadCount(1)
         self._ready.connect(self._complete, Qt.QueuedConnection)
         self.choosing = False
+        self._closed = Event()
+        self.destroyed.connect(self._closed.set)
+        self.check_pool = QThreadPool()
+        self.destroyed.connect(partial(_retire_pool, self.check_pool))
+        self.check_pool.setMaxThreadCount(1)
+        self._check = None
+        self._checked.connect(self._finish_check, Qt.QueuedConnection)
 
     def _choose(self, directory):
         if self.choosing:
@@ -89,17 +130,40 @@ class CollectionBridge(QObject):
         log.info("collection.root_forgotten")
         return True
 
-    @Slot(str, result=bool)
-    def confirmOffers(self, raw):
+    @Slot(int)
+    def cancelCheck(self, request):
+        if self._check and self._check[0] == request:
+            self._check[1].set()
+            self._check = None
+            self.check_pool.clear()
+
+    @Slot(int, str)
+    def confirmOffers(self, request, raw):
+        """Only snapshot immutable offers here. Never send SQLite handles to workers."""
+        if self._check:
+            self.cancelCheck(self._check[0])
         try:
             keys = json.loads(raw)
-            if not isinstance(keys, list) or not all(isinstance(k, str) for k in keys):
-                return False
-            self.refs.verify_offers(set(keys))
-            return True
-        except (ValueError, RecursionError):
+            if not isinstance(keys, list) or not keys or not all(isinstance(k, str) for k in keys):
+                raise ValueError("Invalid selection")
+            files = {key: self.refs.pending[key] for key in keys}
+            check = (request, Event(), files)
+            self._check = check
+            self.check_pool.start(partial(_inspect_offers, check, self._checked, self._closed))
+        except (KeyError, ValueError, RecursionError, RuntimeError):
+            self._check = None
+            self.offersChecked.emit(request, False)
+
+    @Slot(object, bool)
+    def _finish_check(self, check, ok):
+        if check is not self._check:
+            return
+        self._check = None
+        request, _, files = check
+        ok = ok and all(self.refs.pending.get(key) is file for key, file in files.items())
+        if not ok:
             log.warning("collection.original_unavailable")
-            return False
+        self.offersChecked.emit(request, ok)
 
     def _failed(self):
         log.warning("collection.scan_failed")

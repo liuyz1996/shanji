@@ -259,7 +259,8 @@ class ProjectLists(SurfaceHarness):
 
     def test_existing_project_only_navigation_coalesces_and_edits_persist(self):
         self.pause_navigation_save()
-        with patch.object(self.store, 'save', wraps=self.store.save) as save:
+        with patch.object(self.store, 'save_view', wraps=self.store.save_view) as save, \
+                patch.object(self.store, 'save', wraps=self.store.save) as contents:
             for project in [1,0,1]:
                 self.js(f'qaSelect({project})')
                 self.assertTrue(self.js('return !!qaTimer.callback'))
@@ -267,6 +268,7 @@ class ProjectLists(SurfaceHarness):
             self.js('qaFire()')
             self.wait_for_store(lambda:self.store.data['project']==1)
             self.assertEqual(save.call_count, 1)
+            contents.assert_not_called()
             self.js("""
               qaSelect(0);
               detail(items[1]);el('#edit').value='切换后立即编辑';click('#update');
@@ -289,7 +291,7 @@ class ProjectLists(SurfaceHarness):
 
     def test_view_write_failure_can_retry(self):
         self.pause_navigation_save()
-        with patch.object(self.store, 'save', side_effect=OSError('expected')), self.assertLogs('shanji', 'ERROR'):
+        with patch.object(self.store, 'save_view', side_effect=OSError('expected')), self.assertLogs('shanji', 'ERROR'):
             self.js('qaSelect(1);qaFire()')
             self.wait_for("el('#toast [data-retry]')")
         self.assertEqual(self.store.data['project'],0)

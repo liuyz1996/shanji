@@ -2,6 +2,11 @@
 // separate task title, so their original name stays available on conversion.
 window.sjChanges = (() => {
   const editable = row => row.k === 'text' && !row.sourceRef && !row.attachment;
+  function textKind(text) {
+    if (asText(text).k !== 'link') return 'text';
+    try { return new URL(text).hostname && text.split('/')[2] ? 'link' : 'text'; }
+    catch { return 'text'; }
+  }
   function retireLegacyTitle(row) {
     if (!editable(row) || row.todo || !row.savedTitle) return;
     if (row.original && row.original!==row.t) row.originalText ??= row.original;
@@ -70,7 +75,10 @@ window.sjChanges = (() => {
         return;
       }
       if (prior?.unchanged()) putNotice(prior.rows,prior.mode,prior.undo,prior.info);
-      else queueMicrotask(()=>msg(type==='edit'?'已撤销编辑':'已恢复处理状态'));
+      else {
+        const suffix=type==='check' && project===-1 ? ' · '+projectName(item.p) : '';
+        queueMicrotask(()=>msg(type==='edit'?'已撤销编辑':'已恢复处理状态'+suffix));
+      }
     });
     const button=document.querySelector('#toast button');
     if (!button) return;
@@ -100,7 +108,8 @@ window.sjChanges = (() => {
     if (action!=='check' || !row?.todo || !items.includes(row)) return actOn(row,action);
     const before={...row};
     actOn(row,action);
-    notify(row,before,'check',row.done?'已完成待办':'已恢复待办');
+    const label=row.done?'已完成待办':'已恢复待办';
+    notify(row,before,'check',project===-1 ? label+' · '+projectName(row.p) : label);
   };
-  return {editable, restoreText, retireLegacyTitle, reversal, notify};
+  return {editable, textKind, restoreText, retireLegacyTitle, reversal, notify};
 })();

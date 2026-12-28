@@ -148,7 +148,7 @@ body.library-mode #shelf #list .sj-page:empty{--estimate:66px}
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:pre-wrap;overflow-wrap:anywhere;
   text-overflow:ellipsis;overflow:hidden
 }
-#shelf #list .item.done .bodytext b{color:#64817e;text-decoration:line-through;opacity:1}
+#shelf #list .item.done .bodytext b{color:#4f6d69;text-decoration:line-through;opacity:1}
 #shelf #list .item.done{opacity:1}
 #shelf #list .item .row>:is(.type,.attachmentIcon,.sj-symbol,.photo,.sj-task-thumb){
   width:38px;height:35px;border-radius:8px;flex:none;object-fit:cover;margin:0
@@ -169,7 +169,7 @@ body.library-mode #shelf #list .sj-page:empty{--estimate:66px}
 #shelf #list .sj-byline .labelP span{min-width:0;text-overflow:ellipsis;overflow:hidden}
 #shelf #list .sj-pinned{display:flex;align-items:center;color:var(--jade)}
 #shelf #list .check{
-  width:21px;height:21px;flex:none;margin:0 8px 0 4px;
+  width:28px;height:28px;flex:none;margin:0 5px 0 0;
   border:1.6px solid #668784;color:white;background:none;box-shadow:none
 }
 #shelf #list .done .check{background:#229081;border-color:#229081}
@@ -177,7 +177,14 @@ body.library-mode #shelf #list .sj-page:empty{--estimate:66px}
 #shelf #list .sj-task .tag button{font-size:var(--ui-meta);max-width:100%;line-height:1.4;min-height:19px}
 #shelf #list .sj-task .tag .late{color:#a44718}
 #shelf #list .sj-task .tag .due{color:#81602b}
-#shelf #list .sj-task .tag{flex:none;gap:6px}
+#shelf #list .sj-task .tag{flex:0 1 auto;min-width:0;gap:6px}
+#shelf #list .sj-task .sj-byline{flex-wrap:wrap;row-gap:2px}
+#shelf #list .sj-task .sj-task-project{
+  display:flex;align-items:center;gap:4px;align-self:flex-start;max-width:100%;height:auto;
+  text-align:left;white-space:normal;overflow-wrap:anywhere;color:#12695e;padding:0;
+  font:440 var(--ui-meta)/1.36 "Segoe UI","Shanji SC",sans-serif
+}
+body #shelf #drop .finder .frow .fpin{width:28px;max-width:28px;flex:none}
 #shelf #list .sj-task .tag [data-act=project],#shelf #list .sj-task .tag [data-act=when]{display:none}
 #shelf #list .sj-task:focus-within .tag [data-act=when]{display:inline-flex}
 #shelf #list .sj-task .tag button.due{color:#536f73}
@@ -207,6 +214,10 @@ body:not(.importing) #shelf #quick{
   flex:1;min-width:0;display:flex;align-items:center;gap:4px;height:44px;
   padding:3px 5px;border-radius:18px;margin:0;background:#eaf2f184;
   border:1px solid #2463561c;box-shadow:none
+}
+#shelf #quick .sj-limit{
+  position:absolute;right:0;bottom:100%;max-width:100%;padding:4px 9px;z-index:2;
+  pointer-events:none;font-size:var(--ui-meta);color:#724008;background:#fff3df;border-radius:9px
 }
 body:not(.importing) #shelf #quick:focus-within{background:white;box-shadow:inset 0 0 0 1px #78bfaf}
 #shelf #quick input{font-size:var(--ui-action);height:34px;min-width:0;flex:1;width:auto;padding:0 2px;color:var(--ink)}
@@ -332,6 +343,10 @@ body.library-mode #shelf #quick .ic svg{width:20px;height:20px}
   body.library-mode #shelf .sj-tools:has(input:not(:placeholder-shown)) .sj-title{display:none}
   body.library-mode #shelf .sj-source{margin:0;padding:0}
   body.library-mode #shelf .sj-title .sj-total{display:none}
+}
+@container workspace (max-width:390px){
+  #shelf .sj-tools .sj-source.active select{width:38px;padding:0;color:transparent}
+  #shelf .sj-tools .sj-source.active option{color:var(--ink)}
 }
 @container workspace (max-width:348px){
   body:not(.library-mode) #shelf header .ic{width:30px}

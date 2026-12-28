@@ -16,26 +16,29 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   // The web page must not turn arbitrary paths or linked originals into previews.
   window.sjStoredImage=(item,url)=>item?.k==='img' && !!item.attachment &&
     Object.hasOwn(previews,item.attachment) && previews[item.attachment]===url && item.img===url;
-  seedProjects.length = 0;
-  projects = data?.projects ?? [];
-  window.sjFolderStars.load(data?.folderStars);
-  items = data?.items ?? [];
-  for (const row of items) window.sjChanges.restoreText(row);
-  history = data?.history ?? [];
-  serial = data?.serial ?? 1;
-  project = data?.project ?? -1;
-  tab = data?.tab ?? 0;
-  pinnedIds = data?.pinnedIds ?? [];
-  usedIds = data?.usedIds ?? [];
-  // Keep the three-key field readable by the v0.6 desktop on rollback.
   const legacyKey = data?.mod ?? 'Alt';
-  mod = data?.collectionKey ?? legacyKey;
-  window.sjCaptureMode = data?.captureMode === 'hold' ? 'hold' : 'double';
-  paper.value = data?.paper ?? '';
-  autoHide = data?.autoHide ?? false;
-  for (const v of [...items, ...history.map(h => h.value)]) {
-    if (v?.k === 'img') v.img = previews[v.attachment] || '';
+  function restoreWorkspace() {
+    seedProjects.length = 0;
+    projects = data?.projects ?? [];
+    window.sjFolderStars.load(data?.folderStars);
+    items = data?.items ?? [];
+    for (const row of items) window.sjChanges.restoreText(row);
+    history = data?.history ?? [];
+    serial = data?.serial ?? 1;
+    project = data?.project ?? -1;
+    tab = data?.tab ?? 0;
+    pinnedIds = data?.pinnedIds ?? [];
+    usedIds = data?.usedIds ?? [];
+    // Keep the three-key field readable by the v0.6 desktop on rollback.
+    mod = data?.collectionKey ?? legacyKey;
+    window.sjCaptureMode = data?.captureMode === 'hold' ? 'hold' : 'double';
+    paper.value = data?.paper ?? '';
+    autoHide = data?.autoHide ?? false;
+    for (const v of [...items, ...history.map(h => h.value)]) {
+      if (v?.k === 'img') v.img = previews[v.attachment] || '';
+    }
   }
+  restoreWorkspace();
   const imageMissing = v => v.k === 'img' && !v.img;
   const missingImageText = '本地图片副本缺失';
   const originalCard = card;
@@ -117,7 +120,16 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     collectionKey:mod, captureMode:window.sjCaptureMode, autoHide, paper:paper.value,
     folderRefs:window.sjFolderRefs, folderStars:window.sjFolderStars.snapshot()
   }, (k, v) => k === 'img' ? undefined : v);
-  let saved = snapshot(), pending = null, dirty = false;
+  const currentView=()=>JSON.stringify({project,tab,usedIds});
+  // Only a view over the existing model can use the lightweight write.
+  // In-place content edits call changed(); a replaced list is detected here.
+  const modelStamp=()=>[projects,projects.length,items,items.length,history,history.length,serial];
+  let committedModel=modelStamp();
+  function sameModel() {
+    return modelStamp().every((part,i)=>part===committedModel[i]);
+  }
+  let saved=data ? snapshot() : null, savedView=currentView(), pending=null;
+  let dirty=false, viewDirty=false, ticket=0;
   // Only one persist loop runs at a time. Qt receives these markers in the
   // same channel as begin/write/save, without another awaited round trip.
   let inBatch = false;
@@ -171,62 +183,113 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     handle.refused = true;
     discardImports(row=>row.upload===handle,'已跳过无效附件，请用选文件关联原件');
   }
+  function saveDeferred(body) {
+    return new Promise((resolve,reject)=>{
+      const id=++ticket;
+      const finish=(reply,success)=>{
+        if (reply!==id) return;
+        store.saveFinished.disconnect(finish);
+        resolve(success);
+      };
+      store.saveFinished.connect(finish);
+      try {store.saveDeferred(id,body);}
+      catch (error) {store.saveFinished.disconnect(finish);reject(error);}
+    });
+  }
   async function saveSnapshot(body) {
     startBatch();
-    if (await call('save',body)) return true;
+    // Large snapshots and original validation must not monopolize Qt's
+    // event thread. Keep only one outstanding ACK across all write paths.
+    const deferred=body.length>=128000 || items.some(row=>row.sourceRef);
+    const ok=deferred ? await saveDeferred(body) : await call('save',body);
+    if (ok) return true;
     if (await discardStaleOffers()) return false;
     throw new Error('save failed');
   }
-  async function persist() {
-    while (dirty) {
-      dirty = false;
-      const rows = [...items, ...history.map(h => h.value)].filter(Boolean);
-      for (const row of rows) {
-        if (!row.upload) continue;
-        const handle = row.upload;
-        if (!completed.has(handle)) {
-          if (handle.failed && row.id != null && detachRemoved(handle)) continue;
-          try {
-            startBatch();
-            completed.set(handle, await transfer(staged.get(handle)));
-            if (completed.get(handle)) artwork?.transferred(completed.get(handle));
-          } catch (error) {
-            handle.failed = true;
-            if (row.id != null && detachRemoved(handle)) continue;
-            throw error;
-          }
-          staged.delete(handle);
-          for (const entry of handle.detached || []) entry.value.attachment = completed.get(handle);
+  async function finishUploads() {
+    const rows = [...items, ...history.map(h => h.value)].filter(Boolean);
+    for (const row of rows) {
+      if (!row.upload) continue;
+      const handle = row.upload;
+      if (!completed.has(handle)) {
+        if (handle.failed && row.id != null && detachRemoved(handle)) continue;
+        try {
+          startBatch();
+          completed.set(handle, await transfer(staged.get(handle)));
+          if (completed.get(handle)) artwork?.transferred(completed.get(handle));
+        } catch (error) {
+          handle.failed = true;
+          if (row.id != null && detachRemoved(handle)) continue;
+          throw error;
         }
-        const copy = completed.get(handle);
-        if (copy) row.attachment = copy;
-        else if (!row.sourceRef) {
-          rejectUpload(handle);
-          continue;
-        } else {
-          row.copySkipped = true;
-          row.sub = '仅关联 · 小副本未保存';
-        }
-        delete row.upload;
+        staged.delete(handle);
+        for (const entry of handle.detached || []) entry.value.attachment = completed.get(handle);
       }
-      // Another user action may have added more attachments during the transfer.
-      if (dirty) continue;
-      const body = snapshot();
-      if (body === saved) continue;
-      if (!await saveSnapshot(body)) continue;
-      saved = body;
-      artwork?.committed();
+      const copy = completed.get(handle);
+      if (copy) row.attachment = copy;
+      else if (!row.sourceRef) {
+        rejectUpload(handle);
+        continue;
+      } else {
+        row.copySkipped = true;
+        row.sub = '仅关联 · 小副本未保存';
+      }
+      delete row.upload;
     }
-    if (toast.querySelector('[data-retry]')) msg('已保存');
+  }
+
+  async function saveView() {
+    const view=currentView();
+    if (view===savedView) return;
+    startBatch();
+    if (!await call('saveView',view)) throw new Error('view save failed');
+    savedView=view;
+  }
+
+  async function persist() {
+    while (dirty || viewDirty) {
+      if (!dirty && saved!==null && sameModel()) {
+        viewDirty=false;
+        try {await saveView();}
+        catch(error){viewDirty=true;throw error;}
+        continue;
+      }
+      dirty=false;
+      try {
+        await finishUploads();
+        // Only acknowledge the snapshot sent, never later changes made while waiting.
+        if (dirty) continue;
+        const body=snapshot(), view=currentView(), stamp=modelStamp();
+        viewDirty=false;
+        if (body===saved && view===savedView) {
+          committedModel=stamp;
+          continue;
+        }
+        if (!await saveSnapshot(body)) continue;
+        saved=body;
+        savedView=view;
+        committedModel=stamp;
+        artwork?.committed();
+      } catch(error) {
+        dirty=true;
+        throw error;
+      }
+    }
+    if (toast.querySelector('[data-retry]')) retryReceipt();
     return true;
   }
-  // Only a literal click on an existing project or tab can use this path.
-  // An edit, import, retry or exit always calls flush and includes the last view.
-  let browsing = false, viewTimer = 0;
+
+  // Only explicit view changes are coalesced into a small sidecar write.
+  let browsing=false,viewTimer=0;
+  function changed() {
+    dirty=true;
+    return flush();
+  }
   function onChange() {
-    if (!browsing) return flush();
+    if (!browsing) return changed();
+    viewDirty=true;
     clearTimeout(viewTimer);
-    viewTimer = setTimeout(flush, 150);
+    viewTimer=setTimeout(flush,150);
   }
   function browse(action) {
     const previous = browsing;
@@ -243,9 +306,9 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     const visible=feedback(accepted,skipped,rows.length-accepted,ok);
     if (ok || !visible) partial=null;
   }
-  function flush() {
+  function flush(force=false) {
     clearTimeout(viewTimer);
-    dirty = true;
+    if (force===true) dirty=true;
     if (!pending) {
       pending = Promise.resolve().then(persist).then(ok=>{
         batchProgress(ok);
@@ -281,11 +344,11 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   log = (...args) => {
     record(...args);
     history[0].time = new Date().toLocaleDateString('zh-CN') + ' ' + history[0].time;
-    flush();
+    changed();
   };
   render();
   const oldAppend = append;
-  append = v => { oldAppend(v); flush(); msg('已添加到随手写'); };
+  append = v => { oldAppend(v); changed(); msg('已添加到随手写'); };
   const oldDetail = detail;
   detail = v => {
     oldDetail(v);
@@ -366,6 +429,13 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
       }
     };
   }
+  function retryReceipt() {
+    const step=receipt;
+    if (step?.pending && !step.info?.advance && popup.hidden && !quickActive &&
+        step.rows.every(row=>refusals.has(row)||items.includes(row))) {
+      reportSaved(step);
+    } else msg('已保存');
+  }
   function reportSaved(step) {
     const {mode,undo,info}=step;
     const rows=step.rows.filter(row=>!refusals.has(row));
@@ -417,7 +487,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     if (feedback) partial={feedback,rows,skipped:info.skipped};
     if (quickActive && !feedback) close();
     flush().then(ok => {
-      if (receipt===step) receipt=null;
+      if (receipt===step && ok) receipt=null;
       if (feedback) return;
       // A later move or undo owns its feedback even if the import just finished saving.
       // Do not cover an editor, or allow an old undo to invalidate its card.
@@ -442,7 +512,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
       '<p><b>悬浮窗口</b>　点斜箭头打开资料管理。在小窗拖入内容后选去向，或点「收取」预览剪贴板。拖顶部移动，右下角调整大小。</p>      <p><b>窗口与日志</b>　点右上角「…」调节字号、背景透明度或打开日志管理。按 Esc 可逐层返回。</p>' +
       '<p><b>保存与退出</b>　大窗点减号回到小窗，小窗点减号贴边隐藏。选「退出闪记」可保存并退出。本地文件默认只关联。移除卡片不删除原件、已存副本或历史。</p>');
   };
-  document.querySelector('#autohide').addEventListener('click', flush);
+  document.querySelector('#autohide').addEventListener('click', changed);
   document.querySelector('#follow').hidden = true;
   document.querySelector('#resetpos').hidden = true;
   const notes = document.createElement('button');
@@ -453,7 +523,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     dialog('随手写', '<textarea id="localNote" placeholder="记下想法…"></textarea><button class="act" id="collectNote">收进闪记</button>');
     const input = document.querySelector('#localNote');
     input.value = paper.value;
-    input.oninput = () => { paper.value = input.value; flush(); };
+    input.oninput = () => { paper.value = input.value; changed(); };
     document.querySelector('#collectNote').onclick = () => {
       if (!input.value.trim()) return;
       popup.hidden = true;

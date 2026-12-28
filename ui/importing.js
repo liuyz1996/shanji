@@ -291,6 +291,7 @@ window.mountImporting = function (artwork, folderPicker) {
         requestMaterial();
         return;
       }
+      if (importing && !window.sjBatchLabels.confirm(queued)) return;
       choose(p, mode);
     };
     // A previous file picker may still hide the project finder. Make it
@@ -324,6 +325,7 @@ window.mountImporting = function (artwork, folderPicker) {
       }
     }
     function createTyped(mode) {
+      if (importing && !window.sjBatchLabels.confirm(queued)) return;
       const title = input.value.trim();
       // The import path needs content before creating virtual levels directly.
       // The desktop chooser can create a project without importing an item.
@@ -503,7 +505,9 @@ window.mountImporting = function (artwork, folderPicker) {
   // A direct drop is not a declaration that all the existing customer
   // labels belong together. Show the group choices before any assignment.
   function reviewLabelledDrop(values) {
-    if (parked.has(values) || !values.some(window.sjBatchLabels.tagged)) return false;
+    if (!values.some(window.sjBatchLabels.tagged)) return false;
+    // A narrowed batch can grow again when another selection arrives.
+    if (parked.has(values) && !window.sjBatchLabels.mixed(values)) return false;
     stage(values);
     const review=drop.querySelector('.sj-review');
     if (review) review.open=true;

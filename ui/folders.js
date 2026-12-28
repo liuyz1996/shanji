@@ -45,6 +45,45 @@
     return p;
   }
 
+  function lockSelection(s, batch) {
+    const captured = batch.map(item => [item, item.sourceRef]);
+    const controls = [s.panel, ...drop.querySelectorAll('.sj-review,.folder-copy,.sj-purpose,#batchBack')];
+    const locked = controls.filter(node => !node.inert);
+    for (const node of locked) {node.inert = true;}
+    s.busy = true;
+    function unlock() {
+      for (const node of locked) {node.inert = false;}
+      s.busy = false;
+    }
+    function valid() {
+      const rows = queued || [selected];
+      return current(s) && rows.length === captured.length &&
+        captured.every(([item, key], i) => rows[i] === item && item.sourceRef === key);
+    }
+    return {valid, unlock};
+  }
+
+  let activeCheck = null;
+  function cancelStaleCheck() {
+    if (activeCheck && !activeCheck.lock.valid()) {
+      const stale = activeCheck;
+      activeCheck = null;
+      stale.lock.unlock();
+      bridge.cancelCheck(stale.id);
+    }
+  }
+
+  function checked(id, ok) {
+    if (!activeCheck || activeCheck.id !== id) {return;}
+    const {lock, choose, s} = activeCheck;
+    activeCheck = null;
+    if (!lock.valid()) {lock.unlock();return;}
+    if (ok) {choose();return;}
+    lock.unlock();
+    s.state.textContent = '原件已移动或被替换。可恢复后重试，或重选并移除旧项。';
+    s.state.append(action('重选原件', pick, 'chooseFile'));
+  }
+
   function submit(s, row, child = '', mode = window.sjPicker.mode(), next = null) {
     if (!current(s) || s.busy || !row) {return;}
     if (!selected) {
@@ -52,22 +91,21 @@
       return;
     }
     const batch = queued || [selected];
+    if (window.sjBatchLabels && !window.sjBatchLabels.confirm(batch)) {return;}
+    cancelStaleCheck();
     const approved = s.copy.checked ? new Set(s.copyIds) : new Set();
-    const review = drop.querySelector('.sj-review');
-    if (review) {review.inert = true;}
-    s.busy = true;
+    const lock = lockSelection(s, batch);
     s.state.textContent = '正在核对文件夹…';
     const keys = batch.map(item => item.sourceRef).filter(Boolean);
     function choose() {
-      if (!current(s)) {return;}
+      if (!lock.valid()) {lock.unlock();return;}
       bridge.selectFolder(row.id, child, complete);
     }
     function complete(reply) {
-      s.busy = false;
-      if (review) {review.inert = false;}
+      lock.unlock();
       const target = JSON.parse(reply);
       if (child && !target.error) {cache = null;}
-      if (!current(s)) {return;}
+      if (!lock.valid()) {return;}
       if (target.error) {
         s.state.textContent = target.error;
         return;
@@ -81,14 +119,9 @@
       putMany(batch, mode, p);
     }
     if (!keys.length) {choose();return;}
-    bridge.confirmOffers(JSON.stringify(keys), ok => {
-      if (ok) {choose();return;}
-      s.busy = false;
-      if (review) {review.inert = false;}
-      if (!current(s)) {return;}
-      s.state.textContent = '原件已移动或被替换。可恢复后重试，或重选并移除旧项。';
-      s.state.append(action('重选原件', pick, 'chooseFile'));
-    });
+    const id = ++request;
+    activeCheck = {id, lock, choose, s};
+    bridge.confirmOffers(id, JSON.stringify(keys));
   }
 
   function browse(s) {
@@ -508,6 +541,10 @@
     bridge = api;
     refs = window.sjFolderRefs;
     bridge.listed.connect(received);
+    bridge.offersChecked.connect(checked);
+    const observer = new MutationObserver(cancelStaleCheck);
+    observer.observe(drop, {childList:true, attributes:true, attributeFilter:['hidden']});
+    observer.observe(popup, {attributes:true, attributeFilter:['hidden']});
     const toolbar = action('关联本地文件…', () => {
       menu.hidden = true;
       window.sjDesktop.importText('');

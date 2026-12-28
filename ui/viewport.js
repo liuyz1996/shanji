@@ -1,47 +1,57 @@
-// Desktop list windowing. The prototype owns filtering, sorting and grouping.
+// Desktop list windowing. Keep distant rows in coarse blocks until needed.
 // Only the visible rows need their thumbnails, action buttons and SVG elements.
 window.mountRecordViewport = function () {
   // Keep a full short list or a screenful plus a few rows ready without scrolling.
   const shortList = 16, pageSize = 8, buffer = 180, minRowHeight = 50;
-  const ahead = 760;
+  const ahead = 760, blockSize = pageSize * 64;
   let firstRows = shortList, warmTimer = 0;
   const draw = render, original = card, show = reveal;
-  const pages = [], active = new Set(), byKey = new Map(), events = new Map();
+  const pages = [], active = new Set(), eagerRows = new Map(), owners = new WeakMap(), events = new Map();
   let planning = false, count = 0, frame = 0, annotate = null;
-  let prepare, release, searchRecords;
+  let prepare, release, searchRecords, tasks, unfiled;
   function reset() {
     clearTimeout(warmTimer);
     if (frame) cancelAnimationFrame(frame);
     frame = count = 0;
     pages.length = 0;
     active.clear();
-    byKey.clear();
+    eagerRows.clear();
     events.clear();
     annotate = null;
   }
 
-  function reserve(item, index, historical = false) {
+  function reserve(item, index, length, historical = false) {
     const page = pages[pages.length - 1];
-    const key = historical ? item.record : item.id;
     // The first item in a section always starts a new page.
-    if (index && page && page.entries.length < pageSize) {
+    if (index && page && page.entries.length < page.limit) {
       page.entries.push(item);
-      byKey.set(key, page);
       return '';
     }
-    const entry = {entries:[item], headers:new Map(), historical};
+    // Keep both keyboard entry points and nearby preview pages small.
+    const remaining = length - index;
+    const limit = count <= shortList + 3*pageSize || remaining <= 2*pageSize ?
+      pageSize : Math.min(blockSize,remaining-pageSize);
+    const entry = {entries:[item], historical, limit};
     pages.push(entry);
-    byKey.set(key, entry);
     return '<div class="sj-page" data-page="' + pages.length + '" tabindex="0"></div>';
   }
 
+  function drawCard(item) {
+    // Older edits could leave plain text with a stale link type.
+    if (!item.todo && item.k==='link' && window.sjChanges.textKind(item.t)==='text') {
+      return original({...item,k:'text'});
+    }
+    return original(item);
+  }
   card = function (item, index, group) {
-    if (!planning || !Array.isArray(group)) return original(item);
+    if (!planning || !Array.isArray(group)) return drawCard(item);
     count++;
     // Preserve short sections in full. Once a page starts, keep all the
     // remaining sections in display order, even for sparse favorite groups.
     const eager = count <= firstRows || (!pages.length && count + group.length - index - 1 <= shortList);
-    return eager ? original(item) : reserve(group[index], index);
+    if (!eager) return reserve(group[index], index, group.length);
+    eagerRows.set(item.id, group[index]);
+    return drawCard(item);
   };
   function plan(action) {
     reset();
@@ -61,7 +71,7 @@ window.mountRecordViewport = function () {
   function renderToolbar() {
     barUI();
     const nav = document.querySelector('#shelf nav');
-    const tasks = items.filter(v => v.todo && !v.done && scope(v)).length;
+
     for (const button of nav.querySelectorAll('button[data-tab]')) {
       const id = Number(button.dataset.tab);
       button.classList.toggle('sel',id === tab);
@@ -82,17 +92,51 @@ window.mountRecordViewport = function () {
       if (query && ![record.t, copy?.t, copy?.sub, fileName,
           copy?.captureNote, copy?.memo, projectName(record.p)].join(' ').toLowerCase().includes(query)) return;
       const entry = {record, index};
-      html.push(++count <= firstRows ? eventRow(entry) : reserve(entry, count, true));
+      html.push(++count <= firstRows ? eventRow(entry) : reserve(entry, count, history.length, true));
     });
     list.innerHTML = query && !count ? noResults : html.join('');
   }
   function setSearch(handler) {
     searchRecords = handler;
   }
-  function renderMatches(query) {
-    const result = searchRecords(query, tab);
+  const pinsFirst = (a,b) => Number(!!b.pin) - Number(!!a.pin);
+  // Count and filter from the same snapshot. Edits, undo and moves can all
+  // mutate records in place without changing the array or its length.
+  function candidates() {
+    tasks = unfiled = 0;
+    const rows = [];
+    for (const item of items) {
+      if (item.p === -2) unfiled++;
+      if (!scope(item)) continue;
+      if (item.todo && !item.done) tasks++;
+      if (tab === 3) continue;
+      if (tab === 2 ? item.star : !!item.todo === (tab === 1)) rows.push(item);
+    }
+    return rows;
+  }
+  function section(title, rows) {
+    return rows.length ? '<div class="head">'+title+'</div>'+rows.map(card).join('') : '';
+  }
+  function renderSections(rows) {
+    if (tab === 1) {
+      list.innerHTML = taskView(rows);
+    } else if (!rows.length) {
+      // Keep the original empty state, including source-specific guidance.
+      draw();
+    } else if (tab === 2) {
+      rows.sort(pinsFirst);
+      list.innerHTML=section('收藏的待办',rows.filter(item=>item.todo))+
+        section('收藏的资料',rows.filter(item=>!item.todo));
+    } else {
+      list.innerHTML=section('已置顶',rows.filter(item=>item.pin))+
+        section('最近收纳',rows.filter(item=>!item.pin));
+    }
+  }
+  function renderMatches(query, candidates) {
+    const result = searchRecords(query, candidates);
     const rows = result.matches;
-    list.innerHTML = rows.length ? '<div class="head">搜索结果</div>' + rows.map(card).join('') : noResults;
+    if (tab===2) rows.sort(pinsFirst);
+    list.innerHTML = section('搜索结果', rows) || noResults;
     annotate = result.annotate;
     if (!annotate) return;
     const visible = list.querySelectorAll('article[data-id]');
@@ -100,14 +144,48 @@ window.mountRecordViewport = function () {
   }
   render = (...args) => plan(() => {
     const query = search.value.trim().toLowerCase();
-    if (tab !== 3 && (!query || !searchRecords)) return draw(...args);
+    const rows = candidates();
+    if (query && !searchRecords && tab !== 3) return draw(...args);
     renderToolbar();
     if (tab === 3) return renderHistory(query);
-    return renderMatches(query);
+    if (query) return renderMatches(query, rows);
+    return renderSections(rows);
   });
 
-  function fill(page, backwards = false) {
-    const {el, entries, headers} = page;
+  function bind(page, el) {
+    page.el = el;
+    owners.set(el, page);
+    el.style.setProperty('--rows', String(page.entries.length));
+  }
+  // A long range takes one layout box. Subdivide only when scrolling,
+  // restoring an anchor, focusing with Tab, or revealing a specific row.
+  function subdivide(page, keepFocus = true) {
+    if (page.entries.length <= pageSize) return [page];
+    const {entries, historical, el, heading, previous} = page;
+    const children = [], fragment = document.createDocumentFragment();
+    for (let i=0; i<entries.length; i+=pageSize) {
+      const child = {entries:entries.slice(i,i+pageSize), historical, heading,
+        previous:i ? entries[i-1] : previous};
+      const node = i ? el.cloneNode(false) : el;
+      node.removeAttribute('data-lines');
+      bind(child,node);
+      children.push(child);
+      if (i) fragment.append(node);
+    }
+    pages.splice(pages.indexOf(page),1,...children);
+    el.after(fragment);
+    if (keepFocus && document.activeElement === el) fill(children[0]);
+    return children;
+  }
+  function pageFor(key) {
+    if (eagerRows.has(key)) return;
+    const matches = entry => (entry.record ?? entry.id) === key;
+    const page = pages.find(candidate => candidate.entries.some(matches));
+    if (page) return subdivide(page).find(child => child.entries.some(matches));
+  }
+
+  function fill(page, backwards = false, focus = false) {
+    const {el, entries, heading, previous} = page;
     if (!el || active.has(page) || !list.contains(el)) return;
     const template = document.createElement('template');
     template.innerHTML = entries.map(page.historical ? eventRow : item => card(item)).join('');
@@ -116,10 +194,10 @@ window.mountRecordViewport = function () {
       const item = entries[i], row = rows[i];
       if (annotate) annotate(row, item);
       prepare(row, item);
-      if (headers.has(item.id)) row.before(headers.get(item.id));
+      if (heading) heading(row, i ? entries[i-1] : previous, item);
     }
     // A background window can receive focus before its focusin event.
-    const hadFocus = document.activeElement === el;
+    const hadFocus = focus || document.activeElement === el;
     el.removeAttribute('tabindex');
     el.style.removeProperty('height');
     el.style.removeProperty('--preview-line');
@@ -158,6 +236,11 @@ window.mountRecordViewport = function () {
     for (let i = locate(box.top - buffer); i < pages.length; i++) {
       const bounds = pages[i].el.getBoundingClientRect();
       if (bounds.top > box.bottom + buffer) break;
+      if (pages[i].entries.length > pageSize) {
+        subdivide(pages[i]);
+        i = locate(box.top - buffer) - 1;
+        continue;
+      }
       // If a taller, earlier page enters the buffer, keep the visible page steady.
       if (!stable && bounds.bottom > box.top && bounds.top < box.bottom) {
         const anchor = {el:pages[i].el, y:bounds.top};
@@ -195,6 +278,7 @@ window.mountRecordViewport = function () {
       const page = pages[i];
       const y = page.el.getBoundingClientRect().top;
       if (y > box.bottom + margin) break;
+      if (page.entries.length > pageSize) continue;
       if (!next && !active.has(page) && y >= box.bottom && y <= box.bottom + ahead) next = page;
       // During a compositor jump, short titles can be painted before the
       // scroll event arrives. Prepare these only for nearby ranges.
@@ -240,12 +324,14 @@ window.mountRecordViewport = function () {
     if (!row.matches('.sj-page[tabindex]')) return;
     const prev = event.relatedTarget;
     const backwards = prev && (row.compareDocumentPosition(prev) & Node.DOCUMENT_POSITION_FOLLOWING);
-    const page = pages[Number(row.dataset.page) - 1];
-    if (page?.el !== row) return;
-    fill(page, backwards);
+    const page = owners.get(row);
+    if (!page) return;
+    const focused = subdivide(page, false);
+    const target = focused.at(backwards ? -1 : 0);
+    fill(target, backwards, true);
   });
   reveal = item => {
-    const page = byKey.get(item.id);
+    const page = pageFor(item.id);
     if (page) fill(page);
     show(item);
   };
@@ -255,18 +341,16 @@ window.mountRecordViewport = function () {
     release = cleanup;
     for (const el of list.querySelectorAll('.sj-page')) {
       const page = pages[Number(el.dataset.page) - 1];
-      page.el = el;
-      el.style.setProperty('--rows',String(page.entries.length));
+      bind(page, el);
     }
     schedule();
   }
-  function deferredDays(el, visit) {
-    if (!el.matches('.sj-page')) return false;
-    const page = pages[Number(el.dataset.page)-1];
-    for (const item of page.entries) {
-      visit(item, heading => page.headers.set(item.id, heading));
-    }
-    return true;
+  function deferredDays(el, previous, heading) {
+    const page = owners.get(el);
+    if (!page) return null;
+    page.heading = heading;
+    page.previous = previous;
+    return page.entries;
   }
   // Capture the section from the rendered row. The model can already
   // contain a new pin or task state when a command triggers a redraw.
@@ -297,7 +381,7 @@ window.mountRecordViewport = function () {
     // just its pixel offset. If it moved sections, try its old neighbor.
     for (const entry of anchor || []) {
       // New events are prepended. Only the object identifies the same event.
-      const page = byKey.get(entry.record ?? entry.id);
+      const page = pageFor(entry.record ?? entry.id);
       if (page) fill(page);
       const selector = entry.record ? 'data-h="' + history.indexOf(entry.record) + '"' : 'data-id="' + entry.id + '"';
       const row = list.querySelector('article[' + selector + ']');
@@ -306,5 +390,6 @@ window.mountRecordViewport = function () {
       break;
     }
   }
-  return {watch, deferredDays, setSearch, remember, restore, total:() => pages.length ? count : null};
+  return {watch, deferredDays, setSearch, remember, restore, eagerRows,
+    taskCount:() => tasks, unfiledCount:() => unfiled, total:() => pages.length ? count : null};
 };

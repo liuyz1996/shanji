@@ -14,7 +14,61 @@
   function tagged(value) {
     return labelled.has(value) || Boolean(clientOf(value));
   }
-  window.sjBatchLabels = {location, tagged};
+  function mixed(values) {
+    return new Set(values.map(clientOf).filter(Boolean)).size > 1;
+  }
+  function confirm(values) {
+    const review=drop.querySelector('.sj-review.by-client');
+    if (!review || !values || !mixed(values)) {
+      return true;
+    }
+    review.open=true;
+    const text=review.querySelector('.sj-client-groups');
+    if (text && !text.querySelector('[role="status"]')) {
+      const hint=document.createElement('span');
+      hint.setAttribute('role','status');
+      hint.textContent='含不同客户，请先选一组或明确合收整批';
+      text.prepend(hint);
+    }
+    return false;
+  }
+  window.sjBatchLabels = {location, tagged, mixed, confirm};
+  function disambiguate(values,rows,artwork) {
+    if (!artwork.parentHints) {
+      return;
+    }
+    const groups=new Map();
+    values.forEach((item,index)=>{
+      if (!item.sourceRef) {
+        return;
+      }
+      const key=item.t.toLowerCase();
+      if (!groups.has(key)) {
+        groups.set(key,[]);
+      }
+      groups.get(key).push({item,node:rows.children[index]});
+    });
+    for (const entries of groups.values()) {
+      if (entries.length<2 || new Set(entries.map(e=>locations.get(e.item))).size===entries.length) {
+        continue;
+      }
+      artwork.parentHints(entries.map(e=>e.item.sourceRef)).then(names=>{
+        if (entries.length!==names.length) {
+          return;
+        }
+        entries.forEach(({item,node},index)=>{
+          if (!names[index] || !node.isConnected) {
+            return;
+          }
+          location(item,names[index]);
+          const span=node.querySelector('.sj-label');
+          span.title=names[index]+' › '+item.t;
+          span.textContent=span.title;
+          node.querySelector('.sj-remove').setAttribute('aria-label','移出 '+span.title);
+        });
+      });
+    }
+  }
   function makeEntry(value, index, count, artwork, duplicate) {
     const row = document.createElement('li');
     row.className = 'sj-entry';
@@ -239,6 +293,7 @@
       rows.replaceChildren(...values.map((value, i) => makeEntry(
         value, i, values.length, artwork, occurrences.get(value.t.toLowerCase()) > 1
       )));
+      disambiguate(values,rows,artwork);
       showLabels();
       rows.scrollTop = offset;
       status.replaceChildren();

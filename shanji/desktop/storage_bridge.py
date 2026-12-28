@@ -5,10 +5,11 @@ import logging
 from dataclasses import dataclass, field
 from time import monotonic
 
-from PySide6.QtCore import QObject, Slot, QUrl
+from PySide6.QtCore import QObject, Signal, Slot, QUrl
 from PySide6.QtGui import QDesktopServices
 
 from ..diagnostics import operation
+from ..storage.writer import ContentWriter
 from ..storage.references import COPY_LIMIT, StaleOfferError, copy_content_ok, eligible
 
 log = logging.getLogger(__name__)
@@ -24,6 +25,8 @@ class _Transfer:
 
 
 class StorageBridge(QObject):
+    saveFinished = Signal(int, bool)
+
     def __init__(self, store, parent, events=None):
         super().__init__(parent)
         self.store = store
@@ -34,6 +37,7 @@ class StorageBridge(QObject):
         self._file_index = 0
         self._transfers = {}
         self._rejected = []
+        self.writer = ContentWriter(self)
 
     @Slot()
     def startBatch(self):
@@ -75,7 +79,32 @@ class StorageBridge(QObject):
         return json.dumps(self._rejected)
 
     @Slot(str, result=bool)
+    def saveView(self, raw):
+        if self.writer.active is not None:
+            return False
+        with operation("save", self._batch):
+            try:
+                self.store.save_view(raw)
+                return True
+            except Exception:
+                log.exception("workspace.view_write_failed")
+                return False
+
+    @Slot(int, str)
+    def saveDeferred(self, ticket, body):
+        self._rejected = []
+        if not self.writer.submit(ticket, self._batch, body):
+            self.saveFinished.emit(ticket, False)
+
+    def finish_deferred(self, ticket, success, rejected):
+        self._rejected = rejected
+        self.saveFinished.emit(ticket, success)
+
+    @Slot(str, result=bool)
     def save(self, body):
+        if self.writer.active is not None:
+            log.error("workspace.conflicting_write")
+            return False
         self._rejected = []
         with operation("save", self._batch):
             started = monotonic()
@@ -168,6 +197,45 @@ class StorageBridge(QObject):
         except (KeyError, ValueError, OSError):
             log.warning("attachment.refused reason=changed_or_ineligible")
         return ""
+
+    @Slot(str, result=str)
+    def parentHints(self, raw):
+        """Only return enough parent names to distinguish same-name live offers."""
+        try:
+            tokens = json.loads(raw)
+            if not isinstance(tokens, list) or not 1 < len(tokens) <= 4096:
+                return "[]"
+            if not all(isinstance(k, str) and k in self.store.references.pending for k in tokens):
+                return "[]"
+            paths = [self.store.references.pending[k].path for k in tokens]
+            if len({p.name.casefold() for p in paths}) != 1:
+                return "[]"
+            parents = {p.parent for p in paths}
+            by_path = self._short_parents(parents)
+            return json.dumps([by_path[p.parent] for p in paths])
+        except (TypeError, ValueError, RecursionError, KeyError):
+            return "[]"
+
+    @staticmethod
+    def _short_parents(parents):
+        # Compare suffixes in memory, never inspect or log directory contents.
+        if len(parents) <= 1:
+            return {p: p.name for p in parents}
+        labels = {}
+        for depth in range(1, min(max(len(p.parts) for p in parents), 9)):
+            counts = {}
+            for p in parents:
+                tail = tuple(part.casefold() for part in p.parts[1:][-depth:])
+                counts[tail] = counts.get(tail, 0) + 1
+            for p in parents - labels.keys():
+                parts = p.parts[1:][-depth:]
+                if counts[tuple(part.casefold() for part in parts)] == 1:
+                    labels[p] = " › ".join(parts) or p.drive
+            if len(labels) == len(parents):
+                break
+        for index, p in enumerate(sorted(parents - labels.keys()), 1):
+            labels[p] = f"{p.drive} … {p.name} ({index})"
+        return labels
 
     @Slot(str)
     def releaseOffer(self, key):

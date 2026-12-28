@@ -20,6 +20,65 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
   installNavigation();
   const searchForm = $('#search');
   const compose = $('#quick');
+  function installQuickLimit() {
+    const limit=q.maxLength;
+    const hint=document.createElement('span');
+    hint.className='sj-limit';
+    hint.id='quickLimit';
+    hint.setAttribute('role','status');
+    hint.hidden=true;
+    compose.append(hint);
+    q.setAttribute('aria-describedby',hint.id);
+    q.title='最多 '+limit+' 个 UTF-16 单元，长文可先保存再打开详情补充';
+    let composing=false, available=0, rejected=false;
+    function report() {
+      if (composing) return;
+      const left=limit-q.value.length;
+      const message=left<0 ? '超出 '+(-left)+'，请缩短后保存' :
+        rejected ? '超出部分未接收，可保存后在详情补充' :
+        left===0 ? '已达 '+limit+' 上限，可保存后在详情补充' :
+        left<=100 ? '剩余 '+left+' / '+limit : '';
+      hint.hidden=!message;
+      hint.textContent=message;
+      if (left<0) q.setAttribute('aria-invalid','true');
+      else q.removeAttribute('aria-invalid');
+    }
+    function capacity() {
+      return limit-q.value.length+q.selectionEnd-q.selectionStart;
+    }
+    q.addEventListener('compositionstart',()=>{
+      available=capacity();
+      composing=true;
+    });
+    q.addEventListener('compositionend',event=>{
+      composing=false;
+      rejected=event.data.length>available;
+      report();
+    });
+    q.addEventListener('beforeinput',event=>{
+      if (composing || event.isComposing) return;
+      rejected=!!event.data && event.data.length>capacity();
+      if (rejected) report();
+    });
+    q.addEventListener('input',event=>{
+      if (!event.isComposing) {
+        if (!event.inputType) rejected=false;
+        report();
+      }
+    });
+    compose.addEventListener('submit',event=>{
+      if (composing || q.value.length>limit) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        report();
+      }
+    },true);
+    return () => {
+      rejected=false;
+      report();
+    };
+  }
+  const refreshLimit=installQuickLimit();
   const sizes = {standard:['标准',15], comfort:['舒适',17], large:['大字',19]};
   const names = ['资料','待办','收藏','记忆'];
   const symbols = ['Library','Task','Star','History'];
@@ -148,6 +207,12 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
   }
 
   function prepareQueries() {
+    const sourceSelect = $('#origin').cloneNode(true);
+    sourceSelect.id = 'sjSource';
+    const filter=node('label','sj-source');
+    const bar=node('div','sj-tools');
+    const count=node('span','sj-total');
+    const searchHost=node('div','sj-search');
     sourceSelect.querySelector('option').textContent='全部来源';
     sourceSelect.onchange = () => {
       $('#origin').value=sourceSelect.value;
@@ -163,14 +228,9 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     search.addEventListener('blur',()=>{
       if (!search.value) setTimeout(()=>{if(document.activeElement!==search&&!search.value) searchForm.hidden=true;},0);
     });
+    return {sourceSelect,filter,count,bar,searchHost};
   }
-  const sourceSelect = $('#origin').cloneNode(true);
-  sourceSelect.id = 'sjSource';
-  const filter=node('label','sj-source');
-  const bar=node('div','sj-tools');
-  const count=node('span','sj-total');
-  const searchHost=node('div','sj-search');
-  prepareQueries();
+  const {sourceSelect,filter,count,bar,searchHost}=prepareQueries();
   function installCapture() {
     const attach=button('sjAttach','关联本地文件','Paperclip',()=>{
       if ($('#collectFile')) $('#collectFile').click();
@@ -307,7 +367,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     }
     const localCount=(records.total() ?? list.querySelectorAll('article').length) +
       window.sjFolderStars.section();
-    const total=tab===1 && !search.value ? items.filter(v=>scope(v)&&v.todo&&!v.done).length : localCount;
+    const total=tab===1 && !search.value ? records.taskCount() : localCount;
     title.querySelector('h1').textContent=tab===0?'项目资料':names[tab];
     title.querySelector('span').textContent=String(total);
     count.textContent=tab===1&&!search.value?'':total+' 条';
@@ -315,6 +375,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     menuSource.value=sourceSelect.value=origin;
     menuSource.closest('label').hidden=filter.hidden=tab===3;
     filter.classList.toggle('active',!!origin);
+    sourceSelect.title=origin?'来源：'+origin:'全部来源';
     const findInput=searchForm.querySelector('input');
     if(searchForm.hidden) findInput.placeholder='查找'+names[tab];
     q.placeholder = large()?['记一句，或添加资料…','添加待办，回车保存…','写下并收藏…','补一条记录…'][tab]:
@@ -344,20 +405,23 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     const headers=Array.from(list.querySelectorAll(':scope > .head'));
     const first=headers.find(n=>n.textContent==='最近收纳');
     if (!first) return;
-    let label='';
-    function visit(v, insertHeading) {
-      const day=days.indexOf(v.created);
-      const currentLabel=day<0?'较早收下':day?'昨天':'今天';
-      if(!label) first.textContent=currentLabel;
-      else if(currentLabel!==label) insertHeading(node('div','head',currentLabel));
-      label=currentLabel;
+    function label(item) {
+      const day=days.indexOf(item.created);
+      return day<0?'较早收下':day?'昨天':'今天';
     }
+    function heading(row, previous, item) {
+      if (previous && label(previous)!==label(item)) row.before(node('div','head',label(item)));
+    }
+    let previous;
     for(let el=first.nextElementSibling;el;el=el.nextElementSibling) {
-      if (records.deferredDays(el,visit)) continue;
-      const entry=itemsById.get(Number(el.dataset.id));
-      if (entry) visit(entry, heading=>el.before(heading));
+      const page=records.deferredDays(el,previous,heading);
+      const entry=page ? page[0] : records.eagerRows.get(Number(el.dataset.id));
+      if (!entry) continue;
+      if (!previous) first.textContent=label(entry);
+      if (!page) heading(el,previous,entry);
+      previous=page ? page.at(-1) : entry;
     }
-    if (label==='较早收下' &&
+    if (previous && label(previous)==='较早收下' &&
         first.textContent==='较早收下') first.textContent='最近收下';
   }
   function sourceIcon(v) {
@@ -369,6 +433,18 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     mark.innerHTML=ic(symbol,20);
     mark.setAttribute('aria-hidden','true');
     return mark;
+  }
+  function identifyTask(article, entry, byline) {
+    const check=article.querySelector('.check');
+    const name=projectName(entry.p);
+    check.setAttribute('role','checkbox');
+    check.setAttribute('aria-checked',String(!!entry.done));
+    check.setAttribute('aria-label',entry.t+' · '+name);
+    if (project!==-1) return;
+    const tag=article.querySelector('.tag [data-act=project]');
+    tag.classList.add('sj-task-project');
+    tag.title=name;
+    byline.before(tag);
   }
   function prepareRow(article,entry) {
     const meta=article.querySelector('.meta'), line=article.querySelector('.row');
@@ -393,6 +469,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     if(prior) byline.append(prior);
     else byline.append(node('span','sub',entry.sub || [source(entry),entry.sourceRef?'关联原件':''].filter(Boolean).join(' · ')));
     content.append(byline);
+    if (todo) identifyTask(article,entry,byline);
     decorateActions(meta,byline,entry);
     if (photo) photo.alt=entry.t;
     const tag=article.querySelector('.tag');
@@ -414,7 +491,6 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
       meta.append(b);
     }
   }
-  const itemsById=new Map();
   function decorateRow(article, item) {
     // Use the same model and decorators for the first screen and later pages.
     // The photo path only uses the local thumbnail, never a linked original.
@@ -424,11 +500,9 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     prepareRow(article, item);
   }
   function paintRows() {
-    itemsById.clear();
-    for (const item of items) itemsById.set(item.id,item);
     artwork.resetRows();
     for (const el of list.querySelectorAll('article[data-id]')) {
-      const item=itemsById.get(Number(el.dataset.id));
+      const item=records.eagerRows.get(Number(el.dataset.id));
       if (item) decorateRow(el,item);
     }
     records.watch(decorateRow, artwork.releaseRows);
@@ -497,7 +571,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     const position=capturePosition(changed,next);
     displayed=next;
     redraw(...args);
-    paintRows();updateHeading();
+    paintRows();updateHeading();refreshLimit();
     window.sjMotion?.prime();
     if (!navigating || !changed) restoreReading(position);
     if (changed) window.sjMotion?.scheduleView();
@@ -508,7 +582,8 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
   list.addEventListener('click',event=>{
     const article=event.target.closest('article');
     if (!article || event.target.closest('button') || !popup.hidden || !drop.hidden) return;
-    const value=itemsById.get(Number(article.dataset.id));
+    const id=Number(article.dataset.id);
+    const value=Number.isFinite(id) && items.find(item=>item.id===id);
     if (value) {
       event.stopImmediatePropagation();
       detail(value);
@@ -517,7 +592,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     if (article.dataset.h!=null) {
       event.stopImmediatePropagation();
       const entry=history[Number(article.dataset.h)];
-      const live=entry?.value&&itemsById.get(entry.value.id);
+      const live=entry?.value&&items.find(item=>item.id===entry.value.id);
       if (!entry) return;
       dialog('操作记录','<div class="sub">'+esc(entry.time)+' · '+esc(entry.src)+'</div><p>'+esc(entry.value?.t||entry.t)+'</p>');
       if (entry.value?.memo) popup.append(node('p','sub','备注 · '+entry.value.memo));

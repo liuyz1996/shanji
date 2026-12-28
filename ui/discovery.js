@@ -81,39 +81,40 @@
 
   // Use one candidate set for title and note hits so a matching note cannot
   // bypass the current category, source, or project.
-  function searchRecords(literal, category) {
-    const hits = new Map();
-    const matches = items.filter(item => {
-      const inTab = category === 2 ? item.star : !!item.todo === (category === 1);
-      if (!inTab || !scope(item)) {
-        return false;
-      }
-      for (const note of [item.memo, item.captureNote]) {
-        const hit = typeof note === 'string' && findLiteral(note, literal);
-        if (hit) {
-          hits.set(item.id, {note, hit});
-          return true;
-        }
-      }
-      if ([item.t, item.sub, projectName(item.p)].join(' ').toLowerCase().includes(literal)) {
-        return true;
-      }
-      for (const note of [item.originalText, item.previousTaskText]) {
-        const hit = typeof note === 'string' && findLiteral(note, literal);
-        if (hit) {
-          hits.set(item.id, {note, hit});
-          return true;
-        }
-      }
-      return typeof item.original === 'string' && item.original.toLowerCase().includes(literal);
-    });
+  function contains(text, literal) {
+    return typeof text === 'string' && text.toLowerCase().includes(literal);
+  }
+  function titleMatches(item, literal) {
+    const name = projectName(item.p);
+    // A phrase can span a field boundary. Avoid joining three strings for
+    // every row on each keystroke when the query has no separator.
+    if (literal.includes(' ')) {
+      return contains([item.t, item.sub, name].join(' '), literal);
+    }
+    return contains(item.t, literal) || contains(item.sub, literal) || contains(name, literal);
+  }
+  function searchRecords(literal, candidates) {
+    const matches = candidates.filter(item =>
+      contains(item.memo, literal) || contains(item.captureNote, literal) ||
+      titleMatches(item, literal) || contains(item.originalText, literal) ||
+      contains(item.previousTaskText, literal) || contains(item.original, literal));
+    // Compute UTF-16 hit offsets and excerpts only when a row is mounted.
     function annotate(row, item) {
-      const match = hits.get(item.id);
-      if (match) {
-        row.append(createHit(item, match.note, match.hit));
+      function appendHit(note) {
+        const hit = typeof note === 'string' && findLiteral(note, literal);
+        if (hit) {
+          row.append(createHit(item, note, hit));
+        }
+        return !!hit;
+      }
+      if (appendHit(item.memo) || appendHit(item.captureNote) || titleMatches(item, literal)) {
+        return;
+      }
+      if (!appendHit(item.originalText)) {
+        appendHit(item.previousTaskText);
       }
     }
-    return {matches, annotate:hits.size ? annotate : null};
+    return {matches, annotate};
   }
 
   function createRoute(item, artwork) {
@@ -227,7 +228,7 @@
     menu.querySelector('#help').before(menuEntry);
 
     return function refreshDiscovery() {
-      const count = items.reduce((sum, item) => sum + Number(item.p === UNFILED), 0);
+      const count = records.unfiledCount();
       button.hidden = !count;
       menuEntry.hidden = !count;
       total.textContent = String(count);

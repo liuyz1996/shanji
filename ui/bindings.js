@@ -152,7 +152,7 @@
         host.setCaptureMode(mode.value);
       }
       window.sjShortcutHint();
-      window.flushWorkspace?.();
+      window.flushWorkspace?.(true);
     }
     function restore() {
       choice.value = mod;
