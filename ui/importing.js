@@ -309,6 +309,8 @@ window.mountImporting = function (artwork, folderPicker) {
       const title = input.value.trim();
       if (importing) {
         const values = queued || (selected ? [selected] : []);
+        // Both New buttons can submit the entire list outside the Enter path.
+        if (!window.sjBatchLabels.confirm(values)) return;
         if (!values.length) {
           emptyProject(title, input);
           return;

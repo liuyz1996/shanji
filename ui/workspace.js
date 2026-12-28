@@ -120,7 +120,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   const currentView=()=>JSON.stringify({project,tab,usedIds});
   // Only a view over the existing model can use the lightweight write.
   // In-place content edits call changed(); a replaced list is detected here.
-  const modelStamp=()=>[projects,projects.length,items,items.length,history,history.length,serial];
+  const modelStamp=()=>[projects,projects.length,items,items.length,history,history.length,serial,paper.value];
   let committedModel=modelStamp();
   function sameModel() {
     return modelStamp().every((part,i)=>part===committedModel[i]);
@@ -305,7 +305,8 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   }
   function flush(force=false) {
     clearTimeout(viewTimer);
-    if (force===true) dirty=true;
+    // A programmatic editor update can reach Exit before its input notification.
+    if (force===true || !sameModel()) dirty=true;
     if (!pending) {
       pending = Promise.resolve().then(persist).then(ok=>{
         batchProgress(ok);

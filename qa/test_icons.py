@@ -2,7 +2,9 @@
 import base64
 import json
 from pathlib import Path
+import sqlite3
 import threading
+from time import monotonic
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -145,6 +147,61 @@ class FileIcons(SurfaceHarness):
             self.assertEqual(reader.call_count, 2)
         self.assertTrue(self.flush())
         self.assertNotIn('data:image', json.dumps(self.store.data))
+
+    def test_worker_rechecks_manifest_after_request_before_decoding(self):
+        self.seed_legacy_shortcuts(('示例工具.lnk', b'fixture', 0))
+        token = self.store.data["items"][0]["attachment"]
+        file = self.store.resolve(token)
+        self.store.attachments.stage(token, file, file)
+        self.store.save(json.dumps(self.store.data))
+        icons = self.window.icons
+        signals = QSignalSpy(icons.ready)
+        with patch.object(icons.pool, 'start') as enqueue:
+            icons.request(token)
+            enqueue.assert_called_once()
+        file.write_bytes(b'changed size')
+        with patch('shanji.desktop.icon_bridge.icon_png') as read:
+            icons.pool.start(enqueue.call_args.args[0])
+            self.assertTrue(icons.pool.waitForDone(3000))
+            QTest.qWait(30)
+            read.assert_not_called()
+        self.assertEqual(signals.count(), 1)
+        self.assertEqual(signals.at(0), [token, ""])
+
+    def test_exclusive_lock_skips_icon_without_delaying_other_ui_or_changing_timeout(self):
+        self.seed_legacy_shortcuts(('演练.lnk', b'fixture', 0))
+        token = self.store.data["items"][0]["attachment"]
+        icons = self.window.icons
+        notices = QSignalSpy(icons.ready)
+        original = self.store.db.execute("PRAGMA busy_timeout").fetchone()
+        other = sqlite3.connect(self.store.folder / "shanji.sqlite3")
+        try:
+            other.execute("BEGIN EXCLUSIVE")
+            with self.assertLogs("shanji", "WARNING"), patch.object(icons.pool, "start") as job:
+                started = monotonic()
+                icons.request(token)
+                elapsed = monotonic() - started
+                job.assert_not_called()
+            self.assertLess(elapsed, 0.25)
+            self.assertEqual(notices.at(0), [token, ""])
+        finally:
+            other.close()
+        self.assertEqual(self.store.db.execute("PRAGMA busy_timeout").fetchone(), original)
+        with patch.object(icons.pool, "start") as job:
+            icons.request(token)
+            job.assert_called_once()
+
+    def test_manifest_read_error_does_not_treat_attachment_as_legacy(self):
+        self.seed_legacy_shortcuts(('示例工具.lnk', b'fixture', 0))
+        token = self.store.data["items"][0]["attachment"]
+        icons = self.window.icons
+        signals = QSignalSpy(icons.ready)
+        with patch.object(self.store.attachments, 'resolver', side_effect=sqlite3.OperationalError), \
+                patch.object(icons.pool, 'start') as enqueue, self.assertLogs('shanji', 'WARNING'):
+            icons.request(token)
+            enqueue.assert_not_called()
+        self.assertEqual(signals.count(), 1)
+        self.assertEqual(signals.at(0), [token, ""])
 
     def test_legacy_cards_use_last_suffix_and_accessible_labels(self):
         samples = {

@@ -272,6 +272,14 @@ def _feature_check(app):
     return check(app)
 
 
+def _release_workspace(storage, lock):
+    # Renderer failure bypasses the ordinary flush acknowledgement. Do not let
+    # the next instance open the workspace while an older transaction can win.
+    storage.writer.drain()
+    storage.store.close()
+    lock.unlock()
+
+
 def run(mode, log_dir):
     app = QApplication(sys.argv[:1])
     log.info("runtime.ready platform=%s qt=%s pyside=%s screens=%d scale=%.2f",
@@ -298,7 +306,6 @@ def run(mode, log_dir):
             log.exception("workspace.open_failed")
             QMessageBox.critical(None, "闪记", "本地数据无法读取。已保留原文件，请查看日志。")
             return 6
-        app.aboutToQuit.connect(store.close)
     if mode == "reference":
         window = QWebEngineView()
         window.resize(1320, 820)
@@ -328,7 +335,7 @@ def run(mode, log_dir):
     code = app.exec()
     log.debug("app.event_loop_end code=%d", code)
     if mode == "desktop":
-        lock.unlock()
+        _release_workspace(window.storage, lock)
         if code == 0 and getattr(window, "restart_requested", False):
             log.info("app.restart recovery=%s", window.renderer_failed)
             args = [sys.executable]

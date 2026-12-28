@@ -77,6 +77,12 @@ class ContentWriter(QObject):
             self.active = None
             return False
 
+    def drain(self):
+        """At shutdown only, finish disk I/O without waiting for a queued Qt ACK."""
+        if self.active is not None:
+            log.info("workspace.worker_draining")
+        self.pool.waitForDone()
+
     @Slot(int, object, object)
     def _apply(self, ticket, result, rejected):
         if ticket != self.active:

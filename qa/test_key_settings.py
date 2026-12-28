@@ -95,8 +95,10 @@ class KeySettings(SurfaceHarness):
           sjDesktop.shortcutResult('timeout','F8');
           return [el('#mod').value,el('#captureMode').value,el('#mod').disabled];
         """), ["Alt","double",False])
+        hint = "return el('#blank .sj-quick-hint').textContent"
+        self.assertEqual(self.js(hint), 'Alt + 右键点选 · 连按两下 Alt 收剪贴板')
         self.js(choose + "sjDesktop.shortcutResult('passed','F8');")
-        self.assertEqual(self.js("return el('#hint kbd').textContent"), 'F8 + 右键')
+        self.assertEqual(self.js(hint), 'F8 + 右键点选 · 长按 F8 松开 收剪贴板')
         self.assertIn('F8 + 右键', self.js("return el('#toast').textContent"))
         self.assertTrue(self.flush())
         self.assertEqual(self.store.data['collectionKey'], 'F8')

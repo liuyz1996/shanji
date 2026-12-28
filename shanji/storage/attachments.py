@@ -1,10 +1,13 @@
 """Staged application copies. Never remove a file during reconciliation."""
+from functools import partial
 import json
 import logging
 import os
 from pathlib import Path
 import re
 import stat
+
+from .sqlite_wait import bounded_wait
 
 log = logging.getLogger(__name__)
 PART_FILE = ".upload-part"
@@ -105,23 +108,33 @@ class AttachmentIndex:
         return {key: (name, size) for key, name, size in self.db.execute(
             "SELECT id,name,size FROM attachment_manifest")}
 
-    def resolve(self, token, manifest=None):
-        folder = self.files / token
-        try:
-            if not _plain_directory(self.files) or not _plain_directory(folder):
-                return None
-            if manifest is None:
+    def resolver(self, token, manifest=None):
+        """Snapshot a single indexed row here. Only filesystem checks may run off-thread."""
+        if manifest is None:
+            # An optional icon must not stall navigation behind an exclusive writer.
+            with bounded_wait(self.db, 0):
                 expected = self.db.execute("SELECT name,size FROM attachment_manifest WHERE id=?",
                                            (token,)).fetchone()
-            else:
-                expected = manifest.get(token)
-            found = None
-            for path in folder.iterdir():
-                if _candidate(path, expected):
-                    if found is not None:
-                        log.warning("attachment.ambiguous_legacy_copy")
-                        return None
-                    found = path
-            return found
-        except OSError:
+        else:
+            expected = manifest.get(token)
+        return partial(_resolve_file, self.files, token, expected)
+
+    def resolve(self, token, manifest=None):
+        return self.resolver(token, manifest)()
+
+
+def _resolve_file(files, token, expected):
+    folder = files / token
+    try:
+        if not _plain_directory(files) or not _plain_directory(folder):
             return None
+        found = None
+        for path in folder.iterdir():
+            if _candidate(path, expected):
+                if found is not None:
+                    log.warning("attachment.ambiguous_legacy_copy")
+                    return None
+                found = path
+        return found
+    except OSError:
+        return None

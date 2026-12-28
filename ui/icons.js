@@ -65,8 +65,11 @@ window.mountIcons = function (native) {
   }
   if (native) native.ready.connect((token, data) => {
     if (!pending.delete(token)) return;
-    if (cache.size >= 96) cache.delete(cache.keys().next().value);
-    cache.set(token, data);
+    // A busy manifest can temporarily return no artwork. Retry on the next view.
+    if (data) {
+      if (cache.size >= 96) cache.delete(cache.keys().next().value);
+      cache.set(token, data);
+    }
     for (const node of document.querySelectorAll('[data-icon-token="' + token + '"]')) paint(node, data);
   });
   function observe(node, token) {

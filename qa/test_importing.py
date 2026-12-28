@@ -2,6 +2,7 @@
 import base64
 import tempfile
 from pathlib import Path
+from time import monotonic, sleep
 
 from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent, QDropEvent
@@ -220,20 +221,32 @@ class Importing(SurfaceHarness):
             self.js("sjDesktop.importText('文件备注')")
             QTest.qWait(150)
             for sources in ([directory], [directory, empty, sample]):
+                # The previous warning is displayed for several seconds. Each
+                # drop must produce its own notice after the worker completes.
                 x, y = self.js("""
+                    el('#folderWarning')?.remove();
                     const r=el('#drop [data-to="0"][data-mode="0"]').getBoundingClientRect();
                     return [r.x+r.width/2,r.y+r.height/2];
                 """)
                 mime = QMimeData()
                 mime.setUrls([QUrl.fromLocalFile(str(f)) for f in sources])
                 args = (QPointF(x,y), Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier)
-                for event in (QDragEnterEvent(*args), QDragMoveEvent(*args), QDropEvent(*args)):
+                for event in (QDragEnterEvent(*args), QDragMoveEvent(*args)):
                     QApplication.sendEvent(self.window.view, event)
                     QTest.qWait(120)
+                QApplication.sendEvent(self.window.view, QDropEvent(*args))
+                deadline = monotonic() + 5
+                while self.window.view.batch.active is not None and monotonic() < deadline:
+                    QTest.qWait(10)
+                    sleep(.001)  # Let the Python metadata worker run between Qt events.
+                self.assertIsNone(self.window.view.batch.active, "file checks did not complete")
+                self.assertEqual(self.js("""
+                    const warning=el('#folderWarning[role=status]');
+                    return warning?.offsetHeight ? warning.textContent : '';
+                """), '已跳过 1 项文件夹或不支持的路径')
                 if len(sources)==1:
                     self.assertEqual(self.js("return [quickActive,selected?.t,items.length]"),
                                      [True,'文件备注',0])
-                self.assertTrue(self.js("return el('#folderWarning')?.textContent.includes('文件夹')"))
             self.wait_items(2)
             rows = self.store.data['items']
             self.assertTrue(all(v['captureNote']=='文件备注' for v in rows))

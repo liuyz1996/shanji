@@ -7,6 +7,8 @@ invalidates the sidecar. Only a fully validated view can override that row.
 import json
 import logging
 
+from .sqlite_wait import bounded_wait
+
 log = logging.getLogger(__name__)
 
 
@@ -59,11 +61,6 @@ def save(db, data, raw):
     view = parse(raw, len(data["projects"]))
     # Do not block the UI for the full content transaction timeout when
     # a second local connection is temporarily holding the database.
-    timeout = db.execute("PRAGMA busy_timeout").fetchone()[0]
-    db.execute("PRAGMA busy_timeout=25")
-    try:
-        with db:
-            db.execute("INSERT OR REPLACE INTO workspace_view VALUES(1, ?)", (raw,))
-    finally:
-        db.execute(f"PRAGMA busy_timeout={int(timeout)}")
+    with bounded_wait(db, 25), db:
+        db.execute("INSERT OR REPLACE INTO workspace_view VALUES(1, ?)", (raw,))
     data.update(view)

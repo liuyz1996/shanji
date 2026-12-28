@@ -189,6 +189,38 @@ class BatchIntegrity(SurfaceHarness):
         self.assertEqual(self.saved()["items"], [])
         self.js("click('#drop .cancel')")
 
+    def test_new_buttons_keep_mixed_customer_draft_until_explicit_merge(self):
+        self.js("""
+          sjDesktop.importText('甲方图纸');sjDesktop.importText('乙方预算');
+          el('.sj-review').open=true;click('.sj-clients');
+          [...drop.querySelectorAll('.sj-client')].forEach((f,i)=>{
+            f.value=projects[i];f.dispatchEvent(new Event('change'));
+          });
+        """)
+        for cmd, title in [("new", ""), ("create", "汇总材料")]:
+            self.js(f"""
+              input('#drop .fsearch input','{title}');
+              el('.sj-review').open=false;
+              click('#drop [data-cmd={cmd}]');
+            """)
+            self.assertTrue(
+                self.js("""
+                  return !drop.hidden && popup.hidden && el('.sj-review.by-client')?.open &&
+                    el('.sj-client-groups [role=status]')?.innerText.includes('不同客户');
+                """),
+                cmd,
+            )
+            self.assertEqual(self.js("return queued.map(v=>v.t)"), ["甲方图纸", "乙方预算"])
+            self.assertEqual(self.js("return el('#drop .fsearch input').value"), title)
+            self.assertEqual(self.saved()["items"], [])
+        self.js("click('.sj-clients');click('#drop [data-cmd=create]')")
+        self.assertTrue(self.js("return !popup.hidden && !!el('#projectForm')"))
+        self.js("el('#projectForm').requestSubmit()")
+        saved = self.saved()
+        self.assertEqual(len(saved["items"]), 2)
+        for record in saved["items"]:
+            self.assertEqual(saved["projects"][record["p"]], "汇总材料")
+
     def test_nested_customer_choice_rechecked_on_new_contents(self):
         self.js("""
           sjDesktop.importText('甲密');sjDesktop.importText('乙密');
