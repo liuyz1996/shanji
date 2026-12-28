@@ -198,8 +198,17 @@ class PanelComparison(SurfaceHarness):
         self.pair('file',{'query':('#folderQuery','#folderSearch')},True)
         self.assertTrue(self.js("return !!el('.folder-choice.focused')"))
         self.js("click('.folder-choice.focused')")
-        QTest.qWait(420)
+        # File identity checks run asynchronously. Prove that the import
+        # actually committed before inspecting a different editor.
+        for _ in range(120):
+            if self.js("return drop.hidden && !quickActive"):
+                break
+            QTest.qWait(30)
+        self.assertTrue(self.js("return drop.hidden && !quickActive"),
+                        self.js("return [quickActive, drop.hidden, el('.folder-status')?.innerText]"))
         self.assertTrue(self.flush())
+        self.assertTrue(any(self.store.references.source(row['sourceRef']) == original
+                            for row in self.store.data['items'] if row.get('sourceRef')))
         self.assertEqual(original.read_bytes(),b'%PDF-synthetic')
         self.assertFalse(list((root/'宏达科技'/'门禁').iterdir()))
         self.js("detail(items.find(v=>v.id===2));input('#edit','模拟修改内容');click('#dismiss')")

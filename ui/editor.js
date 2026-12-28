@@ -252,6 +252,10 @@ window.sjEditor = (() => {
     }
     if (next!==Number(!!item.todo)) switchKind(row,next,name,titles);
     row.t=name;
+    // A link task may have a separate title. Only classify the actual body.
+    if (!next && (item.k==='link' || window.sjChanges.editable(item))) {
+      row.k=window.sjChanges.textKind(name);
+    }
     if (name!==item.t && item.verb) row.verb='';
     row.p=Number(root.querySelector('#ep').value);
     const starred=root.querySelector('#recordFavorite').value==='1';

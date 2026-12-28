@@ -29,7 +29,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     hint.hidden=true;
     compose.append(hint);
     q.setAttribute('aria-describedby',hint.id);
-    q.title='最多 '+limit+' 个 UTF-16 单元，长文可先保存再打开详情补充';
+    q.title='最多 '+limit+' 个字符，部分表情占两格。长文可先保存再打开详情补充。';
     let composing=false, available=0, rejected=false;
     function report() {
       if (composing) return;
@@ -52,7 +52,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     });
     q.addEventListener('compositionend',event=>{
       composing=false;
-      rejected=event.data.length>available;
+      rejected=(event.data?.length || 0)>available;
       report();
     });
     q.addEventListener('beforeinput',event=>{

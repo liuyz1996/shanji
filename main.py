@@ -5,14 +5,14 @@ from time import monotonic
 from shanji import __version__
 from shanji.diagnostics import configure
 
-# Limit the default to this trial. A later release must opt in explicitly.
-DETAILED_LOG_TRIAL = "0.9.2"
+# Only the named desktop trial releases opt into startup diagnostics.
+DETAILED_LOG_TRIALS = {"0.9.2", "0.10.0"}
 
 
 def _detailed_logging(mode, args):
     if "--no-debug" in args:
         return False
-    return "--debug" in args or (mode == "desktop" and __version__ == DETAILED_LOG_TRIAL)
+    return "--debug" in args or (mode == "desktop" and __version__ in DETAILED_LOG_TRIALS)
 
 
 def main():

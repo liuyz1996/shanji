@@ -60,6 +60,13 @@ class StartupLogging(unittest.TestCase):
                 self.assertIn("debug=False", text.splitlines()[0])
                 self.assertNotIn("call.enter", text)
 
+    def test_remediation_trial_defaults_and_local_override(self):
+        from shanji import __version__
+        self.assertIn("debug=True", self.startup(version=__version__).splitlines()[0])
+        self.assertIn("debug=False", self.startup("--no-debug", version=__version__).splitlines()[0])
+        for mode in ("--smoke", "--reference"):
+            self.assertIn("debug=False", self.startup(mode, version=__version__).splitlines()[0])
+
     def test_future_releases_and_other_modes_remain_opt_in(self):
         for version, flags in [("0.9.3", ()), ("0.9.2", ("--smoke",)), ("0.9.2", ("--reference",))]:
             with self.subTest(version=version, flags=flags):

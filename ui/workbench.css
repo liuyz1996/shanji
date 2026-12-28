@@ -230,7 +230,8 @@ body:not(.importing) #shelf #sjCollect{
   flex:none;min-width:88px;width:auto;height:44px;border-radius:17px;border:0;background:var(--jade);
   color:white;font-size:var(--ui-action);font-weight:610;box-shadow:0 5px 12px -6px #006f6270
 }
-body:not(.importing) #shelf #sjCollect:hover{background:#00695e}
+body:not(.importing) #shelf #sjCollect:not(:disabled):hover{background:#00695e}
+body:not(.importing) #shelf #sjCollect:disabled{background:#e3ebe8;color:#516864;cursor:default}
 body #shelf .resize-grip[data-edge=se]:after{opacity:.75}
 body #shelf.sj-destination{box-shadow:0 0 0 3px #119b88,inset 0 0 28px #159c8330}
 #shelf #list.sj-destination{background:#d4f6ed52;box-shadow:inset 0 0 0 1.5px #27917e;border-radius:14px}
