@@ -58,12 +58,15 @@ window.mountIntake = function (recordIntent) {
       $('#toast').append(see);
       return;
     }
-    recordIntent(mode);
+    const report=recordIntent(mode), first=serial;
     const previous=batchInfo, protectedView=window.sjLibrarySaving;
     batchInfo={skipped,advance};
     if (advance) window.sjLibrarySaving=true;
-    try { return commit(keep,mode,destination); }
-    finally {
+    try {
+      const result=commit(keep,mode,destination);
+      if (serial>first) report?.(first,serial);
+      return result;
+    } finally {
       window.sjLibrarySaving=protectedView;
       batchInfo=previous;
     }

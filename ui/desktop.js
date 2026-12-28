@@ -354,7 +354,13 @@
     window.mountPicker(host, panel);
     window.mountPeek(host, panel);
     window.mountEditGuard();
-    window.mountIntake(mode=>host.activity('import'+mode));
+    window.mountIntake(mode=>{
+      host.activity('import'+mode);
+      return (first,end)=>{
+        // These opaque bounds are used in memory only, never written to a log.
+        if (workspace && end<=2147483647) workspace.trackImport(first,end);
+      };
+    });
     window.sjMotion=window.mountSwitchMotion(panel,frame);
     window.sjDesktop.showPanel();
     if (browse.recoveryHint) msg(browse.recoveryHint);

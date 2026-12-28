@@ -116,6 +116,7 @@ class LocalPage(QWebEnginePage):
 class Bridge(QObject):
     """Expose only typed desktop commands to the trusted local shell."""
     last_activity = None
+    last_import = None
     previewAction = Signal(int, str)
     previewVisible = Signal(bool)
     previewPinned = Signal(bool)
@@ -270,6 +271,8 @@ class Bridge(QObject):
         if event in EVENTS:
             capture = getattr(self.parent(), "picker_capture", None)
             with operation("ui") as self.last_activity:
+                if event in {"import0", "import1", "import2"}:
+                    self.last_import = self.last_activity
                 log.info("web.activity event=%s 操作 %s picker=%s", event, EVENTS[event],
                          f"capture-{capture}" if capture is not None else "-")
 

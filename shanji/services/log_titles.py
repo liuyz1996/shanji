@@ -11,6 +11,7 @@ _LABELS = {
     "app.quit_requested": "退出前保存", "app.exit_flush": "退出前检查保存结果",
     "app.restart": "重新启动", "runtime.ready": "运行环境已就绪",
     "workspace.open": "打开工作区", "workspace.read_ready": "工作区读取完成",
+    "workspace.import_result": "导入结果已核对",
     "workspace.commit": "本地保存成功", "workspace.batch_start": "开始保存",
     "workspace.stage_failed": "保存过程中断", "workspace.save_failed": "保存失败",
     "workspace.retry": "正在重试保存", "workspace.retry_pending": "等待重试保存",

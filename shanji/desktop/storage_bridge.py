@@ -1,5 +1,6 @@
 """Only expose workspace-specific operations to the local page."""
 import base64
+from bisect import bisect_left
 import json
 import logging
 from dataclasses import dataclass, field
@@ -38,6 +39,38 @@ class StorageBridge(QObject):
         self._transfers = {}
         self._rejected = []
         self.writer = ContentWriter(self)
+        self._imports = []
+        self._commit_no = 0
+
+    @Slot(int, int)
+    def trackImport(self, first, end):
+        """Link an import to its allocated range, without logging customer identifiers."""
+        command = self._events.last_import if self._events else None
+        if not command or not 0 < first < end:
+            return
+        self._events.last_import = None
+        if len(self._imports) >= 256:
+            log.warning("workspace.import_trace_limit")
+            return
+        self._imports.append((command, first, end))
+
+    def _report_imports(self):
+        # A newer import may arrive before the previous transaction acknowledges.
+        # Only a snapshot whose next id covers the whole range can confirm it.
+        self._commit_no += 1
+        if not self._imports:
+            return
+        data = self.store.data
+        ready = [entry for entry in self._imports if entry[2] <= data["serial"]]
+        if not ready:
+            return
+        low, high = min(x[1] for x in ready), max(x[2] for x in ready)
+        ids = sorted(row["id"] for row in data["items"] if low <= row["id"] < high)
+        for command, first, end in ready:
+            added = bisect_left(ids, end) - bisect_left(ids, first)
+            log.info("workspace.import_result command=ui-%d added=%d submitted=%d commit_no=%d",
+                     command, added, end - first, self._commit_no)
+        self._imports = [entry for entry in self._imports if entry[2] > data["serial"]]
 
     @Slot()
     def startBatch(self):
@@ -98,6 +131,9 @@ class StorageBridge(QObject):
 
     def finish_deferred(self, ticket, success, rejected):
         self._rejected = rejected
+        if success:
+            with operation("save", self._batch):
+                self._report_imports()
         self.saveFinished.emit(ticket, success)
 
     @Slot(str, result=bool)
@@ -110,6 +146,7 @@ class StorageBridge(QObject):
             started = monotonic()
             try:
                 self.store.save(body)
+                self._report_imports()
                 return True
             except StaleOfferError as error:
                 self._rejected = error.tokens
