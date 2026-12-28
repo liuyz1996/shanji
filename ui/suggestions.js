@@ -1,7 +1,6 @@
 // Additional project matches use the same offline dictionary and ranking as the
 // approved prototype. Leave the live input (and Windows IME) in charge of its text.
 (() => {
-  const limit = 6;
   const composingQuery = (text, composing) =>
     composing ? text.replace(/([a-z])['’](?=[a-z])/gi, '$1') : text;
 
@@ -25,28 +24,6 @@
       });
       return ProjectSearch.search(cached, query, null, [...pinnedIds, ...usedIds]);
     };
-  }
-
-  function suggestion(id, importing) {
-    const row = document.createElement('div');
-    row.className = 'frow';
-    row.dataset.pid = id;
-    const button = (mode, html) => {
-      const item = document.createElement('button');
-      item.type = 'button';
-      item.dataset.to = id;
-      item.dataset.mode = mode;
-      item.setAttribute('aria-label', projectName(id) + ' · ' + purposes[mode]);
-      item.innerHTML = html;
-      row.append(item);
-    };
-    button(0,dot(id) + '<span>' + esc(projectName(id)) + '</span>' +
-      (importing ? '<small>资料</small>' : ''));
-    if (importing) {
-      button(1, ic('SquareCheckBig',14) + '待办');
-      button(2, ic('Star',14) + '收藏');
-    }
-    return row;
   }
 
   // When the IME adds syllable separators, preview the same order the
@@ -128,52 +105,6 @@
         event.preventDefault();
       }
     });
-  }
-
-  function install(finder, importing, choose, createTyped) {
-    const input = finder.querySelector('.fsearch input');
-    input.maxLength = 180;
-    const body = finder.querySelector('.fbody');
-
-    let composing = false;
-    finder.routeState = {createTyped, pending:()=>composing, fuzzy:false};
-    function creationButton(query, pending) {
-      const create = body.querySelector('[data-cmd=create]');
-      if (!create) return null;
-      const draft = pending ? null : projectPlan(query);
-      if (!draft || draft.error || draft.id >= 0) {
-        create.remove();
-        return null;
-      }
-      if (draft.preview) create.textContent = '新建「' + draft.label + '」';
-      return create;
-    }
-    function suggest(event) {
-      finder.routeState.fuzzy = false;
-      const pending = composing || event.isComposing;
-      const query = composingQuery(input.value.trim(),pending);
-      const create = creationButton(query, pending);
-      // Keep the standard picker, pagination and pinned slots for ordinary hits.
-      if (!query || body.querySelector('.frow') || !body.querySelector('.fnothing')) return;
-      const result = projectMatches(query,pending);
-      const ids = result.ids;
-      const fuzzy = finder.routeState.fuzzy = result.fuzzy;
-      if (!ids.length) {
-        if (result.conflict) body.querySelector('.fnothing').textContent='客户简称相同，请补全客户名称';
-        return;
-      }
-      const heading = document.createElement('div');
-      heading.className = 'fgtitle';
-      if (pending) heading.textContent = '输入中 · 选字后确认';
-      else if (result.conflict) heading.textContent = '客户简称相同 · Tab 补全或点选';
-      else if (fuzzy) heading.textContent = '相似项目 · Tab 采纳，回车按原字新建';
-      else heading.textContent = '匹配项目 · 回车选择';
-      const rows = ids.slice(0,limit).map(id => suggestion(id, importing));
-      body.replaceChildren(heading, ...rows);
-      if (create) body.append(create);
-    }
-    retainImeTarget(input,body,'button[data-to]', value => { composing = value; });
-    input.addEventListener('input', suggest);
   }
 
   // Expose the actual destination button, preserving the separate pin and
@@ -509,5 +440,5 @@
     const roots = rows.filter(row=>row.root);
     return {parent:roots.length===1 ? roots[0] : null, levels:parts};
   }
-  window.sjSuggestions = {folderDirectory, folderSearch, folderPlan, projectPlan, ensureProject, install, markCandidate, composingQuery, retainImeTarget, projectMatches, projectLabels, ownerAliases, wideLabel, sharedCustomer, ownerConflict};
+  window.sjSuggestions = {folderDirectory, folderSearch, folderPlan, projectPlan, ensureProject, markCandidate, composingQuery, retainImeTarget, projectMatches, projectLabels, ownerAliases, wideLabel, sharedCustomer, ownerConflict};
 })();

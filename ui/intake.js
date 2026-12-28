@@ -245,10 +245,13 @@ window.mountIntake = function (recordIntent) {
 
 // The management, move and task dialogs share this guard. The archived
 // chooser used the first visible project even when the user had not chosen it.
-window.guardProjectChoice = function (finder) {
+window.guardProjectChoice = function (finder,choose,createTyped) {
   const field=finder.querySelector('.fsearch input');
   const body=finder.querySelector('.fbody');
   const state=finder.routeState;
+  state.createTyped=createTyped;
+  field.maxLength=180;
+  window.sjSuggestions.retainImeTarget(field,body,'button[data-to]',v=>{ state.composing=v; });
   // Size once per opening, never from the changing number of search hits.
   finder.parentElement.closest('#popup')?.style.setProperty('--route-height',
     Math.min(460,276+Math.max(1,projects.length)*40)+'px');
@@ -260,31 +263,17 @@ window.guardProjectChoice = function (finder) {
     chosen=button;
     window.sjSuggestions.markCandidate(field,body,rows,button);
   }
-  function reset(initial=false) {
+  function reset() {
     field.removeAttribute('aria-invalid');
-    const query=field.value.trim();
-    const exact=query ? window.sjSuggestions.projectPlan(query).id : -1;
-    let rows=visibleRows();
-    // The archived pager sorts compact keys together. Reveal the exact
-    // identifier even when six equally ranked siblings precede it.
-    const target=()=>rows.find(b=>Number(b.dataset.to)===exact);
-    if(initial && exact>=0 && !target() && rows.length){
-      let next=body.querySelector('[data-cmd=next]:enabled');
-      while(next && !target()){
-        next.click();
-        rows=visibleRows();
-        const more=body.querySelector('[data-cmd=next]:enabled');
-        if(more===next)break;
-        next=more;
-      }
-    }
+    const rows=visibleRows();
     for(const b of rows)b.setAttribute('aria-label',projectName(+b.dataset.to));
-    const single=rows.length===1 && !body.querySelector('.pager') &&
-      !window.sjSuggestions.sharedCustomer(query);
-    const implicit=query && (single || state.fuzzy) && exact<0;
-    mark(rows,state.pending()?null:target() || (implicit ? rows[0] : null));
+    const result=state.result;
+    const exact=rows.find(b=>Number(b.dataset.to)===result?.exact);
+    const single=result?.ids.length===1 && !result.conflict;
+    const implicit=field.value.trim() && (single || result?.fuzzy);
+    mark(rows,state.composing?null:exact || (implicit ? rows[0] : null));
   }
-  field.addEventListener('input',()=>reset(true));
+  field.addEventListener('input',reset);
   finder.addEventListener('click',e=>{
     if(e.target.closest('[data-pin],[data-swap],[data-cmd]') && finder.isConnected) reset();
   });
@@ -296,7 +285,7 @@ window.guardProjectChoice = function (finder) {
     field.removeAttribute('aria-invalid');
   }
   function confirm(rows){
-    if (field.value.trim() && (!rows.length || state.fuzzy)) return state.createTyped(0);
+    if (field.value.trim() && (!rows.length || state.result?.fuzzy)) return createTyped(0);
     if (chosen && rows.includes(chosen)) return chosen.click();
     field.setAttribute('aria-invalid','true');
     if(!field.value)field.placeholder='请输入名称或用方向键选择';
@@ -304,8 +293,14 @@ window.guardProjectChoice = function (finder) {
     if(field.value && hint && !hint.querySelector('button'))hint.textContent='请点选项目或用方向键选择';
   }
   function intercept(e){
-    if(state.pending() || e.isComposing || e.keyCode===229){
+    if(state.composing || e.isComposing || e.keyCode===229){
       e.stopImmediatePropagation();
+      return true;
+    }
+    if(e.altKey && !e.ctrlKey && !e.metaKey && /^[123]$/.test(e.key)){
+      e.preventDefault();e.stopImmediatePropagation();
+      const id=activeProjects[Number(e.key)-1];
+      if(!e.repeat && id!=null && state.conflict<0)choose(id,0);
       return true;
     }
     if(!['Enter','ArrowDown','ArrowUp','Tab'].includes(e.key))return true;

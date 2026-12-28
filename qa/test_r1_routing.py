@@ -40,6 +40,34 @@ class ProjectIntent(SurfaceHarness):
                     target = self.store.data['project'] if surface=='switch' else self.store.data['items'][0]['p']
                     self.assertEqual([value[0], target], ['1', 1])
 
+    def test_joined_customer_path_outranks_flat_partial_hit_in_every_picker(self):
+        for source in ("switch", "move", "quick"):
+            with self.subTest(source=source):
+                result = self.js("""
+                  const surface='%s';
+                  projects=['宏达商务机','宏达科技 / 商务','其他项目'];
+                  items=[];history=[];syncKeys();selectP(2);go(0);
+                  if (surface==='move') {
+                    q.value='报价';el('#quick').requestSubmit();
+                    click('#list [data-act=options]');click('#popup [data-option=project]');
+                  } else if (surface==='quick') sjDesktop.importText('报价');
+                  else click('#pickP');
+                  const prefix=surface==='quick'?'#drop':'#projectChooser';
+                  const field=prefix+' .fsearch input';
+                  input(field,'宏达商务');
+                  const first=el(prefix+' .frow')?.dataset.pid;
+                  const chosen=el(prefix+' .frow.focus')?.dataset.pid;
+                  routeKey(field,'Enter');
+                  const next=surface==='switch'?project:items[0]?.p;
+                  if (!popup.hidden) click('#dismiss');
+                  if (!drop.hidden) click('#drop .cancel');
+                  return [first,chosen,next,projects.length];
+                """ % source)
+                self.assertTrue(self.flush())
+                self.assertEqual(result, ['1', '1', 1, 3])
+                data = self.store.data
+                self.assertEqual(data['project'] if source == 'switch' else data['items'][0]['p'], 1)
+
     def test_shortcut_preserves_mode_after_tab(self):
         for purpose in (0,1,2):
             for focus in ('input','.fpin','[data-purpose="2"]'):

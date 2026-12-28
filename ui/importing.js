@@ -341,15 +341,8 @@ window.mountImporting = function (artwork, folderPicker) {
       select(id, mode);
     }
     if (importing) return;
-    window.sjSuggestions.install(finder, false, select, createTyped);
-    window.guardProjectChoice(finder);
+    window.guardProjectChoice(finder,select,createTyped);
     window.sjFolderStars.attachChooser(root,allowAll);
-    finder.addEventListener('click', event => {
-      const command = event.target.closest('[data-cmd]')?.dataset.cmd;
-      if (command !== 'new' && command !== 'create') return;
-      event.stopImmediatePropagation();
-      createTyped(0);
-    }, true);
   };
 
   // Dragging over a modal must not open another picker behind it.

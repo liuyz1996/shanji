@@ -1,4 +1,4 @@
-/* exported barUI */
+/* exported barUI, initials */
 const norm = s => s.normalize('NFKC').toLowerCase().replace(/[\s·_-]/g, '');
 const col = new Intl.Collator('zh-CN-u-co-pinyin'), bands = Array.from('阿八嚓搭蛾发旮哈击喀垃妈拿哦啪期然撒塌挖昔压匝'),
   letters = 'abcdefghjklmnopqrstwxyz';
@@ -57,39 +57,13 @@ function projectRow(id, current, importing) {
     action(0, item + mark) + options + '</div>';
 }
 
-function matchProjects(raw) {
-  const query = norm(raw);
-  function rank(name) {
-    if (!raw) {
-      return 0;
-    }
-    const text = norm(name);
-    if (text === query) {
-      return 0;
-    }
-    if (text.startsWith(query)) {
-      return 1;
-    }
-    const key = initials(text);
-    if (key === query) {
-      return 2;
-    }
-    if (text.includes(query)) {
-      return 3;
-    }
-    if (key.startsWith(query)) {
-      return 4;
-    }
-    return key.includes(query) ? 5 : 9;
-  }
-  return projects.map((name, id) => ({id, score: rank(name)}))
-    .filter(entry => entry.score < 9).sort((a, b) => a.score - b.score);
-}
-
-function chooserPage(state, raw, group) {
-  const matches = matchProjects(raw);
-  const size = 6;
-  const pages = Math.max(1, Math.ceil(matches.length / size));
+// The same ranked ids feed the manager, editor, receipt and quick picker.
+function chooserPage(state, raw, group, pending) {
+  const result = raw ? window.sjSuggestions.projectMatches(raw, pending) :
+    {ids: projects.map((_, id) => id), exact: -1};
+  state.result = result;
+  const count = result.ids.length, size = 6;
+  const pages = Math.max(1, Math.ceil(count / size));
   state.page = Math.min(state.page, pages - 1);
   const start = state.page * size;
   const pager = pages > 1 ?
@@ -97,14 +71,17 @@ function chooserPage(state, raw, group) {
     (!state.page ? 'disabled' : '') + '>‹</button>' + (state.page + 1) + ' / ' + pages +
     '<button data-cmd="next" aria-label="下一页" ' +
     (state.page + 1 >= pages ? 'disabled' : '') + '>›</button></span>' : '';
-  const heading = (raw ? '匹配项目' : '全部项目') + ' · ' + matches.length + pager;
-  let html = group(heading, matches.slice(start, start + size).map(entry => entry.id));
-  if (!matches.length) {
-    html += '<div class="fnothing">没有匹配的项目</div>';
+  let heading = (raw ? '匹配项目' : '全部项目') + ' · ' + count;
+  if (pending) heading = '输入中 · 选字后确认';
+  else if (result.conflict) heading = '客户简称相同 · 请补全公司名或点选';
+  else if (result.fuzzy) heading = '相似项目 · Tab 采纳，回车按原字新建';
+  let html = group(heading + pager, result.ids.slice(start, start + size));
+  if (!count) {
+    html += '<div class="fnothing">' + esc(result.draft?.error || '没有匹配的项目') + '</div>';
   }
-  if (raw && matches[0]?.score !== 0) {
+  if (raw && !pending && result.exact < 0 && !result.draft.error) {
     html += '<button class="fcreate" data-cmd="create">' + ic('Plus', 15) +
-      '新建「' + esc(raw.slice(0, 24)) + '」</button>';
+      '新建「' + esc(result.draft.label || raw.slice(0, 24)) + '」</button>';
   }
   return html;
 }
@@ -117,49 +94,7 @@ function frequentProjects(group) {
     (!recent.length ? '<div class="fnothing">使用其他项目后会显示在这里</div>' : '');
 }
 
-function chooserKeyboard(state, choose, importing, make, highlight) {
-  return event => {
-    if (event.isComposing || event.keyCode === 229) {
-      return;
-    }
-    const key = event.key;
-    if (event.altKey && /^[123]$/.test(key)) {
-      event.preventDefault();
-      event.stopPropagation();
-      const id = activeProjects[Number(key) - 1];
-      if (id != null) {
-        choose(id, event.shiftKey ? 1 : 0);
-      }
-      return;
-    }
-    const count = state.rows.length;
-    if (key === 'ArrowDown' || key === 'ArrowUp') {
-      event.preventDefault();
-      if (!count) {
-        return;
-      }
-      const step = key === 'ArrowDown' ? 1 : -1;
-      if (state.cursor < 0) {
-        state.cursor = step > 0 ? 0 : count - 1;
-      } else {
-        state.cursor = (state.cursor + step + count) % count;
-      }
-      highlight();
-    }
-    if (key !== 'Enter' || state.conflict >= 0) {
-      return;
-    }
-    event.preventDefault();
-    const active = state.rows[Math.max(0, state.cursor)];
-    if (active) {
-      choose(Number(active.dataset.pid), importing && event.ctrlKey ? 1 : 0);
-    } else if (event.target.value.trim()) {
-      make();
-    }
-  };
-}
-
-function chooserCommand(state, input, choose, importing, make, draw) {
+function chooserCommand(state, input, choose, draw) {
   return event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) {
@@ -192,19 +127,8 @@ function chooserCommand(state, input, choose, importing, make, draw) {
     if (cmd === 'none') {
       return choose(-2, 0);
     }
-    if (cmd === 'create') {
-      return make();
-    }
-    if (cmd === 'new') {
-      if (input.value.trim()) {
-        return make();
-      }
-      if (importing) {
-        return choose(-3, 0);
-      }
-      input.placeholder = '输入新项目名称，按回车创建';
-      input.focus();
-      return;
+    if (cmd === 'new' || cmd === 'create') {
+      return state.createTyped(0);
     }
     if (state.conflict >= 0) {
       state.conflict = -1;
@@ -221,7 +145,7 @@ function chooserCommand(state, input, choose, importing, make, draw) {
 }
 
 function renderChooser(root, importing, choose, allowAll = true, current = project) {
-  const state = {page: 0, browse: false, cursor: -1, conflict: -1, rows: []};
+  const state = {page: 0, browse: false, conflict: -1, composing: false, result: null};
   root.innerHTML = '<div class="finder"><div class="fsearch">' + ic('Search', 16) +
     '<input type="text" autocomplete="off" maxlength="32" aria-label="搜索项目" placeholder="搜索 ' +
     projects.length + ' 个项目 · 名称或首字母"><button type="button" data-cmd="clear" aria-label="清除搜索" hidden>' +
@@ -233,11 +157,9 @@ function renderChooser(root, importing, choose, allowAll = true, current = proje
     return '<div class="fgtitle">' + title + '</div>' +
       ids.map(id => projectRow(id, current, importing)).join('');
   }
-  function highlight() {
-    state.rows.forEach((row, i) => row.classList.toggle('focus', i === state.cursor));
-    state.rows[state.cursor]?.scrollIntoView({block: 'nearest'});
-  }
-  function draw() {
+  box.routeState = state;
+  function draw(event) {
+    state.result = null;
     const raw = input.value.trim();
     box.querySelector('[data-cmd=clear]').hidden = !raw;
     out.scrollTop = 0;
@@ -247,35 +169,23 @@ function renderChooser(root, importing, choose, allowAll = true, current = proje
         pinnedIds.map(p => '<button class="swap" data-swap="' + p + '">' + dot(p) +
           esc(projectName(p)) + '</button>').join('');
       foot.innerHTML = '<button data-cmd="back">取消替换</button>';
-      state.rows = [];
       return;
     }
     const expanded = raw || state.browse;
-    out.innerHTML = expanded ? chooserPage(state, raw, group) : frequentProjects(group);
+    const pending = state.composing || !!event?.isComposing;
+    out.innerHTML = expanded ? chooserPage(state, raw, group, pending) : frequentProjects(group);
     foot.innerHTML = '<button data-cmd="' + (expanded ? 'back' : 'all') + '">' +
       (expanded ? '返回常用' : '全部项目 ' + projects.length) + '</button><button data-cmd="new">' +
       ic('Plus', 14) + '新建项目</button><button data-cmd="none">未分类</button>';
     if (allowAll && !importing) {
       foot.insertAdjacentHTML('afterbegin', '<button data-cmd="overview">总览</button>');
     }
-    state.rows = Array.from(out.querySelectorAll('.frow'));
-    state.cursor = raw && state.rows.length ? 0 : -1;
-    highlight();
   }
-  function make() {
-    const name = input.value.trim();
-    if (!name) {
-      return input.focus();
-    }
-    const id = projects.findIndex(t => norm(t) === norm(name));
-    choose(id >= 0 ? id : projects.push(name) - 1, 0);
-  }
-  input.oninput = () => {
+  input.oninput = event => {
     Object.assign(state, {conflict: -1, browse: false, page: 0});
-    draw();
+    draw(event);
   };
-  box.onclick = chooserCommand(state, input, choose, importing, make, draw);
-  input.onkeydown = chooserKeyboard(state, choose, importing, make, highlight);
+  box.onclick = chooserCommand(state, input, choose, draw);
   draw();
   if (!drag) {
     input.focus({preventScroll: true});
