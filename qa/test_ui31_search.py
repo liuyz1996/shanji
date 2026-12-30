@@ -176,6 +176,9 @@ class SourceScope(SurfaceHarness):
               shelf.style.setProperty('--panel-h',h+'px');
               list.scrollTop=0;
               const box=list.getBoundingClientRect();
+              const hint=el('#blank .sj-empty-advice');
+              if (!hint || (h===320 && hint.offsetHeight) || (h===548 && !hint.offsetHeight))
+                failures.push([font,h,'advice visibility']);
               for (const sel of ['#removeSource','#clearFilters']) {
                 const n=el(sel),b=n.getBoundingClientRect();
                 if (b.top<box.top-1 || b.bottom>box.bottom+1 || b.height<27 ||

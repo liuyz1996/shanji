@@ -461,6 +461,7 @@ body.library-mode #shelf #quick .ic svg{width:20px;height:20px}
   body:not(.importing) #shelf #list .item{padding-block:4px;min-height:50px}
   #shelf #list #blank{padding:2px;gap:3px}
   #shelf #list #blank>svg{display:none}
+  body:not(.importing) #shelf #list:has(>#blank .sj-remove-source){padding-block:0}
   #shelf #list #blank:has(.sj-remove-source) .sj-empty-advice{display:none}
   #shelf #list #blank:has(.sj-remove-source){line-height:1.25;padding:0;gap:2px}
   #shelf #list #blank:has(.sj-remove-source) button{min-height:30px;padding-block:3px}

@@ -79,8 +79,8 @@ window.mountRecordViewport = function () {
       if (id === 1) button.innerHTML = '<small>' + tasks + '</small>';
     }
   }
-  const noResults = '<div id="blank">' + ic('Search',32) +
-    '<b>没有找到相关记录</b><span>试试其他关键词</span></div>';
+  // Use the same empty-state markup in the paged and the simple list.
+  const noResults = emptyState(true);
   function renderHistory(query) {
     const html = ['<div class="head">' + (query ? '搜索结果' : '操作记录') + '</div>'];
     history.forEach((record, index) => {

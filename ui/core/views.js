@@ -1,4 +1,4 @@
-/* exported go, desktopStages, renderBasic */
+/* exported go, desktopStages, renderBasic, emptyState */
 // Each module fills its own slot once during bootstrap. Presentation and
 // persistence have an explicit order, independent of the order of assignment.
 const desktopStages = Object.seal({
