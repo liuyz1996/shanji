@@ -411,7 +411,7 @@
   function startNextBatch(values) {
     // A completed split ends this confirmation. Start the other customer's
     // pending list in link-only mode even if it was previously in view.
-    for (const item of values) approved.delete(item);
+    for (const item of values) {approved.delete(item);}
   }
   function stageCopies(values) {
     for (const item of values) {
@@ -442,8 +442,8 @@
       copy.onchange = () => {
         if (!choice.isConnected || owner.closest('[hidden]')) {return;}
         for (const item of eligible) {
-          if (copy.checked) approved.set(item,item.sourceRef);
-          else approved.delete(item);
+          if (copy.checked) {approved.set(item,item.sourceRef);}
+          else {approved.delete(item);}
         }
         explain();
       };

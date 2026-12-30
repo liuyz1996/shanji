@@ -328,7 +328,7 @@ def run(mode, log_dir):
                 hook.mode = store.data.get("captureMode", "double")
             window.controller = Controller(window, hook, CaptureService(read_point, timeout_ms=1200), log_dir)
             window.command_server = _listen_for_commands(app, window, server_name)
-            watchdog = UiWatchdog(app)
+            watchdog = UiWatchdog(app, window=window)
             watchdog.start()
             app.aboutToQuit.connect(watchdog.stop)
     log.debug("app.event_loop_start")

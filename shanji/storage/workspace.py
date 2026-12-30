@@ -9,7 +9,7 @@ from pathlib import Path
 from time import monotonic
 
 from ..diagnostics import trace_call
-from . import view_state
+from . import segments, view_state
 from .references import References
 from .attachments import AttachmentIndex, PART_FILE, safe_name
 from ..shortcut_policy import KEY_NAMES as KEYS, MODES
@@ -168,6 +168,8 @@ class Workspace:
         self.folder.mkdir(parents=True, exist_ok=True)
         self.files = self.folder / "attachments"
         self.pending = {}
+        self.segments = None
+        self.generation = 0
         self.db = sqlite3.connect(self.folder / "shanji.sqlite3", timeout=1)
         with self.db:
             self.db.execute("CREATE TABLE IF NOT EXISTS workspace (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
@@ -222,7 +224,8 @@ class Workspace:
 
     def accept_commit(self, result):
         """Publish on the owning thread only after the SQLite commit succeeded."""
-        self.data, links = result
+        self.data, links, self.segments = result
+        self.generation += 1
         for token in links:
             self.references.pending.pop(token, None)
 
@@ -254,7 +257,7 @@ class Workspace:
         return self.attachments.resolve(token)
 
     @trace_call
-    def initial(self):
+    def initial(self, *, segmented=False):
         previews = {}
         manifest = None
         if self.data:
@@ -268,9 +271,16 @@ class Workspace:
                         manifest = self.attachments.manifest()
                     file = self.attachments.resolve(key, manifest)
                     previews[key] = file.as_uri() if file else ""
-        return json.dumps({"data": self.data, "previews": previews,
-                           "recoveryFiles": self.attachments.uncommitted_count(),
-                           "repairedFields": self.repaired_fields})
+        status = {"previews": previews, "recoveryFiles": self.attachments.uncommitted_count(),
+                  "repairedFields": self.repaired_fields}
+        if segmented:
+            status.update(blockSize=segments.WIDTH, blockThreshold=segments.MIN_ROWS, generation=self.generation)
+            if self.segments is None:
+                self.segments = segments.Document.baseline(self.data)
+            if self.segments is not None:
+                prefix = segments.encode(status)[:-1]
+                return b"".join((prefix, b',"data":', self.segments.serialize(self.data), b"}")).decode("utf8")
+        return json.dumps({"data": self.data, **status})
 
     @trace_call
     def abort(self, token):
@@ -296,16 +306,25 @@ def commit_snapshot(db, references, attachments, body):
     started = monotonic()
     stage = "decode"
     try:
-        data = json.loads(body)
+        if isinstance(body, segments.Edit):
+            data, document, changed = body.assemble()
+        else:
+            data, document = json.loads(body), None
+            changed = data
         stage = "validate"
         validate(data)
+        if document is not None:
+            body = document.serialize(data)
         stage = "sqlite"
         writing = monotonic()
         with db:
             db.execute("BEGIN IMMEDIATE")
-            links = references.commit(data)
+            # Unchanged blocks are reused only from this instance's last
+            # validated snapshot. New or modified originals still require a
+            # successful identity check before their transaction can commit.
+            links = references.commit(changed)
             attachments.commit(data)
-            db.execute("INSERT OR REPLACE INTO workspace VALUES (1, ?)", (body,))
+            db.execute("INSERT OR REPLACE INTO workspace VALUES (1, CAST(? AS TEXT))", (body,))
         committed = monotonic()
     except Exception:
         # The bridge logs the sanitized exception. Report only the stage here.
@@ -318,4 +337,4 @@ def commit_snapshot(db, references, attachments, body):
     log.info("workspace.commit 本地保存成功 项目=%d 卡片=%d check_ms=%.2f sql_ms=%.2f",
              len(data["projects"]), len(data["items"]), (writing - started) * 1000,
              (committed - writing) * 1000)
-    return data, links
+    return data, links, document

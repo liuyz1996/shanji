@@ -3,7 +3,12 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   const call = (method, ...args) => new Promise(resolve => store[method](...args, resolve));
   const raw = await call('load');
   if (!raw) throw new Error('workspace unavailable');
-  const {data, previews, recoveryFiles, repairedFields} = JSON.parse(raw);
+  const {data, previews, recoveryFiles, repairedFields, blockSize, blockThreshold, generation} = JSON.parse(raw);
+  let revision=generation;
+  const snapshots=window.sjSnapshots(store.saveSegments ? blockSize : 0,blockThreshold);
+  // Encode the old rows before restoring preview URLs and legacy titles.
+  const original=data && snapshots.eligible(data.items,data.history) ?
+    snapshots.capture({},data.items,data.history,true) : null;
   function recoveryHint() {
     const warnings=[];
     if (repairedFields>0) warnings.push('已修复 '+repairedFields+' 处异常，原始快照已保留');
@@ -118,21 +123,16 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     const value=withoutPreview(entry.value);
     return value===entry.value ? entry : {...entry,value};
   }
-  function snapshot() {
-    // Keep the native serializer's fast path for flat records. Do not mutate
-    // previews still in use by cards, history, or an open editor.
-    const state={
-      version:1,projects,pinnedIds,usedIds,items:items.map(withoutPreview),
-      history:history.map(historyRow),project,tab,serial,
+  function header() {
+    return {
+      version:1,projects,pinnedIds,usedIds,project,tab,serial,
       mod:['Alt','Control','Shift'].includes(mod) ? mod : legacyKey,
       collectionKey:mod,captureMode:window.sjCaptureMode,autoHide,paper:paper.value,
       folderRefs:window.sjFolderRefs,folderStars:window.sjFolderStars.snapshot()
     };
-    const body=JSON.stringify(state);
-    // A serialized img key anywhere ends with this suffix. Search from "i"
-    // instead of every opening quote. A suffix match only triggers the same
-    // recursive filter used for legacy metadata, never an edit to the JSON.
-    return body.includes('img":') ? JSON.stringify(state,(k,v)=>k==='img'?undefined:v) : body;
+  }
+  function snapshot() {
+    return snapshots.capture(header(),items.map(withoutPreview),history.map(historyRow));
   }
   const currentView=()=>JSON.stringify({project,tab,usedIds});
   // Only a view over the existing model can use the lightweight write.
@@ -145,7 +145,8 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     const target=writingModel ?? committedModel;
     return modelStamp().every((part,i)=>part===target[i]);
   }
-  let saved=data ? snapshot() : null, savedView=currentView(), pending=null;
+  if (original) original.header=JSON.stringify(header());
+  let saved=original || (data ? snapshot() : null), savedView=currentView(), pending=null;
   let dirty=false, viewDirty=false, ticket=0;
   // Only one persist loop runs at a time. Qt receives these markers in the
   // same channel as begin/write/save, without another awaited round trip.
@@ -209,7 +210,10 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
         resolve(success);
       };
       store.saveFinished.connect(finish);
-      try {store.saveDeferred(id,body);}
+      try {
+        if (typeof body==='string') store.saveDeferred(id,body,revision);
+        else snapshots.send(store,id,body,saved,revision);
+      }
       catch (error) {store.saveFinished.disconnect(finish);reject(error);}
     });
   }
@@ -217,9 +221,9 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     startBatch();
     // Large snapshots and original validation must not monopolize Qt's
     // event thread. Keep only one outstanding ACK across all write paths.
-    const deferred=body.length>=128000 || items.some(row=>row.sourceRef);
-    const ok=deferred ? await saveDeferred(body) : await call('save',body);
-    if (ok) return true;
+    const deferred=typeof body!=='string' || body.length>=128000 || items.some(row=>row.sourceRef);
+    const ok=deferred ? await saveDeferred(body) : await call('save',body,revision);
+    if (ok) {revision++;return true;}
     if (await discardStaleOffers()) return false;
     throw new Error('save failed');
   }
@@ -260,7 +264,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     const view=currentView();
     if (view===savedView) return;
     startBatch();
-    if (!await call('saveView',view)) throw new Error('view save failed');
+    if (!await call('saveView',view,revision)) throw new Error('view save failed');
     savedView=view;
   }
 
@@ -279,7 +283,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
         if (dirty) continue;
         const body=snapshot(), view=currentView(), stamp=modelStamp();
         viewDirty=false;
-        if (body===saved && view===savedView) {
+        if (snapshots.equal(body,saved) && view===savedView) {
           committedModel=stamp;
           continue;
         }
@@ -405,19 +409,20 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     priorCards.set(rows, {
       before:rows.map(row => ({...row})),
       favorite:args[0] === 2,
+      keepView:args[3]===true,
       prior:window.sjPriorReceipt(rows)
     });
     try { applyPurpose(rows, ...args); }
     finally { priorCards.delete(rows); }
   };
-  function purposeUndo(rows, {before, prior}) {
+  function purposeUndo(rows, {before, prior, keepView}) {
     const revert = window.sjChanges.reversal(rows, before, '撤销变更');
     return () => {
       if (!revert()) {
         queueMicrotask(() => msg('记录已变化，保留后续修改'));
         return;
       }
-      if (q.value.trim() || !$('#search').hidden || !popup.hidden) render();
+      if (keepView || q.value.trim() || !$('#search').hidden || !popup.hidden) render();
       else {
         selectP(rows[0].p);
         go(rows[0].todo ? 1 : 0);
@@ -492,6 +497,25 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     if (rows.some(row=>row.copySkipped)) render();
     window.sjMedia?.receipt(rows);
   }
+  function pendingNotice(step, version) {
+    const wait=document.createElement('span');
+    wait.dataset.pendingSave='';
+    wait.setAttribute('role','status');
+    wait.textContent=step.rows.length>1 ? '正在保存 '+step.rows.length+' 项…' : '正在保存…';
+    const token=setTimeout(()=>{
+      if (receipt!==step || noticeVersion!==version || !toast.hidden ||
+          !menu.hidden || !popup.hidden || quickActive || !isOpen()) return;
+      toast.replaceChildren(wait);
+      toast.hidden=false;
+    },260);
+    return ()=>{
+      clearTimeout(token);
+      if (wait.parentNode===toast) {
+        wait.remove();
+        toast.hidden=true;
+      }
+    };
+  }
   putNotice = (rows, mode, undo, info) => {
     const command = priorCards.get(rows);
     if (command) {
@@ -514,7 +538,9 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     const feedback=info?.advance?.();
     if (feedback) partial={feedback,rows,skipped:info.skipped,omissions:info.omissions};
     if (quickActive && !feedback) close();
+    const finishPending = feedback ? null : pendingNotice(step,version);
     flush().then(ok => {
+      finishPending?.();
       if (receipt===step && ok) receipt=null;
       if (feedback) return;
       // A later move or undo owns its feedback even if the import just finished saving.

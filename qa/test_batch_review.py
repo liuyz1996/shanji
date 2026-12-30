@@ -48,7 +48,7 @@ class BatchReview(SurfaceHarness):
         self.assertTrue(state[0])
         self.assertIn("2", state[1])
         self.assertIn("报价单.txt", state[1])
-        self.assertEqual(state[2], ["2 KB", "1 KB"])
+        self.assertEqual(state[2], ["2 KB", "1 B"])
         self.assertEqual(state[3:], [[True, True, "客户", "报价单.txt"], [False, "客户"]])
         self.assert_copies([b"A" * 2048, b"C"])
         self.assertTrue(all(row["todo"] and row["p"] == 49 for row in self.store.data["items"]))

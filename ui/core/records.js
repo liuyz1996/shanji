@@ -196,7 +196,7 @@ function asPurpose(v, m) {
   }
 }
 
-function changeUse(rows, m, p, toggle = false) {
+function changeUse(rows, m, p, toggle = false, keepView = false) {
   const before = rows.map(v => ({...v})), unstar = m == 2 && toggle && rows.every(v => v.star);
   for (const v of rows) {
     v.p = p;
@@ -208,9 +208,13 @@ function changeUse(rows, m, p, toggle = false) {
     log(v.t, (unstar ? '取消收藏' : m == 2 ? '加入收藏' : m == 1 ? '设为待办' : '归入资料') + ' · ' + projectName(p), v);
   }
   const v = rows[0];
-  selectP(p);
-  go(unstar ? (v.todo ? 1 : 0) : m);
-  reveal(v);
+  if (keepView) {
+    render();
+  } else {
+    selectP(p);
+    go(unstar ? (v.todo ? 1 : 0) : m);
+    reveal(v);
+  }
   putNotice(rows, unstar ? 0 : m, () => {
     rows.forEach((x, i) => {
       for (const k of Object.keys(x)) {
@@ -219,9 +223,13 @@ function changeUse(rows, m, p, toggle = false) {
       Object.assign(x, before[i]);
       log(x.t, '撤销变更', x);
     });
-    selectP(v.p);
-    go(v.todo ? 1 : 0);
-    reveal(v);
+    if (keepView) {
+      render();
+    } else {
+      selectP(v.p);
+      go(v.todo ? 1 : 0);
+      reveal(v);
+    }
   });
 }
 
@@ -394,7 +402,7 @@ function act(v, a) {
     return chooseUse([v]);
   }
   if (a == 'star') {
-    return changeUse([v], 2, v.p, true);
+    return changeUse([v], 2, v.p, true, true);
   }
   if (a?.startsWith('verb')) {
     return setFileAction(v, a.slice(4));

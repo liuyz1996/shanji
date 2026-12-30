@@ -10,6 +10,7 @@ from PySide6.QtCore import QObject, QThreadPool, Signal, Slot
 
 from ..diagnostics import operation
 from ..windows.reveal import reveal_file
+from ..storage.segments import Edit
 from ..storage.writer import ContentWriter
 from ..storage.references import COPY_LIMIT, StaleOfferError, copy_content_ok, eligible
 
@@ -98,10 +99,13 @@ class StorageBridge(QObject):
 
     @Slot(result=str)
     def load(self):
+        if self.writer.active is not None:
+            log.warning("workspace.load_while_writing")
+            return ""
         with operation("load"):
             started = monotonic()
             try:
-                state = self.store.initial()
+                state = self.store.initial(segmented=True)
                 log.info("workspace.read_ready elapsed_ms=%.2f", (monotonic() - started) * 1000)
                 return state
             except Exception:
@@ -112,9 +116,17 @@ class StorageBridge(QObject):
     def rejectedOffers(self):
         return json.dumps(self._rejected)
 
-    @Slot(str, result=bool)
-    def saveView(self, raw):
-        if self.writer.active is not None:
+    def _current(self, base):
+        # A reused page request number is not a storage revision. Reloading
+        # the page or crossing the size threshold never resets this value.
+        if base is not None and base != self.store.generation:
+            log.error("workspace.stale_base")
+            return False
+        return True
+
+    @Slot(str, int, result=bool)
+    def saveView(self, raw, base=None):
+        if self.writer.active is not None or not self._current(base):
             return False
         with operation("save", self._batch):
             try:
@@ -124,10 +136,21 @@ class StorageBridge(QObject):
                 log.exception("workspace.view_write_failed")
                 return False
 
-    @Slot(int, str)
-    def saveDeferred(self, ticket, body):
+    @Slot(int, int, str)
+    def saveSegments(self, ticket, base, body):
         self._rejected = []
-        if not self.writer.submit(ticket, self._batch, body):
+        if ticket <= 0 or not self._current(base):
+            self.saveFinished.emit(ticket, False)
+            return
+        log.debug("workspace.segment_request generation=%d chars=%d", base, len(body))
+        edit = Edit(self.store.segments, body)
+        if not self.writer.submit(ticket, self._batch, edit):
+            self.saveFinished.emit(ticket, False)
+
+    @Slot(int, str, int)
+    def saveDeferred(self, ticket, body, base=None):
+        self._rejected = []
+        if not self._current(base) or not self.writer.submit(ticket, self._batch, body):
             self.saveFinished.emit(ticket, False)
 
     def finish_deferred(self, ticket, success, rejected):
@@ -137,8 +160,10 @@ class StorageBridge(QObject):
                 self._report_imports()
         self.saveFinished.emit(ticket, success)
 
-    @Slot(str, result=bool)
-    def save(self, body):
+    @Slot(str, int, result=bool)
+    def save(self, body, base=None):
+        if not self._current(base):
+            return False
         if self.writer.active is not None:
             log.error("workspace.conflicting_write")
             return False

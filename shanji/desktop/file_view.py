@@ -11,6 +11,7 @@ from .file_batch import FileBatch
 
 class FileView(QWebEngineView):
     native_drag = False
+    paint_count = 0
 
     def watch_paste(self):
         if self.focusProxy() is not None:
@@ -42,6 +43,8 @@ class FileView(QWebEngineView):
         super().changeEvent(event)
 
     def eventFilter(self, obj, event):
+        if event.type() == QEvent.Paint:
+            self.paint_count += 1
         if (event.type() == QEvent.KeyPress and event.key() == Qt.Key_Escape
                 and hasattr(self, "batch") and self.batch.active):
             self.cancel_batch()

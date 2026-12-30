@@ -21,7 +21,9 @@ function zones(v) {
 }
 
 function fileSizeLabel(bytes) {
-  return bytes < 1024 ? bytes + ' B' : Math.round(bytes / 1024) + ' KB';
+  // A rounded KB label alone hides which side of the copy boundary a file is on.
+  const exact = bytes < 1024 || Math.abs(bytes - 1000000) <= 1024;
+  return exact ? bytes + ' B' : Math.round(bytes / 1024) + ' KB';
 }
 
 function readDrop(dt) {

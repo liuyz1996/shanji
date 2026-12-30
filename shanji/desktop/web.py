@@ -24,7 +24,7 @@ SHARED_SEARCH = {
     "pinyin.js": UI / "shared/vendor/pinyin-pro.min.js",
     "matcher.js": UI / "shared/search.js",
 }
-DESKTOP_SCRIPTS = (*SHARED_SEARCH, "suggestions.js", "floating.js", "symbols.js", "icons.js", "folderstars.js", "viewport.js", "workspace.js", "review.js", "discovery.js",
+DESKTOP_SCRIPTS = (*SHARED_SEARCH, "suggestions.js", "floating.js", "symbols.js", "icons.js", "folderstars.js", "viewport.js", "segments.js", "workspace.js", "review.js", "discovery.js",
                    "folders.js", "importing.js", "navigation.js", "dates.js", "logs.js", "menu.js",
                    "bindings.js", "media.js", "workbench.js", "peek.js", "picker.js", "changes.js", "intake.js", "editor.js", "editguard.js", "motion.js", "filebatch.js", "desktop.js")
 SCRIPTS = {"qwebchannel.js", "config.js", *DESKTOP_SCRIPTS}

@@ -153,7 +153,8 @@ class FileIcons(SurfaceHarness):
         token = self.store.data["items"][0]["attachment"]
         file = self.store.resolve(token)
         self.store.attachments.stage(token, file, file)
-        self.store.save(json.dumps(self.store.data))
+        with self.store.db:
+            self.store.attachments.commit(self.store.data)
         icons = self.window.icons
         signals = QSignalSpy(icons.ready)
         with patch.object(icons.pool, 'start') as enqueue:

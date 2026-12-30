@@ -179,3 +179,37 @@ class IntakeCases(SurfaceHarness):
         self.assertEqual(self.js("return q.value.slice(-2)"), "a终")
         self.js("q.form.requestSubmit()")
         self.assertEqual(self.reopen()["items"][0]["t"], "试" * 1998 + "a终")
+
+    def test_sizes_are_exact_at_zero_kib_and_the_copy_boundary(self):
+        labels = self.js("""
+          return [0,1,1023,1024,999999,1000000,1000001,12288].map(fileSizeLabel);
+        """)
+        self.assertEqual(
+            labels,
+            [
+                "0 B",
+                "1 B",
+                "1023 B",
+                "1 KB",
+                "999999 B",
+                "1000000 B",
+                "1000001 B",
+                "12 KB",
+            ],
+        )
+
+    def test_long_paste_cannot_be_saved_and_quit_as_a_valid_draft(self):
+        self.js("""
+          input('#quick input','样'.repeat(2000)+'尾');
+          click('#pin');click('#quitApp');
+        """)
+        self.assertTrue(
+            self.js("""
+          return el('#saveAndQuit').hidden && el('#quitHint').innerText.includes('上限');
+        """)
+        )
+        self.js("click('#keepEditing')")
+        self.assertTrue(
+            self.js("return q.value.endsWith('尾')&&document.activeElement===q")
+        )
+        self.js("input('#quick input','')")

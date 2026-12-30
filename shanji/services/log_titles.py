@@ -25,6 +25,7 @@ _LABELS = {
     "web.script_load_failed": "界面脚本加载失败", "bridge.library_missing": "界面通信组件缺失",
     "python.unhandled": "程序异常", "thread.unhandled": "工作线程异常",
     "callback.unhandled": "回调异常", "ui.watch_unavailable": "无法监测界面响应",
+    "ui.process_sample": "窗口与进程占用采样",
     "ui.heartbeat_late": "界面响应超时", "ui.heartbeat_resumed": "界面恢复响应",
     "capture.start": "开始取词", "capture.end": "结束取词", "capture.error": "取词异常",
     "capture.read_start": "读取选中内容", "capture.read_end": "读取结束",
