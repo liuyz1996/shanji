@@ -10,6 +10,7 @@ from PySide6.QtTest import QTest
 
 from qa.surface import SurfaceHarness
 from shanji.app import Controller
+from shanji.smoke_media import _EXERCISE
 from shanji.services.capture import CaptureService
 from shanji.services.clipboard import Clip, snapshot
 from shanji.storage.workspace import Workspace
@@ -42,10 +43,26 @@ class DesktopMedia(SurfaceHarness):
         self.fail("timeout: "+expr+" / "+str(self.js(
             "return [quickActive,drop.hidden,el('#drop .lead')?.textContent,el('#toast').textContent]")))
 
-    def request(self, wait_for="el('#drop .sj-thumbnail img')?.naturalWidth"):
+    def request(self, wait_for="el('#drop .sj-thumbnail:not(:disabled) img')?.naturalWidth"):
         self.hook.clipboard_requested.emit()
         self.wait("!drop.hidden && ("+wait_for+")")
         self.assertEqual(self.reader.call_count,1)
+
+    def test_packaged_probe_waits_for_the_clickable_thumbnail(self):
+        # Reproduce the gap between natural image size and the load handler.
+        image = QImage(175, 91, QImage.Format_RGB32)
+        image.fill(0xff12658b)
+        self.mime.setImageData(image)
+        self.request()
+        try:
+            self.js("el('#drop .sj-thumbnail').disabled=true")
+            self.assertEqual(self.js("return ("+_EXERCISE+")"), 'waiting')
+            self.assertEqual(self.js("""
+              return [items.length, el('#drop .sj-shot-switch').getAttribute('aria-pressed'),
+                el('#drop .fsearch input').value, !!el('#drop .sj-zoom')];
+            """), [0,'false','',False])
+        finally:
+            self.js("sjDesktop.dismissPicker()")
 
     def test_image_preview_zoom_label_commit_restart_and_undo(self):
         self.request()

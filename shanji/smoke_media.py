@@ -20,20 +20,22 @@ _EXERCISE = """
     return select('#toast .sj-receipt-photo')?.naturalWidth === 175 ? 'done' : 'waiting';
   }
   const img = select('#drop .sj-thumbnail img');
-  if (!img?.naturalWidth) return 'waiting';
-  if (img.naturalWidth !== 175 || img.naturalHeight !== 91 || items.length) return 'invalid';
+  // naturalWidth is available before the load handler enables zoom. Wait
+  // for the same actionable button a person would click in the picker.
+  if (!img?.complete || !img.naturalWidth || img.closest('button').disabled) return 'waiting';
+  if (img.naturalWidth !== 175 || img.naturalHeight !== 91 || items.length) return 'image';
   const field = select('#drop .fsearch input');
   const press = key => field.dispatchEvent(new KeyboardEvent('keydown', {key,bubbles:true,cancelable:true}));
   select('#drop .sj-shot-switch').click();
   field.value = '宏达商物';
   field.dispatchEvent(new Event('input'));
-  if (!select('#drop .fgtitle')?.textContent.includes('Tab')) return 'invalid';
+  if (!select('#drop .fgtitle')?.textContent.includes('Tab')) return 'suggestion';
   press('Tab');
-  if (field.value !== '宏达商务' || items.length) return 'invalid';
+  if (field.value !== '宏达商务' || items.length) return 'completion';
   select('#drop .sj-thumbnail').click();
-  if (!select('#drop .sj-zoom')) return 'invalid';
+  if (!select('#drop .sj-zoom')) return 'zoom';
   select('#drop .sj-zoom').click();
-  if (field.value !== '宏达商务') return 'invalid';
+  if (field.value !== '宏达商务') return 'draft';
   window.smokeSent = true;
   press('Enter');
   return 'waiting';
@@ -47,7 +49,11 @@ def _exercise(app, store, image):
     window = Desktop(smoke=True, store=store)
     deadline = QTimer(window)
     deadline.setSingleShot(True)
-    deadline.timeout.connect(lambda: app.exit(9))
+    def fail(reason):
+        log.error("media.smoke passed=False stage=%s", reason)
+        app.exit(9)
+
+    deadline.timeout.connect(lambda: fail("timeout"))
 
     def poll():
         window.page.runJavaScript(_EXERCISE, 0, evaluate)
@@ -56,7 +62,8 @@ def _exercise(app, store, image):
         if state == 'done' and len(store.data['items']) == 1:
             app.exit(0)
         elif state != 'waiting' and state != 'done':
-            app.exit(9)
+            stages = ('image', 'suggestion', 'completion', 'zoom', 'draft')
+            fail(state if state in stages else "script")
         else:
             QTimer.singleShot(70, poll)
 
