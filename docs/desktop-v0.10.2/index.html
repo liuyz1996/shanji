@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>闪记 v0.10.2 · 界面对照与 19 项验收</title><style>:root{--text:#132f38;--dim:#526d73;--green:#006d60;--ink:#083e39;--line:#d9e8e4;--fog:#f3f8f7;--accent:#047d6c;--warm:#894508;--sand:#fff3df;--soft:#e1f4ed;--radius:22px;--shadow:0 6px 24px #1b584307;color-scheme:light}
+*{box-sizing:border-box}html{scroll-padding-top:24px}body{font:16px/1.7 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;background:radial-gradient(ellipse 50vw 360px at 25vw 0,#ddf7ee,transparent),radial-gradient(ellipse 48vw 365px at 88vw 0,#e2f1fc,transparent),#f6f9f8;color:var(--text);margin:0}
+header,main,footer{width:min(1136px,94%);margin:auto}h1,h2,h3,p,dl,dd,figure{margin:0}p{color:var(--dim)}a{color:var(--green);text-underline-offset:4px}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;appearance:none;padding:0}button,a{-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #188d80;outline-offset:3px}button[disabled]{cursor:default}button:active:not([disabled]){transform:translateY(1px)}button,input{min-width:0}button:hover:not([aria-pressed=true]):not([disabled]){background:#007b660d}button[hidden],*[hidden]{display:none!important}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 0;flex-wrap:wrap}.brand{display:flex;gap:10px;align-items:center;font-weight:680;font-size:21px}.brand span{font-size:14px;background:#ffffffa3;padding:3px 10px;border-radius:20px;color:#3b5e65;font-weight:500}.brand img{width:36px;height:36px;filter:drop-shadow(0 3px 4px #405a9e26)}nav{display:flex;gap:20px;flex-wrap:wrap;font-size:15px}nav a{color:var(--text);text-decoration:none}nav a:hover{color:var(--green);text-decoration:underline}
+.intro{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:32px;padding:18px 4px 24px}.note{font-size:14px;color:#17695e;font-weight:600;letter-spacing:.06em}h1,h2,h3{line-height:1.36;letter-spacing:-.014em}h1{font-size:clamp(30px,3.4vw,44px);margin:5px 0 10px;font-weight:680}.intro p{max-width:630px;font-size:16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);background:#ffffffb5;border:1px solid #ffffffed;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 0;align-items:center}.stats div{display:flex;flex-direction:column;gap:1px;align-items:center}.stats div+div{border-left:1px solid var(--line)}.stats dt{order:1;color:var(--dim);font-size:14px}.stats dd{font-size:32px;font-weight:670;font-variant-numeric:tabular-nums;line-height:1.3;color:var(--green)}.stats div:last-child dd{color:var(--warm)}
+section{margin-bottom:40px}h2{font-size:25px;margin-bottom:6px}h3{font-size:18px}.paper{border:1px solid #dfebe7;background:white;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}.topline{padding:21px 26px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.topline h2{margin:0}.seg{display:flex;align-items:center;gap:2px;background:#edf4f1;border-radius:12px;padding:4px}.seg button{color:var(--dim);font-size:14px;font-weight:510;padding:6px 15px;border-radius:9px;white-space:nowrap}.seg [aria-pressed=true]{background:white;box-shadow:0 1px 5px #154c4423;color:var(--green);font-weight:650}.seg button:disabled{opacity:.5}
+#tabs,.filters{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#tabs{margin:20px 26px 14px}#tabs button,.filters button{background:#f2f6f5;color:#38575e;font-size:14px;min-height:36px;padding:5px 13px;border-radius:11px;white-space:nowrap}#tabs button[aria-pressed=true],.filters button[aria-pressed=true]{color:white;background:linear-gradient(160deg,#0e937e,#00786b 55%,#006a62);box-shadow:0 3px 7px #0a7e641c,inset 0 1px 1px #ffffff49}
+#caption{margin:0 26px 18px;line-height:1.6;min-height:1.6em;color:#244d50}.two{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:18px;padding:0 24px 23px}.holder{position:relative;padding:15px 14px 19px;border-radius:18px;background:linear-gradient(163deg,#eef3f6,#e7edf2);min-width:0;display:flex;flex-direction:column}.holder.new{background:linear-gradient(160deg,#e2f5ed,#dceff5)}figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#4b656e;margin:0 6px 14px}.holder.new figcaption{color:#006456}.label{font-weight:650;display:inline-flex;gap:7px;align-items:center}.label i{width:8px;height:8px;display:inline-block;background:#8698ae;border-radius:50%}.new i{background:#009b84}.expand{cursor:zoom-in;display:flex;align-items:center;justify-content:center;width:100%;flex:1;border-radius:16px}.expand:hover{background:none!important}.expand img{display:block;max-width:100%;max-height:487px;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 5px 8px #1b52621f)}.expand:hover img{filter:drop-shadow(0 8px 13px #143d4c30)}.subnote{padding:13px 24px;border-top:1px solid var(--line);font-size:14px;display:flex;align-items:center;gap:8px;justify-content:space-between;color:var(--dim)}.subnote button{color:var(--green);font-weight:600;border-radius:8px;padding:4px 8px;white-space:nowrap}
+.motion{display:grid;grid-template-columns:1fr 1.15fr;gap:38px;padding:26px;align-items:center}.motion-text p{font-size:15px;margin-bottom:20px}.motion h2{margin:6px 0 12px}.progress{display:flex;align-items:center;gap:12px}.progress output{display:block;min-width:70px;padding:3px 10px;color:#006859;background:var(--soft);text-align:center;border-radius:10px;font-variant-numeric:tabular-nums;font-size:14px}.progress input{accent-color:var(--green);width:100%;height:30px;cursor:pointer}.frame{border-radius:18px;padding:16px;background:#ecf6f2;width:100%;cursor:zoom-in}.frame img{display:block;width:100%;height:auto;border-radius:18px}.frame small{color:var(--dim);font-size:13px;display:block;margin-top:12px}.msteps{display:flex;justify-content:space-between;gap:4px;margin:7px 0}.msteps button{border-radius:10px;color:var(--dim);font-size:14px;padding:4px 10px}.msteps [aria-pressed=true]{color:var(--green);background:#e4f5ef;font-weight:650}
+.section-title{padding:0 4px;margin-bottom:16px}.section-title p{font-size:15px}.tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px}.find{display:flex;align-items:center;gap:8px;padding:0 14px;min-height:42px;background:white;border:1px solid #cfe0dd;border-radius:12px}.find svg{flex:none;color:#5f777c}.find input{border:0;background:none;font-size:15px;width:217px;outline:0}.find:focus-within{border-color:#087e6b;box-shadow:0 0 0 3px #0a9a7917}.find input:focus-visible{outline:0}.counts{font-size:14px;margin-left:4px;color:var(--dim)}
+#cases details+details{border-top:1px solid var(--line)}summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:60px 1fr 48px 98px 20px;gap:14px;align-items:center;padding:17px 24px}summary::-webkit-details-marker{display:none}summary:hover,details[open]>summary{background:#f5faf8}summary strong{font-size:17px;font-weight:600}.id{font:15px/1.2 Consolas,monospace;color:var(--dim)}.prio{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}.badge{display:inline-flex;justify-self:start;align-items:center;justify-content:center;min-width:65px;gap:5px;padding:3px 10px;border-radius:20px;color:#006c55;background:#e6f6ee;font-weight:580;font-size:14px}.badge.amber{background:var(--sand);color:var(--warm)}summary .arrow{font-size:18px;color:var(--dim);transform:rotate(0)}details[open] summary .arrow{transform:rotate(90deg)}.detail{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;padding:20px 24px 27px}.detail p{margin-top:10px;font-size:15px}.detail .result{margin:0;font-size:16px;color:var(--text)}.detail small{display:block;font-size:13px;margin-top:15px;color:var(--dim);overflow-wrap:anywhere}.thumbs{display:flex;align-items:flex-start;justify-content:flex-end;gap:10px}.thumbs button{width:min(48%,202px);background:#edf4f4;padding:8px;border-radius:12px;cursor:zoom-in}.thumbs img{display:block;width:100%;height:148px;object-fit:contain}.thumbs span{display:block;text-align:center;font-size:13px;color:var(--green);margin:7px 0 0}.thumbs button:hover{box-shadow:inset 0 0 0 2px #4cb29f}
+#empty{padding:42px 24px;text-align:center}#empty button{padding:6px 14px;margin-top:12px;border-radius:12px;color:var(--green);background:var(--soft)}.checks{padding:6px 26px}.checks div{display:grid;grid-template-columns:170px 1fr;gap:20px;padding:18px 0}.checks div+div{border-top:1px solid var(--line)}.checks dt{color:var(--ink);font-weight:650}.checks dd{color:var(--dim);font-size:15px;overflow-wrap:anywhere}.checks code{font:13px/1.6 Consolas,monospace;color:#425b62}
+footer{display:flex;align-items:center;gap:15px;justify-content:space-between;border-top:1px solid var(--line);font-size:14px;padding:20px 0 34px}footer a{white-space:nowrap}
+dialog{padding:16px;border:0;background:#f3f9f7;border-radius:23px;width:max-content;max-width:96vw;max-height:96vh;overflow:auto}dialog::backdrop{background:#0a272ad6}.zoomHead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 0 12px;font-weight:620}.zoomHead button{padding:6px 15px;background:white;color:#12564f;border-radius:10px;font-size:14px}.zoomHead small{font-weight:450;color:var(--dim)}dialog img{display:block;margin:auto;max-width:87vw;max-height:78vh;height:auto;object-fit:contain}.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-width:900px){.intro{grid-template-columns:1fr;gap:20px;padding:12px 0 24px}.stats{padding:12px 0}.stats dd{font-size:26px}.motion{grid-template-columns:1fr;gap:16px}.motion .frame{max-width:560px;margin:auto}.two{gap:12px;padding-inline:16px}nav{gap:12px}summary{padding:16px}.detail{padding-inline:16px;gap:16px}.detail .thumbs img{height:120px}.checks div{grid-template-columns:136px 1fr}}
+@media(max-width:665px){header,main,footer{width:94%}body{font-size:15px}header{padding-block:15px;gap:12px}nav{font-size:14px;gap:14px}.brand{font-size:19px}.intro .note{font-size:12px;letter-spacing:0}.intro h1{font-size:28px}.intro p{font-size:15px}.stats dt{font-size:13px}.stats dd{font-size:23px}h2{font-size:21px}.topline{padding:16px 15px 0}.seg button{padding:6px 12px}#tabs{margin:13px 15px}#tabs button,.filters button{font-size:13px;padding-inline:10px;min-height:33px}#caption{margin:0 15px 16px}.two{grid-template-columns:1fr;gap:14px;padding:0 12px 14px}.holder{padding:12px;min-width:0}.holder .expand img{max-height:410px}.subnote{font-size:13px;flex-wrap:wrap;padding:12px 14px}.motion{padding:16px}.motion-text p{margin-bottom:12px}section{margin-bottom:28px}.find{width:100%}.find input{flex:1;min-width:0}.filters{gap:5px}.msteps button{padding-inline:6px}.counts{display:none}summary{padding:13px 11px;grid-template-columns:44px 1fr 61px 12px;gap:7px}.id{font-size:13px}summary strong{font-size:15px}summary .prio{display:none}.badge{min-width:0;font-size:12px;padding:2px 6px}.detail{grid-template-columns:1fr;padding:12px 13px 17px}.thumbs{justify-content:flex-start}.detail .result{font-size:15px}.checks{padding:0 16px}.checks div{grid-template-columns:1fr;gap:4px;padding:15px 0}.checks dd{font-size:14px}.frame{padding:10px}.zoomHead small{display:none}footer{font-size:13px}}
+@media print{html,body{background:white}header,main,footer{width:100%}nav,dialog,.tools,#tabs,.seg,.subnote button,.progress,.msteps,.frame small,footer a{display:none}section,details[open],.checks div{break-inside:avoid}#tests,#verify{break-inside:auto}summary{padding:7px 10px}#cases .detail{padding-block:7px}.thumbs img{max-height:110px}.intro{padding:12px 0}.detail p,body,.checks dd{font-size:12px}.two .expand img{max-height:310px}.paper{box-shadow:none}#cases{overflow:visible}h1{font-size:26px}h2{font-size:20px}}
+</style></head>
+<body><header id="top"><div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiB2aWV3Qm94PSIwIDAgMTI4IDEyOCI+DQo8ZGVmcz4NCjxsaW5lYXJHcmFkaWVudCBpZD0iYSIgeDI9Ii4zNyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM2MWU1ZmYiLz48c3RvcCBvZmZzZXQ9Ii40MiIgc3RvcC1jb2xvcj0iIzI4ODhmZiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzE3NDNkNSIvPjwvbGluZWFyR3JhZGllbnQ+DQo8bGluZWFyR3JhZGllbnQgaWQ9ImMiIHgyPSIuMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjYmVmZmYiLz48L2xpbmVhckdyYWRpZW50Pg0KPGxpbmVhckdyYWRpZW50IGlkPSJiIiB4Mj0iLjY1IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzMwZDZmYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzIyNTJlYSIvPjwvbGluZWFyR3JhZGllbnQ+DQo8L2RlZnM+DQo8cmVjdCB4PSI3IiB5PSI3IiB3aWR0aD0iMTEyIiBoZWlnaHQ9IjExNCIgcng9IjMxIiBmaWxsPSIjMTA0M2M5Ii8+DQo8cmVjdCB4PSI3IiB5PSI1IiB3aWR0aD0iMTEyIiBoZWlnaHQ9IjExMSIgcng9IjMxIiBmaWxsPSJ1cmwoI2EpIi8+DQo8cGF0aCBkPSJNOCA0M1E3IDcgNDEgN0g4NlExMTMgNyAxMTcgMzRROTYgNSA2MSAzNVEyNyA2MyA4IDQzIiBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMTUiLz4NCjxwYXRoIGQ9Ik0yOSAzNFEyOSAyNCAzOSAyNEg4NVE5NSAyNCA5NSAzNFY3NEw3NSA5OUgzOVEyOSA5OSAyOSA4OVoiIGZpbGw9IiMwMDJkYTIiIG9wYWNpdHk9Ii4yOCIvPg0KPHBhdGggZD0iTTI4IDMyUTI4IDIyIDM4IDIySDg1UTk1IDIyIDk1IDMyVjcyTDczIDk0SDM4UTI4IDk0IDI4IDg0WiIgZmlsbD0idXJsKCNjKSIvPg0KPHBhdGggZD0iTTQwIDQwSDc2TTQwIDU0SDYwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZT0iIzI2NzllZSIgc3Ryb2tlLXdpZHRoPSI3Ii8+DQo8cGF0aCBkPSJNNTcgNjFMMTEzIDg0IDkwIDkwIDgyIDExMVoiIGZpbGw9IiMxYzUyZDkiIG9wYWNpdHk9Ii40Ii8+DQo8cGF0aCBkPSJNNjAgNjBMMTE2IDgwUTEyMiA4MyAxMTUgODZMOTcgOTIgODkgMTEzUTg2IDExOSA4MyAxMTJMNTkgNjVRNTYgNTkgNjAgNjAiIGZpbGw9InVybCgjYikiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4NCjxwYXRoIGQ9Ik02MiA2M0w5NiA5MSA4NiAxMTJaIiBmaWxsPSIjOTJlZGZmIi8+DQo8L3N2Zz4NCg==" alt="">闪记<span>v0.10.2 测试版</span></div>
+<nav aria-label="页内导航"><a href="#compare">界面对照</a><a href="#animation">切换动效</a><a href="#tests">逐项验收</a><a href="#verify">环境与限制</a></nav></header>
+<main>
+<div class="intro">
+<div><div class="note">Windows x64　·　界面 03.1　·　2026.12.30–31</div><h1>闪记界面改版与验收</h1>
+<p>连续收藏时不挡住下一条，搜索时看得清来源，记录前能选定去向。<br>11 项优先用例均已通过。</p></div>
+<dl class="stats"><div><dt>验收场景</dt><dd>19</dd></div><div><dt>通过</dt><dd>17</dd></div><div><dt>部分验证</dt><dd>2</dd></div></dl>
+</div>
+<section id="compare" class="paper">
+<div class="topline"><h2>改了哪些地方</h2><div class="seg" role="group" aria-label="对照方式"><button id="old">新旧版本</button><button id="ref">原型与桌面版</button></div></div>
+<div id="tabs" role="group" aria-label="对照场景"></div><p id="caption" aria-live="polite"></p>
+<div class="two"><figure class="holder"><figcaption><span class="label"><i></i><span id="oldLabel"></span></span><span id="oldSize"></span></figcaption><button class="expand" id="compareLeft"><img alt=""></button></figure>
+<figure class="holder new"><figcaption><span class="label"><i></i>v0.10.2 桌面版</span><span id="newSize"></span></figcaption><button class="expand" id="compareRight"><img alt=""></button></figure></div>
+<div class="subnote"><span>点图放大。尺寸单位为逻辑像素，截图使用虚构客户和演练资料。</span><button id="focusCase"></button></div>
+</section>
+<section id="animation" class="paper motion">
+<div class="motion-text"><div class="note">快捷收取 · 365 毫秒</div><h2>从资料切到收藏</h2>
+<p>点击收藏的瞬间，程序就把用途改为收藏。移动的绿色选中块仅提供视觉反馈。拖动下方滑条可以检查五个画面。</p>
+<div class="progress"><label for="time" class="sr">动效检查点</label><input id="time" type="range" min="0" max="4" step="1" value="2"><output id="phase" for="time">50%</output></div>
+<div class="msteps" role="group" aria-label="五个检查点"><button>起点</button><button>25%</button><button>50%</button><button>75%</button><button>终点</button></div>
+<p style="margin:12px 0 0;font-size:14px">画面由桌面端在指定进度暂停截取，不能据此判断实际显示帧率。</p></div>
+<button class="frame" id="still"><img alt=""><small id="moment"></small></button>
+</section>
+<section id="tests"><div class="section-title"><h2>19 项验收记录</h2><p>展开一项可查看复现步骤、结果与相关截图。P0 为收取、归属和数据安全等优先场景。</p></div>
+<div class="tools"><div class="filters" role="group" aria-label="筛选验收记录"><button data-match="all">全部 19</button><button data-match="P0">P0 · 11</button><button data-match="P1">P1 · 8</button><button data-match="partial">部分验证 2</button><span id="counter" class="counts" role="status"></span></div>
+<label class="find"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" aria-label="搜索用例、编号或关键词" placeholder="搜索用例、编号或关键词"></label></div>
+<div class="paper" id="cases"><details id="UI-01" data-priority="P0" data-state="ok"><summary>
+      <span class="id">UI-01</span><strong>快捷收取</strong><span class="prio">P0</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">精修稿与桌面端的三格均为 159 × 46，搜索输入框为 442 × 36。点选只改用途，选项目后才收下。</p><p>在三个用途间来回改选，切换中取消。再测方向键、中文输入法组词、回车和重复按键。重开默认资料，单次确认只写入一条。</p><small>qa.test_ui31_picker / qa.test_switch_motion</small></div><div class="thumbs"><button type="button" data-image="quick"><img alt=""><span>快捷收取</span></button><button type="button" data-image="starQuick"><img alt=""><span>选择收藏</span></button></div></div>
+    </details><details id="UI-02" data-priority="P1" data-state="ok"><summary>
+      <span class="id">UI-02</span><strong>悬浮窗口</strong><span class="prio">P1</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">默认 410 × 548。资料、待办、收藏和记忆沿用同一列表位置，白色选中块可以中途转向。</p><p>在青禾留草稿，切换待办和收藏再返回。快速反向、切换管理窗、缩放后，检查草稿、命中位置和残留动画。</p><small>qa.test_workbench / qa.test_switch_motion / qa.test_resize</small></div><div class="thumbs"><button type="button" data-image="home"><img alt=""><span>悬浮窗口</span></button><button type="button" data-image="tasks"><img alt=""><span>待办列表</span></button></div></div>
+    </details><details id="UI-03" data-priority="P1" data-state="partial"><summary>
+      <span class="id">UI-03</span><strong>图标对照</strong><span class="prio">P1</span><span class="badge amber">部分验证</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">应用标志及 15 个功能图形已替换。EXE、窗口、托盘对象和新建测试快捷方式使用同一图案。</p><p>在 150% 进程缩放下查看 16、20、24、32 像素共 64 格。九层 ICO 与定稿比对。高对比度只模拟了样式分支，既有任务栏缓存和 Windows 系统主题未核验。</p><small>qa.test_ui31_art / tests.test_visual_identity / tools.check_bundle</small></div><div class="thumbs"><button type="button" data-image="icons"><img alt=""><span>图标与四档尺寸</span></button></div></div>
+    </details><details id="UI-04" data-priority="P1" data-state="ok"><summary>
+      <span class="id">UI-04</span><strong>资料管理</strong><span class="prio">P1</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">桌面默认 865 × 701。收藏提示放在列表标题旁，标题与行尾星标均保持原位置。</p><p>切换项目和标签，滚动后往返大小窗口。跨项目、同项目的搜索和普通列表分别恢复位置。另在 24 种字号与宽度组合核对管理窗收藏反馈。</p><small>qa.test_view_parity / qa.test_layout_contrast / qa.test_ui31_search</small></div><div class="thumbs"><button type="button" data-image="manage"><img alt=""><span>资料管理</span></button><button type="button" data-image="manageStar"><img alt=""><span>管理窗收藏反馈</span></button></div></div>
+    </details><details id="UI-05" data-priority="P1" data-state="ok"><summary>
+      <span class="id">UI-05</span><strong>切换项目</strong><span class="prio">P1</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">继续使用客户层级、拼音和首字母搜索。两个同名 EMC 测试项目可通过上级路径区分。</p><p>试输入“宏达商务”、拼音、缩写和“EMC”。多个匹配时不自动提交。取消后浏览项目不变，另核对第 51 个项目的创建与归属。</p><small>qa.test_r1_routing / qa.test_compact_picker / qa.test_workbench</small></div><div class="thumbs"><button type="button" data-image="choose"><img alt=""><span>同名项目路径</span></button></div></div>
+    </details><details id="UI-06" data-priority="P1" data-state="ok"><summary>
+      <span class="id">UI-06</span><strong>资料详情</strong><span class="prio">P1</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">弹窗的标题和装饰轻微上移，交互控件保持稳定。正文、来源、记录编号和草稿保护仍按原规则处理。</p><p>打开报价，试改文字后关闭、继续编辑、放弃和保存。检查焦点、任务日期、原文与返回位置。</p><small>qa.test_editor_parity / qa.test_edit_guard / qa.test_ui31_art</small></div><div class="thumbs"><button type="button" data-image="detail"><img alt=""><span>资料详情</span></button><button type="button" data-image="draft"><img alt=""><span>编辑保护</span></button></div></div>
+    </details><details id="UI-07" data-priority="P0" data-state="ok"><summary>
+      <span class="id">UI-07</span><strong>连续收藏</strong><span class="prio">P0</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">首条加星后，原第四条星标仍能直接点击。撤销只影响最后一次操作，当前草稿还在。</p><p>在同一窗口记录第四颗星的中心，再点第一颗星和原中心。旧版误中“改归属”，新版两次都加星。实际鼠标再点撤销，重开核对第一条仍有星，第四条无星。</p><small>qa.test_ui31_receipts / qa.test_ui31_search / 实机鼠标</small></div><div class="thumbs"><button type="button" data-image="stars"><img alt=""><span>连续收藏</span></button><button type="button" data-image="manageStar"><img alt=""><span>管理窗收藏反馈</span></button></div></div>
+    </details><details id="UI-08" data-priority="P0" data-state="ok"><summary>
+      <span class="id">UI-08</span><strong>找回漏搜资料</strong><span class="prio">P0</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">来源直接显示“邮件”。点“移除「邮件」筛选”后保留“门禁”、当前项目和标签，立即找到来自微信的接口记录。</p><p>扩大搜索范围时再查来源，随后清除全部条件、切换记忆。以 336 宽度、三档字号和十种高度逐一检查两个操作都不用滚动。</p><small>qa.test_ui31_search / qa.test_search_scope / qa.test_r5_usability</small></div><div class="thumbs"><button type="button" data-image="filter"><img alt=""><span>移除来源</span></button><button type="button" data-image="found"><img alt=""><span>保留关键词后的结果</span></button></div></div>
+    </details><details id="UI-09" data-priority="P0" data-state="ok"><summary>
+      <span class="id">UI-09</span><strong>跨项目记录</strong><span class="prio">P0</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">在全部项目下可先选本次保存位置。没改选时收进未分类，明确选宏达后只写入宏达，浏览范围不动。</p><p>检查取消、切标签、跨项目、失效目标、保存并退出。模拟写入失败再改选客户，去向保持锁定，重试后没有重复记录。下一条草稿不会被旧回调清空。</p><small>qa.test_ui31_destination / qa.test_app_menu</small></div><div class="thumbs"><button type="button" data-image="global"><img alt=""><span>本次保存位置</span></button><button type="button" data-image="chosen"><img alt=""><span>已选宏达商务</span></button></div></div>
+    </details><details id="UI-10" data-priority="P0" data-state="ok"><summary>
+      <span class="id">UI-10</span><strong>跨项目收取</strong><span class="prio">P0</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">正在看青禾时，把报价请求收为宏达商务的待办。收取后回到青禾，保留原查询、草稿、光标与位置。</p><p>鼠标从浮窗点收取，用预设报价请求选择待办、宏达商务。回到青禾后打开管理窗，在宏达待办中找到该条。另测重复投递和取消。</p><small>qa.test_ui31_receipts / qa.test_intake_parity / 实机鼠标</small></div><div class="thumbs"><button type="button" data-image="cross"><img alt=""><span>跨项目回执</span></button><button type="button" data-image="chooseTarget"><img alt=""><span>选择保存位置</span></button></div></div>
+    </details><details id="UI-11" data-priority="P0" data-state="ok"><summary>
+      <span class="id">UI-11</span><strong>改归属与撤销</strong><span class="prio">P0</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">改归属界面使用同一组三选一按钮。“撤销改动”只退回到初次收取完成的状态。</p><p>将资料改为待办再选收藏，核对三格互斥、取消、重复目标与后续编辑。旧撤销不允许删除或覆盖最新内容。</p><small>qa.test_ui31_receipts / qa.test_intake_parity</small></div><div class="thumbs"><button type="button" data-image="route"><img alt=""><span>改归属</span></button></div></div>
+    </details><details id="UI-12" data-priority="P0" data-state="ok"><summary>
+      <span class="id">UI-12</span><strong>批量收取</strong><span class="prio">P0</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">三份试件中只有一份文本可选择副本。PDF 与 XLSX 仍只关联原件。窄窗也能看到项目并滚动到其余操作。</p><p>勾选、移出、撤销并重开。另在提交前移动测试原件，确认有失效反馈。336 × 276 大字极限窗口中，项目显示区由 0 恢复至 37 个逻辑像素。</p><small>qa.test_ui31_picker / qa.test_batch_review / qa.test_copy_intent</small></div><div class="thumbs"><button type="button" data-image="batch"><img alt=""><span>批量清单</span></button><button type="button" data-image="batchSmall"><img alt=""><span>最窄批量窗口</span></button></div></div>
+    </details><details id="UI-13" data-priority="P0" data-state="ok"><summary>
+      <span class="id">UI-13</span><strong>待办</strong><span class="prio">P0</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">待办打星后仍在待办里。完成以后星标继续存在，收藏与任务共享同一条记录。</p><p>鼠标对宏达的新待办加星、完成，在收藏查看。新进程重开核对同一编号、客户、已完成和已收藏。另测依次撤销完成和收藏。</p><small>qa.test_ui31_receipts / qa.test_favorite_icons / 实机鼠标</small></div><div class="thumbs"><button type="button" data-image="tasks"><img alt=""><span>待办列表</span></button></div></div>
+    </details><details id="UI-14" data-priority="P0" data-state="ok"><summary>
+      <span class="id">UI-14</span><strong>收藏</strong><span class="prio">P0</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">取消收藏只移除星标。列表变空时仍可撤销，提示到期或切换视图后旧按钮失效。</p><p>取消最后一条的星标并撤销，等待超时后尝试旧按钮，再切大小窗检查反馈已清除。</p><small>qa.test_ui31_receipts / qa.test_favorite_icons</small></div><div class="thumbs"><button type="button" data-image="favoriteEmpty"><img alt=""><span>移除最后一个收藏</span></button><button type="button" data-image="favorites"><img alt=""><span>收藏列表</span></button></div></div>
+    </details><details id="UI-15" data-priority="P1" data-state="ok"><summary>
+      <span class="id">UI-15</span><strong>记忆与历史</strong><span class="prio">P1</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">历史保留当时的快照，查看当前记录与翻阅旧内容分开。补记不会新增资料卡。</p><p>按旧标题与原文检索，再编辑或移除当前记录。核对历史搜索范围、快照、编号和返回行为。</p><small>qa.test_search_scope / qa.test_record_viewport / qa.test_ui31_destination</small></div><div class="thumbs"><button type="button" data-image="history"><img alt=""><span>记忆与历史</span></button></div></div>
+    </details><details id="UI-16" data-priority="P1" data-state="ok"><summary>
+      <span class="id">UI-16</span><strong>文件与图标</strong><span class="prio">P1</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">文件封面继续使用类型图标。收藏角标、截图缩略图、行尾星标对应同一记录。</p><p>对测试 PDF 和图片加星后取消。长列表跨页滚动、切换项目、重开，检查错图、丢图和替代图形。Windows 原件图标保持不变。</p><small>qa.test_favorite_icons / qa.test_icons / qa.test_record_viewport</small></div><div class="thumbs"><button type="button" data-image="file"><img alt=""><span>文件夹关联</span></button><button type="button" data-image="image"><img alt=""><span>图片缩略图</span></button></div></div>
+    </details><details id="UI-17" data-priority="P0" data-state="ok"><summary>
+      <span class="id">UI-17</span><strong>偏好设置</strong><span class="prio">P0</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">背景实时预览，松开才提交。实机点到 49%，右方向键到 50%，重置回 4%，重开保持 4%。</p><p>用定向鼠标事件测 0 与 80 两端、键盘、重复重置、重置中途接管和关闭菜单。核对背景、文字、按钮、置顶和窗口位置。</p><small>qa.test_ui31_preferences / qa.test_app_menu / 实机鼠标及新进程</small></div><div class="thumbs"><button type="button" data-image="settings"><img alt=""><span>透明度</span></button><button type="button" data-image="narrow"><img alt=""><span>最小窗口</span></button></div></div>
+    </details><details id="UI-18" data-priority="P1" data-state="partial"><summary>
+      <span class="id">UI-18</span><strong>系统托盘</strong><span class="prio">P1</span><span class="badge amber">部分验证</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">新增直达悬浮窗口、资料管理和偏好设置的菜单项。暂停与恢复收取会同步到悬浮窗。</p><p>Windows 返回托盘可用，系统图标已注册。测试触发真实 Qt 菜单命令，核对暂停时两种收取都不执行、恢复和草稿保护。系统未提供可定位的托盘图标区域，未完成通知区右击全流程。</p><small>qa.test_ui31_tray / qa.test_key_settings / 原生托盘注册</small></div><div class="thumbs"><button type="button" data-image="tray"><img alt=""><span>实际 Qt 托盘菜单</span></button><button type="button" data-image="resume"><img alt=""><span>暂停后的托盘菜单</span></button></div></div>
+    </details><details id="UI-19" data-priority="P0" data-state="ok"><summary>
+      <span class="id">UI-19</span><strong>保存失败与恢复</strong><span class="prio">P0</span><span class="badge">通过</span><span class="arrow" aria-hidden="true">›</span></summary>
+      <div class="detail"><div><p class="result">保存失败时保留重试，普通提示和临时收取不会取代它。重新提交不会重复创建记录。</p><p>在测试库模拟附件和正文写入失败，穿插点星、新建项目提示、取消、退出与重试。移除失败附件可撤销并重试，重开核对副本和原件关联。</p><small>qa.test_ui31_receipts / qa.test_ui31_destination / qa.test_persistence</small></div><div class="thumbs"><button type="button" data-image="failed"><img alt=""><span>保存失败与重试</span></button></div></div>
+    </details></div>
+<div class="paper" id="empty" hidden><p>没有符合条件的验收记录。</p><button id="reset">重置筛选和搜索</button></div></section>
+<section id="verify"><div class="section-title"><h2>验证范围与交付核对</h2><p>使用独立数据目录，原有工作区和已安装程序保持不变。</p></div>
+<div class="paper"><dl class="checks"><div><dt>实际鼠标操作</dt><dd>在 Windows 打开独立演练窗口，加载 50 个虚构项目。先点第一行、第四行，再撤销。然后把预设的报价消息收为宏达商务的待办，回到青禾，打开管理窗查找，点星并完成。新进程回读共 11 条，第 11 条仍归宏达、已完成、已收藏。首条仍有星，第四条没有。</dd></div><div><dt>检索与收藏</dt><dd>在 50 个模拟项目、1,000 条合成关联记录里，交替切换两个客户、搜索再收藏 30 次。30 次均保留客户、标签和关键词。点星到可撤销的中位时间为 124.67 毫秒，P95 为 177.70 毫秒。另分三批加入 300 份测试文件，重开后收到 1,300 条，两家客户各有 15 条收藏，原件内容一致。时间含自动化探针往返。</dd></div><div><dt>十万条复查</dt><dd>另一组从 100,000 条合成关联记录开始，切换客户后点星 30 次，30 次都保留原搜索范围。随后分五批加入 500 份文件，重开 100,500 条记录，两家客户各有 15 条指定收藏，文件编号和关联均唯一。点星到可撤销的中位时间 1.33 秒，最慢 2.27 秒。每批 100 份到成功回执的中位时间 2.09 秒。同期有缩放测试在运行，只代表本次环境。</dd></div><div><dt>显示与保存</dt><dd>在演练窗口点到 49%，按右方向键调为 50%，然后重置。操作日志只记录 49%、50%、4% 三次提交。重开后仍为大字、4% 透明度，背景不透明度为 96%。</dd></div><div><dt>自动化回归</dt><dd>三组启动自检通过。单元测试 189 项，风险与基础交互 22 项，桌面测试 513 项，合计 724 项。另在 100%、125%、150%、200% 的独立 Qt 进程分别跑 155 项。共 620 次通过。多档会重复执行相同场景，计数分开列示。</dd></div><div><dt>原型尺寸</dt><dd>快收窗口 526 × 336，大字 585 × 356。常规三格相对窗口左侧分别为 22、184、345，距顶均为 70，尺寸均为 159 × 46。输入框从 (55, 134) 开始，宽 442、高 36。原型与桌面实测在这四个位置相同。另检查浮窗、待办、管理窗、文本、图像和文件六个页面，26 个指定控件中心可点。</dd></div><div><dt>调整过的测试</dt><dd>拉伸前先确认当前测试页的定位标记已真正画出。原来的 36 次反向移动、裁切和松开检查保留。图片自检等待缩略图按钮启用。滑条改为核对下一次原生输入事件、显示值和最终写入，防止在鼠标事件到达之前采到上次读数。</dd></div><div><dt>仍需关注</dt><dd>在 150% 和 200% 的隔离窗口中，首次连续拖动时部分事件晚于 40 毫秒采样点。单独复测最慢约 0.40 秒，多组测试同时执行时最慢约 0.60 秒。共 32 个位置的最终读数正确。计时包含事件派发和测试程序读取，不代表肉眼所见的屏幕帧率。</dd></div><div><dt>现场边界</dt><dd>本机为一块屏幕，系统缩放 125%。托盘注册和 Qt 菜单命令已核对，实际通知区右击、已有快捷方式缓存、Windows 高对比度主题及实体混合缩放双屏仍需现场核对。未连接个人微信、邮箱、真实选区、日常剪贴板或正常业务数据库。</dd></div><div><dt>构建与回退</dt><dd>构建使用 Python 3.13.2、PySide6 6.12.1 和 PyInstaller 6.22.3。构建时提示缺少可选的 Qt.labs.assetdownloader 插件，已测功能未发现相关异常。压缩包包含 3,183 个文件，已逐项校验。升级前退出旧版，备份 shanji.sqlite3 和 attachments，保留原件。</dd></div><div><dt>程序源码</dt><dd><code>6abd6ab898804765d2d5a6ae849f1dd97979b9c6</code></dd></div><div><dt>EXE · SHA-256</dt><dd><code>e1983086203c81f9572da6406ef4f20a246a7677e62192bb386f457817eef760</code></dd></div><div><dt>ZIP · SHA-256</dt><dd><code>9e54f064dea04dbcf1a29fef6c75d25f9c4b5264365c85b7c94926e0af0667cd</code></dd></div></dl><div class="subnote"><span>系统托盘和图标仍有现场条件待验。</span><button id="pending">查看两条部分验证记录 ↑</button></div></div></section>
+</main><footer><span>闪记 · 桌面端　6abd6ab　离线报告</span><a href="#top">回到顶部 ↑</a></footer>
+<dialog id="zoom" aria-labelledby="zoomTitle"><div class="zoomHead"><span id="zoomTitle"></span><small id="zoomSize"></small><button id="close">关闭　Esc</button></div><img id="zoomImg" alt=""></dialog>
+<script type="application/json" id="images">{"quick":"evidence/quick.png","starQuick":"evidence/starQuick.png","home":"evidence/home.png","manage":"evidence/manage.png","manageStar":"evidence/manageStar.png","choose":"evidence/choose.png","detail":"evidence/detail.png","stars":"evidence/stars.png","filter":"evidence/filter.png","global":"evidence/global.png","found":"evidence/found.png","chosen":"evidence/chosen.png","chooseTarget":"evidence/chooseTarget.png","tasks":"evidence/tasks.png","favorites":"evidence/favorites.png","history":"evidence/history.png","cross":"evidence/cross.png","route":"evidence/route.png","settings":"evidence/settings.png","narrow":"evidence/narrow.png","stars-old":"evidence/stars-old.png","stars-ref":"evidence/stars-ref.png","filter-old":"evidence/filter-old.png","filter-ref":"evidence/filter-ref.png","global-old":"evidence/global-old.png","global-ref":"evidence/global-ref.png","quick-old":"evidence/quick-old.png","quick-ref":"evidence/quick-ref.png","manage-old":"evidence/manage-old.png","manage-ref":"evidence/manage-ref.png","home-old":"evidence/home-old.png","home-ref":"evidence/home-ref.png","settings-old":"evidence/settings-old.png","settings-ref":"evidence/settings-ref.png","narrow-old":"evidence/narrow-old.png","image":"evidence/image.png","file":"evidence/file.png","draft":"evidence/draft.png","icons":"evidence/icons.png","batch":"evidence/batch.png","batchSmall":"evidence/batchSmall.png","favoriteEmpty":"evidence/favoriteEmpty.png","failed":"evidence/failed.png","tray":"evidence/tray.png","resume":"evidence/resume.png","motion0":"evidence/motion0.png","motion1":"evidence/motion1.png","motion2":"evidence/motion2.png","motion3":"evidence/motion3.png","motion4":"evidence/motion4.png"}</script>
+<script type="application/json" id="labels">{"home":"悬浮窗口","quick":"快捷收取","manage":"资料管理","stars":"连续收藏","filter":"移除来源","global":"本次保存位置","settings":"透明度","narrow":"最小窗口","starQuick":"选择收藏","manageStar":"管理窗收藏反馈","choose":"同名项目路径","detail":"资料详情","found":"保留关键词后的结果","chosen":"已选宏达商务","chooseTarget":"选择保存位置","tasks":"待办列表","favorites":"收藏列表","history":"记忆与历史","cross":"跨项目回执","route":"改归属","image":"图片缩略图","file":"文件夹关联","draft":"编辑保护","batch":"批量清单","batchSmall":"最窄批量窗口","favoriteEmpty":"移除最后一个收藏","failed":"保存失败与重试","icons":"图标与四档尺寸","tray":"实际 Qt 托盘菜单","resume":"暂停后的托盘菜单"}</script>
+<script type="application/json" id="descriptions">{"stars":["连续收藏","UI-07","第一条加星后，第四条的星标还在原位。撤销入口留在搜索工具区。","410 × 548","410 × 548"],"filter":["找回资料","UI-08","“邮件”不再被缩成一个图标。移除这个来源限制，就能保留“门禁”继续找微信记录。","410 × 548","410 × 548"],"global":["保存去向","UI-09","在全部项目中手写资料，输入区会直接说明存到哪里。点保存位置可以更换本次目标。","410 × 548","410 × 548"],"quick":["快捷收取","UI-01","三段只选一种用途。项目夹按客户配色，点击目标后才提交。","526 × 300","526 × 336"],"home":["悬浮窗","UI-02","保留原来的操作位置，换用蓝色便签图标、薄荷色背景和更清楚的工具区。","410 × 548","410 × 548"],"manage":["资料管理","UI-04","项目夹与内容类别分别高亮。桌面端保持原来的 865 默认宽度，原型为并排展示采用 800。","865 × 701","865 × 701"],"settings":["透明度","UI-17","百分数、滑块位置和背景联动。这里显示 49%，仅滑动时预览，松手才记住设置。","410 × 548","410 × 548"],"narrow":["最窄窗口","UI-08","336 × 320，19 号字。活动来源和两种清除操作均可见，无须先滚动。","336 × 320","336 × 320"]}</script>
+<script>'use strict';
+const get=s=>document.querySelector(s);
+const all=s=>[...document.querySelectorAll(s)];
+const value=id=>JSON.parse(get('#'+id).textContent);
+const paths=value('images'),labels=value('labels'),descriptions=value('descriptions');
+const show=get('#zoom'), viewer=get('#zoomImg');
+let scene='stars',left='old',active='all';
+const canZoom=b=>!!b.dataset.image;
+const display=(button,key,label)=>{
+  button.dataset.image=key;
+  const image=button.querySelector('img');
+  image.src=paths[key];image.alt=label;
+  button.setAttribute('aria-label','放大查看'+label);
+};
+function chooseStage(key) {
+  scene=key;
+  const ref=get('#ref');
+  ref.disabled=!paths[scene+'-ref'];
+  if(ref.disabled)left='old';
+  all('#tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===scene)));
+  get('#old').setAttribute('aria-pressed',String(left==='old'));
+  ref.setAttribute('aria-pressed',String(left==='ref'));
+  const [label,rank,description,original,latest]=descriptions[scene];
+  const first=left==='old'?'v0.10.1 原界面':'03.1 精修原型';
+  get('#oldLabel').textContent=first;
+  get('#oldSize').textContent=left==='old'?original:scene==='manage'?'800 × 701':latest;
+  get('#newSize').textContent=latest;
+  get('#caption').textContent=description;
+  get('#focusCase').textContent='查看 '+rank+' 的验收记录 ↓';
+  display(get('#compareLeft'),scene+'-'+left,label+' · '+first);
+  display(get('#compareRight'),scene,label+' · v0.10.2');
+}
+for(const [key,item]of Object.entries(descriptions)){
+  const b=document.createElement('button');
+  b.type='button';b.textContent=item[0];b.dataset.key=key;
+  b.onclick=()=>chooseStage(key);get('#tabs').appendChild(b);
+}
+get('#old').onclick=()=>{left='old';chooseStage(scene)};
+get('#ref').onclick=()=>{left='ref';chooseStage(scene)};
+chooseStage(scene);
+function chooseMoment(index) {
+  const i=Number(index);
+  get('#time').value=String(i);
+  get('#phase').textContent=i*25+'%';
+  get('#time').setAttribute('aria-valuetext','动画进度 '+i*25+'%');
+  all('.msteps button').forEach((button,j)=>button.setAttribute('aria-pressed',String(j===i)));
+  display(get('#still'),'motion'+i,'三段用途切换 · '+i*25+'%');
+  get('#moment').textContent=(i===0?'起点，当前用途为资料':i===4?'终点，当前用途为收藏':'移动中，真实选项已经是收藏');
+}
+get('#time').oninput=e=>chooseMoment(e.target.value);
+all('.msteps button').forEach((b,i)=>b.onclick=()=>chooseMoment(i));chooseMoment(2);
+for(const item of all('.thumbs button'))display(item,item.dataset.image,labels[item.dataset.image]);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b || !canZoom(b))return;
+  const image=b.querySelector('img');
+  viewer.src=image.src;viewer.alt=image.alt;
+  get('#zoomTitle').textContent=image.alt;
+  get('#zoomSize').textContent=image.naturalWidth+' × '+image.naturalHeight+' px';
+  show.showModal();
+});
+get('#close').onclick=()=>show.close();
+show.addEventListener('click',e=>{if(e.target===show)show.close()});
+const cards=all('#cases details');
+function apply(filter) {
+  active=filter;
+  const raw=get('#query').value.trim().toLocaleLowerCase();
+  let count=0;
+  for(const el of cards){
+    const match=active==='all'||active===el.dataset.priority||active===el.dataset.state;
+    el.hidden=!(match&&el.textContent.toLocaleLowerCase().includes(raw));
+    if(!el.hidden)count++;
+  }
+  all('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.match===active)));
+  get('#counter').textContent='显示 '+count+' / '+cards.length;
+  get('#empty').hidden=count>0;
+  get('#cases').hidden=count===0;
+}
+get('#query').oninput=()=>apply(active);
+all('.filters button').forEach(b=>b.onclick=()=>apply(b.dataset.match));
+function clearAll(){get('#query').value='';apply('all')}
+get('#reset').onclick=clearAll;apply('all');
+function focusOn(id){
+  const node=document.getElementById(id);
+  if(!node || node.tagName!=='DETAILS')return;
+  clearAll();node.open=true;node.scrollIntoView({block:'start'});node.querySelector('summary').focus({preventScroll:true});
+}
+get('#focusCase').onclick=()=>focusOn(descriptions[scene][1]);
+get('#pending').onclick=()=>{
+  get('#query').value='';apply('partial');get('#tests').scrollIntoView({block:'start'});
+  cards.filter(c=>!c.hidden).forEach(c=>c.open=true)
+};
+window.addEventListener('hashchange',()=>focusOn(location.hash.slice(1)));
+if(location.hash)focusOn(location.hash.slice(1));
+let printState=[];
+window.addEventListener('beforeprint',()=>{printState=cards.map(c=>c.open);cards.forEach(c=>c.open=true)});
+window.addEventListener('afterprint',()=>cards.forEach((c,i)=>c.open=!!printState[i]));
+</script></body></html>

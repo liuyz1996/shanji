@@ -1,0 +1,2609 @@
+{
+  "largeUi": {
+    "projects": 50,
+    "existingSyntheticReferences": 100000,
+    "realNewSamples": 500,
+    "reopened": 100500,
+    "history": 100530,
+    "keptView": 30,
+    "starCounts": [
+      [
+        50000,
+        15
+      ],
+      [
+        50500,
+        15
+      ]
+    ],
+    "remainingFiles": 500,
+    "integrity": "ok",
+    "star": {
+      "count": 30,
+      "p50": 1332.55,
+      "p95": 1534.03,
+      "max": 2268.22
+    },
+    "batch": {
+      "count": 5,
+      "p50": 2091.29,
+      "p95": 2345.55,
+      "max": 2345.55
+    }
+  },
+  "linkedUi": {
+    "projects": 50,
+    "existingSyntheticReferences": 1000,
+    "realNewSamples": 300,
+    "keptView": 30,
+    "reopened": 1300,
+    "intactOriginals": 300,
+    "starsPerCustomer": [
+      15,
+      15
+    ],
+    "timingMs": {
+      "star": {
+        "echo": {
+          "count": 30,
+          "p50": 275.25,
+          "p95": 359.94,
+          "max": 379.8
+        },
+        "trigger": {
+          "count": 30,
+          "p50": 65.84,
+          "p95": 107.47,
+          "max": 118.01
+        },
+        "ack": {
+          "count": 30,
+          "p50": 124.67,
+          "p95": 177.7,
+          "max": 178.81
+        },
+        "maxgap": {
+          "count": 30,
+          "p50": 33.51,
+          "p95": 72.64,
+          "max": 81.37
+        }
+      },
+      "batch": {
+        "trigger": {
+          "count": 3,
+          "p50": 200.05,
+          "p95": 232.82,
+          "max": 232.82
+        },
+        "ack": {
+          "count": 3,
+          "p50": 487.61,
+          "p95": 549.67,
+          "max": 549.67
+        },
+        "maxgap": {
+          "count": 3,
+          "p50": 31.36,
+          "p95": 34.12,
+          "max": 34.12
+        }
+      }
+    }
+  },
+  "sliderSampling": {
+    "measureSlider150": {
+      "sampleAt40MayIncludeReadback": true,
+      "arrivalsMs": [
+        371,
+        106,
+        601,
+        90,
+        64,
+        84,
+        72,
+        66
+      ],
+      "late": 3,
+      "finalCorrect": 8
+    },
+    "soloUi150": {
+      "sampleAt40MayIncludeReadback": true,
+      "arrivalsMs": [
+        64,
+        402,
+        179,
+        53,
+        64,
+        69,
+        64,
+        71
+      ],
+      "late": 2,
+      "finalCorrect": 8
+    },
+    "measureSlider200": {
+      "sampleAt40MayIncludeReadback": true,
+      "arrivalsMs": [
+        433,
+        169,
+        545,
+        198,
+        96,
+        63,
+        86,
+        76
+      ],
+      "late": 4,
+      "finalCorrect": 8
+    },
+    "soloUi200": {
+      "sampleAt40MayIncludeReadback": true,
+      "arrivalsMs": [
+        74,
+        374,
+        102,
+        64,
+        52,
+        63,
+        52,
+        65
+      ],
+      "late": 2,
+      "finalCorrect": 8
+    }
+  },
+  "version": "0.10.2",
+  "design": "03.1",
+  "source": "6abd6ab898804765d2d5a6ae849f1dd97979b9c6",
+  "release": {
+    "commit": "6abd6ab898804765d2d5a6ae849f1dd97979b9c6",
+    "exe": "e1983086203c81f9572da6406ef4f20a246a7677e62192bb386f457817eef760",
+    "zip": "9e54f064dea04dbcf1a29fef6c75d25f9c4b5264365c85b7c94926e0af0667cd",
+    "files": 3181,
+    "entries": 3183,
+    "bytes": 228567522,
+    "verified": true
+  },
+  "counts": {
+    "cases": 19,
+    "passed": 17,
+    "partiallyVerified": 2,
+    "P0": 11,
+    "P1": 8
+  },
+  "automated": {
+    "unit": 189,
+    "smokeAndRisk": 22,
+    "desktop": 513,
+    "scaling": {
+      "100": {
+        "tests": 155,
+        "seconds": 198.27
+      },
+      "125": {
+        "tests": 155,
+        "seconds": 194.543
+      },
+      "150": {
+        "tests": 155,
+        "seconds": 198.459
+      },
+      "200": {
+        "tests": 155,
+        "seconds": 197.831
+      }
+    }
+  },
+  "hardware": {
+    "platform": "Windows 10 x64",
+    "screens": 1,
+    "systemScale": 125,
+    "qt": "6.12.1"
+  },
+  "workload": "Synthetic Windows workspace. No customer material, normal clipboard or global input hook.",
+  "interaction": {
+    "actions": [
+      "star",
+      "star",
+      "undo-favorite",
+      "sjCollect",
+      "purpose",
+      "import1",
+      "sjSwitch",
+      "tab1",
+      "star",
+      "check",
+      "tab2",
+      "pin",
+      "resetTransparency",
+      "quitApp"
+    ],
+    "committedTransparency": [
+      49,
+      50,
+      4
+    ],
+    "reopened": {
+      "font": "large",
+      "transparency": 4,
+      "backgroundAlpha": 0.96,
+      "total": 11,
+      "starIds": [
+        11,
+        1,
+        2,
+        7
+      ],
+      "latest": {
+        "id": 11,
+        "project": 1,
+        "todo": true,
+        "done": true,
+        "star": true
+      }
+    }
+  },
+  "coordinates": {
+    "prototype": {
+      "design": "03.1",
+      "previewSha256": "90e961f8f6ea186a5b620c69222bbd5b54743f2716096fd242cb79c183dcff02",
+      "units": "logical px, relative to panel",
+      "quick": {
+        "#drop [data-purpose=\"0\"]": [
+          22,
+          70,
+          159,
+          46
+        ],
+        "#drop [data-purpose=\"1\"]": [
+          184,
+          70,
+          159,
+          46
+        ],
+        "#drop [data-purpose=\"2\"]": [
+          345,
+          70,
+          159,
+          46
+        ],
+        "#drop .fsearch input": [
+          55,
+          134,
+          442,
+          36
+        ],
+        "#shelf": [
+          0,
+          0,
+          526,
+          336
+        ],
+        "#drop .sj-purpose": [
+          18,
+          66,
+          490,
+          54
+        ],
+        "#drop .finder .fsearch": [
+          19,
+          132,
+          488,
+          40
+        ],
+        "#drop .fbody": [
+          18,
+          179,
+          490,
+          98
+        ],
+        "#drop .ffoot": [
+          18,
+          281,
+          490,
+          43
+        ]
+      },
+      "home": {
+        "#sjCollect": [
+          304,
+          488,
+          88,
+          44
+        ],
+        "#quick button[title=\"添加\"]": [
+          256,
+          494,
+          32,
+          32
+        ],
+        "#shelf": [
+          0,
+          0,
+          410,
+          548
+        ],
+        "#pickP": [
+          65,
+          17,
+          112,
+          52
+        ],
+        "nav": [
+          18,
+          79,
+          374,
+          49
+        ],
+        ".sj-tools": [
+          18,
+          137,
+          374,
+          39
+        ],
+        "#search input": [
+          51,
+          139,
+          180,
+          34
+        ],
+        "#list": [
+          15,
+          176,
+          387,
+          300
+        ],
+        "article .meta [data-act=star]": [
+          355,
+          221,
+          31,
+          33
+        ],
+        "#quick input": [
+          61,
+          493,
+          192,
+          34
+        ],
+        "#sjSource": [
+          287,
+          142,
+          96,
+          29
+        ]
+      },
+      "manage": {
+        "#quick button[title=\"添加\"]": [
+          735,
+          649,
+          32,
+          32
+        ],
+        "#shelf": [
+          0,
+          0,
+          800,
+          701
+        ],
+        "#pickP": [
+          232,
+          7,
+          192,
+          52
+        ],
+        "nav": [
+          15,
+          79,
+          171,
+          186
+        ],
+        ".sj-tools": [
+          225,
+          66,
+          549,
+          54
+        ],
+        "#search input": [
+          476,
+          76,
+          167,
+          34
+        ],
+        "#list": [
+          225,
+          122,
+          559,
+          510
+        ],
+        "article .meta [data-act=star]": [
+          737,
+          164,
+          31,
+          33
+        ],
+        "#quick input": [
+          268,
+          648,
+          463,
+          34
+        ],
+        "#sjSource": [
+          674,
+          78,
+          96,
+          29
+        ]
+      },
+      "settings": {
+        "#panelMenu": [
+          102,
+          62,
+          295,
+          474
+        ],
+        "#transparency": [
+          121,
+          284,
+          247,
+          30
+        ]
+      },
+      "stars": {
+        "#miniReceipt": [
+          177,
+          141,
+          97,
+          32
+        ]
+      },
+      "global": {
+        "#whereDemo": [
+          173,
+          494,
+          79,
+          32
+        ]
+      }
+    },
+    "desktop": {
+      "home": {
+        "#shelf": [
+          [
+            0,
+            0,
+            410,
+            548
+          ],
+          true
+        ],
+        "#pickP": [
+          [
+            65,
+            17,
+            112,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            18,
+            79,
+            374,
+            49
+          ],
+          true
+        ],
+        ".sj-tools": [
+          [
+            18,
+            137,
+            374,
+            39
+          ],
+          true
+        ],
+        "#search input": [
+          [
+            51,
+            139,
+            180,
+            34
+          ],
+          true
+        ],
+        "#list": [
+          [
+            15,
+            176,
+            387,
+            300
+          ],
+          true
+        ],
+        "article .meta [data-act=star]": [
+          [
+            355,
+            221,
+            31,
+            33
+          ],
+          true
+        ],
+        "#quick input": [
+          [
+            61,
+            493,
+            192,
+            34
+          ],
+          true
+        ],
+        "#sjSource": [
+          [
+            287,
+            142,
+            96,
+            29
+          ],
+          true
+        ],
+        "#sjCollect": [
+          [
+            304,
+            488,
+            88,
+            44
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            256,
+            494,
+            32,
+            32
+          ],
+          true
+        ]
+      },
+      "tasks": {
+        "#shelf": [
+          [
+            0,
+            0,
+            410,
+            548
+          ],
+          true
+        ],
+        "#pickP": [
+          [
+            65,
+            17,
+            112,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            18,
+            79,
+            374,
+            49
+          ],
+          true
+        ],
+        ".sj-tools": [
+          [
+            18,
+            137,
+            374,
+            39
+          ],
+          true
+        ],
+        "#search input": [
+          [
+            51,
+            139,
+            213,
+            34
+          ],
+          true
+        ],
+        "#list": [
+          [
+            15,
+            176,
+            387,
+            300
+          ],
+          true
+        ],
+        "article .meta [data-act=star]": [
+          [
+            355,
+            231,
+            31,
+            33
+          ],
+          true
+        ],
+        "#quick input": [
+          [
+            61,
+            493,
+            192,
+            34
+          ],
+          true
+        ],
+        "#sjSource": [
+          [
+            287,
+            142,
+            96,
+            29
+          ],
+          true
+        ],
+        "#sjCollect": [
+          [
+            304,
+            488,
+            88,
+            44
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            256,
+            494,
+            32,
+            32
+          ],
+          true
+        ]
+      },
+      "favorites": {
+        "#shelf": [
+          [
+            0,
+            0,
+            410,
+            548
+          ],
+          true
+        ],
+        "#pickP": [
+          [
+            65,
+            17,
+            112,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            18,
+            79,
+            374,
+            49
+          ],
+          true
+        ],
+        ".sj-tools": [
+          [
+            18,
+            137,
+            374,
+            39
+          ],
+          true
+        ],
+        "#search input": [
+          [
+            51,
+            139,
+            187,
+            34
+          ],
+          true
+        ],
+        "#list": [
+          [
+            15,
+            176,
+            387,
+            300
+          ],
+          true
+        ],
+        "article .meta [data-act=star]": [
+          [
+            355,
+            221,
+            31,
+            33
+          ],
+          true
+        ],
+        "#quick input": [
+          [
+            61,
+            493,
+            192,
+            34
+          ],
+          true
+        ],
+        "#sjSource": [
+          [
+            287,
+            142,
+            96,
+            29
+          ],
+          true
+        ],
+        "#sjCollect": [
+          [
+            304,
+            488,
+            88,
+            44
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            256,
+            494,
+            32,
+            32
+          ],
+          true
+        ]
+      },
+      "history": {
+        "#shelf": [
+          [
+            0,
+            0,
+            410,
+            548
+          ],
+          true
+        ],
+        "#pickP": [
+          [
+            65,
+            17,
+            112,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            18,
+            79,
+            374,
+            49
+          ],
+          true
+        ],
+        ".sj-tools": [
+          [
+            18,
+            137,
+            374,
+            39
+          ],
+          true
+        ],
+        "#search input": [
+          [
+            51,
+            139,
+            301,
+            34
+          ],
+          true
+        ],
+        "#list": [
+          [
+            15,
+            176,
+            387,
+            300
+          ],
+          true
+        ],
+        "#quick input": [
+          [
+            61,
+            493,
+            192,
+            34
+          ],
+          true
+        ],
+        "#sjCollect": [
+          [
+            304,
+            488,
+            88,
+            44
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            256,
+            494,
+            32,
+            32
+          ],
+          true
+        ]
+      },
+      "choose": {
+        "#shelf": [
+          [
+            0,
+            0,
+            410,
+            548
+          ],
+          false
+        ],
+        "#pickP": [
+          [
+            65,
+            17,
+            112,
+            52
+          ],
+          false
+        ],
+        "nav": [
+          [
+            18,
+            79,
+            374,
+            49
+          ],
+          false
+        ],
+        ".sj-tools": [
+          [
+            18,
+            137,
+            374,
+            39
+          ],
+          false
+        ],
+        "#search input": [
+          [
+            51,
+            139,
+            180,
+            34
+          ],
+          false
+        ],
+        "#list": [
+          [
+            15,
+            176,
+            387,
+            300
+          ],
+          false
+        ],
+        "article .meta [data-act=star]": [
+          [
+            355,
+            221,
+            31,
+            33
+          ],
+          false
+        ],
+        "#quick input": [
+          [
+            61,
+            493,
+            192,
+            34
+          ],
+          true
+        ],
+        "#sjSource": [
+          [
+            287,
+            142,
+            96,
+            29
+          ],
+          false
+        ],
+        "#sjCollect": [
+          [
+            304,
+            488,
+            88,
+            44
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            256,
+            494,
+            32,
+            32
+          ],
+          true
+        ],
+        "#popup": [
+          [
+            6,
+            44,
+            398,
+            460
+          ],
+          true
+        ]
+      },
+      "detail": {
+        "#shelf": [
+          [
+            0,
+            0,
+            410,
+            548
+          ],
+          false
+        ],
+        "#pickP": [
+          [
+            65,
+            17,
+            112,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            18,
+            79,
+            374,
+            49
+          ],
+          false
+        ],
+        ".sj-tools": [
+          [
+            18,
+            137,
+            374,
+            39
+          ],
+          false
+        ],
+        "#search input": [
+          [
+            51,
+            139,
+            180,
+            34
+          ],
+          false
+        ],
+        "#list": [
+          [
+            15,
+            176,
+            387,
+            300
+          ],
+          false
+        ],
+        "article .meta [data-act=star]": [
+          [
+            355,
+            221,
+            31,
+            33
+          ],
+          false
+        ],
+        "#quick input": [
+          [
+            61,
+            493,
+            192,
+            34
+          ],
+          true
+        ],
+        "#sjSource": [
+          [
+            287,
+            142,
+            96,
+            29
+          ],
+          false
+        ],
+        "#sjCollect": [
+          [
+            304,
+            488,
+            88,
+            44
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            256,
+            494,
+            32,
+            32
+          ],
+          true
+        ],
+        "#popup": [
+          [
+            6,
+            92,
+            398,
+            364
+          ],
+          true
+        ]
+      },
+      "manage": {
+        "#shelf": [
+          [
+            0,
+            0,
+            865,
+            701
+          ],
+          true
+        ],
+        "#pickP": [
+          [
+            247,
+            7,
+            192,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            15,
+            79,
+            187,
+            186
+          ],
+          true
+        ],
+        ".sj-tools": [
+          [
+            242,
+            66,
+            598,
+            54
+          ],
+          true
+        ],
+        "#search input": [
+          [
+            541,
+            76,
+            167,
+            34
+          ],
+          true
+        ],
+        "#list": [
+          [
+            242,
+            122,
+            608,
+            510
+          ],
+          true
+        ],
+        "article .meta [data-act=star]": [
+          [
+            802,
+            164,
+            31,
+            33
+          ],
+          true
+        ],
+        "#quick input": [
+          [
+            284,
+            648,
+            512,
+            34
+          ],
+          true
+        ],
+        "#sjSource": [
+          [
+            739,
+            78,
+            96,
+            29
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            800,
+            649,
+            32,
+            32
+          ],
+          true
+        ]
+      },
+      "manageStar": {
+        "#shelf": [
+          [
+            0,
+            0,
+            865,
+            701
+          ],
+          true
+        ],
+        "#pickP": [
+          [
+            247,
+            7,
+            192,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            15,
+            79,
+            187,
+            186
+          ],
+          true
+        ],
+        ".sj-tools": [
+          [
+            242,
+            66,
+            598,
+            54
+          ],
+          true
+        ],
+        "#search input": [
+          [
+            541,
+            76,
+            167,
+            34
+          ],
+          true
+        ],
+        "#list": [
+          [
+            242,
+            122,
+            608,
+            510
+          ],
+          true
+        ],
+        "article .meta [data-act=star]": [
+          [
+            802,
+            164,
+            31,
+            33
+          ],
+          true
+        ],
+        "#quick input": [
+          [
+            284,
+            648,
+            512,
+            34
+          ],
+          true
+        ],
+        "#sjSource": [
+          [
+            739,
+            78,
+            96,
+            29
+          ],
+          true
+        ],
+        "#starReceipt": [
+          [
+            390,
+            77,
+            86,
+            32
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            800,
+            649,
+            32,
+            32
+          ],
+          true
+        ]
+      },
+      "settings": {
+        "#shelf": [
+          [
+            0,
+            0,
+            410,
+            548
+          ],
+          true
+        ],
+        "#pickP": [
+          [
+            65,
+            17,
+            112,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            18,
+            79,
+            374,
+            49
+          ],
+          false
+        ],
+        ".sj-tools": [
+          [
+            18,
+            137,
+            374,
+            39
+          ],
+          false
+        ],
+        "#search input": [
+          [
+            51,
+            139,
+            180,
+            34
+          ],
+          false
+        ],
+        "#list": [
+          [
+            15,
+            176,
+            387,
+            300
+          ],
+          false
+        ],
+        "article .meta [data-act=star]": [
+          [
+            355,
+            221,
+            31,
+            33
+          ],
+          false
+        ],
+        "#quick input": [
+          [
+            61,
+            493,
+            192,
+            34
+          ],
+          false
+        ],
+        "#sjSource": [
+          [
+            287,
+            142,
+            96,
+            29
+          ],
+          false
+        ],
+        "#transparency": [
+          [
+            121,
+            270,
+            247,
+            30
+          ],
+          true
+        ],
+        "#sjCollect": [
+          [
+            304,
+            488,
+            88,
+            44
+          ],
+          false
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            256,
+            494,
+            32,
+            32
+          ],
+          false
+        ],
+        "#panelMenu": [
+          [
+            102,
+            62,
+            295,
+            474
+          ],
+          true
+        ]
+      },
+      "filter": {
+        "#shelf": [
+          [
+            0,
+            0,
+            410,
+            548
+          ],
+          true
+        ],
+        "#pickP": [
+          [
+            65,
+            17,
+            112,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            18,
+            79,
+            374,
+            49
+          ],
+          true
+        ],
+        ".sj-tools": [
+          [
+            18,
+            137,
+            374,
+            39
+          ],
+          true
+        ],
+        "#search input": [
+          [
+            51,
+            139,
+            121,
+            34
+          ],
+          true
+        ],
+        "#list": [
+          [
+            15,
+            176,
+            387,
+            300
+          ],
+          true
+        ],
+        "#quick input": [
+          [
+            61,
+            493,
+            192,
+            34
+          ],
+          true
+        ],
+        "#sjSource": [
+          [
+            292,
+            142,
+            91,
+            29
+          ],
+          true
+        ],
+        "#sjCollect": [
+          [
+            304,
+            488,
+            88,
+            44
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            256,
+            494,
+            32,
+            32
+          ],
+          true
+        ]
+      },
+      "found": {
+        "#shelf": [
+          [
+            0,
+            0,
+            410,
+            548
+          ],
+          true
+        ],
+        "#pickP": [
+          [
+            65,
+            17,
+            112,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            18,
+            79,
+            374,
+            49
+          ],
+          true
+        ],
+        ".sj-tools": [
+          [
+            18,
+            137,
+            374,
+            39
+          ],
+          true
+        ],
+        "#search input": [
+          [
+            51,
+            139,
+            230,
+            34
+          ],
+          true
+        ],
+        "#list": [
+          [
+            15,
+            176,
+            387,
+            300
+          ],
+          true
+        ],
+        "article .meta [data-act=star]": [
+          [
+            355,
+            221,
+            31,
+            33
+          ],
+          true
+        ],
+        "#quick input": [
+          [
+            61,
+            493,
+            192,
+            34
+          ],
+          true
+        ],
+        "#sjCollect": [
+          [
+            304,
+            488,
+            88,
+            44
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            256,
+            494,
+            32,
+            32
+          ],
+          true
+        ]
+      },
+      "global": {
+        "#shelf": [
+          [
+            0,
+            0,
+            410,
+            548
+          ],
+          true
+        ],
+        "#pickP": [
+          [
+            65,
+            17,
+            99,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            18,
+            79,
+            374,
+            49
+          ],
+          true
+        ],
+        ".sj-tools": [
+          [
+            18,
+            137,
+            374,
+            39
+          ],
+          true
+        ],
+        "#search input": [
+          [
+            51,
+            139,
+            302,
+            34
+          ],
+          true
+        ],
+        "#list": [
+          [
+            15,
+            176,
+            387,
+            300
+          ],
+          true
+        ],
+        "article .meta [data-act=star]": [
+          [
+            355,
+            221,
+            31,
+            33
+          ],
+          true
+        ],
+        "#quick input": [
+          [
+            59,
+            493,
+            114,
+            34
+          ],
+          true
+        ],
+        "#quickTarget": [
+          [
+            175,
+            494,
+            79,
+            32
+          ],
+          true
+        ],
+        "#sjCollect": [
+          [
+            304,
+            488,
+            88,
+            44
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            257,
+            494,
+            32,
+            32
+          ],
+          true
+        ]
+      },
+      "chooseTarget": {
+        "#shelf": [
+          [
+            0,
+            0,
+            410,
+            548
+          ],
+          false
+        ],
+        "#pickP": [
+          [
+            65,
+            17,
+            99,
+            52
+          ],
+          false
+        ],
+        "nav": [
+          [
+            18,
+            79,
+            374,
+            49
+          ],
+          false
+        ],
+        ".sj-tools": [
+          [
+            18,
+            137,
+            374,
+            39
+          ],
+          false
+        ],
+        "#search input": [
+          [
+            51,
+            139,
+            302,
+            34
+          ],
+          false
+        ],
+        "#list": [
+          [
+            15,
+            176,
+            387,
+            300
+          ],
+          false
+        ],
+        "article .meta [data-act=star]": [
+          [
+            355,
+            221,
+            31,
+            33
+          ],
+          false
+        ],
+        "#quick input": [
+          [
+            59,
+            493,
+            114,
+            34
+          ],
+          true
+        ],
+        "#quickTarget": [
+          [
+            175,
+            494,
+            79,
+            32
+          ],
+          true
+        ],
+        "#sjCollect": [
+          [
+            304,
+            488,
+            88,
+            44
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            257,
+            494,
+            32,
+            32
+          ],
+          true
+        ],
+        "#popup": [
+          [
+            6,
+            44,
+            398,
+            460
+          ],
+          true
+        ]
+      },
+      "chosen": {
+        "#shelf": [
+          [
+            0,
+            0,
+            410,
+            548
+          ],
+          true
+        ],
+        "#pickP": [
+          [
+            65,
+            17,
+            99,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            18,
+            79,
+            374,
+            49
+          ],
+          true
+        ],
+        ".sj-tools": [
+          [
+            18,
+            137,
+            374,
+            39
+          ],
+          true
+        ],
+        "#search input": [
+          [
+            51,
+            139,
+            302,
+            34
+          ],
+          true
+        ],
+        "#list": [
+          [
+            15,
+            176,
+            387,
+            300
+          ],
+          true
+        ],
+        "article .meta [data-act=star]": [
+          [
+            355,
+            221,
+            31,
+            33
+          ],
+          true
+        ],
+        "#quick input": [
+          [
+            59,
+            493,
+            90,
+            34
+          ],
+          true
+        ],
+        "#quickTarget": [
+          [
+            151,
+            494,
+            103,
+            32
+          ],
+          true
+        ],
+        "#sjCollect": [
+          [
+            304,
+            488,
+            88,
+            44
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            257,
+            494,
+            32,
+            32
+          ],
+          true
+        ]
+      },
+      "stars": {
+        "#shelf": [
+          [
+            0,
+            0,
+            410,
+            548
+          ],
+          true
+        ],
+        "#pickP": [
+          [
+            65,
+            17,
+            112,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            18,
+            79,
+            374,
+            49
+          ],
+          true
+        ],
+        ".sj-tools": [
+          [
+            18,
+            137,
+            374,
+            39
+          ],
+          true
+        ],
+        "#search input": [
+          [
+            51,
+            139,
+            120,
+            34
+          ],
+          true
+        ],
+        "#list": [
+          [
+            15,
+            176,
+            387,
+            300
+          ],
+          true
+        ],
+        "article .meta [data-act=star]": [
+          [
+            355,
+            221,
+            31,
+            33
+          ],
+          true
+        ],
+        "#quick input": [
+          [
+            61,
+            493,
+            192,
+            34
+          ],
+          true
+        ],
+        "#sjSource": [
+          [
+            287,
+            142,
+            96,
+            29
+          ],
+          true
+        ],
+        "#starReceipt": [
+          [
+            177,
+            140,
+            99,
+            32
+          ],
+          true
+        ],
+        "#sjCollect": [
+          [
+            304,
+            488,
+            88,
+            44
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            256,
+            494,
+            32,
+            32
+          ],
+          true
+        ]
+      },
+      "quick": {
+        "#shelf": [
+          [
+            0,
+            0,
+            526,
+            336
+          ],
+          true
+        ],
+        "#drop .sj-purpose": [
+          [
+            18,
+            66,
+            490,
+            54
+          ],
+          true
+        ],
+        "#drop [data-purpose=\"0\"]": [
+          [
+            22,
+            70,
+            159,
+            46
+          ],
+          true
+        ],
+        "#drop [data-purpose=\"1\"]": [
+          [
+            184,
+            70,
+            159,
+            46
+          ],
+          true
+        ],
+        "#drop [data-purpose=\"2\"]": [
+          [
+            345,
+            70,
+            159,
+            46
+          ],
+          true
+        ],
+        "#drop .fsearch input": [
+          [
+            55,
+            134,
+            442,
+            36
+          ],
+          true
+        ],
+        "#drop .finder .fsearch": [
+          [
+            19,
+            132,
+            488,
+            40
+          ],
+          true
+        ],
+        "#drop .fbody": [
+          [
+            18,
+            179,
+            490,
+            98
+          ],
+          true
+        ],
+        "#drop .ffoot": [
+          [
+            18,
+            281,
+            490,
+            43
+          ],
+          true
+        ]
+      },
+      "starQuick": {
+        "#shelf": [
+          [
+            0,
+            0,
+            526,
+            336
+          ],
+          true
+        ],
+        "#drop .sj-purpose": [
+          [
+            18,
+            66,
+            490,
+            54
+          ],
+          true
+        ],
+        "#drop [data-purpose=\"0\"]": [
+          [
+            22,
+            70,
+            159,
+            46
+          ],
+          true
+        ],
+        "#drop [data-purpose=\"1\"]": [
+          [
+            184,
+            70,
+            159,
+            46
+          ],
+          true
+        ],
+        "#drop [data-purpose=\"2\"]": [
+          [
+            345,
+            70,
+            159,
+            46
+          ],
+          true
+        ],
+        "#drop .fsearch input": [
+          [
+            55,
+            134,
+            442,
+            36
+          ],
+          true
+        ],
+        "#drop .finder .fsearch": [
+          [
+            19,
+            132,
+            488,
+            40
+          ],
+          true
+        ],
+        "#drop .fbody": [
+          [
+            18,
+            179,
+            490,
+            98
+          ],
+          true
+        ],
+        "#drop .ffoot": [
+          [
+            18,
+            281,
+            490,
+            43
+          ],
+          true
+        ]
+      },
+      "cross": {
+        "#shelf": [
+          [
+            0,
+            0,
+            410,
+            548
+          ],
+          true
+        ],
+        "#pickP": [
+          [
+            65,
+            17,
+            112,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            18,
+            79,
+            374,
+            49
+          ],
+          true
+        ],
+        ".sj-tools": [
+          [
+            18,
+            137,
+            374,
+            39
+          ],
+          true
+        ],
+        "#search input": [
+          [
+            51,
+            139,
+            180,
+            34
+          ],
+          true
+        ],
+        "#list": [
+          [
+            15,
+            176,
+            387,
+            300
+          ],
+          true
+        ],
+        "article .meta [data-act=star]": [
+          [
+            355,
+            221,
+            31,
+            33
+          ],
+          true
+        ],
+        "#quick input": [
+          [
+            61,
+            493,
+            192,
+            34
+          ],
+          true
+        ],
+        "#sjSource": [
+          [
+            287,
+            142,
+            96,
+            29
+          ],
+          true
+        ],
+        "#sjCollect": [
+          [
+            304,
+            488,
+            88,
+            44
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            256,
+            494,
+            32,
+            32
+          ],
+          true
+        ],
+        "#toast": [
+          [
+            32,
+            434,
+            346,
+            48
+          ],
+          true
+        ]
+      },
+      "route": {
+        "#shelf": [
+          [
+            0,
+            0,
+            410,
+            548
+          ],
+          false
+        ],
+        "#pickP": [
+          [
+            65,
+            17,
+            112,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            18,
+            79,
+            374,
+            49
+          ],
+          false
+        ],
+        ".sj-tools": [
+          [
+            18,
+            137,
+            374,
+            39
+          ],
+          false
+        ],
+        "#search input": [
+          [
+            51,
+            139,
+            180,
+            34
+          ],
+          false
+        ],
+        "#list": [
+          [
+            15,
+            176,
+            387,
+            300
+          ],
+          false
+        ],
+        "article .meta [data-act=star]": [
+          [
+            355,
+            221,
+            31,
+            33
+          ],
+          false
+        ],
+        "#quick input": [
+          [
+            61,
+            493,
+            192,
+            34
+          ],
+          true
+        ],
+        "#sjSource": [
+          [
+            287,
+            142,
+            96,
+            29
+          ],
+          false
+        ],
+        "#sjCollect": [
+          [
+            304,
+            488,
+            88,
+            44
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            256,
+            494,
+            32,
+            32
+          ],
+          true
+        ],
+        "#popup": [
+          [
+            6,
+            73,
+            398,
+            402
+          ],
+          true
+        ]
+      },
+      "narrow": {
+        "#shelf": [
+          [
+            0,
+            0,
+            336,
+            320
+          ],
+          true
+        ],
+        "#pickP": [
+          [
+            57,
+            9,
+            112,
+            52
+          ],
+          true
+        ],
+        "nav": [
+          [
+            18,
+            62,
+            300,
+            39
+          ],
+          true
+        ],
+        ".sj-tools": [
+          [
+            18,
+            103,
+            300,
+            38
+          ],
+          true
+        ],
+        "#search input": [
+          [
+            51,
+            105,
+            122,
+            34
+          ],
+          true
+        ],
+        "#list": [
+          [
+            15,
+            141,
+            313,
+            113
+          ],
+          true
+        ],
+        "#quick input": [
+          [
+            61,
+            265,
+            118,
+            34
+          ],
+          true
+        ],
+        "#sjSource": [
+          [
+            257,
+            107,
+            56,
+            29
+          ],
+          true
+        ],
+        "#sjCollect": [
+          [
+            230,
+            260,
+            88,
+            44
+          ],
+          true
+        ],
+        "#quick button[title=\"添加\"]": [
+          [
+            182,
+            266,
+            32,
+            32
+          ],
+          true
+        ]
+      }
+    },
+    "quickMatches": {
+      "#drop [data-purpose=\"0\"]": [
+        22,
+        70,
+        159,
+        46
+      ],
+      "#drop [data-purpose=\"1\"]": [
+        184,
+        70,
+        159,
+        46
+      ],
+      "#drop [data-purpose=\"2\"]": [
+        345,
+        70,
+        159,
+        46
+      ],
+      "#drop .fsearch input": [
+        55,
+        134,
+        442,
+        36
+      ]
+    },
+    "hits": 26
+  },
+  "identity": {
+    "pngCoverageAt150": [
+      0.5295,
+      0.5233,
+      0.5147,
+      0.5226,
+      0.349,
+      0.3356,
+      0.3395,
+      0.3069,
+      0.3021,
+      0.2978,
+      0.331,
+      0.3025,
+      0.2361,
+      0.24,
+      0.2384,
+      0.2348,
+      0.2778,
+      0.2644,
+      0.2562,
+      0.2543,
+      0.3368,
+      0.3133,
+      0.3287,
+      0.3043,
+      0.3212,
+      0.33,
+      0.3565,
+      0.3225,
+      0.2274,
+      0.2144,
+      0.2106,
+      0.2079,
+      0.1944,
+      0.2011,
+      0.2014,
+      0.1927,
+      0.1319,
+      0.1378,
+      0.1636,
+      0.1302,
+      0.2969,
+      0.33,
+      0.3094,
+      0.3329,
+      0.2517,
+      0.2589,
+      0.2546,
+      0.2513,
+      0.3073,
+      0.2922,
+      0.2809,
+      0.303,
+      0.3611,
+      0.3511,
+      0.3642,
+      0.3576,
+      0.1042,
+      0.0889,
+      0.1358,
+      0.1085,
+      0.0694,
+      0.0622,
+      0.071,
+      0.0677
+    ],
+    "svg": "f31f97792715a47dad4a57f58a307eb8e968c2a213908e698a177b5c6315c1f8",
+    "ico": "d16c62657d6d2e180138ca2cdbc69e41bb17499d03443f6b8fdcdc98b364d0c2"
+  },
+  "motion": [
+    {
+      "duration": 365,
+      "progress": 0.2500000184059143,
+      "ms": 64.49199587106705,
+      "fill": "84.9px 4px",
+      "width": "158.8px 46px",
+      "hit": true,
+      "selected": 2,
+      "single": true
+    },
+    {
+      "duration": 365,
+      "progress": 0.5000001119613647,
+      "ms": 100.80112010240555,
+      "fill": "165.8px 4px",
+      "width": "158.8px 46px",
+      "hit": true,
+      "selected": 2,
+      "single": true
+    },
+    {
+      "duration": 365,
+      "progress": 0.7500000412940979,
+      "ms": 141.13278537988663,
+      "fill": "246.7px 4px",
+      "width": "158.8px 46px",
+      "hit": true,
+      "selected": 2,
+      "single": true
+    }
+  ],
+  "exceptions": [
+    "OS notification area right click unavailable",
+    "Mixed-DPI physical monitors unavailable",
+    "Forced colors simulated",
+    "Optional QML assetdownloader plugin warning"
+  ]
+}
