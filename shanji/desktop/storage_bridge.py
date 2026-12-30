@@ -6,10 +6,10 @@ import logging
 from dataclasses import dataclass, field
 from time import monotonic
 
-from PySide6.QtCore import QObject, Signal, Slot, QUrl
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtCore import QObject, QThreadPool, Signal, Slot
 
 from ..diagnostics import operation
+from ..windows.reveal import reveal_file
 from ..storage.writer import ContentWriter
 from ..storage.references import COPY_LIMIT, StaleOfferError, copy_content_ok, eligible
 
@@ -27,6 +27,7 @@ class _Transfer:
 
 class StorageBridge(QObject):
     saveFinished = Signal(int, bool)
+    locateFailed = Signal()
 
     def __init__(self, store, parent, events=None):
         super().__init__(parent)
@@ -283,9 +284,9 @@ class StorageBridge(QObject):
         with operation("attachment"):
             try:
                 file = self.store.resolve(token)
-                opened = bool(file and QDesktopServices.openUrl(QUrl.fromLocalFile(str(file.parent))))
-                log.info("attachment.locate found=%s opened=%s", bool(file), opened)
-                return opened
+                queued = bool(file and reveal_file(file, QThreadPool.globalInstance(), self.locateFailed))
+                log.info("attachment.locate found=%s queued=%s", bool(file), queued)
+                return queued
             except Exception:
                 log.exception("attachment.locate_failed")
                 return False

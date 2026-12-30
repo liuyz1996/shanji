@@ -243,7 +243,7 @@ class Importing(SurfaceHarness):
                 self.assertEqual(self.js("""
                     const warning=el('#folderWarning[role=status]');
                     return warning?.offsetHeight ? warning.textContent : '';
-                """), '已跳过 1 项文件夹或不支持的路径')
+                """), '已跳过 1 个文件夹')
                 if len(sources)==1:
                     self.assertEqual(self.js("return [quickActive,selected?.t,items.length]"),
                                      [True,'文件备注',0])

@@ -7,7 +7,7 @@ from threading import Event
 
 from PySide6.QtCore import QObject, QThreadPool, Qt, Signal, Slot
 
-from ..storage.references import LocalFile
+from ..file_policy import inspect_candidates
 
 log = logging.getLogger(__name__)
 CHUNK = 16
@@ -20,18 +20,12 @@ class _Batch:
     point: dict
     cancelled: Event = field(default_factory=Event)
     entries: list = field(default_factory=list)
+    omissions: dict = field(default_factory=dict)
     cursor: int = 0
 
 
 def _inspect(batch, ready):
-    checked = []
-    for path in batch.paths[batch.cursor:batch.cursor + CHUNK]:
-        if batch.cancelled.is_set():
-            return
-        try:
-            checked.append(LocalFile.inspect(path))
-        except (OSError, ValueError):
-            continue
+    checked = inspect_candidates(batch.paths[batch.cursor:batch.cursor + CHUNK], batch.cancelled)
     if not batch.cancelled.is_set():
         ready.emit(batch.ticket, checked)
 
@@ -77,10 +71,13 @@ class FileBatch(QObject):
             pending.pop(entry["ref"], None)
 
     @Slot(int, object)
-    def _progress(self, ticket, checked):
+    def _progress(self, ticket, result):
         batch = self.active
         if not batch or batch.ticket != ticket:
             return
+        checked, omissions = result
+        for reason, count in omissions.items():
+            batch.omissions[reason] = batch.omissions.get(reason, 0) + count
         batch.cursor = min(batch.cursor + CHUNK, len(batch.paths))
         self.window.page.runJavaScript(f"sjFileBatch.update({ticket},{batch.cursor})", 0,
                                        partial(self._accept, batch, checked))
@@ -97,7 +94,7 @@ class FileBatch(QObject):
                 try:
                     batch.entries.append(refs.offer(file))
                 except (OSError, ValueError):
-                    continue
+                    batch.omissions["unavailable"] = batch.omissions.get("unavailable", 0) + 1
         except Exception:
             log.exception("file_batch.offer_failed")
             self.cancel()
@@ -106,7 +103,8 @@ class FileBatch(QObject):
         if batch.cursor < len(batch.paths):
             self._next()
             return
-        packet = dict(files=batch.entries, skipped=len(batch.paths)-len(batch.entries), **batch.point)
+        packet = dict(files=batch.entries, skipped=len(batch.paths)-len(batch.entries),
+                      omissions=batch.omissions, **batch.point)
         # Once dispatched the page owns successful offers, even if another
         # batch starts before Qt delivers the JS acknowledgement.
         self.active = None

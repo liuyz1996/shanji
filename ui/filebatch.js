@@ -1,6 +1,34 @@
 // Resolve a native drop only while its original picker, project and target still exist.
 window.sjFileBatch = (() => {
   let active = null;
+  // Draft-only metadata. It must not follow file names into storage or logs.
+  const exclusions = new WeakMap();
+  function describe(omitted = {}) {
+    const labels = [];
+    if (omitted.folders) labels.push(omitted.folders + ' 个文件夹');
+    if (omitted.unavailable) labels.push(omitted.unavailable + ' 个失效或不可读项');
+    if (omitted.unsupported) labels.push(omitted.unsupported + ' 个不支持的路径');
+    const message = labels.length ? ['已跳过 ' + labels.join('、')] : [];
+    if (omitted.overflow) {
+      const next = omitted.nextName ? '，从「' + omitted.nextName.slice(0,48) + '」起另选' : '，请分批收取';
+      message.push('本次最多 ' + omitted.limit + ' 项，另有 ' + omitted.overflow + ' 项未加入' + next);
+    }
+    return message.join(' · ');
+  }
+
+  function mark(rows, packet) {
+    if (!packet.skipped) return '';
+    const reasons = packet.omissions;
+    const message = describe(reasons) || '已跳过 ' + packet.skipped + ' 个无法关联的项目';
+    const detail = {message};
+    for (const row of rows) exclusions.set(row, detail);
+    return message;
+  }
+
+  function summary(rows) {
+    const unique = new Set(rows.map(row=>exclusions.get(row)).filter(Boolean));
+    return [...unique].map(entry=>entry.message).join(' · ');
+  }
 
   function context(point) {
     const target = Number.isFinite(point.x) ? document.elementFromPoint(point.x, point.y) : null;
@@ -69,5 +97,5 @@ window.sjFileBatch = (() => {
     return true;
   }
 
-  return {begin, update, cancel, finish};
+  return {begin, update, cancel, finish, describe, mark, summary};
 })();

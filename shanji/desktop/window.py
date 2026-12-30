@@ -19,11 +19,11 @@ from .preview_bridge import PreviewBridge
 from ..services.clipboard import Clip
 from .docking import Dock, EDGES, nearest, place
 from .icon_bridge import IconBridge
-from .layouts import MODES, READING_SIZES, default_size, home_position, picker_position
+from .layouts import MODES, READING_SIZES, default_size, home_position, picker_area, picker_position
 from .menu_bridge import MenuBridge
 from .storage_bridge import StorageBridge
 from .web import (DESKTOP_SCRIPTS, SHELL_SCRIPTS, MAX_PANEL, MIN_PANEL, PANEL_ORIGIN, SHADOW, SHARED_SEARCH, UI,
-                  URL, VIEWPORT, Bridge, LocalPage)
+                  MIN_PICKER, URL, VIEWPORT, Bridge, LocalPage)
 
 log = logging.getLogger(__name__)
 
@@ -45,7 +45,7 @@ class Desktop(QWidget):
         self.setWindowTitle("闪记")
         self.setWindowIcon(QIcon(str(UI / "shanji.svg")))
         self.dock = Dock(self, store.folder if store else None)
-        self.picker_pos = self.dock.pos
+        self.picker_pos = None
         self.picker_anchor = None
         self.panel_size = default_size(self.dock.mode, self.dock.reading)
         self.region = QRect()
@@ -157,9 +157,10 @@ class Desktop(QWidget):
         minimum = QSize(656,440) if self.dock.mode == "library" else MIN_PANEL
         minimum = minimum.boundedTo(available.size()).expandedTo(MIN_PANEL)
         size = requested.boundedTo(MAX_PANEL).boundedTo(available.size()).expandedTo(minimum)
+        safe = picker_area(available, SHADOW, MIN_PICKER)
         return dict(width=size.width(), height=size.height(), mode=self.dock.mode, reading=self.dock.reading,
                     previews=self.dock.previews, minWidth=minimum.width(), minHeight=minimum.height(),
-                    workWidth=available.width(), workHeight=available.height())
+                    workWidth=safe.width(), workHeight=safe.height())
 
     def change_view(self, mode):
         if (mode in MODES and not self.importing and not self.dock.moving
@@ -378,7 +379,7 @@ class Desktop(QWidget):
         self.peek.dismiss()
         self.picker_anchor = QPoint(pt)
         screen = QApplication.screenAt(pt) or self.screen()
-        work = screen.availableGeometry()
+        work = picker_area(screen.availableGeometry(), SHADOW, MIN_PICKER)
         self.bridge.pickerArea.emit(work.width(), work.height())
         if self.picker_return is None or not self.isVisible():
             self.picker_return = ("edge" if self.dock.tab.isVisible() else
@@ -389,7 +390,7 @@ class Desktop(QWidget):
                  self.picker_return, self.importing, focus,
                  screen.devicePixelRatio())
         self.wake()
-        self.picker_pos = QPoint(pt)
+        self.picker_pos = None
         self.stop_picker_focus()
         self.focus_requested = bool(focus and not self.smoke)
         self._deliver(text)
@@ -408,12 +409,12 @@ class Desktop(QWidget):
             if value.kind == "files":
                 refs = self.storage.store.references
                 packet = {"files": [refs.offer(f) for f in value.value],
-                          "shortcut": True, "skipped": value.skipped}
+                          "shortcut": True, "skipped": value.skipped, "omissions": value.omissions}
                 self.js("sjDesktop.importFiles(" + json.dumps(packet) + ")")
                 return
             if value.kind in ("image", "error"):
                 self.js("sjDesktop.importClipboard(" + json.dumps({
-                    "kind": value.kind, "value": value.value
+                    "kind": value.kind, "value": value.value, "omissions": value.omissions
                 }) + ")")
                 return
             value = value.value if value.kind == "text" else ""
@@ -614,6 +615,7 @@ class Desktop(QWidget):
                 self.picker_return = "panel"
             self.picker_watch.emit(not self.closed_to_tray)
         if not quick:
+            self.picker_pos = None
             self.picker_anchor = None
             self.stop_picker_focus()
             self.picker_return = None
@@ -692,7 +694,8 @@ class Desktop(QWidget):
             return
         if self.importing and self.picker_anchor is not None:
             screen = QApplication.screenAt(self.picker_anchor) or self.screen()
-            self.picker_pos = picker_position(self.picker_anchor, self.region.size(), screen.availableGeometry())
+            safe = picker_area(screen.availableGeometry(), SHADOW, MIN_PICKER)
+            self.picker_pos = picker_position(self.picker_anchor, self.region.size(), safe, self.picker_pos)
         pos = self.picker_pos if self.importing else self.dock.pos
         rect = QRect(pos, self.region.size())
         if not self.dock.moving and not self.importing:

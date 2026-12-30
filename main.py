@@ -6,7 +6,7 @@ from shanji import __version__
 from shanji.diagnostics import configure
 
 # Only the named desktop trial releases opt into startup diagnostics.
-DETAILED_LOG_TRIALS = {"0.9.2", "0.10.0"}
+DETAILED_LOG_TRIALS = {"0.9.2", "0.10.0", "0.10.1"}
 
 
 def _detailed_logging(mode, args):

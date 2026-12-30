@@ -320,13 +320,26 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     try { return action(); }
     finally { browsing = previous; }
   }
+  function copyReceipt(rows) {
+    const files=rows.filter(row=>row.sourceRef);
+    if (!files.length) return '';
+    const copied=files.filter(row=>row.attachment).length;
+    const missing=files.filter(row=>row.copySkipped).length;
+    if (missing) {
+      if (files.length===1) return ' · 仅关联原件，未保存副本';
+      return ' · 已存副本 '+copied+' 份，未保存副本 '+missing+' 份';
+    }
+    if (!copied) return ' · 仅关联原件';
+    return copied===files.length ? ' · 已另存副本' : ' · 已另存副本 '+copied+'/'+files.length;
+  }
   let partial=null;
   function batchProgress(ok) {
     if (!partial) return;
-    const {rows, feedback, skipped}=partial;
+    const {rows, feedback, skipped, omissions}=partial;
     const savedRows=new Set(items);
-    const accepted=rows.filter(row=>savedRows.has(row)).length;
-    const visible=feedback(accepted,skipped,rows.length-accepted,ok);
+    const accepted=rows.filter(row=>savedRows.has(row));
+    const status=copyReceipt(accepted)+(omissions?' · '+omissions:'');
+    const visible=feedback(accepted.length,skipped,rows.length-accepted.length,ok,ok ? status : '');
     if (ok || !visible) partial=null;
   }
   function flush(force=false) {
@@ -379,7 +392,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     button.className = 'act'; button.textContent = '定位副本';
     button.dataset.cmd = 'locate';
     button.onclick = async () => {
-      if (!await call('locate', v.attachment)) msg('找不到本地副本');
+      if (!await call('locate', v.attachment)) msg('未能定位副本，请重试或检查副本');
     };
     popup.append(button);
   };
@@ -466,18 +479,17 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     receipt=refused ? {...snapshotReceipt(rows,mode,undo,info),pending:false} : step;
     window.sjCompleteReceipt?.(rows,mode,undo,info);
     const skipped=info?.skipped || 0;
-    const missing=rows.some(row=>row.copySkipped);
     if (refused) {
       const stale=step.rows.some(row=>refusals.get(row)?.includes('原件已移动'));
       toast.firstChild.textContent=projectName(rows[0].p)+' · 已收 '+rows.length+' 条'+purposes[mode]+
         ' · 跳过 '+refused+' 条'+(stale?'（原件失效，请重选）':'（无效附件）')+
         (skipped?' · 跳过重复 '+skipped+' 条':'');
     }
-    if (missing) {
-      const extra='已记录关联，原件有变化或格式不符，未保存副本';
-      toast.firstChild.textContent=(refused || rows.length>1 ? toast.firstChild.textContent+' · ' : '')+extra;
-      render();
+    if (!info?.correction) {
+      toast.firstChild.textContent+=copyReceipt(rows);
+      if (info?.omissions) toast.firstChild.textContent+=' · '+info.omissions;
     }
+    if (rows.some(row=>row.copySkipped)) render();
     window.sjMedia?.receipt(rows);
   }
   putNotice = (rows, mode, undo, info) => {
@@ -500,7 +512,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     // The rest of a split batch must be remounted synchronously. Closing
     // first would release uncommitted file offers and clipboard thumbnails.
     const feedback=info?.advance?.();
-    if (feedback) partial={feedback,rows,skipped:info.skipped};
+    if (feedback) partial={feedback,rows,skipped:info.skipped,omissions:info.omissions};
     if (quickActive && !feedback) close();
     flush().then(ok => {
       if (receipt===step && ok) receipt=null;

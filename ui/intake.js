@@ -7,12 +7,12 @@ window.mountIntake = function (recordIntent) {
   };
   window.sjReleaseOffer=key=>peers.delete(key);
 
-  function sameSource(a,b) {
+  function sameSource(a,b,inBatch=false) {
     if(a.k!==b.k || source(a)!==source(b)) return false;
     if((a.captureNote||'')!==(b.captureNote||'')) return false;
     if(b.sourceRef) {
       // A request to keep a validated small copy is a distinct operation.
-      if (b.upload || !a.sourceRef) return false;
+      if (!a.sourceRef || (inBatch ? !!a.upload!==!!b.upload : !!b.upload)) return false;
       return a.sourceRef===b.sourceRef || peers.get(b.sourceRef)?.has(a.sourceRef) ||
         peers.get(a.sourceRef)?.has(b.sourceRef);
     }
@@ -28,6 +28,19 @@ window.mountIntake = function (recordIntent) {
     $('#toast').hidden=true;
     selectP(v.p);go(v.todo?1:v.star?2:0);reveal(v);
   }
+  // For a batch of new files, the host already supplied every matching
+  // original token. Filter existing records once, not once per attachment.
+  function candidates(values,destination,mode) {
+    const keys=new Set();
+    for (const row of values) {
+      if (!row.sourceRef || row.upload) continue;
+      keys.add(row.sourceRef);
+      for (const id of peers.get(row.sourceRef)||[]) keys.add(id);
+    }
+    if (!keys.size) return [];
+    return items.filter(row=>row.p===destination && hasPurpose(row,mode) &&
+      (keys.has(row.sourceRef) || peers.get(row.sourceRef)?.size));
+  }
   const commit=putMany, notice=putNotice;
   let batchInfo;
   putNotice=(rows,mode,undo,info)=>notice(rows,mode,undo,info ?? batchInfo);
@@ -35,23 +48,27 @@ window.mountIntake = function (recordIntent) {
     if(!values?.length || destination===-3 || values.some(v=>items.includes(v))){
       return commit(values,mode,destination);
     }
+    window.sjStageCopies?.(values);
     const keep=[];
+    const files=candidates(values,destination,mode);
     let existing;
     for(const value of values){
-      const match=items.find(v=>v.p===destination && hasPurpose(v,mode) && sameSource(v,value));
+      const match=value.sourceRef ? files.find(v=>sameSource(v,value)) :
+        items.find(v=>v.p===destination && hasPurpose(v,mode) && sameSource(v,value));
       if(match) existing=match;
-      else if(!keep.some(v=>sameSource(v,value))) keep.push(value);
+      else if(!keep.some(v=>sameSource(v,value,true))) keep.push(value);
     }
     const advance=window.sjNextCustomer?.(values);
     const skipped=values.length-keep.length;
+    const omissions=window.sjFileBatch.summary(values);
     if(!keep.length && existing){
       if (advance) {
-        advance()(0,skipped);
+        advance()(0,skipped,0,true,omissions?' · '+omissions:'');
         return;
       }
       if(quickActive) close();
       msg(projectName(destination)+' · 已有相同'+purposes[mode]+'，未重复收取'+
-        (skipped>1?' · 跳过重复 '+skipped+' 条':''));
+        (skipped>1?' · 跳过重复 '+skipped+' 条':'')+(omissions?' · '+omissions:''));
       const see=document.createElement('button');
       see.textContent='查看';see.dataset.act='view-saved';
       see.onclick=()=>viewRecord(existing);
@@ -60,7 +77,7 @@ window.mountIntake = function (recordIntent) {
     }
     const report=recordIntent(mode), first=serial;
     const previous=batchInfo, protectedView=window.sjLibrarySaving;
-    batchInfo={skipped,advance};
+    batchInfo={skipped,advance,omissions};
     if (advance) window.sjLibrarySaving=true;
     try {
       const result=commit(keep,mode,destination);

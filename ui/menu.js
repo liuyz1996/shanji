@@ -82,10 +82,11 @@ window.mountAppMenu = function (controls) {
     const otherDrafts = window.sjOtherDrafts?.() || 0;
     if (!q.value.trim() && !editing && !pending && !otherDrafts) return exit();
     const destination = projectName(project === -1 ? -2 : project);
-    $('#quitHint').textContent = otherDrafts ? '其他项目还有 ' + otherDrafts + ' 条草稿。可继续编辑，或放弃未提交内容。' : pending ? '导入内容还未归档，请先选择项目和用途。' :
+    const tooLong = q.getAttribute('aria-invalid')==='true';
+    $('#quitHint').textContent = tooLong ? '快速记录超过上限，请继续编辑并缩短，或放弃未提交内容。' : otherDrafts ? '其他项目还有 ' + otherDrafts + ' 条草稿。可继续编辑，或放弃未提交内容。' : pending ? '导入内容还未归档，请先选择项目和用途。' :
       editing ? '请先保存正在编辑的内容，或放弃更改。' :
       '将保存到「' + destination + '」的' + (purposes[tab] || '记忆') + '。';
-    $('#saveAndQuit').hidden = Boolean(editing || pending || otherDrafts);
+    $('#saveAndQuit').hidden = Boolean(tooLong || editing || pending || otherDrafts);
     confirm.hidden = false;
     menu.scrollTop = 0;
     $('#keepEditing').focus();

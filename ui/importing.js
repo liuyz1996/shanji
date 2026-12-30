@@ -5,12 +5,17 @@ window.mountImporting = function (artwork, folderPicker) {
     .capture-note {white-space:pre-wrap;overflow-wrap:anywhere;
       margin:6px 0;background:#eef2f8;border-radius:9px;padding:7px 9px;
       font-size:12px;max-height:84px;overflow:auto}
+    #popup .folder-copy {display:flex;align-items:center;gap:6px;font-size:var(--ui-meta);padding:6px 0}
+    #popup .folder-copy input {width:16px;height:16px;accent-color:var(--jade)}
     #projectForm label {display:grid;gap:4px}
     #projectForm select {padding:7px;border:1px solid #dce3ee;border-radius:8px;background:white}
     #drop .lead .incoming-count {flex:none;color:#315e9a;font-size:12px}
     #folderWarning {position:absolute;top:12px;left:50%;transform:translateX(-50%);
       padding:7px 12px;border-radius:12px;background:#263344;color:white;font-size:12px;
-      white-space:nowrap;pointer-events:none;z-index:20}
+      white-space:normal;max-width:95%;width:max-content;overflow-wrap:anywhere;pointer-events:none;z-index:20}
+    #drop #folderWarning, #popup #folderWarning {position:static;transform:none;color:#82420d;
+      width:auto;max-width:none;background:#fff2da;font-size:var(--ui-meta);line-height:1.35;padding:5px 9px;
+      flex:none;border-radius:8px}
   `;
   document.head.append(css);
 
@@ -93,6 +98,7 @@ window.mountImporting = function (artwork, folderPicker) {
     if (!group?.rest.length) return null;
     return () => {
       parked.delete(values);
+      folderPicker?.startNextBatch(group.rest);
       stage(group.rest,'',0);
       const status=document.createElement('div');
       status.id='batchProgress';
@@ -100,7 +106,7 @@ window.mountImporting = function (artwork, folderPicker) {
       status.textContent='正在保存 · 还有 '+group.rest.length+' 条待收取';
       drop.querySelector('.lead').after(status);
       const remaining=group.rest.length;
-      return (added,skipped,invalid=0,ok=true)=>{
+      return (added,skipped,invalid=0,ok=true,storage='')=>{
         if (!status.isConnected || drop.hidden) return false;
         if (!ok) {
           const retry=document.createElement('button');
@@ -112,7 +118,7 @@ window.mountImporting = function (artwork, folderPicker) {
           return true;
         }
         const extra=(skipped?'，跳过重复 '+skipped+' 条':'')+(invalid?'，无效 '+invalid+' 条':'');
-        status.textContent='已收 '+added+' 条'+extra+' · 还有 '+remaining+' 条待收取';
+        status.textContent='已收 '+added+' 条'+extra+storage+' · 还有 '+remaining+' 条待收取';
         return true;
       };
     };
@@ -132,6 +138,7 @@ window.mountImporting = function (artwork, folderPicker) {
     }
     function updateSelection() {
       selected = values[0];
+      folderPicker?.selectionChanged();
       drop.querySelector('.capture-note')?.remove();
       const caption = noteOf(values);
       if (caption) {
@@ -149,6 +156,7 @@ window.mountImporting = function (artwork, folderPicker) {
     updateSelection();
     if (values.length === 1) window.sjMedia.header(lead, values[0]);
     returnButton(values,lead);
+    showOmissions(values,lead);
     if (folderField) folderPicker.openFolders(folderField.value, folderPicker.previous());
     if (query) {
       const input = drop.querySelector('.fsearch input');
@@ -226,6 +234,8 @@ window.mountImporting = function (artwork, folderPicker) {
     popup.append(preview);
     function updateCaption() {
       preview.querySelector('.capture-note')?.remove();
+      folderPicker?.copyChoice(values,preview);
+      showOmissions(values,preview);
       const caption = noteOf(values);
       if (caption) {
         preview.append(notePreview(caption, !values.some(isFile)));
@@ -394,14 +404,23 @@ window.mountImporting = function (artwork, folderPicker) {
   }, true);
 
   let warningTimer;
-  function warnFolders(count) {
-    const notice = document.querySelector('#folderWarning') || document.createElement('div');
+  function warnFolders(message, after) {
+    document.getElementById('folderWarning')?.remove();
+    clearTimeout(warningTimer);
+    if (!message) return;
+    const notice = document.createElement('div');
     notice.id = 'folderWarning';
     notice.setAttribute('role', 'status');
-    notice.textContent = '已跳过 ' + count + ' 项文件夹或不支持的路径';
-    (popup.hidden ? shelf : popup).append(notice);
-    clearTimeout(warningTimer);
-    warningTimer = setTimeout(() => notice.remove(), 3200);
+    notice.textContent = message;
+    if (after) {
+      after.after(notice);
+    } else {
+      (popup.hidden ? shelf : popup).append(notice);
+      warningTimer=setTimeout(()=>notice.remove(),5200);
+    }
+  }
+  function showOmissions(values, after) {
+    warnFolders(window.sjFileBatch.summary(values),after);
   }
 
   function incoming(transfer) {
@@ -412,8 +431,12 @@ window.mountImporting = function (artwork, folderPicker) {
       const files = Array.from(transfer.files).filter((file, i) =>
         !entries[i]?.webkitGetAsEntry?.()?.isDirectory);
       const skipped = transfer.files.length - files.length;
-      if (skipped) warnFolders(skipped);
-      return files.length ? readDrop({files}) : [];
+      const rows=files.length ? readDrop({files}) : [];
+      if (skipped) {
+        const message=window.sjFileBatch.mark(rows,{skipped,omissions:{folders:skipped}});
+        if (!rows.length) warnFolders(message);
+      }
+      return rows;
     }
     const rows = readDrop(transfer).filter(value => value.t.trim());
     for (const row of rows) explicitText.add(row);
@@ -585,13 +608,14 @@ window.mountImporting = function (artwork, folderPicker) {
   function nativeRows(packet) {
     return packet.files.map(file => window.sjBatchLabels.location({
       k:'file', t:file.name, sourceRef:file.ref, canCopy:file.canCopy,
-      sub:'关联原件 · ' + Math.max(1,Math.round(file.size / 1024)) + ' KB'
+      sub:'关联原件 · ' + fileSizeLabel(file.size)
     },file.parentLabel));
   }
 
   function deliver(packet, start) {
     const rows = nativeRows(packet);
-    if (packet.skipped) warnFolders(packet.skipped);
+    const note=window.sjFileBatch.mark(rows,packet);
+    if (note) warnFolders(note);
     if (!rows.length) {
       dismissEmptyPicker();
       return;

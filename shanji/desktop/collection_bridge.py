@@ -6,12 +6,12 @@ import sqlite3
 from pathlib import Path
 from threading import Event
 
-from PySide6.QtCore import QObject, QThreadPool, QTimer, Signal, Slot, QUrl, Qt
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtCore import QObject, QThreadPool, QTimer, Signal, Slot, Qt
 from PySide6.QtWidgets import QFileDialog
 
 from ..storage import references as sources
 from ..storage.references import list_folders, LocalFile
+from ..windows.reveal import reveal_file
 
 _SCOPE_FAILURE = "目录读取失败，请稍后重试"
 
@@ -61,6 +61,7 @@ def _inspect_offers(check, ready, closed):
 class CollectionBridge(QObject):
     listed = Signal(int, str)
     offersChecked = Signal(int, bool)
+    locateFailed = Signal()
     _checked = Signal(object, bool)
     _ready = Signal(int, object, bool)
 
@@ -229,4 +230,4 @@ class CollectionBridge(QObject):
     @Slot(str, result=bool)
     def locateSource(self, token):
         path = self.sourceInfo(token)
-        return bool(path and QDesktopServices.openUrl(QUrl.fromLocalFile(str(Path(path).parent))))
+        return bool(path and reveal_file(Path(path), QThreadPool.globalInstance(), self.locateFailed))

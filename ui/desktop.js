@@ -102,6 +102,8 @@
         workspace.parentHints(JSON.stringify(keys),result=>resolve(JSON.parse(result)));
       });
     }
+    workspace?.locateFailed?.connect(()=>msg('未能定位副本，请重试或检查副本'));
+    collection?.locateFailed?.connect(()=>msg('未能定位原件，请核对路径或重试'));
     window.sjArtwork = artwork;
     window.sjFolderStars = window.mountFolderStars(artwork,state=>host.controlState('folderStar',state));
     window.sjFavoriteAction = row => {
@@ -121,8 +123,8 @@
     const panel = document.querySelector('#shelf');
     function limitPicker(width, height) {
       const root=document.documentElement.style;
-      root.setProperty('--work-max-height',Math.max(276,height-10)+'px');
-      root.setProperty('--work-max-width',Math.max(336,width-12)+'px');
+      root.setProperty('--work-max-height',Math.max(276,height)+'px');
+      root.setProperty('--work-max-width',Math.max(336,width)+'px');
     }
     limitPicker(window.sjWindowConfig.workWidth,window.sjWindowConfig.workHeight);
     host.pickerArea.connect(limitPicker);
@@ -274,7 +276,7 @@
           selectionIncomplete:'无法完整取得选区，未收取。可分段选择或复制后再主动收取。',
           files:'未找到可关联的本地文件，请点「选文件」。'
         };
-        const message=warnings[packet.value] || '剪贴板里没有可收下的内容，请先复制或截图。';
+        const message=window.sjFileBatch.describe(packet.omissions) || warnings[packet.value] || '剪贴板里没有可收下的内容，请先复制或截图。';
         if (!popup.hidden && popup.querySelector('#projectForm') && quickActive) {
           msg(message);
           return;

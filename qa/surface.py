@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from PySide6.QtCore import QEvent, QObject
+from PySide6.QtCore import QEvent, QEventLoop, QObject, QTimer
 from PySide6.QtTest import QTest, QSignalSpy
 from PySide6.QtWidgets import QApplication
 
@@ -35,6 +35,7 @@ class SurfaceHarness(unittest.TestCase):
         cls.addClassCleanup(cls.store.close)
         cls.window = Desktop(smoke=True, store=cls.store)
         cls.addClassCleanup(cls.window.hide)
+        cls.addClassCleanup(cls.window.storage.writer.drain)
         spy = QSignalSpy(cls.window.loaded)
         if not spy.wait(15000):
             raise RuntimeError("WebEngine not ready")
@@ -77,7 +78,11 @@ class SurfaceHarness(unittest.TestCase):
             result = self.js("return window.qaSaved")
             if result is not None:
                 return result
-            QTest.qWait(20)
+            # Let Python workers run while the page is waiting for a real ACK.
+            # QTest polling can starve file identity checks on Windows.
+            loop = QEventLoop()
+            QTimer.singleShot(20, loop.quit)
+            loop.exec()
         self.fail("Workspace save did not complete")
 
     def tearDown(self):

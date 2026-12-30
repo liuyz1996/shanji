@@ -93,7 +93,6 @@
     const batch = queued || [selected];
     if (window.sjBatchLabels && !window.sjBatchLabels.confirm(batch)) {return;}
     cancelStaleCheck();
-    const approved = s.copy.checked ? new Set(s.copyIds) : new Set();
     const lock = lockSelection(s, batch);
     s.state.textContent = '正在核对文件夹…';
     const keys = batch.map(item => item.sourceRef).filter(Boolean);
@@ -111,9 +110,6 @@
         return;
       }
       if (next) {next(target);return;}
-      for (const item of batch) {
-        if (approved.has(item.sourceRef)) {window.sjKeepSmall(item);}
-      }
       const p = assignFolder(target);
       stop();
       putMany(batch, mode, p);
@@ -408,44 +404,62 @@
     else if (!s.shared && !s.visible.length && s.rows.length) {create(s, task);}
   }
 
-  // Selection is allowed to narrow after the folder tab is already open.
-  // Never transfer copy permission from one offered file to a different one.
-  function updateCopyChoice(s, prior) {
-    const copy = s.copy;
-    const sources = (queued || [selected]).filter(v => v?.sourceRef);
-    const ids = sources.filter(v => v.canCopy).map(v => v.sourceRef);
-    const approved = prior?.copy.checked ? ids.filter(id => prior.copyIds.has(id)) : [];
-    s.copyIds = new Set(approved);
-    drop.querySelector('.folder-copy')?.remove();
-    copy.checked = approved.length > 0;
+  // Consent belongs to the exact row and offer, not its temporary visibility.
+  // Switching groups or undoing a removal must not grant or erase consent.
+  const approved = new WeakMap();
+  const optedIn = item => item.sourceRef && item.canCopy && approved.get(item) === item.sourceRef;
+  function startNextBatch(values) {
+    // A completed split ends this confirmation. Start the other customer's
+    // pending list in link-only mode even if it was previously in view.
+    for (const item of values) approved.delete(item);
+  }
+  function stageCopies(values) {
+    for (const item of values) {
+      if (optedIn(item)) {window.sjKeepSmall(item);}
+    }
+  }
+
+  function copyChoice(values, owner) {
+    owner.querySelector('.folder-copy')?.remove();
+    const sources = values.filter(item => item?.sourceRef);
+    const eligible = sources.filter(item => item.canCopy);
     if (!sources.length) {return;}
+
     const choice = ui('label','folder-copy');
-    if (ids.length) {
+    if (eligible.length) {
+      const copy = ui('input','');
+      copy.type = 'checkbox';
+      copy.id = owner === drop ? 'keepSmall' : 'keepSmallDraft';
       const text = ui('span','folder-copy-label');
       const explain = () => {
-        const count = s.copyIds.size;
-        const mixed = count > 0 && count < ids.length;
-        copy.indeterminate = mixed;
-        const amount = mixed ? ' ' + count + '/' + ids.length :
-          ids.length === sources.length ? '' : ' ' + ids.length;
+        const count = eligible.filter(optedIn).length;
+        copy.checked = count > 0;
+        copy.indeterminate = count > 0 && count < eligible.length;
+        const amount = copy.indeterminate ? ' ' + count + '/' + eligible.length :
+          eligible.length === sources.length ? '' : ' ' + eligible.length;
         text.textContent = '另存小副本' + amount;
       };
       copy.onchange = () => {
-        s.copyIds = new Set(copy.checked ? ids : []);
+        if (!choice.isConnected || owner.closest('[hidden]')) {return;}
+        for (const item of eligible) {
+          if (copy.checked) approved.set(item,item.sourceRef);
+          else approved.delete(item);
+        }
         explain();
       };
       explain();
-      choice.append(copy, text);
+      choice.append(copy,text);
     } else {
-      choice.innerHTML = ic('Link2', BUTTON_SYMBOL);
+      choice.innerHTML = ic('Link2',BUTTON_SYMBOL);
       choice.append('仅关联原件');
     }
-    choice.title = '默认仅关联 · 只有不超过 1 MB 的纯文本、图片可另存至闪记';
-    drop.querySelector('.lead .cancel').before(choice);
+    choice.title = '默认仅关联原件 · 可为不超过 1 MB 的文本和图片额外保留副本';
+    if (owner === drop) {owner.querySelector('.lead .cancel').before(choice);}
+    else {owner.append(choice);}
   }
   function selectionChanged() {
-    if (session && current(session) && !session.busy) {
-      updateCopyChoice(session,session);
+    if (!drop.hidden && !(session && current(session) && session.busy)) {
+      copyChoice(queued || [selected],drop);
     }
   }
 
@@ -462,7 +476,6 @@
     const panel = ui('div','folder-panel');
     const toggle = drop.querySelector('#switchFolders');
     drop.querySelector('.folder-panel')?.remove();
-    drop.querySelector('.folder-copy')?.remove();
     const input = ui('input','folder-input');
     input.id = 'folderSearch';
     input.autocomplete = 'off';
@@ -477,13 +490,9 @@
     bar.innerHTML = ic('Search', SYMBOL);
     bar.append(input);
     const actions = ui('div', 'folder-actions');
-    const copy = ui('input', '');
-    copy.type = 'checkbox';
-    copy.id = 'keepSmall';
-    const s = {input, panel, state, list, footer, copy, rows:[], visible:[], roots:[], cursor:-1};
+    const s = {input, panel, state, list, footer, rows:[], visible:[], roots:[], cursor:-1};
     session = s;
     drop.querySelector('.sj-purpose').classList.add('folder-modes');
-    updateCopyChoice(s,prior);
     actions.append(toggle, footer);
     panel.append(bar,state,list,actions);
     drop.querySelector('.finderMount').after(panel);
@@ -509,7 +518,6 @@
         panel.remove();
         drop.classList.remove('folder-mode');
         drop.querySelector('.sj-purpose').classList.remove('folder-modes');
-        drop.querySelector('.folder-copy')?.remove();
         toggle.innerHTML = ic('Folder', BUTTON_SYMBOL);
         toggle.append('文件夹');
         drop.querySelector('.ffoot').append(toggle);
@@ -539,6 +547,7 @@
   window.mountFolders = function (api) {
     if (!api) {return null;}
     bridge = api;
+    window.sjStageCopies = stageCopies;
     refs = window.sjFolderRefs;
     bridge.listed.connect(received);
     bridge.offersChecked.connect(checked);
@@ -553,13 +562,13 @@
     toolbar.id = 'collectFile';
     toolbar.innerHTML = ic('FolderOpen',BUTTON_SYMBOL) + '关联本地文件…';
     menu.querySelector('#help').before(toolbar);
-    return {setup, openFolders, manual, sourceDetail, selectionChanged, previous:() => session};
+    return {setup, openFolders, manual, sourceDetail, selectionChanged, copyChoice, startNextBatch, previous:() => session};
   };
 
   function sourceDetail(item) {
     const button = action('定位原件', () => {
       bridge.locateSource(item.sourceRef, ok => {
-        if (!ok && button.isConnected) {button.textContent = '原件已移动或不可用';}
+        if (!ok && button.isConnected) {button.textContent = '未能定位原件，请核对路径或重试';}
       });
     },'locateOriginal');
     button.classList.add('act');

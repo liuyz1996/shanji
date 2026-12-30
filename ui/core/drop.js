@@ -1,4 +1,4 @@
-/* exported newWithFiles */
+/* exported newWithFiles, fileSizeLabel */
 // The import module supplies creation and validation before the window is shown.
 let newWithFiles;
 
@@ -20,6 +20,10 @@ function zones(v) {
   }, false);
 }
 
+function fileSizeLabel(bytes) {
+  return bytes < 1024 ? bytes + ' B' : Math.round(bytes / 1024) + ' KB';
+}
+
 function readDrop(dt) {
   const files = Array.from(dt.files);
   if (files.length) {
@@ -29,7 +33,7 @@ function readDrop(dt) {
         k: img ? 'img' : 'file',
         img: img ? URL.createObjectURL(f) : null,
         t: f.name,
-        sub: '本地文件 · ' + Math.max(1, Math.round(f.size / 1024)) + ' KB'
+        sub: '本地文件 · ' + fileSizeLabel(f.size)
       };
     });
   }

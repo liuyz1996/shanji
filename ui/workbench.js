@@ -3,7 +3,6 @@
 window.mountWorkbench = function (host, panel, frame, sync, records, artwork, browse) {
   const config = window.sjWindowConfig;
   const body = document.body;
-  const header = panel.querySelector('header');
   const nav = panel.querySelector('nav');
   function installNavigation() {
     // A project switch within a search keeps its source. A category change
@@ -21,7 +20,11 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
   const searchForm = $('#search');
   const compose = $('#quick');
   function installQuickLimit() {
+    // HTML maxlength counts UTF-16 units. A visible flag, an emoji with a skin
+    // tone, and a decomposed character must each consume one position.
     const limit=q.maxLength;
+    const segmenter=new Intl.Segmenter('zh-CN',{granularity:'grapheme'});
+    q.removeAttribute('maxlength');
     const hint=document.createElement('span');
     hint.className='sj-limit';
     hint.id='quickLimit';
@@ -29,45 +32,49 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     hint.hidden=true;
     compose.append(hint);
     q.setAttribute('aria-describedby',hint.id);
-    q.title='最多 '+limit+' 个字符，部分表情占两格。长文可先保存再打开详情补充。';
-    let composing=false, available=0, rejected=false;
+    q.title='最多 '+limit+' 个可见字符，表情按一个字符计算';
+    let composing=false, rejected=false;
+    function remaining(text) {
+      if (text.length<limit-100) return limit-text.length;
+      let left=limit;
+      const segments=segmenter.segment(text)[Symbol.iterator]();
+      while (left>=0 && !segments.next().done) left--;
+      return left;
+    }
     function report() {
       if (composing) return;
-      const left=limit-q.value.length;
-      const message=left<0 ? '超出 '+(-left)+'，请缩短后保存' :
-        rejected ? '超出部分未接收，可保存后在详情补充' :
-        left===0 ? '已达 '+limit+' 上限，可保存后在详情补充' :
+      const left=remaining(q.value);
+      const message=left<0 ? '超出 '+limit+' 字，请缩短后保存' :
+        rejected ? '超出部分未接收，可在详情补充' :
+        left===0 ? '已达 '+limit+' 字上限' :
         left<=100 ? '剩余 '+left+' / '+limit : '';
       hint.hidden=!message;
       hint.textContent=message;
       if (left<0) q.setAttribute('aria-invalid','true');
       else q.removeAttribute('aria-invalid');
     }
-    function capacity() {
-      return limit-q.value.length+q.selectionEnd-q.selectionStart;
-    }
-    q.addEventListener('compositionstart',()=>{
-      available=capacity();
-      composing=true;
-    });
-    q.addEventListener('compositionend',event=>{
-      composing=false;
-      rejected=(event.data?.length || 0)>available;
-      report();
-    });
+    q.addEventListener('compositionstart',()=>{composing=true;rejected=false;});
+    q.addEventListener('compositionend',()=>{composing=false;report();});
     q.addEventListener('beforeinput',event=>{
       if (composing || event.isComposing) return;
-      rejected=!!event.data && event.data.length>capacity();
-      if (rejected) report();
-    });
-    q.addEventListener('input',event=>{
-      if (!event.isComposing) {
-        if (!event.inputType) rejected=false;
+      rejected=false;
+      // Leave a long paste, drop or IME composition intact as a draft. A
+      // normal keystroke cannot delete a suffix when the user edits mid-line.
+      if (event.inputType!=='insertText' || !event.data || !event.cancelable) return;
+      const after=q.value.slice(0,q.selectionStart)+event.data+q.value.slice(q.selectionEnd);
+      if (remaining(after)<0 && remaining(q.value)>=0) {
+        event.preventDefault();
+        rejected=true;
         report();
       }
     });
+    q.addEventListener('input',event=>{
+      if (event.isComposing) return;
+      rejected=false;
+      report();
+    });
     compose.addEventListener('submit',event=>{
-      if (composing || q.value.length>limit) {
+      if (composing || remaining(q.value)<0) {
         event.preventDefault();
         event.stopImmediatePropagation();
         report();
@@ -223,14 +230,15 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     filter.insertAdjacentHTML('beforeend',ic('ChevronDown',14));
     list.before(bar);
     searchHost.append($('#find'), searchForm);
+    // Keep search in the tools row in both modes. The header has fixed-width window controls.
     bar.append(title,searchHost,count,filter);
     search.addEventListener('focus',()=>{searchForm.hidden=false;});
     search.addEventListener('blur',()=>{
       if (!search.value) setTimeout(()=>{if(document.activeElement!==search&&!search.value) searchForm.hidden=true;},0);
     });
-    return {sourceSelect,filter,count,bar,searchHost};
+    return {sourceSelect,filter,count,bar};
   }
-  const {sourceSelect,filter,count,bar,searchHost}=prepareQueries();
+  const {sourceSelect,filter,count,bar}=prepareQueries();
   function installCapture() {
     const attach=button('sjAttach','关联本地文件','Paperclip',()=>{
       if ($('#collectFile')) $('#collectFile').click();
@@ -288,10 +296,8 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     rail.hidden=!library;
     if(library){
       rail.querySelector('.sj-frequent').before(nav);
-      header.querySelector('#sjType').before(searchHost);
     } else {
       bar.before(nav);
-      count.before(searchHost);
     }
     q.placeholder = library?['记一句，或添加资料…','添加待办，回车保存…','写下并收藏…','补一条记录…'][tab]:
       ['记一句…','添加待办…','写下并收藏…','补一条记录…'][tab];

@@ -98,6 +98,10 @@ def identity(info):
     return f"{info.st_dev}:{info.st_ino}"
 
 
+class FolderSelected(ValueError):
+    """A plain local directory, intentionally excluded from attachment intake."""
+
+
 @dataclass(frozen=True, repr=False)
 class LocalFile:
     path: Path
@@ -109,6 +113,8 @@ class LocalFile:
     def inspect(cls, path, *, metadata=local_info):
         path = Path(path)
         info = metadata(path)
+        if info and stat.S_ISDIR(info.st_mode):
+            raise FolderSelected("Folder cannot be imported as a file")
         if not info or not stat.S_ISREG(info.st_mode):
             raise ValueError("Unsupported local file")
         return cls(path, info.st_size, identity(info), info.st_mtime_ns)
@@ -125,3 +131,24 @@ class LocalFile:
                 or not copy_content_ok(self.path.name, data)):
             raise ValueError("Invalid small attachment")
         return data
+
+
+def inspect_candidates(paths, cancelled=None):
+    """Return ordered offers and separate, non-identifying exclusion counts."""
+    accepted, omitted = [], {}
+    for path in paths:
+        if cancelled is not None and cancelled.is_set():
+            break
+        try:
+            accepted.append(LocalFile.inspect(path))
+        except (ValueError, OSError) as error:
+            if isinstance(error, FolderSelected):
+                reason = "folders"
+            elif isinstance(error, OSError):
+                reason = "unavailable"
+            else:
+                reason = "unsupported"
+        else:
+            continue
+        omitted[reason] = omitted.get(reason, 0) + 1
+    return accepted, omitted

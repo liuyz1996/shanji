@@ -51,7 +51,7 @@ def check_startup_logging(executable):
     """Reach the desktop startup path with a fresh, private single-instance key."""
     from shanji import __version__
 
-    for flags, expected in (([], __version__ in {"0.9.2", "0.10.0"}), (["--no-debug"], False), (["--debug"], True)):
+    for flags, expected in (([], __version__ in {"0.9.2", "0.10.0", "0.10.1"}), (["--no-debug"], False), (["--debug"], True)):
         with tempfile.TemporaryDirectory() as name:
             folder = Path(name).resolve(strict=True)
             env = dict(os.environ, LOCALAPPDATA=str(folder), APPDATA=str(folder), TEMP=name, TMP=name)

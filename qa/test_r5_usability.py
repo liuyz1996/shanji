@@ -41,15 +41,15 @@ class UsabilityR5(SurfaceHarness):
           q.dispatchEvent(new CompositionEvent('compositionstart'));
           q.form.requestSubmit();
           q.dispatchEvent(new CompositionEvent('compositionend',{data:'😀'}));
-          return !items.length && q.value.length===1999 && el('#quickLimit').innerText.includes('未接收');
+          return !items.length && q.value.length===1999 && el('#quickLimit').innerText.includes('剩余 1');
         """))
         self.assertTrue(self.js("""
-          input('#quick input','字'.repeat(1998)+'😀');
+          input('#quick input','字'.repeat(1999)+'😀');
           return el('#quickLimit').innerText.includes('上限');
         """))
         self.assertTrue(self.js("""
           input('#quick input',q.value+'字'); q.form.requestSubmit();
-          return !items.length && q.value.length===2001 && el('#quickLimit').innerText.includes('超出');
+          return !items.length && Array.from(q.value).length===2001 && el('#quickLimit').innerText.includes('超出');
         """))
         self.js("input('#quick input','')")
 

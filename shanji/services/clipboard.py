@@ -7,9 +7,11 @@ from pathlib import Path
 from PySide6.QtCore import QBuffer, QIODevice
 from PySide6.QtGui import QGuiApplication, QImage, QPixmap
 
-from ..file_policy import COPY_LIMIT, LocalFile, copy_content_ok
+from ..file_policy import COPY_LIMIT, copy_content_ok, inspect_candidates
 
-MAX_FILES = 100
+# Keep metadata work bounded for one deliberate clipboard read. A limit is
+# different from a bad path, and must stay visible through confirmation.
+MAX_FILES = 1000
 MAX_EDGE = 8192
 MAX_PIXELS = 16_777_216
 ENCODED = (("image/png", "png"), ("image/jpeg", "jpg"), ("image/webp", "webp"),
@@ -23,6 +25,7 @@ class Clip:
     kind: str
     value: object = field(repr=False, default=None)
     skipped: int = 0
+    omissions: dict = field(default_factory=dict, repr=False, compare=False)
 
     def diagnostic_kind(self):
         """Never pass arbitrary clipboard data or error text to logging."""
@@ -43,7 +46,14 @@ def _paths(mime):
     local = [Path(url.toLocalFile()) for url in urls if url.isLocalFile() and url.toLocalFile()]
     if not local:
         return None
-    return Clip("paths", tuple(local[:MAX_FILES]), len(urls) - min(len(local), MAX_FILES))
+    omitted = {}
+    if len(urls) > len(local):
+        omitted["unsupported"] = len(urls) - len(local)
+    if len(local) > MAX_FILES:
+        omitted["overflow"] = len(local) - MAX_FILES
+        omitted["limit"] = MAX_FILES
+        omitted["nextName"] = local[MAX_FILES].name
+    return Clip("paths", tuple(local[:MAX_FILES]), len(urls) - min(len(local), MAX_FILES), omitted)
 
 
 def _image(mime):
@@ -87,15 +97,14 @@ def snapshot(mime):
 
 
 def _materialize_files(snapshot_data):
-    files = []
-    for path in snapshot_data.value:
-        try:
-            files.append(LocalFile.inspect(path))
-        except (ValueError, OSError):
-            continue
+    files, reasons = inspect_candidates(snapshot_data.value)
+    omitted = dict(snapshot_data.omissions)
+    for reason, count in reasons.items():
+        omitted[reason] = omitted.get(reason, 0) + count
+    skipped = snapshot_data.skipped + len(snapshot_data.value) - len(files)
     if not files:
-        return Clip("error", "files")
-    return Clip("files", tuple(files), snapshot_data.skipped + len(snapshot_data.value) - len(files))
+        return Clip("error", "files", skipped, omitted)
+    return Clip("files", tuple(files), skipped, omitted)
 
 
 def _image_packet(suffix, data):
