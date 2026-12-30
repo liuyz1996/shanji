@@ -1,0 +1,51 @@
+{
+  "design": "03.1",
+  "previewSha256": "90e961f8f6ea186a5b620c69222bbd5b54743f2716096fd242cb79c183dcff02",
+  "units": "logical px, relative to panel",
+  "quick": {
+    "#drop [data-purpose=\"0\"]": [22, 70, 159, 46],
+    "#drop [data-purpose=\"1\"]": [184, 70, 159, 46],
+    "#drop [data-purpose=\"2\"]": [345, 70, 159, 46],
+    "#drop .fsearch input": [55, 134, 442, 36],
+    "#shelf": [0, 0, 526, 336],
+    "#drop .sj-purpose": [18, 66, 490, 54],
+    "#drop .finder .fsearch": [19, 132, 488, 40],
+    "#drop .fbody": [18, 179, 490, 98],
+    "#drop .ffoot": [18, 281, 490, 43]
+  },
+  "home": {
+    "#sjCollect": [304, 488, 88, 44],
+    "#quick button[title=\"添加\"]": [256, 494, 32, 32],
+    "#shelf": [0, 0, 410, 548],
+    "#pickP": [65, 17, 112, 52],
+    "nav": [18, 79, 374, 49],
+    ".sj-tools": [18, 137, 374, 39],
+    "#search input": [51, 139, 180, 34],
+    "#list": [15, 176, 387, 300],
+    "article .meta [data-act=star]": [355, 221, 31, 33],
+    "#quick input": [61, 493, 192, 34],
+    "#sjSource": [287, 142, 96, 29]
+  },
+  "manage": {
+    "#quick button[title=\"添加\"]": [735, 649, 32, 32],
+    "#shelf": [0, 0, 800, 701],
+    "#pickP": [232, 7, 192, 52],
+    "nav": [15, 79, 171, 186],
+    ".sj-tools": [225, 66, 549, 54],
+    "#search input": [476, 76, 167, 34],
+    "#list": [225, 122, 559, 510],
+    "article .meta [data-act=star]": [737, 164, 31, 33],
+    "#quick input": [268, 648, 463, 34],
+    "#sjSource": [674, 78, 96, 29]
+  },
+  "settings": {
+    "#panelMenu": [102, 62, 295, 474],
+    "#transparency": [121, 284, 247, 30]
+  },
+  "stars": {
+    "#miniReceipt": [177, 141, 97, 32]
+  },
+  "global": {
+    "#whereDemo": [173, 494, 79, 32]
+  }
+}

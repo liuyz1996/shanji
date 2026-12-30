@@ -2,6 +2,8 @@
 
 Run python -B -m qa.desktop_parity PATH_TO_NEW_REPORT_DIR from the source root.
 Both windows are non-interactive, transparent and isolated from the user's store.
+The historical sample still provides the data and shared typography. The
+approved 03.1 frame replaces the obsolete 299 px capture geometry.
 """
 import json
 from pathlib import Path
@@ -20,6 +22,8 @@ from shanji.services.clipboard import Clip
 from shanji.storage.references import LocalFile
 
 BASE = Path(__file__).resolve().parents[1]/'prototype'/'light-desk'/'index.html'
+DESIGN = json.loads(Path(__file__).with_name("ui31_geometry.json").read_text(encoding="utf8"))
+PURPOSE_TARGETS = dict(data=0,todo=1,star=2)
 FIXTURES = """
   projects = ['宏达科技 / 门禁','青禾电器 / 智能照明','恒大电子 / 门锁主板',
     '宏达科技 / 商务','北辰 / 电源模块','云帆 / 蓝牙音箱','恒大电子 / 商务',
@@ -219,17 +223,20 @@ class PanelComparison(SurfaceHarness):
         self.snap('large')
         (self.directory/'geometry.json').write_text(
             json.dumps(self.measurements,indent=2,ensure_ascii=False),encoding='utf-8')
-        for name in ('floating','library','tasks','import'):
+        for name in ('floating','library','tasks','import','image','file'):
             pair=self.measurements[name]
             html,desktop=pair['prototype'],pair['desktop']
+            target = DESIGN['quick']['#shelf'] if name in ('import','image','file') else html['frame']
             for i in (2,3):
-                self.assertLessEqual(abs(html['frame'][i]-desktop['frame'][i]),1,(name,i))
+                self.assertLessEqual(abs(target[i]-desktop['frame'][i]),1,(name,i))
             for key,button in desktop['controls'].items():
                 self.assertTrue(button['hit'],(name,key,button))
                 if key in ('input','body','collect','data','tasks','todo','star'):
                     self.assertEqual(button['font'],html['controls'][key]['font'],(name,key))
-                if name=='import' and key!='query':
-                    for a,b in zip(button['rect'],html['controls'][key]['rect']):
+                if name=='import':
+                    selector = ('#drop .fsearch input' if key=='query' else
+                                f'#drop [data-purpose="{PURPOSE_TARGETS[key]}"]')
+                    for a,b in zip(button['rect'],DESIGN['quick'][selector]):
                         self.assertLessEqual(abs(a-b),2,(name,key,button))
 
 

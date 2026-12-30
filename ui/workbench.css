@@ -34,7 +34,7 @@ body:not(.importing) #shelf header:before{width:40px;height:4px;border-radius:8p
 body:not(.importing) #shelf header:hover:before{background:#2f786d7d}
 body:not(.importing) #shelf #logo{width:39px;height:39px;flex:none;background:none;box-shadow:none;cursor:pointer}
 #shelf .sj-mark{display:block;flex:none}
-body:not(.importing) #shelf header #bar{margin:0 0 0 7px;padding:0;flex:0 1 auto;max-width:none;min-width:0}
+body:not(.importing) #shelf header #bar{margin:0 0 0 5px;padding:0;flex:0 1 auto;max-width:none;min-width:0}
 body:not(.importing) #shelf header #bar #pickP{
   display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:5px;border-radius:12px;
   padding:3px 2px;min-width:0;height:52px;background:none;color:#143c40
@@ -107,11 +107,11 @@ body:not(.importing) #shelf #search input{font-size:var(--ui-action);height:100%
 body:not(.library-mode) #shelf .sj-tools:has(#search input:not(:placeholder-shown)) .sj-source:not(.active){display:none}
 #shelf .sj-tools:has(#starReceipt:not([hidden]))>.sj-total{display:none}
 #shelf #starReceipt:not([hidden]){
-  display:inline-flex;flex:none;white-space:nowrap;align-items:center;gap:5px;min-height:28px;
+  display:inline-flex;flex:none;white-space:nowrap;align-items:center;gap:5px;min-height:32px;
   padding:0 6px 0 10px;font-size:13px;border-radius:10px;background:#dcf3eb;color:#006458
 }
 #shelf #starReceipt button{
-  height:28px;font-size:13px;font-weight:600;color:#006154;padding:2px 5px 2px 8px;
+  height:32px;font-size:13px;font-weight:600;color:#006154;padding:2px 5px 2px 8px;
   background:linear-gradient(#a2d3c6,#a2d3c6) left center / 1px 16px no-repeat;border-radius:0
 }
 #shelf #starReceipt button:hover{text-decoration:underline;text-underline-offset:3px}
@@ -267,7 +267,7 @@ body #shelf #quick:has(input:placeholder-shown) button{background:#d5e8e3;color:
    the text budget of the single-use destination changes with the width. */
 body:not(.importing) #shelf #quick:has(#quickTarget:not([hidden])){gap:3px;padding-inline:5px}
 body #shelf #quick #quickTarget{
-  display:block;max-width:min(118px,calc(100% - 117px));padding:0 clamp(3px,calc(8cqw - 21px),7px);width:auto;height:28px;
+  display:block;max-width:min(118px,calc(100% - 117px));padding:0 clamp(3px,calc(8cqw - 21px),7px);width:auto;height:32px;
   color:#006356;background:#ddf2ea;border-radius:9px;font-size:13px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 }
@@ -448,6 +448,10 @@ body.library-mode #shelf #quick .ic svg{width:20px;height:20px}
   #shelf #list .sj-record .row{padding-right:68px}
   body:not(.library-mode) #shelf header:has(#inboxEntry:not([hidden])) #logo{display:none}
 }
+@container workspace (max-height:470px){
+  #shelf #list #blank:has(.sj-remove-source)>svg{display:none}
+  #shelf #list #blank:has(.sj-remove-source){gap:5px;padding:4px}
+}
 @container workspace (max-height:406px){
   body:not(.importing) #shelf header{height:59px}
   body:not(.importing) #shelf header:before{top:6px}
@@ -457,6 +461,9 @@ body.library-mode #shelf #quick .ic svg{width:20px;height:20px}
   body:not(.importing) #shelf #list .item{padding-block:4px;min-height:50px}
   #shelf #list #blank{padding:2px;gap:3px}
   #shelf #list #blank>svg{display:none}
+  #shelf #list #blank:has(.sj-remove-source) .sj-empty-advice{display:none}
+  #shelf #list #blank:has(.sj-remove-source){line-height:1.25;padding:0;gap:2px}
+  #shelf #list #blank:has(.sj-remove-source) button{min-height:30px;padding-block:3px}
   #shelf #list #blank b{font-size:var(--ui-action)}
   #shelf #list #blank .sj-first{padding:4px 10px;font-size:var(--ui-meta)}
 }

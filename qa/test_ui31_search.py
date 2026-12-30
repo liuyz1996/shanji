@@ -166,6 +166,28 @@ class SourceScope(SurfaceHarness):
         """)
         self.assertEqual(failures,[])
 
+    def test_short_window_can_show_both_filter_actions_without_scrolling(self):
+        results=self.js("""
+          const failures=[];
+          for (const font of ['standard','comfort','large']) {
+            document.documentElement.dataset.reading=font;
+            for (const h of [320,336,380,410,420,424,438,470,490,548]) {
+              shelf.style.setProperty('--panel-w','336px');
+              shelf.style.setProperty('--panel-h',h+'px');
+              list.scrollTop=0;
+              const box=list.getBoundingClientRect();
+              for (const sel of ['#removeSource','#clearFilters']) {
+                const n=el(sel),b=n.getBoundingClientRect();
+                if (b.top<box.top-1 || b.bottom>box.bottom+1 || b.height<27 ||
+                    !n.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)))
+                  failures.push([sel,font,h,b.top-box.top,b.bottom-box.bottom]);
+              }
+            }
+          }
+          return failures;
+        """)
+        self.assertEqual(results, [])
+
     def test_unfiled_chip_does_not_cover_send_or_attach(self):
         result=self.js("""
           click('#searchAllProjects');

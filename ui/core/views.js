@@ -95,8 +95,8 @@ function sections(rows, key) {
 
 function emptyState(key) {
   return '<div id="blank">' + ic(key ? 'Search' : tab == 2 ? 'Star' : 'Inbox', 32) + '<b>' + (key ?
-    '没有找到相关记录' : origin ? '没有匹配的内容' : tab == 2 ? '还没有收藏' : '暂无资料') + '</b>' + (key ? '试试其他关键词' : origin ?
-    '清除来源筛选后查看全部' : tab == 2 ? '点星标，把常用内容留在这里' : '拖入文件，或直接粘贴') + '</div>';
+    '没有找到相关记录' : origin ? '没有匹配的内容' : tab == 2 ? '还没有收藏' : '暂无资料') + '</b><span class="sj-empty-advice">' + (key ? '试试其他关键词' : origin ?
+    '清除来源筛选后查看全部' : tab == 2 ? '点星标，把常用内容留在这里' : '拖入文件，或直接粘贴') + '</span></div>';
 }
 
 function go(i) {
