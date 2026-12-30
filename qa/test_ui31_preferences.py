@@ -37,7 +37,7 @@ class Preferences(SurfaceHarness):
         QTest.qWait(140)
 
     def tearDown(self):
-        self.js("setAlpha(4,true);menu.hidden=true")
+        self.js("window.sliderCheck?.abort();setAlpha(4,true);menu.hidden=true")
         QTest.qWait(90)
         super().tearDown()
 
@@ -54,9 +54,28 @@ class Preferences(SurfaceHarness):
         QApplication.sendEvent(target, event)
         QTest.qWait(40)
 
+    def next_slider_event(self):
+        # A running WebEngine process can answer runJavaScript before dispatching
+        # an earlier Qt pointer move. Check the very next trusted input, including
+        # its value at dispatch, so stale and missing values both fail.
+        for _ in range(70):
+            sample=self.js("return window.sliderSamples.shift() || null")
+            if sample is not None:
+                return sample
+            QTest.qWait(15)
+        self.fail("No native input/change event reached the slider")
+
     def test_slider_preview_drag_keyboard_then_reset(self):
         x,y,width,height,thumb,track = self.js("""
           const s=el('#transparency'),b=s.getBoundingClientRect();
+          window.sliderCheck?.abort();
+          window.sliderCheck=new AbortController();
+          window.sliderSamples=[];
+          for (const kind of ['input','change']) {
+            s.addEventListener(kind,e=>{
+              if(e.isTrusted)window.sliderSamples.push([kind,...alphaData()]);
+            },{signal:sliderCheck.signal});
+          }
           return [Math.round(b.x),Math.round(b.y+b.height/2),Math.round(b.width),
             b.height,el('.alphaRail .thumb').offsetWidth,el('.alphaRail .track').offsetHeight]
         """)
@@ -71,13 +90,17 @@ class Preferences(SurfaceHarness):
             for value in [0,15,80,49]:
                 pos=x+9+round((width-18)*value/80)
                 self.send(QEvent.MouseMove,pos,y)
-                self.assertEqual(self.js("return alphaData()"),[value,str(value)+'%',str(value)+'%',
-                                                              (100-value)/100,value*100/80])
+                expected=[value,str(value)+'%',str(value)+'%',(100-value)/100,value*100/80]
+                self.assertEqual(self.next_slider_event(),['input',*expected])
+                self.assertEqual(self.js("return alphaData()"),expected)
                 self.assertEqual(self.saved(),4)
             save.assert_not_called()
             self.send(QEvent.MouseButtonRelease,pos,y)
+            self.assertEqual(self.next_slider_event(),['change',49,'49%','49%',0.51,61.25])
             self.assertEqual(self.saved(),49)
             self.key(Qt.Key_Right)
+            for event in ['input','change']:
+                self.assertEqual(self.next_slider_event(),[event,50,'50%','50%',0.5,62.5])
             self.assertEqual(self.js("return alphaData()"), [50,'50%','50%',0.5,62.5])
             self.assertEqual(self.saved(),50)
             self.tap('#resetTransparency')
