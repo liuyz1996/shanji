@@ -284,7 +284,7 @@ function saveDrop(v, m, p) {
   add({...v, p, explicit: true}, m);
 }
 
-function add(v, mode = 0, quiet = false) {
+function add(v, mode = 0, quiet = false, keepView = false) {
   if (!v.t.trim()) {
     return;
   }
@@ -302,9 +302,13 @@ function add(v, mode = 0, quiet = false) {
   items.unshift(a);
   log(a.t, ['收下资料', '添加待办', '加入收藏'][mode] + ' · ' + projectName(p), a);
   if (!quiet) {
-    selectP(p);
-    go(mode);
-    reveal(a);
+    if (keepView) {
+      render();
+    } else {
+      selectP(p);
+      go(mode);
+      reveal(a);
+    }
     putNotice([a], mode, () => {
       items = items.filter(x => x !== a);
       log(a.t, '已撤销', a);

@@ -26,7 +26,7 @@ SHARED_SEARCH = {
 }
 DESKTOP_SCRIPTS = (*SHARED_SEARCH, "suggestions.js", "floating.js", "symbols.js", "icons.js", "folderstars.js", "viewport.js", "segments.js", "workspace.js", "review.js", "discovery.js",
                    "folders.js", "importing.js", "navigation.js", "dates.js", "logs.js", "menu.js",
-                   "bindings.js", "media.js", "workbench.js", "peek.js", "picker.js", "changes.js", "intake.js", "editor.js", "editguard.js", "motion.js", "filebatch.js", "desktop.js")
+                   "bindings.js", "media.js", "compose.js", "workbench.js", "peek.js", "picker.js", "changes.js", "intake.js", "editor.js", "editguard.js", "motion.js", "filebatch.js", "desktop.js")
 SCRIPTS = {"qwebchannel.js", "config.js", *DESKTOP_SCRIPTS}
 FALLBACK_STYLES = frozenset({
     "menu.css", "icons.css", "flows.css", "media.css", "bindings.css",
@@ -309,4 +309,5 @@ EVENTS.update({"folderStar": "切换文件夹收藏", "showStarredFolders": "查
                "recordStar": "编辑收藏状态", "openStarredFolder": "打开已收藏的文件夹",
                "sjPeekSettings": "切换预览选项", "draft-save":"保存草稿", "draft-continue":"继续编辑", "draft-discard":"放弃修改",
                "view-saved":"查看刚收记录", "correct":"改归属", "sjSwitch":"切换管理窗口",
-               "sjCollect":"收取剪贴板", "sjAttach":"关联本地文件"})
+               "quickTarget":"选择本次保存位置", "removeSource":"移除来源筛选", "clearFilters":"清除筛选和搜索",
+               "undo-favorite":"撤销星标操作", "sjCollect":"收取剪贴板", "sjAttach":"关联本地文件"})

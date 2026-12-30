@@ -144,7 +144,7 @@ class Surface(SurfaceHarness):
             const target=el('#drop [data-to="'+p+'"][data-mode="0"]');
             if(purposes.length!==3 || drop.querySelectorAll('[data-to="'+p+'"]').length!==1)
               throw Error('Expected a shared purpose selector and one destination per project');
-            if(shelf.offsetWidth!==526 || shelf.offsetHeight!==300)throw Error('Unexpected quick picker dimensions');
+            if(shelf.offsetWidth!==526 || shelf.offsetHeight!==336)throw Error('Unexpected quick picker dimensions');
             for(const node of [...purposes,target]){
               const b=node.getBoundingClientRect();
               if(!node.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)))

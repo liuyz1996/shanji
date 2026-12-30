@@ -181,7 +181,9 @@ def measure(root, n, rounds, batches):
             js("""click('#list article[data-id] [data-act=star]')""")
             trigger = done()
             probe.until(
-                "!document.querySelector('#toast').hidden&&document.querySelector('#toast').innerText.includes('撤销')"
+                "document.querySelector('#starReceipt') ? "
+                "!!document.querySelector('#starReceipt:not([hidden]) [data-act=undo-favorite]') : "
+                "!document.querySelector('#toast').hidden && document.querySelector('#toast').innerText.includes('撤销')"
             )
             ack = done()
             flush()

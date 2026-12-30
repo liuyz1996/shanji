@@ -7,6 +7,7 @@ window.mountNavigation = function (browse) {
   expand.id = 'searchAllProjects';
   expand.type = 'button';
   expand.textContent = '搜全部项目';
+  expand.setAttribute('aria-label',expand.textContent);
   clear.before(expand);
 
   function updateScope() {
@@ -52,7 +53,7 @@ window.mountNavigation = function (browse) {
   // Protect an editor even on a wide panel where the underlying header and
   // list are still clickable. Window, log and exit commands remain available.
   const editing = '#titleTask, #edit, #projectForm, #localNote, #receiptRoute';
-  const replacesDraft = '#pickP, #list, #inboxEntry, #menuInbox, #notes, #help, #libraryRail, #sjCollect, #sjSwitch';
+  const replacesDraft = '#quickTarget, #pickP, #list, #inboxEntry, #menuInbox, #notes, #help, #libraryRail, #sjCollect, #sjSwitch';
   let hintTimer;
   function guardDraft(event) {
     if (popup.hidden || popup.contains(event.target)) {
@@ -60,7 +61,7 @@ window.mountNavigation = function (browse) {
     }
     // An already visible undo could remove the very record being edited.
     // Retry belongs to storage and must remain available while a dialog is up.
-    if (event.target.closest?.('#toast button:not([data-retry])')) {
+    if (event.target.closest?.('#toast button:not([data-retry]), #starReceipt button')) {
       event.preventDefault();
       event.stopImmediatePropagation();
       return;
@@ -195,7 +196,8 @@ window.mountNavigation = function (browse) {
       const move = lastMove = {item, previous, next};
       updateUndo();
       msg('已归入' + projectName(next), () => restore(move));
-      move.notice = document.querySelector('#toast button');
+      move.notice = document.querySelector('#toast button:not([data-retry])');
+      if (!move.notice) return;
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { document.querySelector('#toast').hidden = true; }, 8000);
   }

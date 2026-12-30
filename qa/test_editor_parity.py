@@ -170,10 +170,19 @@ class RecordEditor(SurfaceHarness):
         )
         self.assertEqual(self.store.data["items"][0]["p"], 52)
 
-    def test_unstar_task_receipt_offers_current_task_purpose(self):
+    def test_unstar_task_keeps_purpose_and_shows_only_toolbar_undo(self):
         self.js(
             "add(asText('核对项目'),1,true);items[0].star=true;go(1);click('#list [data-act=star]')"
         )
+        self.assertTrue(self.flush())
+        self.assertTrue(self.js("""
+          return items[0].todo && !items[0].star && el('#toast').hidden &&
+            el('#starReceipt').textContent.includes('已取消收藏') &&
+            !!el('#starReceipt [data-act=undo-favorite]');
+        """))
+
+    def test_new_task_receipt_offers_current_task_purpose(self):
+        self.js("putMany([asText('核对项目')],1,0)")
         self.assertTrue(self.flush())
         self.js("click('#toast .doit')")
         self.assertEqual(

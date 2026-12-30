@@ -1,52 +1,58 @@
 /* Compact capture is a temporary single sheet. The native host follows the
    shelf's bounds, so use the measured content state, never the viewport size. */
 body.importing #shelf {
-  --pick-width:526px; --pick-height:300px; --review-h:0px; --note-h:0px;
-  --more-h:0px; --hint-h:0px; --picker-bg:#f7fcf9;
+  --pick-width:526px; --pick-height:336px; --review-h:0px; --note-h:0px;
+  --more-h:0px; --hint-h:0px; --picker-bg:#fcfffe;
   width:min(var(--pick-width),var(--work-max-width,920px))!important;
   height:min(790px,var(--work-max-height,790px),calc(var(--pick-height) + var(--review-h) + var(--note-h) + var(--more-h) + var(--hint-h)))!important;
-  min-height:0; padding:0; border-radius:29px;
-  background:linear-gradient(145deg,#fcfffd,#f3faf7);border:1px solid #ffffffda;
+  min-height:0; padding:0; border-radius:26px;
+  background:radial-gradient(ellipse 78% 45% at 18% -2%,#c3f6e5,transparent),
+    radial-gradient(ellipse 57% 60% at 104% 7%,#d9f0fd,transparent),
+    linear-gradient(164deg,#eefaf8,#fff 64%,#f7fcfb);
+  box-shadow:0 10px 19px -8px #144c5245,0 2px 4px #264f551a,inset 0 0 0 1px #ffffffde;
+  border:1px solid #ffffffde
 }
-:root[data-reading=large] body.importing #shelf {--pick-width:585px; --pick-height:314px}
-body.importing #shelf:has(.sj-review) {--review-h:38px}
-body.importing #shelf:has(.sj-review[open]) {--review-h:177px}
-body.importing #shelf:has(.capture-note) {--note-h:56px}
-body.importing #shelf:has(#importHint) {--hint-h:53px}
-body.importing #shelf:has(#batchProgress) {--hint-h:44px}
-body.importing #shelf:has(.sj-review.by-client[open]) {--review-h:208px}
+:root[data-reading=large] body.importing #shelf {--pick-width:585px; --pick-height:356px}
+/* Opening the project form hides the original picker before it disposes
+   the review list. Never use a hidden list to size the next native frame. */
+body.importing #shelf:has(#drop:not([hidden]) .sj-review) {--review-h:38px}
+body.importing #shelf:has(#drop:not([hidden]) .sj-review[open]) {--review-h:177px}
+body.importing #shelf:has(#drop:not([hidden]) .capture-note) {--note-h:56px}
+body.importing #shelf:has(#drop:not([hidden]) :is(#importHint,#folderWarning)) {--hint-h:53px}
+body.importing #shelf:has(#drop:not([hidden]) #batchProgress) {--hint-h:44px}
+body.importing #shelf:has(#drop:not([hidden]) .sj-review.by-client[open]) {--review-h:208px}
 #shelf #drop :is(button.sj-clients, button.batch-only, button#batchBack, button[data-act=retry-batch]) {
   border:0;box-shadow:none
 }
-body.importing #shelf:has(#drop:not(.folder-mode) .fbody.many) {--more-h:85px}
-body.importing #shelf:has(#drop:not(.folder-mode) .long-names),
-body.importing #shelf:has(#drop .folder-detail),
-body.importing #shelf:has(#drop .folder-many),
-body.importing #shelf:has(#drop .folder-input[hidden]) {--more-h:184px}
-body.importing #shelf:has(#drop .folder-intro) {--more-h:57px}
+body.importing #shelf:has(#drop:not(.folder-mode,[hidden]) .fbody .fgtitle ~ .frow ~ .fcreate) {--more-h:45px}
+body.importing #shelf:has(#drop:not(.folder-mode,[hidden]) .fbody.many) {--more-h:85px}
+body.importing #shelf:has(#drop:not(.folder-mode,[hidden]) .long-names),
+body.importing #shelf:has(#drop:not([hidden]) :is(.folder-detail,.folder-many,.folder-input[hidden])) {--more-h:184px}
+body.importing #shelf:has(#drop:not([hidden]) .folder-intro) {--more-h:57px}
 body.importing:has(#popup:not([hidden])) #shelf {min-height:min(410px,var(--work-max-height,790px))}
 body.importing #shelf #drop {
   inset:11px 12px; border:0; padding:0 5px; gap:0; border-radius:0;
-  background:transparent; color:var(--ink); overflow:hidden
+  background:transparent; color:var(--ink); overflow-x:hidden; overflow-y:auto; scrollbar-width:thin
 }
 body.importing #shelf #drop:has(.sj-review[open]) {gap:0;padding:0}
-#shelf #drop {--pick-line:40px;--pick-label:var(--ui-action,16px)}
-:root[data-reading=large] #shelf #drop {--pick-line:44px}
+#shelf #drop {--pick-line:45px;--pick-label:var(--ui-action,16px)}
 #shelf #drop button {letter-spacing:0}
 #shelf #drop button:focus-visible {outline:2px solid var(--jade);outline-offset:-2px}
-body.importing #shelf #drop .lead {
-  min-height:40px;flex:none;gap:8px;margin:0;padding:0 1px 0 6px;display:flex;align-items:center
+body.importing #shelf #drop .lead,body.importing #shelf #drop:has(.sj-review[open]) .lead {
+  min-height:47px;flex:none;gap:9px;margin:0;padding:0 1px;display:flex;align-items:center
 }
 body.importing #shelf #drop .lead>b, #shelf #drop .lead.sj-media-lead b {
-  color:#38595e;font-size:var(--ui-meta);font-weight:480;max-width:none;
+  color:#15393f;font-size:var(--ui-action);font-weight:620;min-width:0;max-width:none;
   line-height:1.36;letter-spacing:0;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis
 }
-body.importing #shelf #drop .lead>svg {color:var(--jade);flex:none;width:18px;height:18px}
+#shelf #drop .lead>.sj-mark {
+  display:block;width:31px;height:31px;flex:none;filter:drop-shadow(0 2px 2px #08439826)
+}
 #shelf #drop .lead #captureSource {order:2}
 #shelf #drop .lead .cancel {
   order:3;
-  color:var(--muted);background:none;display:grid;place-items:center;flex:none;border-radius:50%;
-  height:32px;width:32px;padding:0;min-height:0
+  color:var(--muted);background:#ffffffa8;display:grid;place-items:center;flex:none;border-radius:50%;
+  height:30px;width:30px;padding:0;min-height:0
 }
 body.importing #shelf #drop .lead .cancel svg {color:#506e74}
 #shelf #drop .lead .cancel:hover {background:#e1f1eb}
@@ -55,14 +61,14 @@ body.importing #shelf #drop .lead .cancel svg {color:#506e74}
 #shelf #drop .lead .folder-copy svg {width:14px;height:14px;color:inherit}
 #shelf #drop .folder-copy input {accent-color:var(--jade);width:16px;height:16px;margin:0}
 #shelf #drop #captureSource, #shelf #drop .lead #chooseFile {
-  background:transparent;color:#355b5c;min-width:55px;font-size:var(--ui-meta);font-weight:500;border-radius:10px;
+  background:#ffffffa8;color:#356460;min-width:55px;font-size:var(--ui-meta);font-weight:500;border-radius:10px;
   line-height:1.4;margin:0;min-height:31px;padding:0 4px
 }
 #shelf #drop .lead:has(input):has(#captureSource:not([hidden])) #chooseFile {display:flex}
 #shelf #drop .lead input[aria-label="导入内容"] {font-size:var(--ui-action)!important}
 #shelf #drop .lead .attachmentIcon {flex:none;width:28px;height:29px;margin:0;box-shadow:none}
 #shelf #drop .lead .attachmentIcon img {width:100%;height:100%;object-fit:contain}
-body.importing #shelf #drop .lead.sj-media-lead {padding:0;min-height:42px}
+body.importing #shelf #drop .lead.sj-media-lead {padding:0;min-height:47px}
 #shelf #drop .lead .sj-preview-words {display:flex;align-items:center;gap:7px;min-width:0;flex:1}
 #shelf #drop .lead .sj-kind {order:2;flex:none;margin-left:auto}
 #shelf #drop .lead .sj-media-type, #shelf #drop .lead button.sj-shot-switch {
@@ -76,31 +82,43 @@ body.importing #shelf #drop .lead.sj-media-lead {padding:0;min-height:42px}
 #shelf #drop .sj-review {border-color:#deeae6;border-radius:12px;margin:2px 0;background:#ffffffab}
 #shelf #drop .sj-review summary {color:#11685d;font-size:var(--ui-meta)}
 #shelf #drop .sj-review .sj-entry {min-height:34px}
+@container import-sheet (min-height:430px) {
+  #shelf #drop.folder-mode .sj-review[open]:not(:has(.sj-status:not([hidden]))) ul {max-height:108px}
+}
 #shelf #drop .capture-note {color:#3f6062;background:#eaf4f0;font-size:var(--ui-meta);margin:1px 0}
 #shelf #drop .sj-purpose {
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;flex:none;
-  margin-top:7px;min-height:52px;padding:3px;border-radius:30px;background:#e6f0ee
+  margin-top:7px;min-height:54px;padding:4px;border-radius:30px;background:#d7ebe7b8;
+  box-shadow:0 1px 2px #16504813 inset,0 1px 0 #ffffffce
 }
 #shelf #drop .sj-purpose button {
   border:0;min-width:0;width:100%;min-height:46px;padding:0 6px;margin:0;border-radius:26px;
   display:flex;flex-direction:row;justify-content:center;align-items:center;gap:7px;
-  font-size:var(--ui-action);font-weight:540;color:#365d5b;background:none;white-space:nowrap;
-  transition:background-color .1s ease,color .1s ease
+  font-size:var(--ui-action);font-weight:600;color:#36575c;background:none;white-space:nowrap
 }
 #shelf #drop .sj-purpose button:hover {background:#d2e8e2}
+#shelf #drop .sj-purpose button[aria-pressed=false] {color:#36575c}
 #shelf #drop .sj-purpose button[aria-pressed=true] {
-  background:#00796d;color:white;font-weight:600;box-shadow:0 3px 8px -3px #00695e64
+  background:var(--sj-sea,#00796c);color:white;box-shadow:0 3px 6px #08685835,0 1px 0 #ffffff4a inset
 }
 #shelf #drop .sj-purpose button[aria-pressed=true]:focus-visible {outline-color:#bff5ea}
 #shelf #drop .sj-purpose button svg {width:20px;height:20px;flex:none}
-#shelf #drop .finderMount, #shelf #drop .folder-panel {min-height:0;flex:1;min-width:0}
 #shelf #drop .finder, #shelf #drop .folder-panel {
   display:flex;flex-direction:column;align-items:stretch;gap:0;letter-spacing:0;color:var(--ink);
   font-size:var(--ui-action);min-height:0;min-width:0;overflow:hidden
 }
+/* A cap on the native window must never squeeze the results to zero.
+   Keep one result row between search and actions. Extra notices can scroll. */
+#shelf #drop .finderMount, #shelf #drop .folder-panel {flex:1;min-width:0;min-height:151px}
+#shelf #drop .folder-panel {overflow-y:auto;scrollbar-width:thin}
+#shelf #drop .folder-panel .folder-results {min-height:45px}
 #shelf #drop .finder .fsearch, #shelf #drop .folder-panel .folder-bar {
-  display:flex;align-items:center;gap:8px;min-height:50px;height:50px;flex:none;
-  background:transparent;padding:0 5px;color:var(--jade);box-shadow:none
+  display:flex;align-items:center;gap:8px;min-height:40px;height:40px;flex:none;
+  margin:12px 1px 7px; padding:0 10px; border-radius:13px; background:#ffffffbc;
+  color:var(--jade);box-shadow:0 0 0 1px #d4e7e3
+}
+#shelf #drop .finder .fsearch:focus-within, #shelf #drop .folder-panel .folder-bar:focus-within {
+  box-shadow:0 0 0 1px #6fc8b5,0 0 0 4px #00a8890d
 }
 #shelf #drop .folder-panel .folder-bar:has([hidden]) {display:none}
 #shelf #drop .fsearch>svg,#shelf #drop .folder-bar>svg {width:18px;height:18px;flex:none}
@@ -121,7 +139,7 @@ body.importing #shelf #drop .lead.sj-media-lead {padding:0;min-height:42px}
 }
 #shelf #drop .sj-pick-row {
   display:grid;grid-template-columns:25px repeat(3,minmax(0,1fr));align-items:center;
-  gap:0 3px;grid-column:1/-1;min-width:0
+  gap:0 5px;grid-column:1/-1;min-width:0
 }
 #shelf #drop .sj-list-mark {display:grid;place-items:center;color:var(--jade)}
 #shelf #drop .sj-pick-row:last-child .sj-list-mark {color:#587681}
@@ -132,9 +150,10 @@ body.importing #shelf #drop .lead.sj-media-lead {padding:0;min-height:42px}
 #shelf #drop .sj-pick-row .fnothing {grid-column:2/-1}
 #shelf #drop .finder .frow {
   display:flex;align-items:center;min-height:calc(var(--pick-line) - 4px);margin:2px 0;
-  padding:0;gap:0;min-width:0;white-space:nowrap;border-radius:18px
+  padding:0;gap:0;min-width:0;white-space:nowrap;border-radius:12px
 }
-#shelf #drop .finder .frow:is(.focus,:hover,:focus-within):not(:has(.fpin:hover)) {background:#dff2eb;color:var(--jade)}
+#shelf #drop .finder .sj-pick-row .frow {min-height:34px;background:#eef6f54f;margin:4px 0}
+#shelf #drop .finder .frow:is(.focus,:hover,:focus-within):not(:has(.fpin:hover)) {background:#dff5ee;color:var(--jade)}
 #shelf #drop .finder .frow button[data-mode] {
   display:flex;flex:1 1 0;min-width:0;min-height:calc(var(--pick-line) - 4px);height:auto;
   border-radius:16px;padding:0 2px 0 0;gap:0;justify-content:flex-start;color:var(--ink);background:none;
@@ -145,8 +164,18 @@ body.importing #shelf #drop .lead.sj-media-lead {padding:0;min-height:42px}
 }
 #shelf #drop .finder .frow button[data-mode]:is(:hover,.over) {color:var(--jade)}
 #shelf #drop .finder .frow button[data-mode].over {color:white;background:var(--jade)}
-#shelf #drop .finder .frow .fpin {display:grid;place-items:center;width:21px;max-width:21px;padding:0;height:34px;border-radius:12px}
-#shelf #drop .finder .fpin i.dot {width:7px;height:7px;border-radius:50%;display:block}
+#shelf #drop .finder .frow .fpin {display:grid;place-items:center;width:27px;max-width:27px;flex:none;padding:0;height:34px;border-radius:12px}
+#shelf #drop .finder .fpin i.dot, #popup .frow .fpin i.dot {
+  display:block;width:17px;height:13px;border-radius:3px;position:relative;overflow:visible;
+  box-shadow:inset 0 -1px 1px #0001,0 2px 2px #00343f11
+}
+.fpin i.dot::before {
+  content:"";position:absolute;top:-2px;left:0;width:55%;height:5px;border-radius:2px 4px 0 0;background:inherit
+}
+.fpin i.dot::after {
+  content:"";position:absolute;inset:3px 0 0;border-radius:2px 2px 3px 3px;
+  background:linear-gradient(#ffffff62,#ffffff0d);border-top:1.5px solid #fff9
+}
 #shelf #drop .finder .fpin svg {display:none}
 #shelf #drop .finder .fpin:is(:hover,:focus-visible) {background:#d7eee8;color:var(--jade)}
 #shelf #drop .finder .fpin:is(:hover,:focus-visible) i {display:none}
@@ -189,14 +218,15 @@ body.importing #shelf #drop .lead.sj-media-lead {padding:0;min-height:42px}
 #shelf #drop .folder-panel .scope-line span {user-select:text}
 #shelf #drop .finder .ffoot,#shelf #drop .folder-actions {
   display:flex;align-items:center;flex:none;justify-content:space-between;
-  border-top:1px solid #203c3919;padding:4px 0 0;gap:2px;height:40px;min-height:40px;margin:4px 0 0
+  border-top:1px solid #e0eeec;padding:4px 0 0;gap:2px;height:43px;min-height:43px;margin:4px 0 0
 }
 #shelf #drop .folder-panel .folder-foot {display:flex;gap:6px;border-top:none;padding:0;flex:1;justify-content:flex-end}
 #shelf #drop .finder .ffoot button,#shelf #drop .folder-actions .folder-button {
   padding:0 6px;min-height:34px;font-size:var(--ui-meta);font-weight:500;
-  color:#416468;border:0;gap:5px;white-space:nowrap;flex:none;flex-direction:row
+  color:#385c5f;border:0;gap:5px;white-space:nowrap;flex:none;flex-direction:row;border-radius:10px
 }
-#shelf #drop .finder .ffoot button:hover,#shelf #drop .folder-button:hover {background:#def1eb;color:var(--jade)}
+#shelf #drop .finder .ffoot [data-cmd=new] {color:#007766;font-weight:600}
+#shelf #drop .finder .ffoot button:hover,#shelf #drop .folder-button:hover {background:#ddf4ee;color:#006758}
 #shelf #drop .folder-actions .folder-button:disabled {opacity:.45}
 #shelf #drop .folder-actions:has(#confirmChild) #switchFolders,
 #shelf #drop .folder-panel:has(.folder-input[hidden]) #switchFolders {display:none}
@@ -204,13 +234,22 @@ body.importing #shelf #drop .lead.sj-media-lead {padding:0;min-height:42px}
 #shelf #drop .folder-panel:has(.folder-input[hidden]) .folder-foot {justify-content:space-between}
 @container import-sheet (max-width:455px) {
   #shelf #drop .finder .fbody:not(.long-names), #shelf #drop .folder-results:not(.folder-detail) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #shelf #drop .finder .fbody:has(.sj-pick-row) {grid-auto-rows:max-content}
   #shelf #drop .sj-pick-row {grid-template-columns:20px repeat(2,minmax(0,1fr))}
   #shelf #drop .sj-pick-row .frow:nth-of-type(3) {grid-column:2}
   #shelf #drop .finder .ffoot button, #shelf #drop .folder-actions .folder-button {font-size:13px;padding:0 3px}
   #shelf #drop .finder .ffoot button svg {display:none}
 }
 @container import-sheet (max-width:350px) {
-  #shelf #drop .sj-purpose button {font-size:15px;gap:4px}
+  #shelf #drop .sj-purpose :is(button,.sj-ink-label) {font-size:15px;gap:4px}
+  #shelf #drop .fsearch input::placeholder {font-size:var(--ui-meta)}
+  #shelf #drop .fbody:not(.long-names) .sj-pick-row [data-to] {font-size:15px}
+  body.importing #shelf #drop .lead:has(.folder-copy) {gap:4px}
+  body.importing #shelf #drop .lead:has(.folder-copy) > b {font-size:var(--ui-meta)}
+  #shelf #drop .lead:has(.folder-copy) :is(.sj-mark,.sp) {display:none}
+  #shelf #drop .lead .folder-copy {font-size:13px;gap:3px}
+  #shelf #drop .lead:has(#batchBack) .folder-copy {font-size:12px}
+  #shelf #drop .lead #batchBack {font-size:13px;padding:3px 4px}
   #shelf #drop .folder-actions .folder-button, #shelf #drop .finder .ffoot button {padding:0 1px;font-size:12px}
   #shelf #drop .folder-actions .folder-button svg {display:none}
   #shelf #drop .folder-panel .folder-foot {gap:3px}
@@ -220,20 +259,33 @@ body.importing #shelf #drop .lead.sj-media-lead {padding:0;min-height:42px}
    Leave the search, review and all actions reachable without a mode change. */
 body:not(.importing) #shelf #drop:not([hidden]) {
   inset:10px 8px;padding:0 5px;background:#f8fcfa;z-index:12;border-radius:16px;
-  min-height:0;overflow:hidden;gap:0
+  min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;gap:0
 }
 @container import-sheet (max-height:335px) {
-  body:not(.importing) #shelf #drop .lead {min-height:28px;padding:0 4px;flex:none}
-  body:not(.importing) #shelf #drop .sj-review>summary {min-height:26px;padding-block:2px}
-  body:not(.importing) #shelf #drop .sj-review .sj-status {min-height:24px}
-  body:not(.importing) #shelf #drop .sj-review>ul {max-height:38px}
-  body:not(.importing) #shelf #drop .sj-purpose {margin-top:2px;min-height:39px;padding:2px}
-  body:not(.importing) #shelf #drop .sj-purpose button {min-height:35px}
-  body:not(.importing) #shelf #drop .finder .fsearch,
-  body:not(.importing) #shelf #drop .folder-panel .folder-bar {min-height:34px;height:34px}
-  body:not(.importing) #shelf #drop .finder .ffoot,
-  body:not(.importing) #shelf #drop .folder-actions {min-height:32px;height:32px;padding-top:0;margin-top:1px}
-  body:not(.importing) #shelf #drop .capture-note {max-height:26px}
+  body:not(.importing) #shelf #drop .lead,
+  body.importing #shelf #drop:has(.sj-review[open]) .lead {min-height:30px;padding:0 4px;flex:none}
+  #shelf #drop .sj-review>summary {min-height:30px;padding-block:2px}
+  #shelf #drop .sj-review .sj-status {min-height:24px}
+  #shelf #drop .sj-review>ul {max-height:38px}
+  #shelf #drop .capture-note {max-height:26px}
+}
+@container import-sheet (max-height:303px) {
+  body.importing #shelf #drop .lead {min-height:30px}
+  #shelf #drop .lead>.sj-mark {width:26px;height:26px}
+  #shelf #drop .sj-purpose {margin-top:2px;min-height:39px;padding:2px}
+  #shelf #drop .sj-purpose button {min-height:35px}
+  #shelf #drop .finderMount, #shelf #drop .folder-panel {min-height:107px}
+  #shelf #drop .folder-panel .folder-results {min-height:36px}
+  #shelf #drop .finder .fsearch, #shelf #drop .folder-panel .folder-bar {min-height:34px;height:34px;margin-block:2px}
+  #shelf #drop .fsearch input, #shelf #drop #folderSearch {min-height:32px}
+  #shelf #drop .finder .ffoot, #shelf #drop .folder-actions {min-height:32px;height:32px;padding-top:0;margin-top:1px}
+  #shelf #drop .finder .ffoot button, #shelf #drop .folder-actions .folder-button {min-height:30px}
+  #shelf #drop .finder .fbody, #shelf #drop .folder-results {--pick-line:36px}
+  #shelf #drop .finder .sj-pick-row .frow {margin-block:1px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #shelf #drop .finder .fsearch, #shelf #drop .folder-panel .folder-bar {transition:box-shadow .16s}
+  #shelf #drop .finder .frow {transition:background-color .14s}
 }
 
 /* A stable search origin with scrolling confined to the results. The floating

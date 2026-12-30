@@ -53,13 +53,13 @@ window.mountPicker = function () {
       group.append(choice);
     });
     group.onkeydown = e => {
-      if (e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+      if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       e.preventDefault();
       const step = e.key === 'ArrowRight' ? 1 : -1;
       const next = (Number(e.target.dataset.purpose) + step + labels.length) % labels.length;
       setMode(next);
-      group.children[next].focus();
+      group.querySelector('[data-purpose="'+next+'"]').focus({preventScroll:true});
     };
     return group;
   }
@@ -207,7 +207,7 @@ window.mountPicker = function () {
       } else {
         const pins = pinnedIds.slice(0, 3), recent = recentList();
         ids = [...pins, ...recent];
-        common(body, pins, 'Pin', '置顶', '点项目前的小圆点可置顶',projectRow);
+        common(body, pins, 'Pin', '置顶', '点项目前的文件夹可置顶',projectRow);
         common(body, recent, 'Clock3', '最近使用', '最近使用的项目会显示在这里',projectRow);
       }
       body.classList.toggle('many', full && ids.length > 3);

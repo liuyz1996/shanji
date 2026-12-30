@@ -67,6 +67,12 @@ window.mountIntake = function (recordIntent) {
         return;
       }
       if(quickActive) close();
+      // Duplicate input does not trigger another save. Leave the previous
+      // failure actionable instead of replacing its only retry command.
+      if ($('#toast [data-retry]')) {
+        $('#toast').hidden=false;
+        return;
+      }
       msg(projectName(destination)+' · 已有相同'+purposes[mode]+'，未重复收取'+
         (skipped>1?' · 跳过重复 '+skipped+' 条':'')+(omissions?' · '+omissions:''));
       const see=document.createElement('button');
@@ -115,7 +121,7 @@ window.mountIntake = function (recordIntent) {
         return;
       }
       render();
-      putNotice(rows,receipt.mode,receipt.undo,receipt.info);
+      if (receipt.unchanged()) putNotice(rows,receipt.mode,receipt.undo,receipt.info);
     },{correction:true});
   }
   // In the default view the same six destinations are arranged in two rows
@@ -165,7 +171,7 @@ window.mountIntake = function (recordIntent) {
     };
     function commit(next) {
       if (!current() || (next!==-2 && !projects[next])) return;
-      if (!rows.every(row=>items.includes(row))) return stop();
+      if (!receipt.unchanged()) return stop();
       if (mode===receipt.mode && rows.every(row=>row.p===next)) return stop();
       if (conflict(rows,next,mode)) {
         form.querySelector('.route-status').textContent='目标项目已有相同内容，请重新选择';
@@ -178,7 +184,7 @@ window.mountIntake = function (recordIntent) {
       const choice=document.createElement('button');
       choice.type='button';
       choice.dataset.purpose=id;
-      choice.innerHTML=ic(['Folder','SquareCheckBig','Star'][id],18);
+      choice.innerHTML=ic(['Library','Task','Star'][id],20);
       choice.append(label);
       choice.onclick=()=>selectMode(id);
       form.querySelector('.intentrow').append(choice);
@@ -190,6 +196,18 @@ window.mountIntake = function (recordIntent) {
       stay.textContent='确认 · '+name+' / '+purposes[id];
       stay.title=stay.textContent;
     }
+    form.querySelector('.intentrow').onkeydown=event=>{
+      if (event.isComposing || event.keyCode===229 || event.ctrlKey || event.altKey || event.metaKey) return;
+      const start=actions.indexOf(event.target);
+      if (start===-1) return;
+      const keys={ArrowLeft:(start+2)%3,ArrowRight:(start+1)%3,Home:0,End:2};
+      if (!Object.hasOwn(keys,event.key)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const next=keys[event.key];
+      selectMode(next);
+      actions[next].focus({preventScroll:true});
+    };
     selectMode(mode);
     stay.onclick=()=>commit(rows[0].p);
     $('#dismiss').onclick=stop;
@@ -223,11 +241,11 @@ window.mountIntake = function (recordIntent) {
     toast.onpointerenter=toast.onfocusin=pause;
     toast.onpointerleave=toast.onfocusout=()=>queueMicrotask(resume);
     change.onclick=()=>{
-      if (!active() || !popup.hidden || !receipt.rows.every(row=>items.includes(row)))return;
+      if (!active() || toast.hidden || !popup.hidden || !receipt.unchanged())return;
       pause();
       toast.hidden=true;
       routeForm(receipt,()=>{
-        if (!receipt.rows.every(row=>items.includes(row))) return;
+        if (!receipt.unchanged()) return;
         if (!active()) {
           if (!toast.querySelector('[data-retry]')) {
             putNotice(receipt.rows,receipt.mode,receipt.undo,receipt.info);
@@ -240,13 +258,66 @@ window.mountIntake = function (recordIntent) {
     };
     resume();
   }
-  window.sjCompleteReceipt=(rows,mode,undo,info={})=>{
+  // The toolbar is allocated by the workbench. It never floats above the
+  // list, and the button owns the actual revision-specific undo command.
+  const starBox=$('#starReceipt');
+  let starTimer;
+  function clearStar() {
+    clearTimeout(starTimer);
+    if (!starBox || (starBox.hidden && !starBox.childNodes.length)) return;
+    starBox.onpointerenter=starBox.onpointerleave=starBox.onfocusin=starBox.onfocusout=null;
+    starBox.hidden=true;
+    delete starBox.dataset.recordId;
+    starBox.replaceChildren();
+  }
+  window.sjClearStarReceipt=clearStar;
+  function showStar(row,undo,receipt) {
+    if (!starBox || !undo || !receipt) return;
+    clearStar();
+    const button=document.createElement('button');
+    button.type='button';
+    button.dataset.act='undo-favorite';
+    button.textContent='撤销';
+    button.setAttribute('aria-label',row.star?'撤销收藏':'撤销取消收藏');
+    starBox.dataset.recordId=String(row.id);
+    starBox.setAttribute('aria-atomic','true');
+    starBox.hidden=false;
+    starBox.replaceChildren(row.star?'已收藏':'已取消收藏',button);
+    const active=()=>!starBox.hidden && starBox.contains(button);
+    const pause=()=>clearTimeout(starTimer);
+    function resume() {
+      if (!active()) return;
+      pause();
+      if (!starBox.matches(':hover,:focus-within')) starTimer=setTimeout(clearStar,4200);
+    }
+    button.onclick=()=>{
+      if (!active() || !popup.hidden || !drop.hidden || !menu.hidden || quickActive) return;
+      const valid=window.sjPriorReceipt([row])===receipt && receipt.unchanged();
+      clearStar();
+      if (valid) undo();
+      else msg('记录已变化，保留后续修改');
+    };
+    starBox.onpointerenter=starBox.onfocusin=pause;
+    starBox.onpointerleave=starBox.onfocusout=()=>queueMicrotask(resume);
+    resume();
+  }
+  window.sjCompleteReceipt=(rows,mode,undo,info={},receipt)=>{
     const toast=$('#toast');
-    if(!rows?.length || toast.hidden || toast.querySelector('[data-retry]'))return;
+    if (!rows?.length || toast.querySelector('[data-retry]')) return;
+    if (info.starOnly) return showStar(rows[0],undo,receipt);
+    if (toast.hidden) return;
     const change=toast.querySelector('.doit');
     if(!change)return;
     const revert=toast.querySelector('button:not(.doit)');
-    if (revert && info.correction) revert.textContent='撤销改动';
+    if (revert) {
+      if (info.correction) revert.textContent='撤销改动';
+      const run=revert.onclick;
+      revert.onclick=()=>{
+        if (toast.hidden || !toast.contains(revert) || !popup.hidden || quickActive) return;
+        if (!receipt.unchanged()) return msg('记录已变化，保留后续修改');
+        run();
+      };
+    }
     if (info.skipped) {
       const label=toast.firstChild;
       label.textContent=projectName(rows[0].p)+' · 已收 '+rows.length+' 条'+purposes[mode]+
@@ -254,7 +325,7 @@ window.mountIntake = function (recordIntent) {
     }
     change.textContent='改归属';
     change.dataset.act='reroute';
-    holdReceipt(toast,change,{rows,mode,undo,info});
+    holdReceipt(toast,change,receipt);
     const see=document.createElement('button');
     see.dataset.act='view-saved';
     see.textContent='查看';

@@ -134,7 +134,7 @@ window.mountImporting = function (artwork, folderPicker) {
     if (values.length > 1 || isFile(values[0]) || explicitText.has(values[0]) || parked.has(values)) queued = values;
     const lead = drop.querySelector('.lead');
     if (values.length === 1 && isFile(values[0])) {
-      lead.querySelector('svg')?.replaceWith(artwork.mark(values[0]));
+      lead.querySelector(':scope > .sj-mark, :scope > svg')?.replaceWith(artwork.mark(values[0]));
     }
     function updateSelection() {
       selected = values[0];

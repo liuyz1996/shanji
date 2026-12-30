@@ -46,6 +46,8 @@ class MenuBridge(QObject):
     def setTransparency(self, value):
         if 0 <= value <= 80:
             dock = self.parent().dock
+            if dock.transparency == value:
+                return
             dock.transparency = value
             dock.save()
             log.info("window.transparency percent=%d", value)

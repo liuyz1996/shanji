@@ -13,6 +13,8 @@ SUITES = (
     "qa.test_collection", "qa.test_manual_picker", "qa.test_usability", "qa.test_batch_review", "qa.test_discovery", "qa.test_dates",
     "qa.test_flow_edges", "qa.test_shortcut_drop", "qa.test_picker_dismiss",
     "qa.test_typography", "qa.test_icons", "qa.test_live_resize", "qa.test_resize",
+    "qa.test_ui31_art", "qa.test_ui31_picker", "qa.test_ui31_receipts",
+    "qa.test_ui31_search", "qa.test_ui31_destination", "qa.test_ui31_preferences", "qa.test_ui31_tray",
 )
 
 

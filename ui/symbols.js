@@ -9,41 +9,74 @@
   const dot = (x, y, r = 1.55) => '<circle cx="' + x + '" cy="' + y +
     '" r="' + r + '" fill="currentColor" stroke="none"/>';
   const path = d => '<path d="' + d + '"/>';
-  const sheet = 'M3.1 16V6.5c0-2.4 1.1-3.7 3.6-3.7H16';
-  const page = 'M7 10.6Q7 6.8 10.7 6.8h6.9q3.8 0 3.8 3.8v6.9q0 3.8-3.8 3.8h-6.9Q7 21.3 7 17.5Z';
   const square = 'M8.2 2.8h7.6c3.5 0 5.4 1.9 5.4 5.4v7.6c0 3.5-1.9 5.4-5.4 5.4H8.2c-3.5 0-5.4-1.9-5.4-5.4V8.2c0-3.5 1.9-5.4 5.4-5.4Z';
-  const star = 'M10.8 3.5q1.2-2.25 2.4 0l2.3 4.7 5.1.8q2.3.4.6 2l-3.7 3.6.9 5.2q.36 2.25-1.7 1.18L12 18.5 7.3 21q-2.1 1.04-1.7-1.2l.9-5.2L2.8 11q-1.7-1.6.6-2l5.1-.8Z';
-  const folder = 'M2.2 7c0-2.2 1.1-3.3 3.3-3.3h3.2c1.2 0 1.7.25 2.5 1.1l1.1 1.3h6.2c2.2 0 3.3 1.1 3.3 3.3V17c0 2.2-1.1 3.3-3.3 3.3h-13c-2.2 0-3.3-1.1-3.3-3.3Z';
-  Object.assign(icons, {
-    Library: panel('library',path(sheet)+form(page)+detail('M11.2 12.1h6m-6 4h4.1')),
-    Task: panel('task',form(square)+detail('m7.4 12.2 3.1 3.1 6.2-6.7')),
-    Star: panel('star',form(star)),
-    History: panel('history',path('M3.2 8.9A9.2 9.2 0 1 1 4.5 17M2.8 4.4v5h5')+
-      detail('M12.1 7.4V12l3.35 2.2')),
+  // These fifteen actions follow the same 03.1 artwork at all UI sizes.
+  function actionGlyphs() {
+    return {
+      Library: panel('library',
+        '<path class="tint" d="M3 6H18V12H3Z" stroke="none" fill="currentColor" opacity=".2"/>'+
+        path('M3 12V6.8Q3 4 5.6 4H9L11.2 6.5H18Q21 6.5 21 9.5V12')+
+        form('M2.2 12.3Q2 10 4.3 10H19.7Q22 10 21.8 12.3L21 18Q20.7 20.6 18 20.6H6Q3.3 20.6 3 18Z')+
+        detail('M9.5 14h5')),
+      Task: panel('task',
+        form('M9 4H7Q4 4 4 7V18Q4 21 7 21H17Q20 21 20 18V7Q20 4 17 4H15')+
+        path('M10.5 2.3H13.5Q15 2.3 15 4V6H9V4Q9 2.3 10.5 2.3Z')+
+        detail('M8.2 13l2.5 2.6 5.1-5.5')),
+      Star: panel('star',
+        form('M10.7 3.4Q12 1.2 13.3 3.4L15.6 7.8 20.6 8.6Q23 9 21.1 11L17.6 14.6 18.4 19.4Q18.8 22 16.5 20.8L12 18.6 7.5 20.8Q5.2 22 5.6 19.4L6.4 14.6 2.9 11Q1 9 3.4 8.6L8.4 7.8Z')+
+        '<path class="tint" d="M12 4L12 17L7 19L8 14L4 10L10 9Z" stroke="none" fill="currentColor" opacity=".2"/>'),
+      History: panel('history',
+        form('M5 6A9.2 9.2 0 1 1 3.2 14')+
+        path('M3 3.7V8H7.4')+
+        detail('M12.3 7.4V12L15.4 14.1')),
+      CaptureIn: panel('collect',
+        path('M4.4 9L2.5 14V18Q2.5 20.5 5.1 20.5H18.9Q21.5 20.5 21.5 18V14L19.6 9M3 14H8L9.3 16H14.7L16 14H21')+
+        '<path class="downpart" d="M12 2.5V12M8 8L12 12 16 8"/>'),
+      OpenManager: panel('open',
+        form('M5.5 4H18.5Q21 4 21 6.5V17.5Q21 20 18.5 20H5.5Q3 20 3 17.5V6.5Q3 4 5.5 4Z')+
+        path('M9.3 4V20M13 9H17.5M13 13H16')+
+        '<path class="tint" d="M4 5H9V19H4Z" stroke="none" fill="currentColor" opacity=".2"/>'),
+      Pin: panel('pin',
+        '<g transform="rotate(32 12 12)">'+
+        form('M7 3.4H17L16 10.8Q19.3 12.8 19 15H5Q4.7 12.8 8 10.8Z')+
+        '<path d="M12 15V21" stroke-width="2.25"/>'+
+        path('M6 3.4H18')+
+        '</g>'),
+      Search: panel('search',
+        '<circle class="sj-form" cx="10.3" cy="10.3" r="7.15"/>'+
+        '<path d="M15.7 15.7L21 21" stroke-width="2.25"/>'),
+      Sliders: panel('filter',
+        path('M3 6H21M6.5 12H17.5M10 18H14')),
+      Folder: panel('folder',
+        form('M2.2 7c0-2.2 1.1-3.3 3.3-3.3h3.2c1.2 0 1.7.25 2.5 1.1l1.1 1.3h6.2c2.2 0 3.3 1.1 3.3 3.3V17c0 2.2-1.1 3.3-3.3 3.3h-13c-2.2 0-3.3-1.1-3.3-3.3Z')+
+        path('M3 9.2H21')+
+        '<path class="tint" d="M4 10H20V17H4Z" stroke="none" fill="currentColor" opacity=".2"/>'),
+      ArrowUp: panel('send',
+        solid('M2.5 10 20 2.8Q22 2 21.4 4L15.9 21Q15.2 22.4 14.2 21L10.6 14.2 17.8 6.8 9 12.5 2.6 11.8Q.8 11.5 2.5 10')),
+      Paperclip: panel('attachment',
+        path('M19.8 11L11.6 19.2C6.2 24.6-1.1 17.5 4.3 12L13.2 3.1C17-0.7 22.8 4.5 18.6 8.7L10 17.3C8.2 19 5.7 16.7 7.5 14.8L15 7.3')),
+      AllProjects: panel('grid',
+        '<rect class="sj-form" x="3" y="3" width="7.3" height="7.3" rx="2.1"/>'+
+        '<rect class="sj-form" x="3" y="13.7" width="7.3" height="7.3" rx="2.1"/>'+
+        '<rect class="sj-form" x="13.7" y="3" width="7.3" height="7.3" rx="2.1"/>'+
+        '<rect class="sj-form" x="13.7" y="13.7" width="7.3" height="7.3" rx="2.1"/>'),
+      Plus: panel('plus',
+        '<path d="M12 4.7V19.3M4.7 12H19.3" stroke-width="2.25"/>'),
+      Ellipsis: panel('more',
+        '<circle cx="4.8" cy="12" r="1.95" fill="currentColor" stroke="none"/>'+
+        '<circle cx="12" cy="12" r="1.95" fill="currentColor" stroke="none"/>'+
+        '<circle cx="19.2" cy="12" r="1.95" fill="currentColor" stroke="none"/>'),
+    };
+  }
+  Object.assign(icons, actionGlyphs(), {
     Inbox: panel('inbox',form('M5.4 5.4C5.9 4.3 6.6 4 7.8 4h8.4c1.2 0 1.9.3 2.4 1.4l3 7.1v4.7q0 3-3 3H5.4q-3 0-3-3v-4.7Z')+
       detail('M2.9 12.6H8c.4 2 1.8 3 4 3s3.6-1 4-3h5.1')),
-    Pin: panel('pin','<g transform="rotate(36 12 12)">'+
-      form('M7.5 3h9q1.5 0 1.5 1.5T16.5 6H16v4.4c0 1.3 3.3 1.9 3.3 4.9H4.7c0-3 3.3-3.6 3.3-4.9V6h-.5Q6 6 6 4.5T7.5 3Z')+
-      path('M12 15.4v6.3')+'</g>'),
-    Search: panel('search','<circle cx="10.25" cy="10.25" r="7.25"/>'+path('m15.8 15.8 5.45 5.45')),
-    Ellipsis: panel('more',dot(4.5,12,1.72)+dot(12,12,1.72)+dot(19.5,12,1.72)),
-    OpenManager: panel('open',path('M10 4H6a2 2 0 0 0-2 2v12q0 2 2 2h12q2 0 2-2v-4M14 3h7v7m-.5-6.5L11 13')),
     Mini: panel('mini',path('M4 5h16v14H4z')+form('M11 10h7v7h-7Z')),
     PanelLeftClose: panel('eye',path('M1.8 12C4.7 6.9 8.1 4.8 12 4.8S19.3 6.9 22.2 12C19.3 17.1 15.9 19.2 12 19.2S4.7 17.1 1.8 12Z')+dot(12,12,3.3)),
     Minus: panel('minus',path('M4.5 12h15')),
-    Plus: panel('plus',path('M4 12h16M12 4v16')),
     Check: panel('check',path('m4.5 12.5 5 5 10-11')),
     X: panel('close',path('m5.8 5.8 12.4 12.4M18.2 5.8 5.8 18.2')),
     ChevronDown: panel('chevron',path('m5.7 9 6.3 6.2L18.3 9')),
-    ArrowUp: panel('send',path('M12 20.3V4m-7 7 7-7 7 7')),
-    Sliders: panel('filter',path('M3.3 7.2H8M13 7.2h7.7M3.3 16.8H11M16 16.8h4.7')+
-      '<circle cx="10.5" cy="7.2" r="2.5"/><circle cx="13.5" cy="16.8" r="2.5"/>'),
-    AllProjects: panel('grid',[3,13.5].map(x=>[3,13.5].map(y=>
-      '<rect x="'+x+'" y="'+y+'" width="7.5" height="7.5" rx="2.1"/>').join('')).join('')),
-    CaptureIn: panel('collect',path('M3 13.3v4.2A2.5 2.5 0 0 0 5.5 20h13a2.5 2.5 0 0 0 2.5-2.5v-4.2M12 3v11m-4.5-4.4L12 14.2l4.5-4.6')),
-    Paperclip: panel('attachment',path('m19.8 10.7-8.9 8.9a5.5 5.5 0 0 1-7.8-7.8l9-9a3.9 3.9 0 0 1 5.5 5.5l-9 9a2.12 2.12 0 0 1-3-3l8.3-8.3')),
-    FolderOpen: panel('folder',form(folder)+detail('M2.5 10h19')),
-    Folder: panel('folder',form(folder)+detail('M2.5 10h19')),
     Pencil: panel('pencil',form('m3.1 21 1.3-5.8L16.2 3.4q1.8-1.8 3.6 0l.8.8q1.8 1.8 0 3.6L8.8 19.6Z')+
       detail('m13.9 5.8 4.4 4.4M4.5 15.2l4.3 4.3')),
     Mail: panel('mail',form('M5.6 4.5h12.8q3 0 3 3v9q0 3-3 3H5.6q-3 0-3-3v-9q0-3 3-3Z')+
@@ -69,6 +102,8 @@
     ScanLine: panel('scan',path('M8 3H5q-2 0-2 2v3m13-5h3q2 0 2 2v3M3 16v3q0 2 2 2h3m8 0h3q2 0 2-2v-3')+
       form('M7 8.5h10v7H7Z'))
   });
+  icons.FolderOpen=icons.Folder;
+  window.sjMark=()=>'<img class="sj-mark" src="shanji.svg" alt="" draggable="false">';
   // These buttons were drawn by the original template before Qt injected us.
   for(const [selector,name] of [['#find','Search'],['#pin','Ellipsis'],['#hide','Minus'],
     ['#quick button','ArrowUp'],['#search button','X']]){

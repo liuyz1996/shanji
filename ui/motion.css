@@ -21,6 +21,10 @@
   background:#fff; border-radius:13px; transform-origin:top left;
   box-shadow:0 1px 5px #1a41351c,0 2px 8px #15493808;
 }
+body:not(.library-mode) #shelf nav:not([data-sj-glide]) > button.sel,
+body:not(.library-mode) #shelf nav .sj-plate {
+  box-shadow:0 3px 7px #115d4a1c,0 1px 2px #15473412;
+}
 #shelf nav[data-sj-glide] > button, #shelf .sj-projects[data-sj-glide] > button:not(.sj-destination),
 #popup #recordFields .record-purpose[data-sj-glide] > button {
   background:transparent!important; box-shadow:none!important;
@@ -39,7 +43,7 @@
 }
 /* The project marker and the text reserve identical space at rest. */
 body.library-mode:not(.importing) #shelf #libraryRail .sj-folder[aria-pressed=true]:not(.sj-destination),
-#shelf [data-sj-glide=project] .sj-plate {background:#ffffffa8}
+#shelf [data-sj-glide=project] .sj-plate {background:#fffe}
 [data-sj-glide=project] .sj-plate::after {
   content:""; position:absolute; right:13px; top:calc(50% - 3px);
   width:6px; height:6px; border-radius:50%; background:var(--sj-dot);
@@ -59,21 +63,66 @@ body.library-mode:not(.importing) #shelf #libraryRail .sj-folder[aria-pressed=tr
   color:#365d5b!important; background:transparent!important; box-shadow:none!important;
   transition:none!important;
 }
-#shelf #drop .sj-purpose[data-sj-glide] button .sj-form {fill-opacity:.09}
-#shelf #drop .sj-purpose[data-sj-glide] button .sj-detail {stroke:currentColor}
+#shelf #drop .sj-purpose[data-sj-glide] button .sj-form,
+#popup #receiptRoute .intentrow[data-sj-glide] button .sj-form {fill-opacity:.09}
+#shelf #drop .sj-purpose[data-sj-glide] button .sj-detail,
+#popup #receiptRoute .intentrow[data-sj-glide] button .sj-detail {stroke:currentColor}
+#shelf #drop .sj-purpose .sj-ink, #popup #receiptRoute .intentrow .sj-ink {
+  background:var(--sj-sea,#00796c) no-repeat;
+}
 .sj-ink {width:100%; height:100%; z-index:2; background:#00796c; overflow:hidden}
 .sj-ink-label {
   display:flex; align-items:center; justify-content:center; gap:7px;
   position:absolute; white-space:nowrap; color:white; line-height:1.32;
   font-size:var(--ui-action); font-weight:600; font-style:normal;
 }
-.sj-ink-label::after {content:attr(data-caption)}
-#shelf .sj-purpose .sj-ink-label .sj-form {fill-opacity:1}
-#shelf .sj-purpose .sj-ink-label .sj-detail {stroke:#00796c}
+.sj-ink-label[data-caption]::after {content:attr(data-caption)}
+#shelf .sj-purpose .sj-ink-label .sj-form,
+#popup #receiptRoute .sj-ink-label .sj-form,
+#popup #receiptRoute .intentrow:not([data-sj-glide]) [aria-pressed=true] .sj-form {fill-opacity:1}
+#shelf .sj-purpose .sj-ink-label .sj-detail,
+#popup #receiptRoute .sj-ink-label .sj-detail,
+#popup #receiptRoute .intentrow:not([data-sj-glide]) [aria-pressed=true] .sj-detail {stroke:#00796c}
 #shelf .sj-purpose .sj-ink-label svg {width:20px;height:20px}
-#popup #receiptRoute .sj-ink-label {gap:5px;font-weight:550}
+#popup #receiptRoute .sj-ink-label {gap:5px;font-weight:600}
 #shelf .sj-options .sj-ink-label {font-size:var(--ui-meta)}
+#shelf .sj-options .sj-ink-label small {font-size:12px;opacity:.9}
+@media (forced-colors:active) {
+  #popup #receiptRoute .intentrow:not([data-sj-glide]) [aria-pressed=true] .sj-form {fill-opacity:.12}
+  #popup #receiptRoute .intentrow:not([data-sj-glide]) [aria-pressed=true] .sj-detail {stroke:currentColor}
+}
+
+/* A burst belongs to one rendered button, even if the same row is recycled or
+   the list scrolls during the animation. No body overlay or duplicate target. */
+#shelf #list button[data-act=star] {position:relative}
+#shelf #list .meta button[data-act=star][data-sj-spark] svg {transform:none;transition:none}
+#shelf #list button[data-sj-spark]::before {
+  content:""; position:absolute; top:calc(50% - 1.5px); left:calc(50% - 1.5px);
+  width:3px; height:3px; border-radius:50%; color:#ffb736; pointer-events:none;
+  box-shadow:18px 0,-18px 0,9px 15.6px,-9px 15.6px,9px -15.6px,-9px -15.6px;
+  animation:sj-spark 390ms ease-out both;
+}
+@keyframes sj-spark {
+  from {transform:rotate(-11deg) scale(0)}
+  34% {transform:rotate(-11deg) scale(.67);opacity:1}
+  to {transform:rotate(-11deg) scale(1.17);opacity:0}
+}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  #shelf :is(.ic,.frow,button[data-act],#sjCollect,#sjAttach,.ffoot button,.sj-folder) svg,
+  #shelf #list :is(.sj-symbol,.attachmentIcon), .fpin i.dot, #shelf #logo img {
+    transition:transform .2s cubic-bezier(.2,.86,.3,1.4)
+  }
+  #shelf :is(.ic,.ffoot button,#sjAttach):hover svg {transform:translateY(-1px) scale(1.1)}
+  #shelf #list article:hover :is(.sj-symbol,.attachmentIcon),
+  #shelf .frow:hover .fpin i.dot {transform:translateY(-1px) scale(1.06)}
+  #shelf #logo:hover img {transform:rotate(-6deg) scale(1.08)}
+  #shelf #sjCollect:hover .downpart {animation:sj-pull-in .54s ease-in-out}
+  #shelf #list .meta button[data-act=star]:not([data-sj-spark]):hover svg {transform:rotate(-10deg) scale(1.13)}
+  #shelf :is(.ic,.ffoot button,#sjAttach,#sjCollect):active svg {transform:scale(.87)}
+  @keyframes sj-pull-in {45%{transform:translateY(2px)}70%{transform:translateY(-1px)}}
+}
 @media (prefers-reduced-motion:reduce) {
-  #shelf nav button, #shelf .sj-folder, #shelf .sj-purpose button,
-  #popup .intentrow button, #popup .record-purpose button {transition:none!important}
+  #shelf, #shelf *, #popup, #popup *, #toast, #toast * {
+    transition:none!important;animation:none!important;
+  }
 }

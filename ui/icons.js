@@ -93,13 +93,7 @@ window.mountIcons = function (native) {
     node.toggleAttribute('data-saved',!!on);
     if (!on) {pin?.remove();return;}
     if (!pin) node.insertAdjacentHTML('beforeend',ticket);
-    if (pulse && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      node.lastElementChild.animate([
-        {transform:'translateY(-28%) scale(.75)',opacity:0},
-        {transform:'translateY(4%) scale(1.07)',opacity:1,offset:.67},
-        {transform:'translateY(0) scale(1)',opacity:1},
-      ],{duration:240,easing:'ease-out'});
-    }
+    if (pulse) window.sjMotion?.ticket(node.lastElementChild);
   }
   function folder(color, starred=false) {
     const icon=document.createElement('span');

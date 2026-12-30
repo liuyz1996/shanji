@@ -62,7 +62,7 @@ class Transfer(SurfaceHarness):
             self.js("return [project,tab,search.value,q.value]"),
             [-1, 0, "标记-214-🔌", "待续写"],
         )
-        self.js("click('#toast button:not(.doit):not([data-act=view-saved])')")
+        self.js("click('#starReceipt [data-act=undo-favorite]')")
         self.assertFalse(
             next(r for r in self.verify()["items"] if r["id"] == 215).get("star")
         )
@@ -145,7 +145,8 @@ class Transfer(SurfaceHarness):
                 QTest.qWait(365)
                 self.assertTrue(
                     self.js(
-                        "return !!el('#toast [data-pending-save]')?.offsetHeight && !el('#toast button')"
+                        "return !!el('#starReceipt [data-pending-save]')?.offsetHeight "
+                        "&& !el('#starReceipt button') && el('#toast').hidden"
                     )
                 )
                 self.js("items.at(-1).memo='延后内容';render()")
@@ -154,7 +155,8 @@ class Transfer(SurfaceHarness):
             result = self.verify()
         self.assertEqual(result["items"][-1]["memo"], "延后内容")
         self.assertTrue(result["items"][0]["star"])
-        self.assertFalse(self.js("return !!el('#toast [data-pending-save]')"))
+        self.assertFalse(self.js("return !!el('[data-pending-save]')"))
+        self.assertTrue(self.js("return !!el('#starReceipt [data-act=undo-favorite]')"))
 
     def test_new_file_in_large_library_stays_linked_after_reload(self):
         self.grow()

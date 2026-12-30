@@ -2,7 +2,7 @@ import logging
 from pathlib import Path
 
 from PySide6.QtCore import QUrl
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QAction, QDesktopServices
 from PySide6.QtWidgets import QMenu, QStyle, QSystemTrayIcon
 
 from .. import __version__
@@ -19,13 +19,19 @@ class Tray(QSystemTrayIcon):
         super().__init__(icon, window)
         self.setToolTip(f"闪记 v{__version__}")
         self.menu = QMenu(window)
-        self.menu.addAction("打开闪记", window.reopen)
-        self.menu.addAction("打开数据目录", window.open_data)
-        self.paste = self.menu.addAction("收下剪贴板")
-        self.switch = self.menu.addAction("启用按键点选与剪贴板收藏")
+        self.floating = self.menu.addAction("打开悬浮窗口", lambda: self.open_view("floating"))
+        self.library = self.menu.addAction("资料管理", lambda: self.open_view("library"))
+        self.paste = self.menu.addAction("收取剪贴板")
+        # The controller owns the on/off state. The visible action describes
+        # what the next click will do, without an ambiguous check mark.
+        self.switch = QAction(self)
         self.switch.setCheckable(True)
         self.switch.setChecked(True)
         self.switch.toggled.connect(toggle)
+        self.pause = self.menu.addAction("暂停收取", self.switch.toggle)
+        self.switch.changed.connect(self.sync_switch)
+        self.preferences = self.menu.addAction("偏好设置", lambda: self.open_view("preferences"))
+        self.menu.addAction("打开数据目录", window.open_data)
         self.menu.addSeparator()
         self.detail = self.menu.addAction("详细运行日志")
         self.detail.setCheckable(True)
@@ -36,10 +42,23 @@ class Tray(QSystemTrayIcon):
         self.menu.addAction("打开日志目录", lambda: self.open_logs(log_dir))
         self.menu.addSeparator()
         self.menu.addAction("保存并重启", window.request_restart)
-        self.menu.addAction("退出", window.request_exit)
+        self.menu.addAction("退出闪记", window.request_exit)
         self.setContextMenu(self.menu)
         self.activated.connect(lambda why: window.reopen()
                                if why == QSystemTrayIcon.ActivationReason.Trigger else None)
+
+    def sync_switch(self):
+        self.pause.setEnabled(self.switch.isEnabled())
+        self.pause.setText("暂停收取" if self.switch.isChecked() else "恢复收取")
+
+    def open_view(self, mode):
+        window = self.parent()
+        if mode not in {"floating", "library", "preferences"} or window.exit_started is not None:
+            return
+        window.reopen()
+        if not window.renderer_failed and not window.importing:
+            log.info("tray.open_view mode=%s", mode)
+            window.js(f"window.sjDesktop?.openView?.('{mode}')")
 
     def open_current(self):
         for handler in LOG.handlers:

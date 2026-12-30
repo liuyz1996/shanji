@@ -1,7 +1,7 @@
 /* Shared icon states. The hit boxes and type scale are set by the views. */
-#shelf .sj-mark, #shelf #logo .sj-mark{
-  width:36px;height:36px;object-fit:contain;pointer-events:none;user-select:none;
-  filter:drop-shadow(0 2px 2px #143f4b26)
+#shelf #logo .sj-mark, #shelf .sj-identity .sj-mark{
+  width:39px;height:39px;object-fit:contain;pointer-events:none;user-select:none;
+  filter:drop-shadow(0 3px 4px #296bc336)
 }
 .sj-glyph{stroke-width:1.92;pointer-events:none}
 .sj-glyph .sj-form{fill:currentColor;fill-opacity:.09}
@@ -14,16 +14,21 @@
 #shelf #windowPin[aria-pressed=true] .sj-glyph .sj-form,
 .fpin.filled .sj-glyph .sj-form{fill-opacity:1}
 #shelf nav button.sel .sj-glyph .sj-detail{stroke:#fff}
+/* The clock is an open arc. A solid face would erase its hands. */
+#shelf nav button.sel .sj-glyph-history .sj-form{fill-opacity:.12}
+#shelf nav button.sel .sj-glyph-history .sj-detail{stroke:currentColor}
 #shelf .sj-purpose button[aria-pressed=true] .sj-detail{stroke:#00796c}
 #shelf nav .sj-glyph,#shelf .sj-purpose .sj-glyph{stroke-width:1.85}
-#shelf nav button svg{flex:none;width:20px;height:20px}
+#shelf nav button svg{flex:none;width:21px;height:21px}
 #shelf .sj-glyph.sj-glyph-library .sj-detail{stroke-width:1.85}
 #shelf .sj-glyph.sj-glyph-library{stroke-width:2}
 #shelf .sj-glyph.sj-glyph-pin{stroke-width:1.85}
 #shelf #windowPin[aria-pressed=true] .sj-glyph-pin{color:#006256}
 #shelf #list .sj-pinned .sj-glyph-pin .sj-form{fill-opacity:1}
 #shelf .sj-glyph.sj-glyph-collect{stroke-width:2.25}
-#shelf #list .meta .starred .sj-glyph-star .sj-form{fill:#ffb637;fill-opacity:1;stroke:#da8b14;stroke-width:1.25}
+#shelf #list .meta .starred .sj-glyph-star .sj-form{fill:#ffbc2f;fill-opacity:1;stroke:#e9921d;stroke-width:1.25}
+#shelf #list .meta .starred .sj-glyph-star .tint{color:#ffef99;opacity:.6}
+#shelf #list .meta .starred svg{filter:drop-shadow(0 2px 1px #ed960c28)}
 #shelf #list .item .meta button svg{width:19px;height:19px}
 #shelf header .ic .sj-glyph.sj-glyph-open{stroke-width:2.04}
 #shelf #list .sj-symbol,#shelf #list .row .type{
@@ -32,7 +37,12 @@
 body.library-mode #shelf #list .item .row>.sj-symbol,
 #shelf #list .item .row>.sj-symbol{width:34px;height:34px}
 #shelf #list .sj-symbol svg{width:21px;height:21px;display:block}
-#shelf #list .sj-symbol[data-tone=green]{color:#079c62;background:#d9f6e8}
+#shelf #list .row>.sj-symbol{
+  box-shadow:0 2px 5px #1841540d,inset 0 1px 2px #ffffff9e,inset 0 -1px 2px #10618f0e
+}
+#shelf #list .sj-symbol svg{filter:drop-shadow(0 1px .5px #ffffffbc)}
+#shelf #list .sj-symbol[data-tone=blue]{color:#2075db;background:linear-gradient(150deg,#e2f5ff,#bedcff)}
+#shelf #list .sj-symbol[data-tone=green]{color:#009b5e;background:linear-gradient(150deg,#dffbef,#b6f0d0)}
 #shelf #list .sj-symbol[data-tone=amber]{color:#ad6307;background:#fff0d5}
 #shelf #list .sj-symbol[data-tone=violet]{color:#8057cf;background:#eee5fc}
 #shelf #list .sj-symbol .sj-form{fill-opacity:1}
@@ -47,4 +57,21 @@ body #shelf #sjCollect svg{width:20px;height:20px}
 
 @container workspace (max-width:348px){
   body:not(.library-mode) #shelf nav button svg{width:17px;height:17px}
+}
+
+@media (forced-colors:active) {
+  .sj-glyph {forced-color-adjust:auto}
+  #shelf #list .meta .starred .sj-glyph-star .sj-form,
+  #shelf nav button.sel .sj-glyph .sj-form,
+  #shelf .sj-purpose button[aria-pressed=true] .sj-glyph .sj-form{
+    fill:currentColor;fill-opacity:.12;stroke:currentColor
+  }
+  #shelf #list .meta button.starred svg {filter:none}
+  #shelf nav button.sel .sj-glyph .sj-detail,
+  #shelf .sj-purpose button[aria-pressed=true] .sj-detail{stroke:currentColor}
+  #shelf #list .meta button.starred,
+  #shelf nav button.sel, #shelf #drop .sj-purpose [aria-pressed=true],
+  #popup .intentrow button[aria-pressed=true] {
+    outline:2px solid Highlight;outline-offset:-2px
+  }
 }

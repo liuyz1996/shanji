@@ -43,10 +43,10 @@ class Persistence(SurfaceHarness):
         self.assertTrue(self.flush())
         self.assertTrue(self.js("""
           click('#list [data-act=star]');
-          return el('#toast').hidden;
+          return el('#toast').hidden && !el('#starReceipt button');
         """))
         self.assertTrue(self.flush())
-        self.js("click('#toast button:not(.doit)')")
+        self.js("click('#starReceipt [data-act=undo-favorite]')")
         self.assertTrue(self.flush())
         item, = self.store.data["items"]
         self.assertFalse(item.get("star"))

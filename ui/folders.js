@@ -435,9 +435,8 @@
         const count = eligible.filter(optedIn).length;
         copy.checked = count > 0;
         copy.indeterminate = count > 0 && count < eligible.length;
-        const amount = copy.indeterminate ? ' ' + count + '/' + eligible.length :
-          eligible.length === sources.length ? '' : ' ' + eligible.length;
-        text.textContent = '另存小副本' + amount;
+        text.textContent = count ? '另存副本 ' + count + '/' + sources.length :
+          '仅关联 · 可另存 ' + eligible.length + '/' + sources.length;
       };
       copy.onchange = () => {
         if (!choice.isConnected || owner.closest('[hidden]')) {return;}

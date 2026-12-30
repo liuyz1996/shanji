@@ -312,6 +312,26 @@ class Resize(SurfaceHarness):
             with self.subTest(edge=edge):
                 self.assert_fixed_corner(edge, [QPoint(step*dx,step*dy) for step in steps])
 
+    def require_rendered_footer(self):
+        # A new WebEngine surface may already report the fixture's DOM bounds
+        # while grab() still returns the initial, empty workspace. Require the
+        # marker on the actual idle frame *before* sending the first press.
+        x, y = self.js("""
+          const m=el('#footer-marker').getBoundingClientRect();
+          return [Math.round(m.x+m.width/2),Math.round(m.y+m.height/2)];
+        """)
+        point = self.window.view.mapTo(self.window, QPoint(x,y))
+        for _ in range(100):
+            image = self.window.grab().toImage()
+            dpr = image.devicePixelRatio()
+            pixel = QPoint(round(point.x()*dpr),round(point.y()*dpr))
+            if image.valid(pixel):
+                color = image.pixelColor(pixel)
+                if color.red()>230 and color.blue()>195 and color.green()<70:
+                    return
+            QTest.qWait(20)
+        self.fail("Test footer was not rendered on the initial idle frame")
+
     def test_southwest_fast_reversals_keep_both_moving_edges_and_footer(self):
         # A fixed corner alone does not detect clipping on the *moving* edges.
         # Replay a long outward stroke, a reversal past minimum size, then
@@ -333,6 +353,7 @@ class Resize(SurfaceHarness):
         QTest.qWait(120)
         start = self.panel_rect()
         dpr = self.window.devicePixelRatioF()
+        self.require_rendered_footer()
         marker_x, inset = self.js("""
           const r=shelf.getBoundingClientRect(), m=el('#footer-marker').getBoundingClientRect();
           return [r.right-m.x-m.width/2, r.bottom-m.y-m.height/2];

@@ -19,9 +19,13 @@ window.mountAppMenu = function (controls) {
     <hr>
     <div class="alphaControl">
       <div><label for="transparency">背景透明度</label><output for="transparency" id="alphaValue"></output>
-        <button id="resetTransparency" title="恢复默认透明度" aria-label="恢复默认透明度">${ic('Reset',14)}</button>
+        <button id="resetTransparency" title="恢复默认透明度 4%" aria-label="恢复默认透明度 4%">${ic('Reset',14)}</button>
       </div>
-      <input id="transparency" type="range" min="0" max="80" step="1">
+      <div class="alphaRail">
+        <input id="transparency" type="range" min="0" max="80" step="1" value="4">
+        <span aria-hidden="true" class="track"></span>
+        <span aria-hidden="true" class="travel"><span class="level"></span><span class="thumb"></span></span>
+      </div>
     </div>`);
   $('#resetpos').insertAdjacentHTML('afterend', '<hr>');
   help.insertAdjacentHTML('beforebegin', `
@@ -43,20 +47,80 @@ window.mountAppMenu = function (controls) {
     </div>`);
 
   const slider = $('#transparency');
+  const rail = slider.parentElement;
+  const reset = $('#resetTransparency');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const defaultValue = 4;
+  let saved = config.transparency ?? defaultValue;
+  let resetFrame = 0, iconMotion;
   function preview(value) {
     const percent = Math.max(0, Math.min(80, Math.round(value)));
     slider.value = String(percent);
     slider.setAttribute('aria-valuetext', percent + '%');
     $('#alphaValue').value = percent + '%';
+    rail.style.setProperty('--pos', (percent * 100 / 80) + '%');
     document.documentElement.style.setProperty('--panel-alpha', String((100 - percent) / 100));
   }
-  preview(config.transparency);
-  slider.oninput = () => preview(slider.valueAsNumber);
-  slider.onchange = () => controls.setTransparency(slider.valueAsNumber);
-  $('#resetTransparency').onclick = () => {
-    preview(4);
-    controls.setTransparency(4);
-  };
+  function stopReset() {
+    if (resetFrame) cancelAnimationFrame(resetFrame);
+    resetFrame = 0;
+    iconMotion?.cancel();
+    iconMotion = null;
+  }
+  function commit(value) {
+    preview(value);
+    if (saved === value) return;
+    saved = config.transparency = value;
+    controls.setTransparency(value);
+  }
+  function finishReset() {
+    if (resetFrame) cancelAnimationFrame(resetFrame);
+    resetFrame = 0;
+    commit(defaultValue);
+  }
+  function startReset() {
+    stopReset();
+    const from = slider.valueAsNumber;
+    if (reduced.matches || menu.hidden || from === defaultValue) {
+      finishReset();
+      return;
+    }
+    const start = performance.now();
+    iconMotion = reset.querySelector('svg').animate(
+      [{transform:'rotate(0)'}, {transform:'rotate(-360deg)'}],
+      {duration:330,easing:'cubic-bezier(.18,.8,.24,1)'});
+    function step(time) {
+      const t = Math.max(0, (time - start) / 220);
+      if (t >= 1 || menu.hidden || reduced.matches) {
+        finishReset();
+        return;
+      }
+      preview(defaultValue + (from - defaultValue) * (1 - t) ** 3);
+      resetFrame = requestAnimationFrame(step);
+    }
+    resetFrame = requestAnimationFrame(step);
+  }
+  preview(saved);
+  slider.addEventListener('pointerdown', stopReset);
+  slider.addEventListener('keydown', event => {
+    if (/^(Arrow(Left|Right|Up|Down)|Home|End|PageUp|PageDown)$/.test(event.key)) stopReset();
+  });
+  slider.oninput = () => {stopReset();preview(slider.valueAsNumber);};
+  slider.onchange = () => {stopReset();commit(slider.valueAsNumber);};
+  reset.onclick = startReset;
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) {
+      if (resetFrame) finishReset();
+      stopReset();
+    }
+  });
+  function closeSlider() {
+    // An explicit reset commits its final value even on immediate dismissal.
+    // An interrupted drag that never produced change is only a preview.
+    if (resetFrame) finishReset();
+    stopReset();
+    if (slider.valueAsNumber !== saved) preview(saved);
+  }
   const logs = window.mountLogs(controls);
   $('#openLogs').onclick = () => { menu.hidden = true; logs.open(); };
 
@@ -81,12 +145,14 @@ window.mountAppMenu = function (controls) {
     const editing = editor(), pending = staged();
     const otherDrafts = window.sjOtherDrafts?.() || 0;
     if (!q.value.trim() && !editing && !pending && !otherDrafts) return exit();
-    const destination = projectName(project === -1 ? -2 : project);
+    const target = window.sjQuickDestination();
+    const destination = projectName(target);
     const tooLong = q.getAttribute('aria-invalid')==='true';
     $('#quitHint').textContent = tooLong ? '快速记录超过上限，请继续编辑并缩短，或放弃未提交内容。' : otherDrafts ? '其他项目还有 ' + otherDrafts + ' 条草稿。可继续编辑，或放弃未提交内容。' : pending ? '导入内容还未归档，请先选择项目和用途。' :
       editing ? '请先保存正在编辑的内容，或放弃更改。' :
+      target===null ? '保存位置已变更，请继续编辑并重新选择。' :
       '将保存到「' + destination + '」的' + (purposes[tab] || '记忆') + '。';
-    $('#saveAndQuit').hidden = Boolean(tooLong || editing || pending || otherDrafts);
+    $('#saveAndQuit').hidden = Boolean(tooLong || editing || pending || otherDrafts || target===null);
     confirm.hidden = false;
     menu.scrollTop = 0;
     $('#keepEditing').focus();
@@ -96,15 +162,25 @@ window.mountAppMenu = function (controls) {
     menu.hidden = true;
     (editor() || (staged() && drop.querySelector('.fsearch input')) || q).focus();
   };
-  $('#saveAndQuit').onclick = () => {
-    $('#quick').requestSubmit();
-    if (!q.value.trim()) exit();
+  $('#saveAndQuit').onclick = async () => {
+    const save=$('#saveAndQuit');
+    if (save.disabled || save.hidden || confirm.hidden) return;
+    save.disabled=true;
+    try {
+      if (window.sjQuickDestination()===null) { $('#quitApp').click(); return; }
+      $('#quick').requestSubmit();
+      if (q.value.trim() && !await window.flushWorkspace()) {
+        menu.hidden=true;
+        return;
+      }
+      if (!q.value.trim() && !window.sjOtherDrafts?.() && !confirm.hidden && !menu.hidden) exit();
+    } finally {save.disabled=false;}
   };
   $('#discardAndQuit').onclick = () => exit(true);
 
   function menuState() {
     more.setAttribute('aria-expanded', String(!menu.hidden));
-    if (menu.hidden) confirm.hidden = true;
+    if (menu.hidden) {confirm.hidden = true;closeSlider();}
     else menu.scrollTop = 0;
   }
   new MutationObserver(menuState).observe(menu, {attributeFilter:['hidden']});

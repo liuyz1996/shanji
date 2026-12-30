@@ -19,7 +19,7 @@ class Layouts(unittest.TestCase):
 
     def test_import_anchor_can_open_on_either_side_at_all_edges(self):
         screen = QRect(-1536, -157, 1536, 824)
-        for size in (QSize(526, 300), QSize(585, 314), QSize(526, 747)):
+        for size in (QSize(526, 300), QSize(585, 314), QSize(526, 336), QSize(585, 356), QSize(526, 747)):
             for point in (screen.topLeft(),screen.bottomLeft(),screen.center(),
                           screen.topRight(),screen.bottomRight()):
                 rect = QRect(picker_position(point,size,screen),size)

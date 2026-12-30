@@ -139,7 +139,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     } else popup.querySelector('strong').textContent='全部项目';
   };
   function buildRail() {
-    const logo = '<img class="sj-mark" src="shanji.svg" alt="" draggable="false">';
+    const logo = window.sjMark();
     $('#logo').innerHTML = logo;
     $('#logo').onclick = () => $('#pickP').click();
     const title = node('div','sj-title');
@@ -231,7 +231,13 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     list.before(bar);
     searchHost.append($('#find'), searchForm);
     // Keep search in the tools row in both modes. The header has fixed-width window controls.
-    bar.append(title,searchHost,count,filter);
+    const feedback=node('div','sj-star-receipt');
+    feedback.id='starReceipt';
+    feedback.setAttribute('role','status');
+    feedback.setAttribute('aria-live','polite');
+    feedback.setAttribute('aria-atomic','true');
+    feedback.hidden=true;
+    bar.append(title,searchHost,feedback,count,filter);
     search.addEventListener('focus',()=>{searchForm.hidden=false;});
     search.addEventListener('blur',()=>{
       if (!search.value) setTimeout(()=>{if(document.activeElement!==search&&!search.value) searchForm.hidden=true;},0);
@@ -252,6 +258,8 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     panel.querySelector('footer').append(collect);
   }
   installCapture();
+  const quickDestination=window.mountQuickDestination(drafts,()=>current,refreshLimit);
+  window.sjQuickDestination=quickDestination.destination;
   const switcher=button('sjSwitch','打开资料管理','OpenManager',()=>switchView());
   $('#hide').before(switcher);
   function setupHeading() {
@@ -307,6 +315,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     switcher.hidden=library;
     sizeButton.hidden=!library;
     updateRail();
+    window.sjRefreshStarReceipt?.();
     window.sjMotion?.prime();
   }
   function applySetting(method,value) {
@@ -382,6 +391,7 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     menuSource.closest('label').hidden=filter.hidden=tab===3;
     filter.classList.toggle('active',!!origin);
     sourceSelect.title=origin?'来源：'+origin:'全部来源';
+    sourceSelect.setAttribute('aria-label',sourceSelect.title+'，更改来源筛选');
     const findInput=searchForm.querySelector('input');
     if(searchForm.hidden) findInput.placeholder='查找'+names[tab];
     q.placeholder = large()?['记一句，或添加资料…','添加待办，回车保存…','写下并收藏…','补一条记录…'][tab]:
@@ -515,9 +525,27 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
     updateDays();
     const empty=$('#blank');
     if (empty && (origin || search.value.trim())) {
+      if (origin) {
+        const remove=node('button','sj-remove-source','移除「'+origin+'」筛选');
+        remove.id='removeSource';
+        remove.type='button';
+        remove.onclick=()=>{
+          origin='';
+          render({filterOnly:true});
+          list.scrollTop=0;
+          if (search.value) search.focus({preventScroll:true});
+          else sourceSelect.focus({preventScroll:true});
+        };
+        empty.append(remove);
+      }
       const clear=node('button','sj-reset-filter','清除筛选和搜索');
       clear.type='button';
-      clear.onclick=()=>{origin=''; search.value=''; searchForm.hidden=true;render();};
+      clear.id='clearFilters';
+      clear.onclick=()=>{
+        origin='';search.value='';searchForm.hidden=true;
+        render({filterOnly:true});
+        $('#find').focus({preventScroll:true});
+      };
       empty.append(clear);
     } else if (empty && projects.length===0 && tab===0) {
       const b=node('button','sj-first','新建第一个项目');
@@ -579,6 +607,8 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
   };
   desktopStages.paint = ({changed,position}) => {
     paintRows();updateHeading();refreshLimit();
+    quickDestination.paint();
+    window.sjRefreshStarReceipt?.();
     window.sjMotion?.prime();
     if (!navigating || !changed) restoreReading(position);
     if (changed) window.sjMotion?.scheduleView();
@@ -681,4 +711,18 @@ window.mountWorkbench = function (host, panel, frame, sync, records, artwork, br
   window.addEventListener('dragend',()=>markTarget(null),true);
   window.addEventListener('dragleave',e=>{if(!e.relatedTarget) markTarget(null);},true);
   applyReading();showMode();render();
+  // A tray command names the desired surface. Never toggle twice on repeated
+  // clicks or replace a modal editor, an in-progress capture or an exit prompt.
+  return mode=>{
+    if (quickActive || !drop.hidden || !popup.hidden || !$('#quitConfirm').hidden) return;
+    if (mode==='preferences') {
+      menu.hidden=false;
+      options.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+      return;
+    }
+    menu.hidden=true;
+    if (mode==='floating' || mode==='library') {
+      if ((mode==='library')!==large()) applySetting('changeView',mode);
+    }
+  };
 };

@@ -3,7 +3,7 @@
 // persistence have an explicit order, independent of the order of assignment.
 const desktopStages = Object.seal({
   prepare:null, rows:null, persist:null, discover:null, paint:null,
-  previewItem:null, fileDetail:null, sourceDetail:null, editor:null
+  previewItem:null, fileDetail:null, sourceDetail:null, editor:null, submit:null
 });
 const file = t => '<span class="file" data-ext="' + (/\.docx?$/i.test(t) ? 'W' : /\.pdf$/i.test(t) ?
   'PDF' : 'F') + '"></span>';

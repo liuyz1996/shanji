@@ -107,8 +107,8 @@ class BatchReview(SurfaceHarness):
                   hit(el('#drop .fsearch input')),hit(el('#drop .sj-purpose [data-purpose="1"]')),
                   hit(el('#drop [data-to="0"][data-mode="0"]'))];
         """)
-        # 300 px base, 177 px expanded review, 56 px capture note.
-        self.assertEqual(result, [526, 533, True, True, True, True, True])
+        # 336 px base, 177 px expanded review, 56 px capture note.
+        self.assertEqual(result, [526, 569, True, True, True, True, True])
         self.js("click('#drop .cancel')")
 
     def test_minimum_panel_scroll_remove_then_undo(self):

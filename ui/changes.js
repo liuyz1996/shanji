@@ -52,10 +52,13 @@ window.sjChanges = (() => {
   }
   function reversal(rows, before, label) {
     const edits = rows.map((row,i) => delta(before[i],row));
+    const ids = rows.map(row=>row.id);
+    let used = false;
     return () => {
-      const valid = rows.every((row,i) => items.includes(row) &&
+      const valid = !used && rows.every((row,i) => row.id===ids[i] && items.includes(row) &&
         edits[i].every(field => row[field.key] === field.value));
       if (!valid) return false;
+      used = true;
       rows.forEach((row,i) => {
         for (const {key,had,was} of edits[i]) {
           if (had) row[key] = was;
@@ -69,19 +72,28 @@ window.sjChanges = (() => {
   function notify(item, before, type, label) {
     const rollback=reversal([item],[before],type==='edit'?'撤销编辑':'撤销完成状态');
     const prior=window.sjPriorReceipt?.([item]);
+    // A newer action may already own the status area when the old undo
+    // handler finishes. Do not replace its pending receipt or retry button.
+    const announce=text=>queueMicrotask(()=>{
+      if (button.isConnected) msg(text);
+    });
     msg(label,()=>{
       if (!rollback()) {
-        queueMicrotask(()=>msg('记录已变化，保留后续修改'));
+        announce('记录已变化，保留后续修改');
         return;
       }
       if (prior?.unchanged()) putNotice(prior.rows,prior.mode,prior.undo,prior.info);
       else {
         const suffix=type==='check' && project===-1 ? ' · '+projectName(item.p) : '';
-        queueMicrotask(()=>msg(type==='edit'?'已撤销编辑':'已恢复处理状态'+suffix));
+        announce(type==='edit'?'已撤销编辑':'已恢复处理状态'+suffix);
       }
     });
-    const button=document.querySelector('#toast button');
+    const button=document.querySelector('#toast button:not([data-retry])');
     if (!button) return;
+    const undo=button.onclick;
+    button.onclick=()=>{
+      if (button.isConnected && !button.closest('[hidden]') && popup.hidden && !quickActive) undo();
+    };
     button.dataset.act='undo-'+type;
     if (!prior?.info?.favorite || item.star!==before.star) return;
     // A favorite toggle is independent of a text or completion change.
@@ -91,8 +103,9 @@ window.sjChanges = (() => {
     alternate.dataset.act='undo-favorite';
     alternate.textContent=item.star?'撤销收藏':'恢复收藏';
     alternate.onclick=()=>{
-      if (!alternate.isConnected || !popup.hidden || quickActive) return;
-      document.querySelector('#toast').hidden=true;
+      const toast=document.querySelector('#toast');
+      if (!toast.contains(alternate) || toast.hidden || !popup.hidden || quickActive) return;
+      toast.hidden=true;
       prior.undo();
     };
     button.after(alternate);

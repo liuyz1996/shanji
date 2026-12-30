@@ -8,7 +8,8 @@ function zones(v) {
   open();
   selected = v;
   drop.hidden = false;
-  drop.innerHTML = '<div class="lead">' + ic('FolderOpen', 15) + '<b>' + esc(v?.t || '选择项目和用途') +
+  const logo = window.sjMark?.() || ic('FolderOpen', 15);
+  drop.innerHTML = '<div class="lead">' + logo + '<b>' + esc(v?.t || '选择项目和用途') +
     '</b><span class="sp"></span><button class="cancel">取消</button></div><div class="finderMount"></div>';
   renderChooser(drop.querySelector('.finderMount'), true, (p, m) => {
     const vs = queued || [selected];

@@ -107,6 +107,7 @@
     window.sjArtwork = artwork;
     window.sjFolderStars = window.mountFolderStars(artwork,state=>host.controlState('folderStar',state));
     window.sjFavoriteAction = row => {
+      window.sjMotion?.favorite?.(row.id, !!row.star);
       const file=row.k==='file' || row.k==='img';
       host.controlState(file?'fileStar':'recordStar',!!row.star);
       if (!row.star || !file) return;
@@ -206,7 +207,7 @@
       if (!(target instanceof Element) ||
           !target.matches('html,body,#shelf,#drop,#drop .lead,#drop .lead .sp,' +
                           '#drop .finderMount,#drop .finder,#drop .fbody,#drop .ffoot,#drop .fgtitle,#drop .fnothing')) return;
-      if (target.matches('.fbody') && event.clientX >= target.getBoundingClientRect().left + target.clientWidth) return;
+      if (target.matches('.fbody,#drop') && event.clientX >= target.getBoundingClientRect().left + target.clientWidth) return;
       event.stopImmediatePropagation();
       dismissPicker();
     }
@@ -277,18 +278,16 @@
           files:'未找到可关联的本地文件，请点「选文件」。'
         };
         const message=window.sjFileBatch.describe(packet.omissions) || warnings[packet.value] || '剪贴板里没有可收下的内容，请先复制或截图。';
-        if (!popup.hidden && popup.querySelector('#projectForm') && quickActive) {
-          msg(message);
-          return;
-        }
-        if (drop.hidden || !quickActive) this.importText('');
-        drop.querySelector('#importHint')?.remove();
-        const hint = document.createElement('div');
-        hint.className = 'clipboard-tip';
-        hint.id = 'importHint';
+        const form=quickActive && !popup.hidden && popup.querySelector('#projectForm');
+        if (!form && (drop.hidden || !quickActive)) this.importText('');
+        const host=form || drop;
+        const hint=host.querySelector('.clipboard-tip') || document.createElement('div');
+        hint.className='clipboard-tip';
+        hint.id=form?'projectImportHint':'importHint';
         hint.setAttribute('role','status');
-        hint.textContent = message;
-        drop.querySelector('.lead')?.after(hint);
+        hint.textContent=message;
+        if (form) form.prepend(hint);
+        else drop.querySelector('.lead')?.after(hint);
       },
       importFiles(packet) {
         if (!packet.shortcut && !popup.hidden && popup.querySelector('#logManager')) {
@@ -352,7 +351,7 @@
       menuShown=!menu.hidden;
       host.controlState('menu',menuShown);
     }).observe(menu,{attributeFilter:['hidden']});
-    window.mountWorkbench(host, panel, frame, sync, records, artwork, browse);
+    window.sjDesktop.openView=window.mountWorkbench(host, panel, frame, sync, records, artwork, browse);
     window.mountPicker(host, panel);
     window.mountPeek(host, panel);
     window.mountEditGuard();

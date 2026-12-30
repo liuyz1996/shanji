@@ -1,13 +1,13 @@
 """Check the shipped artwork in memory, without opening a window or rewriting it."""
+import unittest
+from hashlib import sha256
 from pathlib import Path
 from struct import Struct
-import unittest
 
 from PySide6.QtGui import QImage
 from PySide6.QtSvg import QSvgRenderer
 
 from tools.render_icon import render
-
 
 UI = Path(__file__).resolve().parents[1] / "ui"
 CANDIDATES = UI.parent / "docs" / "icons-v0.8.1"
@@ -71,15 +71,24 @@ class VisualIdentity(unittest.TestCase):
                     self.assertTrue(image.hasAlphaChannel())
                     self.assertEqual(image, QImage.fromData(render(source, size), "PNG"))
 
-    def test_published_icon_is_the_approved_folded_pointer(self):
-        art = UI.parent / "docs" / "design" / "mark-study" / "art"
-        self.assertEqual((UI / "shanji.svg").read_text(encoding="utf-8"),
-                         (art / "G.svg").read_text(encoding="utf-8"))
-        # Check all sizes including the small notification-area variants.
-        selected = self.layers(art / "G.ico")
-        for size, data in self.layers().items():
+    def test_published_icon_matches_design_031(self):
+        # Normalize checkout line endings before matching the approved vector.
+        source = UI / "shanji.svg"
+        self.assertEqual(
+            sha256(source.read_text(encoding="utf-8").encode("utf-8")).hexdigest(),
+            "1117133aec270d752839bacf8b4a1c78a214d1c6408e6bcbe2d463277fcab8af",
+        )
+        # The existing large-size comparison covers the remaining layers.
+        reference = QSvgRenderer(str(source))
+        self.assertTrue(reference.isValid())
+        for size, payload in self.layers().items():
+            if size >= 32:
+                continue
             with self.subTest(size=size):
-                self.assertEqual(QImage.fromData(data, "PNG"), QImage.fromData(selected[size], "PNG"))
+                self.assertEqual(
+                    QImage.fromData(payload, "PNG"),
+                    QImage.fromData(render(reference, size), "PNG"),
+                )
 
     def test_large_layers_match_the_vector_mark(self):
         icon = QSvgRenderer(str(UI / "shanji.svg"))
@@ -87,7 +96,7 @@ class VisualIdentity(unittest.TestCase):
         self.assertFalse(icon.viewBoxF().isEmpty())
         for size, payload in self.layers().items():
             if size < 32:
-                continue  # Allow optically tuned small marks.
+                continue  # Checked separately with the approved small marks.
             with self.subTest(size=size):
                 reference = QImage.fromData(render(icon, size), "PNG")
                 self.assertFalse(reference.isNull())

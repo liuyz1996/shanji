@@ -301,6 +301,23 @@ body.importing #shelf #drop:has(.sj-review[open]) .frow + .fgtitle {margin-top:7
 body:has(#popup:not([hidden])) #toast:has(button:not([data-retry])) {display:none}
 #toast:has([data-retry]) {background:#25374e}
 #toast [data-retry] {color:#cce3ff;min-height:28px}
+
+/* The purpose track belongs to the routing sheet, not the record editor.
+   Its moving ink is clipped by motion.css at the real button bounds. */
+#popup #receiptRoute .intentrow {
+  min-height:54px;padding:4px;border-radius:27px;background:#d7ebe7b8;
+  box-shadow:0 1px 2px #16504813 inset,0 1px 0 #ffffffce
+}
+#popup #receiptRoute .intentrow button {
+  min-height:46px;color:#36575c;background:transparent;
+  font-weight:600;transition:none
+}
+#popup #receiptRoute .intentrow button[aria-pressed=true] {
+  color:white;background:var(--sj-sea,#00796c);
+  box-shadow:0 3px 6px #08685835,0 1px 0 #ffffff4a inset
+}
+#popup #receiptRoute .sj-ink {background:var(--sj-sea,#00796c)}
+#popup #receiptRoute .intentrow .sj-ink-label {font-weight:600}
 #popup .sj-edit-hint {color:var(--sj-secondary);font-size:12px;font-weight:400}
 #shelf .sj-slot-hint {
   position:absolute;left:50%;top:12px;transform:translateX(-50%);

@@ -25,7 +25,14 @@ class PickerArea(unittest.TestCase):
                 work.bottomRight() + QPoint(9, 8),
                 work.center(),
             ):
-                for requested in (QSize(526, 300), QSize(526, 484), QSize(585, 790)):
+                for requested in (
+                    QSize(526, 300),
+                    QSize(526, 336),
+                    QSize(585, 356),
+                    QSize(526, 484),
+                    QSize(526, 569),
+                    QSize(585, 790),
+                ):
                     size = requested.boundedTo(safe.size())
                     pos = picker_position(point, size, safe)
                     native = QRect(pos, size).marginsAdded(SHADOW)

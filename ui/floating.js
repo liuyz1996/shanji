@@ -246,6 +246,10 @@ window.mountFloating = function(host, panel, records) {
     finishGesture();
     if (!quickActive) return hidePanel();
     endQuick(); stop(); menu.hidden=true; popup.hidden=true;
+    // Only a still-live storage failure survives cancellation of the picker.
+    // An ordinary receipt must not regain an expired undo command.
+    const toast=document.querySelector('#toast');
+    if (toast.querySelector('[data-retry]')) toast.hidden=false;
     document.activeElement.blur(); open();
     if (restoreFocus && !resumeEditor && resumeField && !resumeField.closest('[hidden]')) {
       resumeField.focus({preventScroll:true});

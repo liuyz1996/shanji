@@ -83,6 +83,7 @@ $('#quick').onsubmit = e => {
   if (!t) {
     return;
   }
+  if (desktopStages.submit?.(t)) return;
   q.value = '';
   if (tab == 3) {
     log(t, '手动记录');

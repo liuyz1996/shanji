@@ -269,6 +269,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   }
 
   async function persist() {
+    const startRevision=revision;
     while (dirty || viewDirty) {
       if (!dirty && saved!==null && sameModel()) {
         viewDirty=false;
@@ -301,6 +302,12 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
         dirty=true;
         throw error;
       }
+    }
+    // A quick note owns its draft until the host has acknowledged its content.
+    // A presentation problem cannot turn a committed transaction into a failure.
+    if (revision!==startRevision) {
+      try { window.sjAfterWorkspaceSave?.(); }
+      catch (error) { reportFailure?.(error); }
     }
     if (toast.querySelector('[data-retry]')) retryReceipt();
     return true;
@@ -359,6 +366,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
         startBatch();
         store.failBatch?.();
         reportFailure?.(error);
+        window.sjClearStarReceipt?.();
         clearTimeout(toastTimer);
         toast.textContent = '未能保存，请检查源文件或磁盘空间';
         const retry = document.createElement('button');
@@ -410,7 +418,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
       before:rows.map(row => ({...row})),
       favorite:args[0] === 2,
       keepView:args[3]===true,
-      prior:window.sjPriorReceipt(rows)
+      prior:args[3]===true ? null : window.sjPriorReceipt(rows)
     });
     try { applyPurpose(rows, ...args); }
     finally { priorCards.delete(rows); }
@@ -436,20 +444,42 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   // Share a prior step only for the exact same records and while its notice
   // is actionable. Never undo a different project's coincident import.
   window.sjPriorReceipt = rows => {
-    if (!receipt || (!receipt.pending && toast.hidden)) return null;
+    if (!receipt) return null;
+    if (receipt.info?.starOnly && receipt.view!==starView()) return null;
+    const box=receipt.info?.starOnly ? $('#starReceipt') : toast;
+    if (!receipt.pending && (!box || box.hidden)) return null;
     const same = receipt.rows.length === rows.length && receipt.rows.every(row => rows.includes(row));
     return same ? receipt : null;
   };
   function snapshotReceipt(rows,mode,undo,info) {
-    const keys=['t','p','todo','star','done','later','memo','priority','due','pin','captureNote'];
+    const keys=['id','t','p','k','src','sourceRef','todo','star','done','later','memo','priority','due','pin','captureNote'];
     const values=rows.map(row=>keys.map(key=>row[key]));
     const unchanged=()=>rows.every((row,i)=>items.includes(row) &&
       keys.every((key,j)=>values[i][j]===row[key]));
-    return {rows,mode,undo,info,unchanged,pending:true};
+    const view=info?.starOnly ? starView() : null;
+    return {rows,mode,undo,info,unchanged,pending:true,view};
   }
-  msg = (...args) => {
-    receipt = null;
+  function starView() {
+    return JSON.stringify([project,tab,origin,search.value,document.body.classList.contains('library-mode')]);
+  }
+  function clearReceipt() {
+    window.sjClearStarReceipt?.();
+    receipt=null;
     noticeVersion++;
+  }
+  window.sjRefreshStarReceipt=()=>{
+    if (!receipt?.info?.starOnly) return;
+    if (receipt.view!==starView() || !items.includes(receipt.rows[0])) clearReceipt();
+  };
+  msg = (...args) => {
+    // An informational notice may never consume the only retry control.
+    // A new reversible edit (e.g. removing a failed upload) owns its own
+    // save and undo. A new write failure will restore the retry control.
+    if (typeof args[1]!=='function' && toast.querySelector('[data-retry]')) {
+      if (!quickActive) toast.hidden=false;
+      return;
+    }
+    clearReceipt();
     return showMessage(...args);
   };
   const batchUndos=new WeakSet();
@@ -465,6 +495,8 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
   }
   function retryReceipt() {
     const step=receipt;
+    toast.hidden=true;
+    toast.replaceChildren();
     if (step?.pending && !step.info?.advance && popup.hidden && !quickActive &&
         step.rows.every(row=>refusals.has(row)||items.includes(row))) {
       reportSaved(step);
@@ -479,10 +511,16 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
       return;
     }
     if (!rows.length || !rows.every(row=>items.includes(row))) return;
-    oldNotice(rows,mode,undo);
     step.pending=false;
+    if (info?.starOnly) {
+      if (step.view!==starView() || !step.unchanged()) return;
+      receipt=step;
+      window.sjCompleteReceipt?.(rows,mode,undo,info,step);
+      return;
+    }
+    oldNotice(rows,mode,undo);
     receipt=refused ? {...snapshotReceipt(rows,mode,undo,info),pending:false} : step;
-    window.sjCompleteReceipt?.(rows,mode,undo,info);
+    window.sjCompleteReceipt?.(rows,mode,undo,info,receipt);
     const skipped=info?.skipped || 0;
     if (refused) {
       const stale=step.rows.some(row=>refusals.get(row)?.includes('原件已移动'));
@@ -498,21 +536,22 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     window.sjMedia?.receipt(rows);
   }
   function pendingNotice(step, version) {
+    const box=step.info?.starOnly ? $('#starReceipt') : toast;
     const wait=document.createElement('span');
     wait.dataset.pendingSave='';
     wait.setAttribute('role','status');
     wait.textContent=step.rows.length>1 ? '正在保存 '+step.rows.length+' 项…' : '正在保存…';
     const token=setTimeout(()=>{
-      if (receipt!==step || noticeVersion!==version || !toast.hidden ||
+      if (!box || receipt!==step || noticeVersion!==version || !toast.hidden ||
           !menu.hidden || !popup.hidden || quickActive || !isOpen()) return;
-      toast.replaceChildren(wait);
-      toast.hidden=false;
+      box.replaceChildren(wait);
+      box.hidden=false;
     },260);
     return ()=>{
       clearTimeout(token);
-      if (wait.parentNode===toast) {
+      if (box && wait.parentNode===box) {
         wait.remove();
-        toast.hidden=true;
+        box.hidden=true;
       }
     };
   }
@@ -521,7 +560,8 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     if (command) {
       undo = purposeUndo(rows,command);
       if (command.favorite && !rows[0].star) mode=rows[0].todo?1:0;
-      info = {...info, favorite:command.favorite, correction:true};
+      const starOnly=command.favorite && command.keepView && rows.length===1;
+      info = {...info, favorite:command.favorite, correction:true,starOnly};
     }
     if (rows.length>1 && !info?.correction && undo && !batchUndos.has(undo)) {
       undo=undoImport(rows,undo);
@@ -530,9 +570,14 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     const step=snapshotReceipt(rows,mode,undo,info);
     receipt=step;
     const version = ++noticeVersion;
-    // An earlier undo can remove the card being changed until this save finishes.
-    toast.hidden = true;
-    toast.replaceChildren();
+    // A pending write must retire old undo commands, but a retry stays
+    // available until the host has accepted the whole batch of changes.
+    window.sjClearStarReceipt?.();
+    clearTimeout(toastTimer);
+    if (!toast.querySelector('[data-retry]')) {
+      toast.hidden = true;
+      toast.replaceChildren();
+    }
     // The rest of a split batch must be remounted synchronously. Closing
     // first would release uncommitted file offers and clipboard thumbnails.
     const feedback=info?.advance?.();
@@ -541,6 +586,7 @@ window.connectWorkspace = async function (store, reportFailure, artwork) {
     const finishPending = feedback ? null : pendingNotice(step,version);
     flush().then(ok => {
       finishPending?.();
+      if (!step.pending) return; // A retry may already have issued this receipt.
       if (receipt===step && ok) receipt=null;
       if (feedback) return;
       // A later move or undo owns its feedback even if the import just finished saving.

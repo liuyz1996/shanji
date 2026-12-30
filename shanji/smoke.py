@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QApplication
 
 def check(window):
     def verify(result):
-        passed = result == "410,548,526,300,50,6,6,true,true,true,true,true,true,true,true"
+        passed = result == "410,548,526,336,50,6,6,true,true,true,true,true,true,true,true"
         logging.getLogger(__name__).info("smoke.result passed=%s", passed)
         print("panel, picker, projects, rows, unique, task, feedback, reopened, shortcut, F1-F4:",
               result, flush=True)
